@@ -7,7 +7,7 @@ import { createRehypeAnimate } from '~components/GenUI/rehypeAnimate';
 
 /**
  * GenUI's TEXT, drawn by RAY's chat rules. Keeps GenUI's word fade while the reply streams; the
- * reply's opening paragraph is the main title from its first word, so nothing it draws restyles.
+ * reply's opening sentence is the main title from its first word, so nothing it draws restyles.
  */
 const RayChatOutputText = memo(({ content, index }: { content?: string; index?: number }) => {
   const { isAnimating, animateOptions } = useGenUIAnimation();

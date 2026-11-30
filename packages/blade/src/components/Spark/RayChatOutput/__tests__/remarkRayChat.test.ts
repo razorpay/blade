@@ -80,6 +80,160 @@ describe('remarkRayChat', () => {
     expect(leads(run(paragraph(text('**Important'))))).toEqual([false]);
   });
 
+  describe('a progress line ("Fetching your … details") at the opening', () => {
+    it('stays body text, and the paragraph after it is the main title', () => {
+      const blocks = run(
+        paragraph(text('Fetching your Payments details from the server\nNo paid orders.')),
+        paragraph(text('Want me to check another date?')),
+      );
+      expect(leads(blocks)).toEqual([false, true, false]);
+      expect(gaps(blocks)).toEqual([undefined, '12', '16']);
+    });
+
+    it('skips "Fetched …" lines and several in a row', () => {
+      const blocks = run(
+        paragraph(text('Fetching your payments…\nFetched your settlements')),
+        paragraph(text('Both are on time.')),
+      );
+      expect(leads(blocks)).toEqual([false, false, true]);
+    });
+
+    it('is body text from its first letters, while its first word still streams in', () => {
+      expect(leads(run(paragraph(text('Fetch'))))).toEqual([false]);
+      expect(leads(run(paragraph(text('Fetching'))))).toEqual([false]);
+      expect(leads(run(paragraph(text('Fetching your'))))).toEqual([false]);
+    });
+
+    it('only counts a whole first word, so other replies keep their title', () => {
+      expect(leads(run(paragraph(text('Fees are 2% a payment.'))))).toEqual([true]);
+      expect(leads(run(paragraph(text('Fetch the report from Settings.'))))).toEqual([true]);
+      expect(leads(run(paragraph(text('Fe'))))).toEqual([true]);
+    });
+
+    it('leaves no main title when a title follows it', () => {
+      const blocks = run(paragraph(text('Fetching your details')), heading(3, text('First')));
+      expect(leads(blocks)).toEqual([false, false]);
+    });
+  });
+
+  describe('the main title is the opening paragraph’s first sentence', () => {
+    const titleAndRest = (...children: Node[]): unknown[] =>
+      run(paragraph(...children)).map((block) =>
+        (block.children ?? []).map((child) => child.value ?? child.type).join(''),
+      );
+
+    it('carries the rest on as a body paragraph, 12 below like a next line', () => {
+      const blocks = run(
+        paragraph(text('Costs are FX and tax. Brokerage is small. It varies.')),
+        heading(3, text('First')),
+      );
+      expect(types(blocks)).toEqual(['paragraph', 'paragraph', 'heading']);
+      expect(leads(blocks)).toEqual([true, false, false]);
+      expect(gaps(blocks)).toEqual([undefined, '12', '24']);
+      // the title keeps the space after its stop, so its text never changes as the rest arrives
+      expect(blocks[0].children).toEqual([text('Costs are FX and tax. ')]);
+      expect(blocks[1].children).toEqual([text('Brokerage is small. It varies.')]);
+    });
+
+    it('splits only once the next sentence starts, so the title never changes while streaming', () => {
+      expect(titleAndRest(text('Costs are FX and tax.'))).toEqual(['Costs are FX and tax.']);
+      expect(titleAndRest(text('Costs are FX and tax. '))).toEqual(['Costs are FX and tax. ']);
+      expect(titleAndRest(text('Costs are FX and tax. B'))).toEqual([
+        'Costs are FX and tax. ',
+        'B',
+      ]);
+    });
+
+    it('ends a sentence at ? and !, and after a closing quote', () => {
+      expect(titleAndRest(text('Done! It is on its way.'))).toEqual([
+        'Done! ',
+        'It is on its way.',
+      ]);
+      expect(titleAndRest(text('Want a refund? Here is how.'))).toEqual([
+        'Want a refund? ',
+        'Here is how.',
+      ]);
+      expect(titleAndRest(text('It says "paid." Then it settles.'))).toEqual([
+        'It says "paid." ',
+        'Then it settles.',
+      ]);
+    });
+
+    it('does not end a sentence at a decimal, an amount, or a lowercase word', () => {
+      expect(titleAndRest(text('FX costs about 4.5% here.'))).toEqual([
+        'FX costs about 4.5% here.',
+      ]);
+      expect(titleAndRest(text('Above ₹1.2L a year, TCS applies.'))).toEqual([
+        'Above ₹1.2L a year, TCS applies.',
+      ]);
+      expect(titleAndRest(text('It takes approx. two days.'))).toEqual([
+        'It takes approx. two days.',
+      ]);
+    });
+
+    it('does not end a sentence at a dotted abbreviation or a short form', () => {
+      expect(titleAndRest(text('Buy U.S. Treasury bills directly. Fees vary.'))).toEqual([
+        'Buy U.S. Treasury bills directly. ',
+        'Fees vary.',
+      ]);
+      expect(titleAndRest(text('Use a broker, e.g. Zerodha or Groww. Fees vary.'))).toEqual([
+        'Use a broker, e.g. Zerodha or Groww. ',
+        'Fees vary.',
+      ]);
+      expect(titleAndRest(text('One route, i.e. LRS, is open. Fees vary.'))).toEqual([
+        'One route, i.e. LRS, is open. ',
+        'Fees vary.',
+      ]);
+      expect(titleAndRest(text('You pay Rs. 500 a year. Fees vary.'))).toEqual([
+        'You pay Rs. 500 a year. ',
+        'Fees vary.',
+      ]);
+      expect(titleAndRest(text('Zerodha vs. Groww is close. Fees vary.'))).toEqual([
+        'Zerodha vs. Groww is close. ',
+        'Fees vary.',
+      ]);
+      // an amount at the end of a sentence still ends it
+      expect(titleAndRest(text('Above ₹1.2L. Then TCS applies.'))).toEqual([
+        'Above ₹1.2L. ',
+        'Then TCS applies.',
+      ]);
+    });
+
+    it('splits around bold, links and code, but never inside them', () => {
+      expect(
+        titleAndRest(text('You paid '), strong(text('₹500')), text('. Then '), strong(text('₹9'))),
+      ).toEqual(['You paid strong. ', 'Then strong']);
+      expect(titleAndRest(text('See '), strong(text('Done. Next')), text(' here'))).toEqual([
+        'See strong here',
+      ]);
+    });
+
+    it('splits only the main title: not later paragraphs, a bold opening, or a later GenUI part', () => {
+      expect(types(run(heading(3, text('A')), paragraph(text('One. Two.'))))).toEqual([
+        'heading',
+        'paragraph',
+      ]);
+      expect(types(run(paragraph(strong(text('Note:')), text(' One. Two.'))))).toEqual([
+        'paragraph',
+      ]);
+      expect(types(runWith({ hasMainTitle: false }, paragraph(text('One. Two.'))))).toEqual([
+        'paragraph',
+      ]);
+    });
+
+    it('splits the title after a progress line too', () => {
+      const blocks = run(paragraph(text('Fetching your details\nNo orders. Try 22 Sep.')));
+      expect(leads(blocks)).toEqual([false, true, false]);
+      expect(gaps(blocks)).toEqual([undefined, '12', '12']);
+    });
+  });
+
+  it('parses in every browser: no regex lookbehind, which Safari before 16.4 cannot load', () => {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires, import/no-extraneous-dependencies
+    const source: string = require('fs').readFileSync(require.resolve('../remarkRayChat'), 'utf8');
+    expect(source).not.toMatch(/\(\?<[!=]/);
+  });
+
   it('has no main title when the reply opens with something other than a paragraph', () => {
     expect(leads(run(list(), paragraph(text('After.'))))).toEqual([false, false]);
   });

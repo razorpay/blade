@@ -27,8 +27,9 @@ import type { BladeElementRef } from '~utils/types';
  *   bold                 gray.normal, 600 in light, 700 in dark
  *
  * Gaps come from remarkRayChat as data-ray-chat-gap: 12 under a title and between a paragraph's
- * lines, 16 between blocks, 24 before a section. The main title (data-ray-chat-lead) is decided by
- * the opening paragraph's first word, so a streaming reply never restyles what it has drawn.
+ * lines, 16 between blocks, 24 before a section. The main title (data-ray-chat-lead) is the opening
+ * paragraph's first sentence, decided at its first word, so a streaming reply never restyles what
+ * it has drawn.
  */
 
 const StyledRayChatOutput = styled(BaseBox)<{ $isDark: boolean }>`
@@ -53,9 +54,6 @@ const StyledRayChatOutput = styled(BaseBox)<{ $isDark: boolean }>`
       overflow-wrap: break-word;
 
       & > * { margin: 0; }
-      & > [data-ray-chat-gap='12'] { margin-top: ${makeSpace(spacing[4])}; }
-      & > [data-ray-chat-gap='16'] { margin-top: ${makeSpace(spacing[5])}; }
-      & > [data-ray-chat-gap='24'] { margin-top: ${makeSpace(spacing[7])}; }
 
       & p { margin: 0; text-wrap: pretty; }
 
@@ -69,6 +67,11 @@ const StyledRayChatOutput = styled(BaseBox)<{ $isDark: boolean }>`
         color: ${colors.surface.text.gray.normal};
         text-wrap: balance;
       }
+
+      /* After the title rule, which they tie with: a main title after a progress line keeps its gap. */
+      & > [data-ray-chat-gap='12'] { margin-top: ${makeSpace(spacing[4])}; }
+      & > [data-ray-chat-gap='16'] { margin-top: ${makeSpace(spacing[5])}; }
+      & > [data-ray-chat-gap='24'] { margin-top: ${makeSpace(spacing[7])}; }
 
       & strong {
         font-weight: ${$isDark ? fonts.weight.bold : fonts.weight.semibold};
@@ -256,10 +259,10 @@ const _BaseRayChatOutput = (
 const BaseRayChatOutput = React.forwardRef(_BaseRayChatOutput);
 
 /**
- * Draws one RAY chat message, its Markdown, the way RAY's chat looks: the opening paragraph (the
- * answer) as the main title from its first word, short replies included, then titles, body, lists
- * and code by the chat rules. An opening that starts in bold stays bold body text. Nothing a
- * streaming reply has drawn is ever restyled.
+ * Draws one RAY chat message, its Markdown, the way RAY's chat looks: the opening paragraph's
+ * first sentence (the answer) as the main title from its first word, short replies included, then
+ * titles, body, lists and code by the chat rules. An opening that starts in bold, or RAY's
+ * "Fetching …" progress line, stays body text. Nothing a streaming reply has drawn is restyled.
  *
  * RAY's text is always tidied first, by design: this is RAY's component. Its JSON wrapper is
  * unwrapped, a literal `\n` becomes a line break, emoji are dropped, and a Markdown table becomes

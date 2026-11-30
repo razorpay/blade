@@ -16,7 +16,7 @@ const FIGMA_URL =
 const Page = (): ReactElement => (
   <StoryPageWrapper
     componentName="RayChatOutput"
-    componentDescription="RayChatOutput draws RAY's chat text (the words outside the cards) the way RAY's chat looks: its opening paragraph (the answer) as the main title from its first word, short replies included, then titles, body, lists and code. Nothing a streaming reply has drawn is ever restyled. It tidies RAY's text before drawing it: its JSON wrapper, literal \n and emoji. Use rayChatOutputGenUI to make GenUI draw its TEXT this way."
+    componentDescription="RayChatOutput draws RAY's chat text (the words outside the cards) the way RAY's chat looks: its opening sentence (the answer) as the main title from its first word, short replies included, then titles, body, lists and code. RAY's “Fetching …” progress line stays body text. Nothing a streaming reply has drawn is ever restyled. It tidies RAY's text before drawing it: its JSON wrapper, literal \n and emoji. Use rayChatOutputGenUI to make GenUI draw its TEXT this way."
     figmaURL={FIGMA_URL}
     apiDecisionLink={null}
     imports={`import { RayChatOutput, rayChatOutputGenUI } from '@razorpay/blade/components';`}

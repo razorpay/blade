@@ -4,13 +4,15 @@ RayChatOutput
 
 ## Description
 
-RayChatOutput draws RAY's chat text: the words an AI assistant writes outside the cards (answers, questions back, "nothing found", lead-ins to a card). It takes one message as Markdown and draws it the way RAY's chat looks. Its opening paragraph, the answer, is the main title from its first word, short replies included; an opening that starts in bold stays bold body text. Then come titles, body text, lists, inline IDs and code. Nothing a streaming reply has drawn is ever restyled. `rayChatOutputGenUI` makes GenUI draw its `TEXT` this way, while GenUI's cards and tables stay its own.
+RayChatOutput draws RAY's chat text: the words an AI assistant writes outside the cards (answers, questions back, "nothing found", lead-ins to a card). It takes one message as Markdown and draws it the way RAY's chat looks. The first sentence of its opening paragraph, the answer, is the main title from its first word, short replies included; the rest of that paragraph carries on as body text. Then come titles, body text, lists, inline IDs and code. Nothing a streaming reply has drawn is ever restyled. `rayChatOutputGenUI` makes GenUI draw its `TEXT` this way, while GenUI's cards and tables stay its own.
 
 ## Important Constraints
 
 - The children must be a Markdown **string**: one chat message.
 - RAY's text is tidied before it's drawn. Its `{"assistant_reply": "…"}` JSON wrapper is unwrapped (also while it streams), a literal `\n` becomes a line break, and emoji are left out. Code is left as written.
 - How each part is drawn:
+  - The main title is the opening paragraph's first sentence. A dot in a decimal (`4.5`), an amount (`₹1.2L`) or an abbreviation (`U.S.`, `e.g.`, `Rs.`) doesn't end it.
+  - An opening that starts in bold stays bold body text. So does RAY's "Fetching your … details" or "Fetched …" progress line, and the paragraph after it is the main title.
   - Every heading level is drawn as the one title style. A **bold** line on its own stays bold body text.
   - In GenUI, only the reply's first component can open with the main title.
   - Italic is drawn as plain text.

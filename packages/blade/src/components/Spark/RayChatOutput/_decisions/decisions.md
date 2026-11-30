@@ -52,7 +52,7 @@ The owner picked these values on 24 Nov 2026. They are all Blade tokens; the Fig
 
 ```
 markdown ─▶ cleanRayText ─▶ react-markdown (remark-parse ─▶ remarkRayChat ─▶ hast ─▶ [word fade]) ─▶ elements
-            wrapper · \n · emoji      line breaks · main title (first block) · divider → gap · data-ray-chat-gap
+            wrapper · \n · emoji      line breaks · main title (first sentence) · divider → gap · data-ray-chat-gap
 ```
 
 - **`cleanRayText`** tidies what RAY writes. It unwraps the `{"assistant_reply": …}` wrapper (even mid-stream), turns a literal `\n` into a line break, and drops emoji. Code is left as written.
@@ -69,7 +69,7 @@ markdown ─▶ cleanRayText ─▶ react-markdown (remark-parse ─▶ remarkRa
 ## Left out on purpose
 
 - **Turn-level rules** need the whole turn, not one message, so they belong where the turn is assembled:
-  - drop RAY's "Fetching your … details" lines once the card is in;
+  - drop RAY's "Fetching your … details" lines once the card is in (until then, an opening one is body text, not the main title: see below);
   - keep only the first of two messages that say the same thing;
   - 16 between messages.
 - **Tables** are drawn as cards (the owner: tables and cards are handled separately), so there's no `remark-gfm`. `cleanRayText` turns a Markdown table in RAY's text into a `ray-table` block: one row per line, cells split by tabs, and the columns' alignment after the block's name. RayChatOutput draws it as aligned plain text: a borderless table in the body font (Inter, which has ₹) with tabular figures and a bold header row. It's not a code block, so it has no copy button and no code font. It scrolls sideways only when it's too wide. Strikethrough and task lists aren't parsed either.
@@ -78,10 +78,12 @@ markdown ─▶ cleanRayText ─▶ react-markdown (remark-parse ─▶ remarkRa
     - 24 Nov, "short replies can be chill": the main title only when a title followed the paragraph.
     - The smooth grow: the paragraph streamed as body text and grew into the title, on a custom 320 ms curve, once a title arrived.
       Saurav asked why the text a reader is reading should change under them at all. After comparing five options, the owner picked this one: nothing is held back, nothing restyles, and no custom motion is needed.
+  - **First sentence only (the owner, 30 Nov).** Only the opening paragraph's first sentence is the main title; the rest carries on as a body paragraph, 12 below, like a paragraph's next line. A seven-line opening at 20px read as a wall of headline. Text arrives in order, so the title stops growing where its sentence ends and the rest starts below it: nothing restyles. A sentence ends at `.`, `!` or `?` (and any closing quote), then a space, then a capital, a digit, `₹`, `$`, a quote or a bracket. So a decimal (`4.5`) or an amount (`₹1.2L`) never ends one, nor does a dot before a lowercase word. A dotted abbreviation (`U.S.`, `e.g.`, `i.e.`) and a few short forms (`Rs.`, `Mr.`, `Dr.`, `vs.`, `approx.`, `Pvt.`, `Ltd.`, `Inc.`) don't either. When the guard is wrong, the title just runs on to the next sentence end. Only text at the paragraph's top level is split, never inside bold or a link. The title keeps the space after its stop, so its text doesn't change when the rest arrives.
+  - **Progress lines (the owner, 30 Nov: "skip it as title").** An opening line whose first word is "Fetching" or "Fetched" is RAY reporting progress, not the answer. It stays body text, and the paragraph after it is the main title. It's judged by its first word. A first word still streaming in counts while it could still become one (three letters or more: "Fet", "Fetch"), so the line is body text from its first letters. "Fees" or "Fetch the report" keep their title.
   - **Every rule** looks only at a block and the blocks before it, and the main title is decided at the opening paragraph's first word.
   - **Bold lines:** a bold line on its own stays bold body text, as Figma draws "Important nuance:". An opening paragraph that starts in bold is not the main title either. That's judged by its first characters, because while the bold streams in its `**` is still literal text, so "only bold" could only be known once it closed.
   - **Tables:** a table is a block from its first `|` row.
   - **GenUI:** only the reply's first component can open with the main title.
-  - **The check:** `StreamsWithoutJumps` streams a reply word by word and checks that no drawn block ever changes its look. `ShortReplyIsTitleFromFirstWord` checks that a short reply is the main title from its first chunk. `BoldOpeningStaysBody` checks that a bold opening stays body text throughout. Markdown still changes inline text as it closes (`**bold**` turns bold), and the last block can change while its own syntax is half typed (a lone `-` is a list until it becomes `---`).
+  - **The check:** `StreamsWithoutJumps` streams a reply word by word and checks that no drawn block ever changes its look. `ShortReplyIsTitleFromFirstWord` checks that a short reply is the main title from its first chunk. `BoldOpeningStaysBody` checks that a bold opening stays body text throughout. `ProgressLineStaysBody` checks that a "Fetching …" line is body text and the answer after it is the title. `LongOpeningTitlesFirstSentence` checks that the title ends after the first sentence, past "U.S.", "4.5%", "e.g." and "₹1.2L". All of these stream word by word with nothing restyled. Markdown still changes inline text as it closes (`**bold**` turns bold), and the last block can change while its own syntax is half typed (a lone `-` is a list until it becomes `---`).
 - **Line breaks inside bold or links** stay as spaces. Only line breaks directly in a paragraph start a new one.
 - **React Native:** not yet. It throws, like the other Spark components.

@@ -143,11 +143,14 @@ LinksHtmlImagesAndCode.play = async ({ canvasElement }) => {
     'usually fine. A bold claim a chart',
   );
 
+  // The title is the first sentence, split after the link and italic; the rest is body, 12 below.
   const blocks = blocksOf(canvasElement);
-  await expect(blocks.map((block) => block.tagName)).toEqual(['P', 'DIV']);
-  await expect(blocks[1].querySelector('pre code')).toHaveTextContent('npm i');
+  await expect(blocks.map((block) => block.tagName)).toEqual(['P', 'P', 'DIV']);
+  await expect(blocks[0]).toHaveAttribute('data-ray-chat-lead');
+  await expect(blocks[0]).toHaveTextContent(/^See the docs, usually fine\.$/);
+  await expect(blocks[2].querySelector('pre code')).toHaveTextContent('npm i');
   await expect(canvas.getByRole('button', { name: 'Copy code block' })).toBeInTheDocument();
-  await expect(marginsTop(blocks)).toEqual(['0px', '16px']);
+  await expect(marginsTop(blocks)).toEqual(['0px', '12px', '16px']);
 };
 
 export const TableInText: StoryFn = () => (
@@ -303,6 +306,54 @@ BoldOpeningStaysBody.play = async ({ canvasElement }) => {
   const [opening] = blocksOf(canvasElement);
   await expect(isMainTitle(opening)).toBe(false);
   await expect(style(opening).fontSize).toBe('14px');
+};
+
+const WORKING_LINE_REPLY =
+  'Fetching your Payments details from the server\nNo paid orders were found on 21 Sep 2026.\n\nWant me to check another date?';
+
+export const ProgressLineStaysBody: StoryFn = () => <StreamingAnswer reply={WORKING_LINE_REPLY} />;
+ProgressLineStaysBody.play = async ({ canvasElement }) => {
+  // RAY's "Fetching …" line is body text from its first word; the answer after it is the title.
+  const { changes, wasMainTitleAtFirstChunk } = await streamReply(
+    canvasElement,
+    WORKING_LINE_REPLY,
+  );
+  await expect(changes.join('\n')).toBe('');
+  await expect(wasMainTitleAtFirstChunk).toBe(false);
+  const blocks = blocksOf(canvasElement);
+  await expect(blocks.map(isMainTitle)).toEqual([false, true, false]);
+  await expect(blocks.map((block) => style(block).fontSize)).toEqual(['14px', '20px', '14px']);
+  await expectMainTitle(blocks[1]);
+  await expect(marginsTop(blocks)).toEqual(['0px', '12px', '16px']);
+};
+
+const LONG_OPENING_REPLY = [
+  'Buying U.S. Treasury bills from India costs about 4.5% a year in FX and tax, e.g. TCS above ₹1.2L. Brokerage is usually the smallest piece, and it varies widely. Want the full breakdown?',
+  '',
+  '### First: what really costs you money',
+].join('\n');
+
+export const LongOpeningTitlesFirstSentence: StoryFn = () => (
+  <StreamingAnswer reply={LONG_OPENING_REPLY} />
+);
+LongOpeningTitlesFirstSentence.play = async ({ canvasElement }) => {
+  // Only the first sentence is the title, past "U.S.", "4.5%", "e.g." and "₹1.2L"; the rest
+  // carries on as body text. Text arrives in order, so the split never restyles the title.
+  const { changes, wasMainTitleAtFirstChunk } = await streamReply(
+    canvasElement,
+    LONG_OPENING_REPLY,
+  );
+  await expect(changes.join('\n')).toBe('');
+  await expect(wasMainTitleAtFirstChunk).toBe(true);
+  const blocks = blocksOf(canvasElement);
+  await expect(blocks.map((block) => block.tagName)).toEqual(['P', 'P', 'H3']);
+  await expectMainTitle(blocks[0]);
+  await expect(blocks[0]).toHaveTextContent(
+    /^Buying U\.S\. Treasury bills from India costs about 4\.5% a year in FX and tax, e\.g\. TCS above ₹1\.2L\.$/,
+  );
+  await expect(blocks[1]).toHaveTextContent(/^Brokerage is usually .* Want the full breakdown\?$/);
+  await expect(style(blocks[1]).fontSize).toBe('14px');
+  await expect(marginsTop(blocks)).toEqual(['0px', '12px', '24px']);
 };
 
 export const TitleKeepsRupee: StoryFn = () => (

@@ -2,8 +2,10 @@
  * A remark plugin that applies RAY's chat rules to the Markdown tree's top-level blocks:
  *
  *   paragraph with line breaks       ─▶  one paragraph per line
- *   the opening paragraph            ─▶  the main title  (data-ray-chat-lead), unless it starts
- *                                        in bold
+ *   the opening paragraph            ─▶  its first sentence is the main title (data-ray-chat-lead),
+ *                                        unless it starts in bold; the rest carries on as body
+ *                                        text, 12 below, like a paragraph's next line
+ *   a "Fetching …" opening line      ─▶  body text; the paragraph after it is the opening
  *   ---                              ─▶  removed; the block after it opens a section
  *   every block after the first      ─▶  data-ray-chat-gap:
  *                                          24  a title, or the block after a divider  (before a section)
@@ -12,10 +14,14 @@
  *                                          16  any other block
  *
  * Every rule looks only at a block and the blocks before it, so a streaming reply never restyles
- * what it has drawn. The main title is decided by the opening paragraph's first word: a plain
- * paragraph is the main title (the owner, 30 Nov: "always title"); one that starts in bold, like
- * a bold line on its own, stays bold body text, as Figma draws it. While that bold streams in,
- * its `**` is still literal text, which is why it's judged by how the paragraph starts.
+ * what it has drawn. The owner's picks (30 Nov):
+ *   - "always title": a plain opening paragraph is the main title from its first word. One that
+ *     starts in bold, like a bold line on its own, stays bold body text, as Figma draws it. While
+ *     that bold streams in, its `**` is still literal text, so it's judged by how it starts.
+ *   - "skip it as title": RAY's progress line ("Fetching your Payments details…") isn't the
+ *     answer. It's judged by its first word, so it's body text from its first letters.
+ *   - "first sentence only": a long opening would be a wall of headline. The title ends where
+ *     the first sentence does, and text arrives in order, so the split never restyles the title.
  *
  * Gaps live on the blocks as attributes so the styles map them to spacing tokens, and so they
  * can be tested without a layout engine.
@@ -68,6 +74,67 @@ const startsInBold = (paragraph: MarkdownNode): boolean => {
   return first?.type === 'text' && /^\s*(\*\*|__)/.test(first.value ?? '');
 };
 
+// RAY's progress lines: "Fetching your Payments details…", "Fetched your settlements".
+const WORKING_WORDS = ['fetching', 'fetched'];
+
+/**
+ * A progress line, judged by its first word. A first word still streaming in ("Fetch") counts
+ * while it can still become one, so the line is body text from its first letters.
+ */
+const isWorkingLine = (paragraph: MarkdownNode): boolean => {
+  const children = paragraph.children ?? [];
+  const first = children.find((node) => !isBlank(node));
+  if (first?.type !== 'text') return false;
+  const [, word = '', after = ''] = /^\s*(\p{L}*)([\s\S]*)$/u.exec(first.value ?? '') ?? [];
+  const lowerWord = word.toLowerCase();
+  const mayStillGrow = after === '' && first === children[children.length - 1];
+  if (mayStillGrow) {
+    return lowerWord.length >= 3 && WORKING_WORDS.some((working) => working.startsWith(lowerWord));
+  }
+  return WORKING_WORDS.includes(lowerWord);
+};
+
+/**
+ * A sentence ends at . ! or ? (and any closing quote or bracket), then a space, then what can
+ * start a sentence. A decimal ("4.5", "₹1.2L") has no space after its dot, and a lowercase word
+ * after a dot doesn't start a sentence. A dot that ends a dotted abbreviation ("U.S.", "e.g.",
+ * "i.e.") or a short form ("Rs.", "Dr.", "vs.") doesn't end one either.
+ */
+const SENTENCE_END = /[.!?]["'”’)\]]*\s+(?=[\p{Lu}\d₹$"'“‘(])/gu;
+const DOTTED_ABBREVIATION = /(?:^|[^\p{L}])\p{L}\.(?:\p{L}\.)+$/u;
+const SHORT_FORM = /(?:^|[^\p{L}])(?:mr|mrs|ms|dr|rs|vs|approx|pvt|ltd|inc)\.$/iu;
+
+/**
+ * Ends the paragraph after its first sentence and returns the rest as a paragraph of its own, or
+ * nothing while it's one sentence. Only text at the paragraph's top level is split, never inside
+ * bold or a link. The title keeps the space after its stop, so its text never changes when the
+ * rest arrives.
+ */
+const splitAfterFirstSentence = (paragraph: MarkdownNode): MarkdownNode | undefined => {
+  const children = paragraph.children ?? [];
+  for (const [index, child] of children.entries()) {
+    if (child.type !== 'text' || !child.value) continue;
+    for (const match of child.value.matchAll(SENTENCE_END)) {
+      const stop = match.index ?? 0;
+      const upToStop = child.value.slice(0, stop + 1);
+      const isAbbreviation =
+        upToStop.endsWith('.') && (DOTTED_ABBREVIATION.test(upToStop) || SHORT_FORM.test(upToStop));
+      if (!isAbbreviation) {
+        const end = stop + match[0].length;
+        paragraph.children = [
+          ...children.slice(0, index),
+          { ...child, value: child.value.slice(0, end) },
+        ];
+        return {
+          ...paragraph,
+          children: [{ ...child, value: child.value.slice(end) }, ...children.slice(index + 1)],
+        };
+      }
+    }
+  }
+  return undefined;
+};
+
 const setProperties = (node: MarkdownNode, properties: Record<string, unknown>): void => {
   node.data = { ...node.data, hProperties: { ...node.data?.hProperties, ...properties } };
 };
@@ -84,12 +151,21 @@ const remarkRayChat = ({ hasMainTitle = true }: RemarkRayChatOptions = {}) => (
     return lines;
   });
 
-  // The opening paragraph is the main title, unless it starts in bold.
+  // The opening (the first drawn block past any progress lines) is the main title if it's a
+  // paragraph that doesn't start in bold. Only its first sentence: the rest goes on as body text.
   const opening = blocks.find(
-    (node) => !DRAWS_NOTHING.has(node.type) && node.type !== 'thematicBreak',
+    (node) =>
+      !DRAWS_NOTHING.has(node.type) &&
+      node.type !== 'thematicBreak' &&
+      !(node.type === 'paragraph' && isWorkingLine(node)),
   );
   const mainTitle =
     hasMainTitle && opening?.type === 'paragraph' && !startsInBold(opening) ? opening : undefined;
+  const titleRest = mainTitle && splitAfterFirstSentence(mainTitle);
+  if (mainTitle && titleRest) {
+    blocks.splice(blocks.indexOf(mainTitle) + 1, 0, titleRest);
+    nextLines.add(titleRest);
+  }
 
   const kept: MarkdownNode[] = [];
   let previous: MarkdownNode | undefined;
@@ -102,9 +178,8 @@ const remarkRayChat = ({ hasMainTitle = true }: RemarkRayChatOptions = {}) => (
     kept.push(node);
     if (DRAWS_NOTHING.has(node.type)) continue;
 
-    if (previous === undefined) {
-      if (node === mainTitle) setProperties(node, { dataRayChatLead: true });
-    } else {
+    if (node === mainTitle) setProperties(node, { dataRayChatLead: true });
+    if (previous !== undefined) {
       let gap: RayChatGap = '16';
       if (node.type === 'heading' || opensSection) gap = '24';
       else if (previous.type === 'heading' || nextLines.has(node)) gap = '12';
