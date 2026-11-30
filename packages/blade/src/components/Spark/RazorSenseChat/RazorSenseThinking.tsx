@@ -19,7 +19,7 @@ import { mixColors } from './mixColors';
 import { FRESH_RANGES, holdInRange } from '../RazorSenseEngine/freshRanges';
 import { placeSpill, watchSpill } from '../RazorSenseEngine/spillClip';
 import { loadThinkingStill } from './stillLoaders';
-import { stillStyle, useStill } from '../RazorSenseEngine/useStill';
+import { stillStyle, useStill, useStillOnlyLoad } from '../RazorSenseEngine/useStill';
 import { useTheme } from '~components/BladeProvider';
 import { RollingText } from '~components/RollingText';
 import { makeLetterSpacing } from '~utils/makeLetterSpacing';
@@ -158,7 +158,7 @@ const RazorSenseThinking = forwardRef<HTMLDivElement, RazorSenseThinkingProps>(
         : [THINKING_REACH.left * s, THINKING_REACH.up * s];
       return { thinking: slot, input: slot };
     };
-    const { isStill } = useChatStage({
+    const { isStill, isStillOnly } = useChatStage({
       moduleName: 'RazorSenseThinking',
       isEnabled: !chat,
       stageRef,
@@ -170,6 +170,7 @@ const RazorSenseThinking = forwardRef<HTMLDivElement, RazorSenseThinkingProps>(
       onError,
     });
     const still = useStill(!chat && isStill, mode, loadThinkingStill);
+    useStillOnlyLoad(isStillOnly && Boolean(still), onLoad);
     // (in a chat, the chat's pause: its own doesn't apply there)
     const isLabelPaused = chat ? chat.isPaused : isPaused;
     const label = (text: string | undefined): React.ReactElement => (
