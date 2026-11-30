@@ -101,8 +101,8 @@ type ButtonCommonProps = {
        * - `ray-investigate`: RazorSense and a text wash, and the button widens to the right for Ray, who whips out his
        *   magnifying glass and searches for as long as it's hovered or focused. Only for `variant="secondary"` with the default
        *   `color="primary"`, at any size (it all scales with the button's height), on a labelled button that can widen: in a
-       *   ButtonGroup, full width, icon-only or stretched by its container it gives way and the button keeps its own hover
-       *   (with a development warning). Give it room to its right. More Ray actions will come as new `ray-` values.
+       *   ButtonGroup, full width, icon-only, stretched by its container or right to left it gives way and the button keeps its
+       *   own hover (with a development warning). Give it room to its right. More Ray actions will come as new `ray-` values.
        *
        * On any other variant or color it throws in development.
        *

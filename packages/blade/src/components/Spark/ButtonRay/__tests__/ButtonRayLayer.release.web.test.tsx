@@ -165,4 +165,40 @@ describe('ButtonRayLayer', () => {
     expect(mockStages.made).toBe(1);
     mockStages.failMount = false;
   });
+
+  it('keeps the button on its own hover right to left (laid out left to right), said once in development', async () => {
+    mockStages.made = 0;
+    mockOnHold.current = null;
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    try {
+      const { getAllByRole, queryByTestId } = renderWithTheme(
+        <button type="button" style={{ direction: 'rtl' }}>
+          <ButtonRayLayer isEnabled variant="investigate" size="medium" />
+          Investigate
+        </button>,
+      );
+      const button = getAllByRole('button').pop() as HTMLElement;
+      Object.defineProperty(button, 'offsetWidth', {
+        get: () => 100 + (parseFloat(button.style.paddingRight) || 0),
+      });
+      await waitFor(() => expect(mockOnHold.current).not.toBeNull());
+      // held (the pointer near): nothing made for a hover that can't play here
+      act(() => mockOnHold.current?.(true));
+      expect(mockStages.made).toBe(0);
+      expect(queryByTestId('ray')).toBeNull();
+      // and hovered, twice: it doesn't widen, and it's said once
+      ['pointerenter', 'pointerleave', 'pointerenter'].forEach((type) =>
+        act(() => {
+          button.dispatchEvent(new MouseEvent(type, { clientX: 10, clientY: 10 }));
+        }),
+      );
+      expect(button.style.paddingRight).toBe('');
+      expect(mockStages.made).toBe(0);
+      expect(warn.mock.calls.map(([message]) => String(message))).toEqual([
+        "[Blade: Button]: aiHover: Ray's hover is laid out left to right, so in a right-to-left layout this button keeps its own hover.",
+      ]);
+    } finally {
+      warn.mockRestore();
+    }
+  });
 });

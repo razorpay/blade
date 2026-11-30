@@ -134,6 +134,24 @@ const canWiden = (button: HTMLElement): boolean => {
   return grows;
 };
 
+/**
+ * Where a Ray button keeps its own hover, though it's set right: what's noted (hoverLog) and said in development. Right to left:
+ * the hover is laid out left to right (it widens to the right, Ray stands past the label's end, the strip's spot of the card), so
+ * there the button grew to its left with Ray still on its right (the PR review)
+ */
+const GIVE_WAY = {
+  rtl: {
+    note: 'right to left (the hover is laid out left to right)',
+    warning:
+      "aiHover: Ray's hover is laid out left to right, so in a right-to-left layout this button keeps its own hover.",
+  },
+  parent: {
+    note: "it can't widen (its parent sets its width)",
+    warning:
+      "aiHover: this button can't widen (its parent sets its width: a stretched column, a grid cell), so it keeps its own hover. Give it room to grow to the right.",
+  },
+};
+
 /** the card's bottom strip, as wide as the opened button (comp px; the comp is made at 2x): sidekick.js's invMake */
 const stripRegion = (doc: FreshDoc, setup: ButtonRaySetup, w: number, h: number): number[] => {
   const k = Math.max(0.1, setup.scale);
@@ -297,7 +315,8 @@ const ButtonRayLayer = ({
     let frame = 0;
     let pauseTimer = 0;
     let searchTimer = 0;
-    let hasWarned = false;
+    // the give-way last said (once each, in development)
+    let warned = '';
     // Blade's own right padding: measured at rest with the rest (measure), so a resize or a new size since keeps it right
     let basePadding = parseFloat(getComputedStyle(button).paddingRight) || 0;
     // the widening (e: 0..1) and the wash (its start and, once the pointer leaves, its fade). What it lays out by is measured as
@@ -336,6 +355,11 @@ const ButtonRayLayer = ({
         widensAt = button.offsetWidth;
       }
       return widens;
+    };
+    // why Ray can't play on this button now: right to left (read each time: a page can switch), then its width (kept)
+    const whyCantPlayHere = (): keyof typeof GIVE_WAY | null => {
+      if (getComputedStyle(button).direction === 'rtl') return 'rtl';
+      return canWidenNow() ? null : 'parent';
     };
     // the wash's band: the theme's primary colour, its middle lifted towards white
     const washTint = rgb(tint);
@@ -594,18 +618,14 @@ const ButtonRayLayer = ({
       if (on === S.isOn) return;
       if (on) {
         if (!isHeld || hasGivenUp) return; // (once it's held, it shows if the pointer's still on the button)
-        // its parent sets its width (stretched, a grid cell): it can't widen for him, so it keeps its own hover
-        if (!S.isOn && S.e === 0 && !canWidenNow()) {
-          if (!hasWarned) {
-            hasWarned = true;
-            noteHover('ray', "off: it can't widen (its parent sets its width)");
+        // right to left, or its parent sets its width: it keeps its own hover
+        const givesWay = S.e > 0 ? null : whyCantPlayHere();
+        if (givesWay) {
+          if (warned !== givesWay) {
+            warned = givesWay;
+            noteHover('ray', `off: ${GIVE_WAY[givesWay].note}`);
             if (__DEV__) {
-              logger({
-                type: 'warn',
-                moduleName: 'Button',
-                message:
-                  "aiHover: this button can't widen (its parent sets its width: a stretched column, a grid cell), so it keeps its own hover. Give it room to grow to the right.",
-              });
+              logger({ type: 'warn', moduleName: 'Button', message: GIVE_WAY[givesWay].warning });
             }
           }
           return;
@@ -691,7 +711,7 @@ const ButtonRayLayer = ({
       isHeld = held;
       if (held) {
         // made as the pointer nears (the strip's first frame and his films ready for the hover), shown if it's already on it
-        if (canWidenNow()) make();
+        if (!whyCantPlayHere()) make();
         if (isWanted()) show(true);
         return;
       }

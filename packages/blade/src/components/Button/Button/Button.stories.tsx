@@ -587,6 +587,13 @@ export const AIHovers: StoryFn<typeof ButtonComponent> = () => {
           </ButtonComponent>
         </BaseBox>
       </AiHoverRow>
+      <AiHoverRow label="Right to left: Ray's hover is laid out left to right">
+        <div dir="rtl">
+          <ButtonComponent variant="secondary" aiHover="ray-investigate">
+            Investigate
+          </ButtonComponent>
+        </div>
+      </AiHoverRow>
     </BaseBox>
   );
 };
