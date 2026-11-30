@@ -33,12 +33,12 @@ describe('<RayLoader />', () => {
         <RayLoader testID="loader" isLoading={isLoading} onComplete={onComplete} />
       </BladeProvider>
     );
-    const { rerender, getByTestId } = render(ui(true));
+    const { rerender, queryByTestId } = render(ui(true));
     expect(onComplete).not.toHaveBeenCalled();
     rerender(ui(false));
     expect(onComplete).toHaveBeenCalledTimes(1);
     rerender(ui(false));
     expect(onComplete).toHaveBeenCalledTimes(1);
-    expect(getByTestId('loader')).toHaveAttribute('aria-hidden', 'true'); // (done: off the accessibility tree)
+    expect(queryByTestId('loader')).toBeNull(); // (done: it renders nothing)
   });
 });

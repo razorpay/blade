@@ -107,6 +107,21 @@ describe('<RayLoader /> onComplete', () => {
     expect(container.querySelector('img')).toBeNull();
   });
 
+  it('renders nothing once done (its box goes), and lets go of his director', async () => {
+    const onComplete = jest.fn();
+    const { rerender, container, queryByRole } = render(ui(true, onComplete));
+    await waitFor(() => expect(mockMounts).toHaveLength(1));
+    expect(queryByRole('progressbar')).toBeInTheDocument();
+    rerender(ui(false, onComplete));
+    act(() => {
+      mockMounts[0].onDone(); // (he's through the floor)
+    });
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    expect(queryByRole('progressbar')).not.toBeInTheDocument();
+    expect(container.querySelector('[data-blade-component="ray-loader"]')).toBeNull(); // (no box left: no gap)
+    expect(mockMounts[0].dispose).toHaveBeenCalled();
+  });
+
   it('is never called once unmounted, even if his director then fails', async () => {
     // the page ready while his director still loads, the loader gone, then the director's chunk fails to load: nothing's called
     mockState.failImport = true;

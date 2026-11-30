@@ -69,7 +69,7 @@ const _RayLoader = (
     ...rest
   }: RayLoaderProps,
   ref: React.Ref<BladeElementRef>,
-): React.ReactElement => {
+): React.ReactElement | null => {
   const { colorScheme } = useTheme();
   const scheme = colorScheme === 'dark' ? 'dark' : 'light';
   const boxRef = useRef<HTMLDivElement>(null);
@@ -82,7 +82,8 @@ const _RayLoader = (
   isLoadingRef.current = isLoading;
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
-  // once he's gone (or there was nothing to show), it's done for this mount: onComplete once, and the box is left to the page
+  // once he's gone (or there was nothing to show), it's done for this mount: onComplete once, and it renders nothing (its box goes,
+  // so the page's content can take its place without a layout gap)
   const [isDone, setIsDone] = useState(false);
   // his film has drawn him: his still goes (it stays if his film never comes, as a still loader, till the page is ready)
   const [isFilmShown, setIsFilmShown] = useState(false);
@@ -137,6 +138,13 @@ const _RayLoader = (
     mountRef.current?.update(optionsRef.current);
   }, [size, scheme]);
 
+  // done: his director (its film asleep) is let go of with the box
+  useEffect(() => {
+    if (!isDone) return;
+    mountRef.current?.dispose();
+    mountRef.current = null;
+  }, [isDone]);
+
   useEffect(() => {
     if (isLoading) return;
     // (gone already, or nothing to draw him on: there's no finish to wait for; his director still loading finishes as it starts)
@@ -144,13 +152,13 @@ const _RayLoader = (
     else mountRef.current?.finish();
   }, [isLoading]);
 
+  if (isDone) return null;
+
   const boxHeight = height ?? RAY_BOX[size].width * HEIGHT_IN_WIDTHS; // (his width: Ray's own sizes)
   return (
     <BaseBox
       ref={mergedRef as never}
-      {...(isDone
-        ? makeAccessible({ hidden: true })
-        : makeAccessible({ role: 'progressbar', label: accessibilityLabel }))}
+      {...makeAccessible({ role: 'progressbar', label: accessibilityLabel })}
       {...metaAttribute({ name: MetaConstants.RayLoader, testID })}
       {...makeAnalyticsAttribute(rest)}
       {...getStyledProps(rest)}
@@ -166,7 +174,7 @@ const _RayLoader = (
           height: typeof boxHeight === 'number' ? `${boxHeight}px` : boxHeight,
         }}
       >
-        {isDone || isFilmShown ? null : <RayStill size={size} colorScheme={scheme} />}
+        {isFilmShown ? null : <RayStill size={size} colorScheme={scheme} />}
       </div>
     </BaseBox>
   );

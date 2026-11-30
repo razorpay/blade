@@ -12,9 +12,10 @@ type RayLoaderProps = {
    */
   isLoading?: boolean;
   /**
-   * Called once he has dropped through the floor (after `isLoading` turns `false`), so the page can take the loader's place. Never
-   * while `isLoading` is `true`: if he can't be shown (his film didn't load) it waits for `isLoading` to turn `false`, and then it's
-   * called at once, as it is when the loader is out of sight (nothing would see his finish).
+   * Called once he has dropped through the floor (after `isLoading` turns `false`), so the page can take the loader's place. From
+   * then on the loader renders nothing (its box goes too). Never while `isLoading` is `true`: if he can't be shown (his film didn't
+   * load) it waits for `isLoading` to turn `false`, and then it's called at once, as it is when the loader is out of sight (nothing
+   * would see his finish).
    */
   onComplete?: () => void;
   /**

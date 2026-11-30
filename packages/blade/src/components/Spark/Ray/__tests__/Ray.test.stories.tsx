@@ -1342,9 +1342,7 @@ TestRayLoaderLoadsAndFinishes.play = async () => {
   await waitFor(() => expect(getByText('completed 1')).toBeTruthy(), { timeout: 8000 });
   await sleep(500);
   expect(getByText('completed 1')).toBeTruthy(); // (once)
-  expect(
-    loaderEl().getAttribute('aria-hidden') ?? loaderEl().parentElement.getAttribute('aria-hidden'),
-  ).toBe('true');
+  expect(document.querySelector('[data-blade-component="ray-loader"]')).toBeNull(); // (done: it renders nothing)
 };
 
 // The Ray loader's still (so the box isn't empty while his film loads): up from the first render, where his film

@@ -158,6 +158,7 @@ class RayLoaderMount {
   }
 
   dispose(): void {
+    if (this.isDisposed) return;
     this.isDisposed = true;
     unbookFrame(this.client);
     this.clearTimers();

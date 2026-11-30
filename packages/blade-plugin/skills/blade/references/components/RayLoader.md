@@ -11,7 +11,7 @@ RayLoader is the Ray loader (secondary): Ray, Razorpay's AI mascot, charges up a
 - `RayLoader` is **web only**; on React Native it throws "not yet implemented".
 - It plays once per mount: after `onComplete`, setting `isLoading` back to `true` doesn't bring him back. Mount it again with a new `key` to show it again.
 - His path runs across the box's width, so give it a width (it fills its parent by default) and leave the default height unless the layout needs another: the default fits his charge, his jump and his drop through the floor.
-- Unmount it in `onComplete` (or swap it for the page's content then).
+- Once he's gone (`onComplete`), it renders nothing and its box goes, so the page's content can take its place without a gap. Unmounting it in `onComplete` is fine too.
 
 ## TypeScript Types
 
@@ -29,9 +29,10 @@ type RayLoaderProps = {
    */
   isLoading?: boolean;
   /**
-   * Called once he has dropped through the floor (after `isLoading` turns `false`), so the page can take the loader's place. Never
-   * while `isLoading` is `true`: if he can't be shown (his film didn't load) it waits for `isLoading` to turn `false`, and then it's
-   * called at once, as it is when the loader is out of sight (nothing would see his finish).
+   * Called once he has dropped through the floor (after `isLoading` turns `false`), so the page can take the loader's place. From
+   * then on the loader renders nothing (its box goes too). Never while `isLoading` is `true`: if he can't be shown (his film didn't
+   * load) it waits for `isLoading` to turn `false`, and then it's called at once, as it is when the loader is out of sight (nothing
+   * would see his finish).
    */
   onComplete?: () => void;
   /**
