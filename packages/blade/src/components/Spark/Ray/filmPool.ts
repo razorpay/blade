@@ -61,7 +61,7 @@ const parkFilm = (id: string, host: FilmHost): void => {
   parked.push({ id, host, parkedAt: performance.now() });
   if (!timer) timer = setTimeout(freeLingering, LINGER_MS + 1);
   if (!isListening && typeof document !== 'undefined') {
-    // (a parked film never outlives a hidden tab or the page: the second review)
+    // (a parked film never outlives a hidden tab or the page)
     isListening = true;
     document.addEventListener('visibilitychange', onHidden);
     window.addEventListener('pagehide', emptyFilmPool);

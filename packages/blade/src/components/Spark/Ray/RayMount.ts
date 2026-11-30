@@ -88,7 +88,7 @@ const EXIT_WAIT_MS = 5000; // a film that never says it's done is let go
 const START_WAIT_MS = 8000; // a film that never says it's ready (its chunk didn't load, its script threw) is given up on: he rests, and it's tried again
 const ONE_SHOT_WAIT_MS = 12000; // a one-shot state's film (error) that never says it's done is let go
 const ERROR_STILL_MS = 3000; // reduced motion: how long the error's still stays (about as long as it plays)
-const REST_BLEND_MS = SWAP_MS; // his blend to rest, as his own Ray blends between moves (one number, in RayPlayer: the PR review)
+const REST_BLEND_MS = SWAP_MS; // his blend to rest, as his own Ray blends between moves (one number, in RayPlayer)
 const NUDGE_AFTER_MS = 10000; // text in the box and nobody typing this long: the nudge (again this long after each one)
 const CLOCK_CHECK_MS = 30000; // idle="time-of-day": how often a Ray that's up checks the clock again
 const PACE_EVERY_MS = 2000; // how often the pace the Rays draw at is looked at again (rayPace)
@@ -98,7 +98,7 @@ const MAX_PIXEL_RATIO = 2; // his canvases' pixels per CSS px, at most (the devi
 // How far past his box the stage keeps (in his widths): what he draws there reaches 0.38 to the right (Calling's headset) and
 // 0.27 below (Coffee's mug over the edge; the hop's 0.6 is under the floor cut), measured over every idle, flip, film, the hop
 // and the dash (2026-11-10). The rest of the stage's 16 x 8 widths is cut off, so a scrolling parent doesn't scroll on into
-// its empty right and bottom (the PR review). Its left and top run on: nothing scrolls there.
+// its empty right and bottom. Its left and top run on: nothing scrolls there.
 const ROOM_RIGHT = 1;
 const ROOM_BELOW = 0.75;
 // his own Ray's canvas (RayPlayer): the part of the stage he ever draws on, in his widths past his box. Measured over his idles,
@@ -246,7 +246,7 @@ type RayMountOptions = {
 // ---- the caret's x on screen: measured text for an input, a mirror of the field for a textarea ----
 let measure: CanvasRenderingContext2D | null = null;
 // a textarea's mirror: one for the page, kept while a Ray is up, laid out on its own (contain: strict) so measuring it doesn't lay
-// out the page (the PR review)
+// out the page
 let mirror: HTMLDivElement | null = null;
 const caretX = (
   el: HTMLInputElement | HTMLTextAreaElement,
@@ -257,7 +257,7 @@ const caretX = (
   if (el instanceof HTMLInputElement) {
     measure ??= document.createElement('canvas').getContext('2d');
     if (!measure) return left;
-    // from the font's longhands, not the `font` shorthand some browsers (older Firefox) leave empty when it's computed (the PR review)
+    // from the font's longhands, not the `font` shorthand some browsers (older Firefox) leave empty when it's computed
     measure.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
     return left + measure.measureText(el.value.slice(0, at)).width - el.scrollLeft;
   }
@@ -342,7 +342,7 @@ class RayMount {
   // `outcome`: from when it's set till it has played once (or been cut short by something that wins over it)
   private outcome: RayOutcome | null = null;
   // each time `outcome` is set (again, or to the other one), counted: one that ends is over only if it wasn't set again while it
-  // played, so "Play again" or success -> error mid-play plays the next one after it (the fresh-eyes review)
+  // played, so "Play again" or success -> error mid-play plays the next one after it, not dropped
   private outcomeSets = 0;
   private outcomeSetPlaying = -1; // the set that's playing
   /** Called when the outcome has had its turn (played, or cut short): Ray's next director doesn't play it again. */
@@ -374,6 +374,7 @@ class RayMount {
     this.room = document.createElement('div');
     this.room.style.cssText = 'position:absolute;overflow:hidden;pointer-events:none;';
     this.room.append(this.stage);
+    this.room.setAttribute('aria-hidden', 'true'); // (his picture: his box's status region, if any, says what he's doing)
     root.append(this.room);
 
     const now = performance.now();
@@ -403,14 +404,14 @@ class RayMount {
     RayMount.join(this);
     if (typeof IntersectionObserver === 'function') {
       this.observer = new IntersectionObserver((entries) => {
-        this.isVisible = entries.some((e) => e.isIntersecting);
+        this.isVisible = entries[entries.length - 1].isIntersecting; // (the last entry is the current one: a fast scroll past queues two)
         if (this.isVisible) this.start();
       });
       this.observer.observe(root);
     }
     this.start();
     // what he'll need first, loading now: the answer's films for a Ray that starts in one, else this load's idle film. With reduced
-    // motion he never plays a film (one still frame), so none is loaded (the PR review)
+    // motion he never plays a film (one still frame), so none is loaded
     this.loadStateFilms(); // (offline, the mic, an error: also for reduced motion, where their film draws their still)
     if (this.outcome === 'success') this.prepareSuccess();
     if (this.reducedMotion) {
@@ -501,8 +502,8 @@ class RayMount {
     if (!stream || this.reducedMotion) return;
     whenIdle(() => {
       if (this.disposed) return;
-      // made ahead, but resting (suspended) till a Ray listens: a running context keeps the page's audio going for nothing (the
-      // fresh-eyes review); listen() resumes it
+      // made ahead, but resting (suspended) till a Ray listens: a running context keeps the page's audio going for nothing;
+      // listen() resumes it
       const ctx = RayMount.audioContext();
       if (ctx && ![...RayMount.up].some((m) => m.voice)) ctx.suspend().catch(() => undefined);
     }, 500);
@@ -521,7 +522,7 @@ class RayMount {
       if (h.act === 'watch' || h.act === 'back') {
         // clicked while he watches what's typed (the click takes the field's focus, so he's leaving it or about to): the flip,
         // from where he is, with his rest under it; his idle follows it, or the watch again if the field still has the focus
-        // (the PR review: that first click was dropped)
+        // (that first click isn't dropped)
         if (h.act === 'watch') this.player.unwatch();
         this.holder = { by: 'player', act: 'rest', since: performance.now() };
         this.player.click();
@@ -573,6 +574,7 @@ class RayMount {
   }
 
   dispose(): void {
+    if (this.disposed) return; // (twice would leave the page's shared listeners and audio again, under another Ray)
     this.disposed = true;
     RayMount.leave(this);
     this.observer?.disconnect();
@@ -584,7 +586,7 @@ class RayMount {
     // (parked for the next Ray a moment, rather than disposed: filmPool)
     Object.values(this.films).forEach((f) => this.letGo(f));
     this.room.remove();
-    freeCanvas(this.player.canvas); // his memory now, not at the next garbage collection (the PR review)
+    freeCanvas(this.player.canvas); // his memory now, not at the next garbage collection
   }
 
   // ---- what he should be doing ----
@@ -638,7 +640,7 @@ class RayMount {
   // ---- getting him there ----
 
   private reconcile(now: number): void {
-    // a film leaving under the next one that never says it's done is let go (else it's drawn, and kept, for good: the PR review)
+    // a film leaving under the next one that never says it's done is let go (else it's drawn, and kept, for good)
     Object.values(this.films).forEach((film) => {
       if (film.going && now - film.goingSince > EXIT_WAIT_MS) this.goneUnder(film);
     });
@@ -837,6 +839,7 @@ class RayMount {
         dpr: this.dpr,
       });
       this.entrance.mode = this.options.colorScheme;
+      this.entrance.canvas.setAttribute('aria-hidden', 'true');
       this.root.append(this.entrance.canvas);
     }
     if (this.entrance.tick(now)) this.endEntrance(now);
@@ -1020,7 +1023,7 @@ class RayMount {
         [id]()
         .then((module) => {
           // loaded after it stopped being wanted (the answer moved on, his idle changed, it was given up on): not mounted, and
-          // asked for again it loads again (from the cache) (the PR review: a late load mounted a film nothing would free)
+          // asked for again it loads again (from the cache) (a late load would mount a film nothing frees)
           if (this.disposed || this.failed.has(id) || !this.wantedFilms().has(id)) {
             Reflect.deleteProperty(this.loading, id);
             return;
@@ -1036,7 +1039,7 @@ class RayMount {
 
   /**
    * A film that never got going: let go, his own Ray at rest instead, and not tried again till what's asked of him changes
-   * (`state`, `idle`), so a film that can't start isn't loaded again every few seconds (the PR review).
+   * (`state`, `idle`), so a film that can't start isn't loaded again every few seconds.
    */
   private giveUpOn(id: string, now: number): void {
     if (__DEV__) console.warn(`[Ray] the ${id} film didn't start; he rests instead`);
@@ -1052,7 +1055,7 @@ class RayMount {
   /**
    * A film still loading that's no longer what's asked of him (he's hidden, typing's begun, the answer or his idle moved on) isn't
    * waited for: he's given back as he was before it was asked for (his own Ray at rest, or gone for a fresh answer row), so the hop
-   * off or the next film starts at once (the PR review: it waited up to START_WAIT_MS). The next answer film takes him from the same
+   * off or the next film starts at once, not up to START_WAIT_MS later. The next answer film takes him from the same
    * place. Not marked failed: it's loaded again if it's wanted again (from the cache), and it's freed if it isn't.
    */
   private dropPending(h: Extract<Holder, { by: 'film' }>, want: Want, now: number): void {
@@ -1122,6 +1125,9 @@ class RayMount {
 
   /** A film he's done with: parked for the next Ray a moment if it's ready (filmPool), else disposed. */
   private letGo(film: Film): void {
+    // (no longer his to put to sleep after his next frame: another Ray may take it from the pool before then, and the sleep would
+    // land on that Ray's film; parked, it's asleep anyway)
+    this.settling = this.settling.filter((f) => f !== film);
     if (film.ready) parkFilm(film.id, film.host);
     else film.host.dispose();
   }
@@ -1177,7 +1183,7 @@ class RayMount {
     const h = this.holder;
     const keep = new Set(this.wantedAnswerFilms());
     if (h.by === 'film') keep.add(h.id);
-    // his idle as already picked: tidying up doesn't pick for him (time-of-day) or touch storage (the PR review)
+    // his idle as already picked: tidying up doesn't pick for him (time-of-day) or touch storage
     const { idle } = this.options;
     const current = idle === 'time-of-day' ? this.clockIdle?.idle : idleOfThisLoad(idle);
     const idleFilm = current ? IDLE_FILMS[current] : undefined;
@@ -1189,7 +1195,7 @@ class RayMount {
   /**
    * A film that isn't playing, leaving, the answer's now or next, or his idle's (he goes back to it after typing, a flip or an
    * answer) is let go: its canvases freed, loaded again if it's needed (its chunk is cached). An idle he's moved on from goes
-   * too (time-of-day's clock, a new `idle`; the PR review).
+   * too (time-of-day's clock, a new `idle`).
    */
   private releaseFilms(): void {
     const keep = this.wantedFilms();
@@ -1242,7 +1248,7 @@ class RayMount {
     if (h.by !== 'film' || h.id !== film.id) return;
     film.going = false;
     // (a film started again before the frame that settles it, as droop is when he goes offline as its error ends, or plays the error
-    // as he's back online: it isn't put to sleep under him, which left him unseen; the fresh-eyes review)
+    // as he's back online: it isn't put to sleep under him, which left him unseen)
     this.settling = this.settling.filter((f) => f !== film);
     if (h.kind === 'state' && h.state === 'error') this.outcomeStarted();
     this.dress(film);
@@ -1280,7 +1286,7 @@ class RayMount {
   /**
    * A film gave him back at rest: his own Ray takes over there. The film stays up, as it last drew him, till his own Ray has drawn
    * him in the next frame (draw() hides it then, and settle() puts it to sleep and frees it), so the swap is one frame: there's no
-   * moment, painted or not, with neither showing him (the PR review saw one between the 'done' message and the next frame).
+   * moment, painted or not, with neither showing him (as there was between the 'done' message and the next frame).
    */
   private filmDone(film: Film): void {
     film.going = false;
@@ -1432,7 +1438,7 @@ class RayMount {
     this.player.tick(now, 0, { pointer: null, gaze: null, hover: false });
   }
 
-  /** Hidden, hopped off, no film still leaving and nothing else to play: the loop can stop (the PR review: a hidden Ray drew on at 60fps). */
+  /** Hidden, hopped off, no film still leaving and nothing else to play: the loop can stop (a hidden Ray would draw on at 60fps). */
   private isAway(): boolean {
     const h = this.holder;
     return (
@@ -1566,7 +1572,7 @@ class RayMount {
 
   /**
    * his canvases' pixels per CSS px: the device's, finer by how much bigger he's shown (_scale), at most MAX_PIXEL_RATIO whatever the
-   * caller asks (Saurav's review of the hover commit: _scale={3} on a 2x screen drew at 6x, 9 times the canvas memory of 2x)
+   * caller asks (_scale={3} on a 2x screen would draw at 6x, 9 times the canvas memory of 2x; Button caps it too)
    */
   private pixelRatio(): number {
     return Math.min(
@@ -1637,14 +1643,14 @@ class RayMount {
   /**
    * Where his stage is on screen, to bring the pointer in. Measured at the start of a frame (readLayout), before any Ray writes,
    * only when a scroll or a resize has dropped it or it's a second old (a layout shift with nothing else moving): not every frame
-   * after the frame's style writes, which forced a layout a frame for each Ray (the PR reviews, 2026-11-10 and -13).
+   * after the frame's style writes, which forced a layout a frame for each Ray.
    */
   private measureStage(now: number): void {
     const r = this.stage.getBoundingClientRect();
     this.stageAt = { left: r.left, top: r.top, at: now };
   }
 
-  // ---- what every Ray on the page shares (the PR review): one set of page listeners, and one frame loop that first lets every
+  // ---- what every Ray on the page shares: one set of page listeners, and one frame loop that first lets every
   // Ray read what it needs measured, then lets every Ray draw, so no Ray's reading comes after another's writes ----
 
   private static readonly up = new Set<RayMount>(); // every Ray mounted: the page listeners are on while there's one
@@ -1678,8 +1684,7 @@ class RayMount {
     const ctx = RayMount.audio;
     if (!ctx || ctx.state !== 'suspended' || ![...RayMount.up].some((m) => m.voice)) return;
     const now = performance.now();
-    // (a gesture always tries: a browser that resumes audio only inside one would never get it if the frames' try held it back;
-    // the second review)
+    // (a gesture always tries: a browser that resumes audio only inside one would never get it if the frames' try held it back)
     if (!isGesture && now - RayMount.audioWokenAt < 1000) return;
     RayMount.audioWokenAt = now;
     ctx.resume().catch(() => undefined);

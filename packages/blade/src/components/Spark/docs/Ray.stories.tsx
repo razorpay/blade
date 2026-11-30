@@ -62,6 +62,10 @@ export default {
     },
     size: { control: 'radio', options: ['small', 'medium'] },
     watchedInputRef: { table: { disable: true } },
+    // (private: Button's Ray hover sets them, #4101; not part of Ray's API)
+    _lookY: { table: { disable: true } },
+    _scale: { table: { disable: true } },
+    _preloadState: { table: { disable: true } },
     ...getStyledPropsArgTypes(),
   },
   parameters: { docs: { page: Page } },

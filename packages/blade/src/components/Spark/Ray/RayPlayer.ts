@@ -211,7 +211,7 @@ class RayPlayer {
   last: Frame | null = null;
   /** His eyes this much lower (world units; − = higher), as the films' looks are moved with them (RayMount's lookY) */
   eyeY = 0;
-  // (his eyes moved by eyeY, written into the same arrays each frame rather than new ones: a Button's Ray hovers with it; Saurav's nit)
+  // (his eyes moved by eyeY, written into the same arrays each frame rather than new ones: a Button's Ray hovers with it)
   private readonly eyeOff: [number, number][] = [
     [0, 0],
     [0, 0],
@@ -272,8 +272,8 @@ class RayPlayer {
 
   /**
    * On the stage (CSS px), at the page's pixel density: his base-left corner at `left`, his floor at `floor`, `width` wide. His
-   * canvas covers only `area` of the stage, the part he ever draws on (the PR review: a canvas the size of the films' whole stage,
-   * cleared and composited every frame, was 99% empty). Its corner is kept on whole device pixels, so he's drawn on the same
+   * canvas covers only `area` of the stage, the part he ever draws on (a canvas the size of the films' whole stage,
+   * cleared and composited every frame, would be 99% empty). Its corner is kept on whole device pixels, so he's drawn on the same
    * pixels as on the whole stage.
    */
   place(
