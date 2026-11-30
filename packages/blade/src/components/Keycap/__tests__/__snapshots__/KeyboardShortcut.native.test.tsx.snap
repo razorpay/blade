@@ -1,0 +1,314 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`<KeyboardShortcut /> should render KeyboardShortcut with Windows labels 1`] = `
+<View
+  style={
+    {
+      "flex": 1,
+    }
+  }
+>
+  <View
+    accessibilityLabel="Control Shift Z"
+    accessible={true}
+    alignItems="center"
+    alignSelf="flex-start"
+    data-blade-component="keyboard-shortcut"
+    display="flex"
+    flexDirection="row"
+    gap="spacing.2"
+    style={
+      [
+        {
+          "alignItems": "center",
+          "alignSelf": "flex-start",
+          "display": "flex",
+          "flexDirection": "row",
+          "gap": 4,
+        },
+      ]
+    }
+  >
+    <View
+      data-blade-component="keycap"
+      style={
+        [
+          {},
+          {
+            "alignSelf": "flex-start",
+            "display": "flex",
+            "flexDirection": "column",
+            "height": 20,
+            "justifyContent": "flex-end",
+          },
+        ]
+      }
+    >
+      <View
+        style={
+          [
+            {
+              "alignItems": "center",
+              "backgroundColor": "hsla(0, 0%, 100%, 1)",
+              "borderBottomWidth": 2,
+              "borderColor": "hsla(203, 8%, 80%, 1)",
+              "borderRadius": 4,
+              "borderStyle": "solid",
+              "borderWidth": 1,
+              "display": "flex",
+              "flexDirection": "row",
+              "height": 20,
+              "justifyContent": "center",
+              "minWidth": 20,
+              "paddingLeft": 4,
+              "paddingRight": 4,
+            },
+          ]
+        }
+      >
+        <Text
+          accessible={true}
+          color="surface.text.gray.muted"
+          data-blade-component="base-text"
+          fontFamily="code"
+          fontSize={75}
+          fontWeight="regular"
+          lineHeight={75}
+          style={
+            [
+              {
+                "color": "hsla(204, 9%, 42%, 1)",
+                "fontFamily": "Menlo",
+                "fontSize": 12,
+                "fontStyle": "normal",
+                "fontWeight": "400",
+                "letterSpacing": 0,
+                "lineHeight": 17,
+                "marginBottom": 0,
+                "marginLeft": 0,
+                "marginRight": 0,
+                "marginTop": 0,
+                "paddingBottom": 0,
+                "paddingLeft": 0,
+                "paddingRight": 0,
+                "paddingTop": 0,
+                "textDecorationLine": "none",
+              },
+            ]
+          }
+        >
+          Ctrl
+        </Text>
+      </View>
+    </View>
+    <Text
+      accessible={true}
+      color="surface.text.gray.muted"
+      data-blade-component="base-text"
+      fontFamily="code"
+      fontSize={75}
+      lineHeight={75}
+      style={
+        [
+          {
+            "color": "hsla(204, 9%, 42%, 1)",
+            "fontFamily": "Menlo",
+            "fontSize": 12,
+            "fontStyle": "normal",
+            "fontWeight": "400",
+            "letterSpacing": 0,
+            "lineHeight": 17,
+            "marginBottom": 0,
+            "marginLeft": 0,
+            "marginRight": 0,
+            "marginTop": 0,
+            "paddingBottom": 0,
+            "paddingLeft": 0,
+            "paddingRight": 0,
+            "paddingTop": 0,
+            "textDecorationLine": "none",
+          },
+        ]
+      }
+    >
+      +
+    </Text>
+    <View
+      data-blade-component="keycap"
+      style={
+        [
+          {},
+          {
+            "alignSelf": "flex-start",
+            "display": "flex",
+            "flexDirection": "column",
+            "height": 20,
+            "justifyContent": "flex-end",
+          },
+        ]
+      }
+    >
+      <View
+        style={
+          [
+            {
+              "alignItems": "center",
+              "backgroundColor": "hsla(0, 0%, 100%, 1)",
+              "borderBottomWidth": 2,
+              "borderColor": "hsla(203, 8%, 80%, 1)",
+              "borderRadius": 4,
+              "borderStyle": "solid",
+              "borderWidth": 1,
+              "display": "flex",
+              "flexDirection": "row",
+              "height": 20,
+              "justifyContent": "center",
+              "minWidth": 20,
+              "paddingLeft": 4,
+              "paddingRight": 4,
+            },
+          ]
+        }
+      >
+        <Text
+          accessible={true}
+          color="surface.text.gray.muted"
+          data-blade-component="base-text"
+          fontFamily="code"
+          fontSize={75}
+          fontWeight="regular"
+          lineHeight={75}
+          style={
+            [
+              {
+                "color": "hsla(204, 9%, 42%, 1)",
+                "fontFamily": "Menlo",
+                "fontSize": 12,
+                "fontStyle": "normal",
+                "fontWeight": "400",
+                "letterSpacing": 0,
+                "lineHeight": 17,
+                "marginBottom": 0,
+                "marginLeft": 0,
+                "marginRight": 0,
+                "marginTop": 0,
+                "paddingBottom": 0,
+                "paddingLeft": 0,
+                "paddingRight": 0,
+                "paddingTop": 0,
+                "textDecorationLine": "none",
+              },
+            ]
+          }
+        >
+          Shift
+        </Text>
+      </View>
+    </View>
+    <Text
+      accessible={true}
+      color="surface.text.gray.muted"
+      data-blade-component="base-text"
+      fontFamily="code"
+      fontSize={75}
+      lineHeight={75}
+      style={
+        [
+          {
+            "color": "hsla(204, 9%, 42%, 1)",
+            "fontFamily": "Menlo",
+            "fontSize": 12,
+            "fontStyle": "normal",
+            "fontWeight": "400",
+            "letterSpacing": 0,
+            "lineHeight": 17,
+            "marginBottom": 0,
+            "marginLeft": 0,
+            "marginRight": 0,
+            "marginTop": 0,
+            "paddingBottom": 0,
+            "paddingLeft": 0,
+            "paddingRight": 0,
+            "paddingTop": 0,
+            "textDecorationLine": "none",
+          },
+        ]
+      }
+    >
+      +
+    </Text>
+    <View
+      data-blade-component="keycap"
+      style={
+        [
+          {},
+          {
+            "alignSelf": "flex-start",
+            "display": "flex",
+            "flexDirection": "column",
+            "height": 20,
+            "justifyContent": "flex-end",
+          },
+        ]
+      }
+    >
+      <View
+        style={
+          [
+            {
+              "alignItems": "center",
+              "backgroundColor": "hsla(0, 0%, 100%, 1)",
+              "borderBottomWidth": 2,
+              "borderColor": "hsla(203, 8%, 80%, 1)",
+              "borderRadius": 4,
+              "borderStyle": "solid",
+              "borderWidth": 1,
+              "display": "flex",
+              "flexDirection": "row",
+              "height": 20,
+              "justifyContent": "center",
+              "minWidth": 20,
+              "paddingLeft": 4,
+              "paddingRight": 4,
+            },
+          ]
+        }
+      >
+        <Text
+          accessible={true}
+          color="surface.text.gray.muted"
+          data-blade-component="base-text"
+          fontFamily="code"
+          fontSize={75}
+          fontWeight="regular"
+          lineHeight={75}
+          style={
+            [
+              {
+                "color": "hsla(204, 9%, 42%, 1)",
+                "fontFamily": "Menlo",
+                "fontSize": 12,
+                "fontStyle": "normal",
+                "fontWeight": "400",
+                "letterSpacing": 0,
+                "lineHeight": 17,
+                "marginBottom": 0,
+                "marginLeft": 0,
+                "marginRight": 0,
+                "marginTop": 0,
+                "paddingBottom": 0,
+                "paddingLeft": 0,
+                "paddingRight": 0,
+                "paddingTop": 0,
+                "textDecorationLine": "none",
+              },
+            ]
+          }
+        >
+          Z
+        </Text>
+      </View>
+    </View>
+  </View>
+</View>
+`;
