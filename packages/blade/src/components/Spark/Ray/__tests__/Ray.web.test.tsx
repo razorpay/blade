@@ -1,9 +1,11 @@
 import React from 'react';
-import { fireEvent } from '@testing-library/react';
+import { fireEvent, render } from '@testing-library/react';
 import { Ray } from '../Ray';
 import { RAY_BOX } from '../rayBox';
 import { rayBoxSize } from '../RayMount';
 import renderWithTheme from '~utils/testing/renderWithTheme.web';
+import { BladeProvider } from '~components/BladeProvider';
+import { bladeTheme } from '~tokens/theme';
 
 describe('<Ray />', () => {
   it('should render Ray with default props', () => {
@@ -23,28 +25,37 @@ describe('<Ray />', () => {
     expect(getByTestId('ray-test')).toHaveAttribute('aria-hidden', 'true');
   });
 
-  it('should be a status region while working on an answer, so its label is announced', () => {
-    const { getByRole } = renderWithTheme(
-      <Ray accessibilityLabel="Ray is searching" state="searching" />,
+  it('should say his label in a status region, one that stays as the label changes, so each change is announced', () => {
+    const themed = (ray: React.ReactElement): React.ReactElement => (
+      <BladeProvider themeTokens={bladeTheme}>{ray}</BladeProvider>
     );
-    const ray = getByRole('status');
-    expect(ray).toHaveAttribute('aria-label', 'Ray is searching');
-    expect(ray).not.toHaveAttribute('aria-hidden');
+    const { getByRole, rerender } = render(
+      themed(<Ray accessibilityLabel="Searching your settlements…" state="searching" />),
+    );
+    const status = getByRole('status');
+    expect(status).toHaveTextContent('Searching your settlements…');
+    expect(status).toHaveAttribute('aria-live', 'polite');
+    rerender(themed(<Ray accessibilityLabel="Done" state="idle" />)); // (the answer's done: back at rest)
+    expect(getByRole('status')).toBe(status); // (the same region: a changed role or a new one isn't announced)
+    expect(status).toHaveTextContent('Done');
   });
 
-  it('should expose an image role at rest when accessibilityLabel is passed', () => {
-    const { getByRole } = renderWithTheme(<Ray accessibilityLabel="Ray, the assistant" />);
-    const ray = getByRole('img');
-    expect(ray).toHaveAttribute('aria-label', 'Ray, the assistant');
-    expect(ray).not.toHaveAttribute('aria-hidden');
-  });
-
-  it('should hide his label from assistive tech while he is not visible', () => {
-    const { getByTestId, queryByRole } = renderWithTheme(
-      <Ray testID="ray-test" accessibilityLabel="Ray is searching" isVisible={false} />,
+  it('should hide his picture from assistive tech, and have no image role', () => {
+    const { container, queryByRole } = renderWithTheme(
+      <Ray accessibilityLabel="Ray, the assistant" />,
     );
     expect(queryByRole('img')).not.toBeInTheDocument();
-    expect(getByTestId('ray-test')).toHaveAttribute('aria-hidden', 'true');
+    container.querySelectorAll('canvas').forEach((canvas) => {
+      expect(canvas.closest('[aria-hidden="true"]')).not.toBeNull();
+    });
+  });
+
+  it('should say nothing while he is not visible', () => {
+    const { getByRole, queryByText } = renderWithTheme(
+      <Ray testID="ray-test" accessibilityLabel="Ray is searching" isVisible={false} />,
+    );
+    expect(queryByText('Ray is searching')).not.toBeInTheDocument();
+    expect(getByRole('status')).toHaveTextContent(''); // (still there, empty: shown again, its text is announced)
   });
 
   it('should remove his box while hidden with shouldUnmountWhenHidden, and lay it out again when shown', () => {
@@ -103,7 +114,15 @@ describe('<Ray />', () => {
   });
 
   it('should render without a canvas to draw on (jsdom) for every state', () => {
-    const states = ['idle', 'searching', 'calling', 'writing', 'working'] as const;
+    const states = [
+      'idle',
+      'searching',
+      'thinking',
+      'reading',
+      'calling',
+      'writing',
+      'working',
+    ] as const;
     states.forEach((state) => {
       const { getByTestId, unmount } = renderWithTheme(
         <Ray testID={`ray-${state}`} state={state} isVisible={state !== 'working'} />,

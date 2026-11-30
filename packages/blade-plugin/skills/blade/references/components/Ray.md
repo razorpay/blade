@@ -109,10 +109,10 @@ type RayProps = {
    */
   shouldReactToPointer?: boolean;
   /**
-   * When provided, Ray is exposed to assistive tech with this label while he's visible (with `isVisible={false}` he's hidden
-   * from it too): while `state` is an answer state, as a `status` region (as DotLoader is), so a label that changes with the
-   * state can be announced (screen readers announce a live region's text more reliably than its label); at rest, as an image.
-   * Leave it unset when he is decorative (the surrounding UI already says what's happening), so screen readers skip him.
+   * When provided, Ray has a `status` region (a polite live region) whose text is this label while he's visible (empty with
+   * `isVisible={false}`), so each change of it is announced ("Searching your settlements…", then "Done"); his picture itself is
+   * hidden from assistive tech. Leave it unset when he is decorative (the surrounding UI already says what's happening), so
+   * screen readers skip him.
    */
   accessibilityLabel?: string;
   /**
@@ -300,6 +300,8 @@ import { Box, Ray, Text } from '@razorpay/blade/components';
 
 const LABELS: Record<RayState, string> = {
   idle: 'Done',
+  thinking: 'Thinking…',
+  reading: 'Reading your statements…',
   searching: 'Searching your settlements…',
   calling: 'Fetching your settlements…',
   writing: 'Writing a plan…',
@@ -331,8 +333,8 @@ const AnswerRow = () => {
         isVisible={!isDone}
         shouldUnmountWhenHidden
         shouldReactToPointer={false}
-        accessibilityLabel={LABELS[state]}
       />
+      {/* the step in text next to him: it says what's happening, so Ray needs no accessibilityLabel here */}
       <Text size="small" color="surface.text.gray.muted">
         {LABELS[state]}
       </Text>

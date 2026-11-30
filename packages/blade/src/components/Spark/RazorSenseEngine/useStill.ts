@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type React from 'react';
+import { prefersReducedMotion } from './FreshStage';
 
 /**
  * A component's still (a WebP data URL), for when it can't animate: no WebGL2, a GPU that only draws on the CPU, an engine that
@@ -34,6 +35,21 @@ const useStill = (
   return isNeeded && still?.colorScheme === colorScheme ? still.src : null;
 };
 
+/**
+ * Reduced motion: a component shows only its still, with no GPU context (one drew a single still frame on a context of its own:
+ * ~171 MB for the chat, the PR review). Read as it mounts.
+ */
+const useIsStillOnly = (): boolean => useState(prefersReducedMotion)[0];
+
+/** a component showing only its still (reduced motion) is loaded once its still shows: `onLoad`, as its first frame would */
+const useStillOnlyLoad = (isShown: boolean, onLoad?: () => void): void => {
+  const onLoadRef = useRef(onLoad);
+  onLoadRef.current = onLoad;
+  useEffect(() => {
+    if (isShown) onLoadRef.current?.();
+  }, [isShown]);
+};
+
 /** a still laid over the box it stands in for */
 const stillStyle: React.CSSProperties = {
   position: 'absolute',
@@ -45,4 +61,4 @@ const stillStyle: React.CSSProperties = {
   pointerEvents: 'none',
 };
 
-export { useStill, stillStyle };
+export { useStill, useIsStillOnly, useStillOnlyLoad, stillStyle };

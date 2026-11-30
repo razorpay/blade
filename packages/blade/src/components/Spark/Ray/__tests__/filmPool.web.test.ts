@@ -194,12 +194,13 @@ describe('FilmHost lenses', () => {
   }
   let renderer = 'ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Pro, Unspecified Version)';
   const made: any[] = [];
+  let refuse = false; // (the browser saying no to WebGL from now on)
   const realChannel = (global as any).MessageChannel;
   const realGetContext = HTMLCanvasElement.prototype.getContext;
   beforeAll(() => {
     (global as any).MessageChannel = Channel;
     (HTMLCanvasElement.prototype as any).getContext = function getContext(type: string) {
-      if (!type.includes('webgl')) return null;
+      if (!type.includes('webgl') || refuse) return null;
       let lost = false;
       const gl = {
         RENDERER: 0x1f01,
@@ -298,6 +299,38 @@ describe('FilmHost lenses', () => {
     expect(parkedHost.hasLens).toBe(true);
     parkedHost.dispose();
     await tick();
+  });
+
+  it('keeps nothing null when WebGL is refused after the first lens, so it still parks and lets go', () => {
+    // (Chrome blocking WebGL after repeated context losses, or the GPU process gone to software)
+    const before = FilmHost.lenses;
+    const first = new FilmHost({
+      film: lensFilm,
+      tunes: {},
+      shared: {},
+      onMessage: () => undefined,
+    });
+    first.start(); // (a lens: the renderer's checked)
+    refuse = true;
+    const lens = (first as any).canvases.lens as HTMLCanvasElement;
+    expect(lens.getContext('webgl')).toBe(null); // (asked again, refused)
+    const second = new FilmHost({
+      film: lensFilm,
+      tunes: {},
+      shared: {},
+      onMessage: () => undefined,
+    });
+    second.start(); // (its lens refused from the start)
+    expect(second.hasLens).toBe(false);
+    expect(first.canPark).toBe(true);
+    expect(second.canPark).toBe(true);
+    expect(FilmHost.lenses).toBe(before + 1);
+    expect(() => {
+      first.dispose();
+      second.dispose();
+    }).not.toThrow();
+    expect(FilmHost.lenses).toBe(before);
+    refuse = false;
   });
 
   it("isn't handed on once its lens is lost", () => {

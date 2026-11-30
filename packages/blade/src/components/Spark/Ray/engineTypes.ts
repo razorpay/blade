@@ -30,7 +30,7 @@ type StagePart = { x: number; y: number; w: number; h: number; W: number; H: num
 
 /**
  * The engine's surface the component uses (RayMount, RayPlayer, RayEntrance, FilmHost). The engine is generated from Ray Studio, so this
- * is checked against what it exports: an export that renames or drops one of these fails the type check (the PR review, 2026-11-16).
+ * is checked against what it exports: an export that renames or drops one of these fails the type check.
  */
 type RayCoreApi = {
   BASE: number[][];
