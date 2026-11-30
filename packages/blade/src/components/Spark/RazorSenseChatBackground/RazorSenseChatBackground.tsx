@@ -6,7 +6,12 @@ import type { FreshEngine, FreshExport, FreshStage } from '../RazorSenseEngine';
 import type { BackgroundStates } from './backgroundStates';
 import { FRESH_RANGES, holdInRange } from '../RazorSenseEngine/freshRanges';
 import { placeSpill, watchSpill } from '../RazorSenseEngine/spillClip';
-import { stillStyle, useStill } from '../RazorSenseEngine/useStill';
+import {
+  stillStyle,
+  useIsStillOnly,
+  useStill,
+  useStillOnlyLoad,
+} from '../RazorSenseEngine/useStill';
 import { RazorSenseChatContext } from '../RazorSenseChat/chatContext';
 import { useTheme } from '~components/BladeProvider';
 import { logger } from '~utils/logger';
@@ -19,6 +24,11 @@ const loadChatBackgroundStill = (colorScheme: 'light' | 'dark'): Promise<string>
   colorScheme === 'dark'
     ? import('./stills/chatBackgroundDark').then((m) => m.chatBackgroundDark)
     : import('./stills/chatBackgroundLight').then((m) => m.chatBackgroundLight);
+/** its still with reduced motion: its idle strip at its loop's start, as the engine held it there (the same look, no GPU context) */
+const loadChatBackgroundReducedStill = (colorScheme: 'light' | 'dark'): Promise<string> =>
+  colorScheme === 'dark'
+    ? import('./stills/chatBackgroundReducedDark').then((m) => m.chatBackgroundReducedDark)
+    : import('./stills/chatBackgroundReducedLight').then((m) => m.chatBackgroundReducedLight);
 /** its still while it listens (the voice dashboard): its own module per color scheme, loaded only then */
 const loadVoiceStill = (colorScheme: 'light' | 'dark'): Promise<string> =>
   colorScheme === 'dark'
@@ -129,12 +139,16 @@ const RazorSenseChatBackground = forwardRef<HTMLDivElement, RazorSenseChatBackgr
     const isStillRef = useRef(false);
     // (and while it has no frame yet: its GPU getting ready)
     const [isWaiting, setIsWaiting] = useState(false);
-    const still = useStill(isStill || isWaiting, mode, loadChatBackgroundStill);
-    const voiceStill = useStill(
-      (isStill || isWaiting) && isListening && !isOffline,
+    // reduced motion: its still, with no GPU context (it drew one still frame on one); in a chat, nothing
+    const isStillOnly = useIsStillOnly() && !isInChat;
+    const isStillShown = isStill || isWaiting || isStillOnly;
+    const still = useStill(
+      isStillShown,
       mode,
-      loadVoiceStill,
+      isStillOnly ? loadChatBackgroundReducedStill : loadChatBackgroundStill,
     );
+    const voiceStill = useStill(isStillShown && isListening && !isOffline, mode, loadVoiceStill);
+    useStillOnlyLoad(isStillOnly && Boolean(still), onLoad);
 
     // the strip stretched to the box (held in range), and the canvas laid round the box so the comp's chat input sits on it
     const fitRef = useRef<() => void>(() => undefined);
@@ -220,8 +234,9 @@ const RazorSenseChatBackground = forwardRef<HTMLDivElement, RazorSenseChatBackgr
     }, [s]);
 
     useEffect(() => {
-      // (gone to its still: it stays there, a new color scheme or scale just changes the still; in a chat: nothing drawn)
-      if (isStillRef.current || isInChat) return undefined;
+      // (gone to its still: it stays there, a new color scheme or scale just changes the still; in a chat: nothing drawn; reduced
+      // motion: its still)
+      if (isStillRef.current || isInChat || isStillOnly) return undefined;
       return runFreshStage({
         moduleName: 'RazorSenseChatBackground',
         getBox: () => hostRef.current,
@@ -261,7 +276,7 @@ const RazorSenseChatBackground = forwardRef<HTMLDivElement, RazorSenseChatBackgr
           });
           statesRef.current = states;
           if (stage.reducedMotion) {
-            // reduced motion: held still, idle (offline: gone; listening: the voice look, silent)
+            // reduced motion turned on after it mounted (as it mounts, it shows its still instead): held still, idle (offline: gone; listening: the voice look, silent)
             const draw = (): void => {
               states.settle(inputsRef.current, () => redrawRef.current?.());
               stage.settle(() => {

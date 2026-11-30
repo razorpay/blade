@@ -15,7 +15,7 @@ RazorSenseChatBackground is RazorSense behind a chat input on its own, on a land
 - Typing reaches it from the input itself: every edit typed in an input, textarea or editable element inside counts as a keystroke. What's typed is never read.
 - It's for a chat input on its own (a landing, a home screen). It isn't `RazorSenseChat`'s background, and doesn't go inside one: an assistant chat draws its own, so there use `RazorSenseBottomWave` inside `RazorSenseChat` (both round one chat input would lay two effects on it).
 - When it can't animate (no WebGL2, a GPU that only draws on the CPU such as a remote desktop or a VM, its engine failing to load, or frames under 20 a second for 3 seconds even at its lowest step) it shows a still frame of itself instead and calls `onError`. The page keeps its frame rate. Too slow counts for the whole page: once one RazorSense 2.0 animation is too slow, every one on the page shows its still, including ones mounted later, until the page reloads. Each still is its own small module, downloaded only then.
-- With reduced motion on it shows one still frame of its idle strip.
+- With reduced motion on it shows its idle strip still (a still of its own, with no GPU context).
 - `scale` is held between 0.75 and 1.25 (the whole effect, bands included).
 - The effect is decorative: hidden from screen readers. The chat input inside stays as it is.
 - It draws at most 60 frames a second (a 120 Hz screen doesn't double its work); it pauses off-screen and in hidden tabs, and gives its GPU memory back once it has been out of sight for 30 seconds (it takes it again just before it scrolls back in). On a device that can't hold 45 frames a second it steps down, page-wide, before its still: every other frame, then fewer pixels too (its canvas at 0.75, then 0.5 of a CSS px, scaled up by the browser).
@@ -47,7 +47,7 @@ type RazorSenseChatBackgroundProps = {
    */
   scale?: number;
   /**
-   * Called once it's showing: its first frame drawn on the GPU, or, with reduced motion where that's a still (RazorSenseBackground), its still.
+   * Called once it's showing: its first frame drawn on the GPU, or, with reduced motion, its still.
    */
   onLoad?: () => void;
   /**
@@ -55,7 +55,8 @@ type RazorSenseChatBackgroundProps = {
    * load, its frames are too slow on this device even at its lowest step (under 20 a second for 3 seconds, counted after its
    * first 2), or the browser took its GPU context back. It shows its still frame instead. Too slow counts for the whole page:
    * once one RazorSense 2.0 animation finds that, every one on the page shows its still, including ones mounted later, until
-   * the page reloads. Before that, the page starts at its device's level (a known weak GPU a step or two down) and steps down
+   * the page reloads, on purpose: a device too slow at the lowest step stays too slow, and trying again would make a new GPU
+   * context and its programs, and bring the stutter back. Before that, the page starts at its device's level (a known weak GPU a step or two down) and steps down
    * page-wide while it can't keep up (under 45 a second): every other frame, then fewer pixels too (its canvas at 0.75, then 0.5
    * of a CSS px, scaled up by the browser); once frames hold again, it steps back up (after three step ups that
    * don't hold, it stays down).
