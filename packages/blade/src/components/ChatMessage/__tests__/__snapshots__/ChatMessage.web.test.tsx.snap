@@ -556,9 +556,6 @@ exports[`<ChatMessage/> should render error message correctly 1`] = `
   width: -moz-fit-content;
   width: fit-content;
   background-color: hsla(206,10%,29%,0.09);
-  border: thin;
-  border-color: hsla(206,10%,29%,0.12);
-  border-style: solid;
 }
 
 .c5.c5.c5.c5.c5 {
@@ -636,36 +633,6 @@ exports[`<ChatMessage/> should render error message correctly 1`] = `
 
 .c3.c3.c3.c3.c3 {
   border-radius: 18px 18px 4px 18px;
-}
-
-@media screen and (min-width:320px) {
-  .c2.c2.c2.c2.c2 {
-    border-style: solid;
-  }
-}
-
-@media screen and (min-width:480px) {
-  .c2.c2.c2.c2.c2 {
-    border-style: solid;
-  }
-}
-
-@media screen and (min-width:768px) {
-  .c2.c2.c2.c2.c2 {
-    border-style: solid;
-  }
-}
-
-@media screen and (min-width:1024px) {
-  .c2.c2.c2.c2.c2 {
-    border-style: solid;
-  }
-}
-
-@media screen and (min-width:1200px) {
-  .c2.c2.c2.c2.c2 {
-    border-style: solid;
-  }
 }
 
 <div>
@@ -785,9 +752,6 @@ exports[`<ChatMessage/> should render last message correctly 1`] = `
   width: -moz-fit-content;
   width: fit-content;
   background-color: hsla(206,10%,29%,0.09);
-  border: thin;
-  border-color: hsla(206,10%,29%,0.12);
-  border-style: solid;
 }
 
 .c5.c5.c5.c5.c5 {
@@ -816,36 +780,6 @@ exports[`<ChatMessage/> should render last message correctly 1`] = `
 
 .c3.c3.c3.c3.c3 {
   border-radius: 18px 18px 4px 18px;
-}
-
-@media screen and (min-width:320px) {
-  .c2.c2.c2.c2.c2 {
-    border-style: solid;
-  }
-}
-
-@media screen and (min-width:480px) {
-  .c2.c2.c2.c2.c2 {
-    border-style: solid;
-  }
-}
-
-@media screen and (min-width:768px) {
-  .c2.c2.c2.c2.c2 {
-    border-style: solid;
-  }
-}
-
-@media screen and (min-width:1024px) {
-  .c2.c2.c2.c2.c2 {
-    border-style: solid;
-  }
-}
-
-@media screen and (min-width:1200px) {
-  .c2.c2.c2.c2.c2 {
-    border-style: solid;
-  }
 }
 
 <div>
@@ -915,9 +849,6 @@ exports[`<ChatMessage/> should render last message correctly 2`] = `
   width: -moz-fit-content;
   width: fit-content;
   background-color: hsla(206,10%,29%,0.09);
-  border: thin;
-  border-color: hsla(206,10%,29%,0.12);
-  border-style: solid;
 }
 
 .c5.c5.c5.c5.c5 {
@@ -946,36 +877,6 @@ exports[`<ChatMessage/> should render last message correctly 2`] = `
 
 .c3.c3.c3.c3.c3 {
   border-radius: 18px 18px 4px 18px;
-}
-
-@media screen and (min-width:320px) {
-  .c2.c2.c2.c2.c2 {
-    border-style: solid;
-  }
-}
-
-@media screen and (min-width:480px) {
-  .c2.c2.c2.c2.c2 {
-    border-style: solid;
-  }
-}
-
-@media screen and (min-width:768px) {
-  .c2.c2.c2.c2.c2 {
-    border-style: solid;
-  }
-}
-
-@media screen and (min-width:1024px) {
-  .c2.c2.c2.c2.c2 {
-    border-style: solid;
-  }
-}
-
-@media screen and (min-width:1200px) {
-  .c2.c2.c2.c2.c2 {
-    border-style: solid;
-  }
 }
 
 <div>

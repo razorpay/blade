@@ -31,8 +31,6 @@ const SelfMessageBubble = ({
         width="fit-content"
         height="auto"
         alignSelf="flex-end"
-        border="thin"
-        borderColor="surface.border.gray.muted"
       >
         {children}
       </StyledSelfMessageBubble>
