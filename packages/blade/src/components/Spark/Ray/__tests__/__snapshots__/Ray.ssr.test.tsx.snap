@@ -1,6 +1,6 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
-exports[`<Ray /> should render Ray on server 1`] = `"<div id="root"><div role="img" aria-label="Ray" data-blade-component="ray" class="BaseBox-bksIuc gPMfIl"></div></div>"`;
+exports[`<Ray /> should render Ray on server 1`] = `"<div id="root"><div data-blade-component="ray" class="BaseBox-bksIuc gPMfIl"><div data-blade-component="visually-hidden" class="VisuallyHiddenweb__StyledVisuallyHidden-g3hls3-0 fVGPRy"><span role="status" aria-live="polite">Ray</span></div></div></div>"`;
 
 exports[`<Ray /> should render Ray on server 2`] = `
 .c0.c0.c0.c0.c0 {
@@ -12,14 +12,41 @@ exports[`<Ray /> should render Ray on server 2`] = `
   width: 48px;
 }
 
+.c1.c1.c1.c1.c1 {
+  border: 0;
+  -webkit-clip: rect(0 0 0 0);
+  clip: rect(0 0 0 0);
+  -webkit-clip-path: inset(50%);
+  clip-path: inset(50%);
+  height: 1px;
+  margin: 0 -1px -1px 0;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  width: 1px;
+  left: -10000px;
+  white-space: nowrap;
+  word-wrap: normal;
+}
+
 <div
   id="root"
 >
   <div
-    aria-label="Ray"
     class="c0"
     data-blade-component="ray"
-    role="img"
-  />
+  >
+    <div
+      class="c1"
+      data-blade-component="visually-hidden"
+    >
+      <span
+        aria-live="polite"
+        role="status"
+      >
+        Ray
+      </span>
+    </div>
+  </div>
 </div>
 `;

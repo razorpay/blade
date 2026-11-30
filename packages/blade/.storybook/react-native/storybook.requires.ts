@@ -40,7 +40,7 @@ declare global {
   var STORYBOOK_WEBSOCKET: { host: string; port: number } | undefined;
 }
 
-const annotations = [require('./preview'), require('@storybook/react-native/preview')];
+const annotations = [require('./preview')];
 
 globalThis.STORIES = normalizedStories;
 
