@@ -1,4 +1,4 @@
-import { border, size } from '~tokens/global';
+import { size } from '~tokens/global';
 import { makeSize } from '~utils/makeSize';
 
 type CardStyle = {
@@ -23,11 +23,7 @@ const chatMessageToken = {
       textColor: 'surface.text.gray.subtle',
       // 10px and 14px have no spacing token. The nearest are spacing.3 (8px) and spacing.4 (12px).
       padding: [makeSize(size[10]), makeSize(size[14])],
-      // 18px corners have no radius token. The 4px bottom-right corner is radius xsmall.
-      borderRadius: {
-        corner: size[18],
-        tail: border.radius.xsmall,
-      },
+      borderRadius: 'large',
     },
   },
   imagePreview: {

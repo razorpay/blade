@@ -113,10 +113,9 @@ describe('<ChatMessage/>', () => {
         </Card>
       </ChatMessage>,
     );
-    const bubble = getByText('Card message').closest(
-      '[class*="StyledSelfMessageBubble"]',
-    ) as HTMLElement;
-    expect(bubble).toHaveStyle({ padding: '0px', borderRadius: '18px 18px 4px 18px' });
+    const bubble = getByText('Card message').closest('[data-blade-component="card"]')
+      ?.parentElement as HTMLElement;
+    expect(bubble).toHaveStyle({ padding: '0px', borderRadius: '16px' });
     expect(window.getComputedStyle(bubble).boxShadow).toBe('');
     expect(getByAltText('Upload')).toBeInTheDocument();
   });
