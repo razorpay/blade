@@ -1,3 +1,4 @@
+import type React from 'react';
 import styled from 'styled-components';
 import { getStyledKeycapFaceStyles, getStyledKeycapStyles } from './getStyledKeycapStyles';
 import type { StyledKeycapFaceProps, StyledKeycapProps } from './getStyledKeycapStyles';
@@ -25,4 +26,8 @@ const StyledKeycapFace = styled.span<StyledKeycapFaceProps>((props) => ({
   }),
 }));
 
-export { StyledKeycap, StyledKeycapFace };
+// Moves the label down by the optical offset. The face is a flex box, so the label can take a transform.
+const getKeycapLabelStyle = (offset: number): React.CSSProperties | undefined =>
+  offset ? { transform: `translateY(${offset}px)` } : undefined;
+
+export { StyledKeycap, StyledKeycapFace, getKeycapLabelStyle };

@@ -75,6 +75,7 @@ exports[`<Keycap /> should render Keycap with default props 1`] = `
       <span
         class="c2"
         data-blade-component="base-text"
+        style="transform: translateY(1px);"
       >
         K
       </span>
@@ -165,6 +166,7 @@ exports[`<Keycap /> should render pressed white Keycap 1`] = `
       <span
         class="c2"
         data-blade-component="base-text"
+        style="transform: translateY(1px);"
       >
         Esc
       </span>

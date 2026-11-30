@@ -1,6 +1,6 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
-exports[`<Keycap /> should render Keycap on server 1`] = `"<div id="root"><kbd data-blade-component="keycap" class="BaseBox-bksIuc StyledKeycapweb__StyledKeycap-sc-1lzzm89-0  ljpeXO"><span class="StyledKeycapweb__StyledKeycapFace-sc-1lzzm89-1 JNzvh"><span class="StyledBaseText-foUshD hJtDEc" data-blade-component="base-text">Esc</span></span></kbd></div>"`;
+exports[`<Keycap /> should render Keycap on server 1`] = `"<div id="root"><kbd data-blade-component="keycap" class="BaseBox-bksIuc StyledKeycapweb__StyledKeycap-sc-1lzzm89-0  ljpeXO"><span class="StyledKeycapweb__StyledKeycapFace-sc-1lzzm89-1 hrqLyR"><span class="StyledBaseText-foUshD hkamZJ" data-blade-component="base-text">Esc</span></span></kbd></div>"`;
 
 exports[`<Keycap /> should render Keycap on server 2`] = `
 .c0.c0.c0.c0.c0 {
@@ -37,8 +37,8 @@ exports[`<Keycap /> should render Keycap on server 2`] = `
   justify-content: center;
   height: 23px;
   min-width: 24px;
-  padding-left: 4px;
-  padding-right: 4px;
+  padding-left: 6px;
+  padding-right: 6px;
   background-color: hsla(0,0%,100%,1);
   border-color: hsla(203,8%,80%,1);
   border-style: solid;
@@ -52,7 +52,7 @@ exports[`<Keycap /> should render Keycap on server 2`] = `
 .c2.c2.c2.c2.c2 {
   color: hsla(0,0%,2%,1);
   font-family: "Menlo",San Francisco Mono,Courier New,Roboto Mono,monospace;
-  font-size: 1rem;
+  font-size: 0.875rem;
   font-weight: 400;
   font-style: normal;
   -webkit-text-decoration-line: none;

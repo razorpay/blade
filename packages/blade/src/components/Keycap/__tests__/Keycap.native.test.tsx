@@ -57,6 +57,14 @@ describe('<Keycap />', () => {
     });
   });
 
+  it('should move the label down by the optical offset', () => {
+    const { getByText } = renderWithTheme(<Keycap>K</Keycap>);
+    // medium letter offset is 1px
+    expect(StyleSheet.flatten(getByText('K').props.style)).toMatchObject({
+      transform: [{ translateY: 1 }],
+    });
+  });
+
   it('should accept testID', () => {
     const { getByTestId } = renderWithTheme(<Keycap testID="keycap">K</Keycap>);
     expect(getByTestId('keycap')).toBeTruthy();

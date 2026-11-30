@@ -135,16 +135,35 @@ type KeyboardShortcutProps = {
 - White key: `surface.background.gray.intense` fill, 1px `surface.border.gray.normal` border, 2px bottom edge, `border.radius.xsmall`.
 - Mono label in the code font. `surface.text.gray.muted` at rest, `surface.text.gray.normal` when pressed.
 - Pressed: the bottom edge goes to 1px and the top of the key moves down 1px. The key keeps its place in the layout. With reduced motion, only the label colour changes.
-- Side padding equals the gap above the label glyph, so the gap looks the same on all sides. The label centres on the face, not on the box with its bottom edge.
+- Side padding is close to the gap above a capital letter, so the gap looks the same on all sides.
 - A single character gives a square key.
-- `color="white"`: `interactive.background.staticWhite.faded` fill, `interactive.border.staticWhite.faded` border, `surface.text.staticWhite.muted` label at rest and `surface.text.staticWhite.normal` when pressed.
+- `color="white"`: `interactive.background.staticWhite.faded` fill, `interactive.border.staticWhite.faded` border, `surface.text.staticWhite.subtle` label at rest and `surface.text.staticWhite.normal` when pressed.
+- Modifier symbols (⌘ ⇧ ⌥ ⌃ ↵) draw smaller than letters in the code font. They use one font size step up, so they look as big as a capital letter.
 
-| Size   | Height | Label font size | Side padding |
-| ------ | ------ | --------------- | ------------ |
-| xsmall | 14px   | 25 (10px)       | spacing.1    |
-| small  | 16px   | 50 (11px)       | spacing.1    |
-| medium | 20px   | 75 (12px)       | spacing.2    |
-| large  | 24px   | 200 (16px)      | spacing.2    |
+| Size   | Height | Letter font size | Symbol font size | Side padding    |
+| ------ | ------ | ---------------- | ---------------- | --------------- |
+| xsmall | 14px   | 25 (10px)        | 50 (11px)        | spacing.1 (2px) |
+| small  | 16px   | 50 (11px)        | 75 (12px)        | spacing.1 (2px) |
+| medium | 20px   | 75 (12px)        | 100 (14px)       | spacing.2 (4px) |
+| large  | 24px   | 100 (14px)       | 200 (16px)       | size.6 (6px)    |
+
+Blade has no 6px spacing token, so the large size uses the 6px size token. `spacing.3` is 8px, which is 2.7px more than the gap above the letter.
+
+### Optical centring
+
+The line box puts capital letters high on the face: at medium, a K had 3.25px above and 5px below. So the label moves down by a measured offset, and capital letters and digits get the same gap above and below. Each symbol sits at its own height in its font, so each symbol has its own offset.
+
+- The face is the area inside the 1px top border and above the bottom edge.
+- The gaps were measured in Chrome on web: the real baseline of the label, plus canvas `measureText` for the ink of the glyph in Menlo.
+- Offsets are rounded to 0.5px. After the offset, a capital letter is within 0.3px of centre, and words and symbols are within 0.5px.
+- Native uses the same offsets. Native uses the platform mono font (Menlo on iOS, the Android monospace font), and the offsets were measured on web, so native can be up to about 1px off centre.
+
+| Size   | Letter and digit offset | ⌘   | ⇧    | ⌥   | ⌃   | ↵    |
+| ------ | ----------------------- | --- | ---- | --- | --- | ---- |
+| xsmall | 0                       | 0.5 | -0.5 | 0.5 | 3   | -1   |
+| small  | 0.5                     | 1   | 0    | 1   | 3.5 | -1   |
+| medium | 1                       | 1   | -0.5 | 0.5 | 3.5 | -1.5 |
+| large  | 0                       | 1   | -0.5 | 0.5 | 4   | -1.5 |
 
 ## Examples
 
@@ -194,8 +213,9 @@ const [pressedKeys, setPressedKeys] = React.useState([]);
 | Decision         | Choice                                          | Rejected                                          | Reason                                                      |
 | ---------------- | ----------------------------------------------- | ------------------------------------------------- | ----------------------------------------------------------- |
 | Base look        | SideKick keycap with a white key and mono label | Flat fill, outline, one cap per combo             | Closest to today. The white key stands out on gray menus.   |
-| Padding          | Side padding equals the gap above the glyph     | Fixed side padding                                | Fixed padding made the key look wider than tall.            |
+| Padding          | Side padding close to the gap above the glyph   | Fixed side padding                                | Fixed padding made the key look wider than tall.            |
 | Pressed state    | Label goes from muted to full, key sinks 1px    | Blue accent fill                                  | Accent is too loud for a hint.                              |
+| Label centring   | Measured offset per size and per symbol         | Centre the line box                               | The line box put capital letters high on the face.          |
 | Who sets pressed | Product passes `isPressed` or `pressedKeys`     | Keycap listens to the keyboard                    | No key listeners inside Blade.                              |
 | Structure        | Two components                                  | One component for a key or an array; combo only   | Each has one job. A product can place a single key in text. |
 | Mac labels       | All symbols                                     | Words for Option, Shift, Control; tooltip per key | Matches macOS menus and keeps keys small.                   |

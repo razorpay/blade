@@ -73,6 +73,13 @@ exports[`<Keycap /> should render Keycap with default props 1`] = `
               "paddingTop": 0,
               "textDecorationLine": "none",
             },
+            {
+              "transform": [
+                {
+                  "translateY": 1,
+                },
+              ],
+            },
           ]
         }
       >
@@ -122,8 +129,8 @@ exports[`<Keycap /> should render pressed white Keycap 1`] = `
             "height": 23,
             "justifyContent": "center",
             "minWidth": 24,
-            "paddingLeft": 4,
-            "paddingRight": 4,
+            "paddingLeft": 6,
+            "paddingRight": 6,
           },
         ]
       }
@@ -133,7 +140,7 @@ exports[`<Keycap /> should render pressed white Keycap 1`] = `
         color="surface.text.staticWhite.normal"
         data-blade-component="base-text"
         fontFamily="code"
-        fontSize={200}
+        fontSize={100}
         fontWeight="regular"
         lineHeight={100}
         style={
@@ -141,7 +148,7 @@ exports[`<Keycap /> should render pressed white Keycap 1`] = `
             {
               "color": "hsla(0, 0%, 100%, 1)",
               "fontFamily": "Menlo",
-              "fontSize": 16,
+              "fontSize": 14,
               "fontStyle": "normal",
               "fontWeight": "400",
               "letterSpacing": 0,
@@ -155,6 +162,13 @@ exports[`<Keycap /> should render pressed white Keycap 1`] = `
               "paddingRight": 0,
               "paddingTop": 0,
               "textDecorationLine": "none",
+            },
+            {
+              "transform": [
+                {
+                  "translateY": 0,
+                },
+              ],
             },
           ]
         }

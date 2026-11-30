@@ -1,13 +1,21 @@
 import React from 'react';
-import { StyledKeycap, StyledKeycapFace } from './StyledKeycap';
-import { keycapColors, keycapFontSize, keycapLineHeight } from './keycapTokens';
+import { StyledKeycap, StyledKeycapFace, getKeycapLabelStyle } from './StyledKeycap';
+import {
+  isKeycapSymbol,
+  keycapColors,
+  keycapFontSize,
+  keycapLabelOffset,
+  keycapLineHeight,
+  keycapSymbolFontSize,
+  keycapSymbolOffset,
+} from './keycapTokens';
 import type { KeycapProps } from './types';
 import { BaseText } from '~components/Typography/BaseText';
 import { getStyledProps } from '~components/Box/styledProps';
 import { metaAttribute, MetaConstants } from '~utils/metaAttribute';
 import { makeAnalyticsAttribute } from '~utils/makeAnalyticsAttribute';
 import { assignWithoutSideEffects } from '~utils/assignWithoutSideEffects';
-import { isAndroid, isReactNative } from '~utils';
+import { isReactNative } from '~utils';
 import { throwBladeError } from '~utils/logger';
 import type { BladeElementRef } from '~utils/types';
 
@@ -32,6 +40,7 @@ const _Keycap = (
   }
 
   const colors = keycapColors[color];
+  const isSymbol = isKeycapSymbol(children);
 
   return (
     <StyledKeycap
@@ -45,12 +54,15 @@ const _Keycap = (
         <BaseText
           as={isReactNative() ? undefined : 'span'}
           fontFamily="code"
-          fontSize={keycapFontSize[size]}
+          fontSize={isSymbol ? keycapSymbolFontSize[size] : keycapFontSize[size]}
           lineHeight={keycapLineHeight[size]}
           fontWeight="regular"
           color={isPressed ? colors.pressedText : colors.text}
-          // Android's default font padding pushes the label off centre.
-          style={(isAndroid() ? { includeFontPadding: false } : undefined) as never}
+          style={
+            getKeycapLabelStyle(
+              isSymbol ? keycapSymbolOffset[children][size] : keycapLabelOffset[size],
+            ) as never
+          }
         >
           {children}
         </BaseText>

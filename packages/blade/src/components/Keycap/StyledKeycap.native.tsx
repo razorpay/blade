@@ -1,9 +1,11 @@
 import React from 'react';
 import styled from 'styled-components/native';
+import type { TextStyle } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 import { getStyledKeycapFaceStyles, getStyledKeycapStyles } from './getStyledKeycapStyles';
 import type { StyledKeycapFaceProps, StyledKeycapProps } from './getStyledKeycapStyles';
 import BaseBox from '~components/Box/BaseBox';
+import { isAndroid } from '~utils';
 
 const StyledKeycap = styled(BaseBox)<StyledKeycapProps>((props) => ({
   ...getStyledKeycapStyles(props),
@@ -24,4 +26,11 @@ const StyledKeycapFace = ({
   return <StyledKeycapFaceView {...props} $isPressed={$isPressed && !isReducedMotion} />;
 };
 
-export { StyledKeycap, StyledKeycapFace };
+// Moves the label down by the optical offset. The offset was measured on web.
+// Android's default font padding pushes the label off centre, so it is turned off.
+const getKeycapLabelStyle = (offset: number): TextStyle => ({
+  transform: [{ translateY: offset }],
+  ...(isAndroid() && { includeFontPadding: false }),
+});
+
+export { StyledKeycap, StyledKeycapFace, getKeycapLabelStyle };

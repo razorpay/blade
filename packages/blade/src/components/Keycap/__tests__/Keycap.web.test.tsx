@@ -73,6 +73,37 @@ describe('<Keycap />', () => {
     expect(getLabel(getByTestId('pressed'))).toHaveStyle({ color: colors.normal });
   });
 
+  it('should draw modifier symbols one font size step larger and centre labels optically', () => {
+    const { getByTestId } = renderWithTheme(
+      <>
+        <Keycap testID="letter">K</Keycap>
+        <Keycap testID="symbol">⌘</Keycap>
+      </>,
+    );
+    // medium: letters use fontSize 75 (12px), symbols use fontSize 100 (14px)
+    expect(getLabel(getByTestId('letter'))).toHaveStyle({
+      fontSize: '0.75rem',
+      transform: 'translateY(1px)',
+    });
+    expect(getLabel(getByTestId('symbol'))).toHaveStyle({ fontSize: '0.875rem' });
+  });
+
+  it('should show a subtle white label at rest and a normal white label when pressed', () => {
+    const { getByTestId } = renderWithTheme(
+      <>
+        <Keycap testID="rest" color="white">
+          K
+        </Keycap>
+        <Keycap testID="pressed" color="white" isPressed>
+          K
+        </Keycap>
+      </>,
+    );
+    const colors = bladeTheme.colors.onLight.surface.text.staticWhite;
+    expect(getLabel(getByTestId('rest'))).toHaveStyle({ color: colors.subtle });
+    expect(getLabel(getByTestId('pressed'))).toHaveStyle({ color: colors.normal });
+  });
+
   it('should throw an error when no children are passed', () => {
     // @ts-expect-error testing the failure case when there is no children
     expect(() => renderWithTheme(<Keycap />)).toThrow(

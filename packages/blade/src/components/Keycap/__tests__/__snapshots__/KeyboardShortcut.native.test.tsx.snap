@@ -94,6 +94,13 @@ exports[`<KeyboardShortcut /> should render KeyboardShortcut with Windows labels
                 "paddingTop": 0,
                 "textDecorationLine": "none",
               },
+              {
+                "transform": [
+                  {
+                    "translateY": 1,
+                  },
+                ],
+              },
             ]
           }
         >
@@ -198,6 +205,13 @@ exports[`<KeyboardShortcut /> should render KeyboardShortcut with Windows labels
                 "paddingTop": 0,
                 "textDecorationLine": "none",
               },
+              {
+                "transform": [
+                  {
+                    "translateY": 1,
+                  },
+                ],
+              },
             ]
           }
         >
@@ -301,6 +315,13 @@ exports[`<KeyboardShortcut /> should render KeyboardShortcut with Windows labels
                 "paddingRight": 0,
                 "paddingTop": 0,
                 "textDecorationLine": "none",
+              },
+              {
+                "transform": [
+                  {
+                    "translateY": 1,
+                  },
+                ],
               },
             ]
           }
