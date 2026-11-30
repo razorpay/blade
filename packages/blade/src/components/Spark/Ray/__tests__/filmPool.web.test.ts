@@ -304,12 +304,22 @@ describe('FilmHost lenses', () => {
   it('keeps nothing null when WebGL is refused after the first lens, so it still parks and lets go', () => {
     // (Chrome blocking WebGL after repeated context losses, or the GPU process gone to software)
     const before = FilmHost.lenses;
-    const first = new FilmHost({ film: lensFilm, tunes: {}, shared: {}, onMessage: () => undefined });
+    const first = new FilmHost({
+      film: lensFilm,
+      tunes: {},
+      shared: {},
+      onMessage: () => undefined,
+    });
     first.start(); // (a lens: the renderer's checked)
     refuse = true;
     const lens = (first as any).canvases.lens as HTMLCanvasElement;
     expect(lens.getContext('webgl')).toBe(null); // (asked again, refused)
-    const second = new FilmHost({ film: lensFilm, tunes: {}, shared: {}, onMessage: () => undefined });
+    const second = new FilmHost({
+      film: lensFilm,
+      tunes: {},
+      shared: {},
+      onMessage: () => undefined,
+    });
     second.start(); // (its lens refused from the start)
     expect(second.hasLens).toBe(false);
     expect(first.canPark).toBe(true);

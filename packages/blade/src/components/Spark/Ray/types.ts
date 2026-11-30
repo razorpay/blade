@@ -82,7 +82,10 @@ type RayProps = {
    * While it has text and focus he leans out towards the caret and follows it with his body and eyes; when it's cleared or
    * loses focus he goes back to his idle.
    */
-  watchedInputRef?: Platform.Select<{ web: React.RefObject<HTMLElement | null>; native: undefined }>;
+  watchedInputRef?: Platform.Select<{
+    web: React.RefObject<HTMLElement | null>;
+    native: undefined;
+  }>;
   /**
    * Whether he reacts to the pointer: he looks at it wherever it is on the page, and a click on him flips a coin (click
    * again while it's up for another). It's a delight with nothing for the app to do, so it has no handler and no keyboard
