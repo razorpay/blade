@@ -20,9 +20,10 @@ const hoverQuery = (): MediaQueryList | null =>
  * Whether anything on this device can hover (a mouse, a trackpad, a pen). A phone, or a tablet on touch alone, can't: no Spark
  * hover can play there, so nothing of it is probed (WebGL2) or downloaded (its engine and comps, Ray and his film) until the button
  * is focused from a keyboard (a tablet's; the PR review: every AI button on a phone downloaded it all for nothing). Not known (no
- * matchMedia): it can.
+ * matchMedia): it can't. Every browser that can play these has matchMedia; a test's DOM (jsdom) doesn't, and there a layer that
+ * loaded after the test's render made React warn about an update outside act() (the PR review)
  */
-const canHover = (): boolean => hoverQuery()?.matches ?? true;
+const canHover = (): boolean => hoverQuery()?.matches ?? false;
 
 /**
  * What a keyboard focus must land on to open the page-wide gate (useLazyLayer): something a keyboard user acts on. A text field

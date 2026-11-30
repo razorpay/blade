@@ -89,9 +89,9 @@ const layers = {
 };
 
 describe('Spark hovers on a device that can hover or not', () => {
-  it('can hover where it isn’t known (no matchMedia)', () => {
+  it('can’t hover where it isn’t known (no matchMedia: a test’s DOM)', () => {
     window.matchMedia = (undefined as unknown) as typeof window.matchMedia;
-    expect(canHover()).toBe(true);
+    expect(canHover()).toBe(false);
   });
 
   it('waits for a pointer that can hover, or a keyboard focus (not a tap’s), and stops when told', () => {

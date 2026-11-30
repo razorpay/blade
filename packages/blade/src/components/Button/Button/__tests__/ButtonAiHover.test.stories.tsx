@@ -138,11 +138,6 @@ TestAiHoverKeyboardFocus.play = async ({ canvasElement }) => {
   if (canPlay) await expect(await becomes(askRay, true)).toBe(true);
   askRay.blur();
   await expect(await becomes(askRay, false)).toBe(true);
-  // the check above is only as good as the hover playing here: say so where it can't
-  if (!canPlay)
-    console.info(
-      'TestAiHoverKeyboardFocus: no AI hover can play here (no WebGL2), so only focus was checked',
-    );
 };
 
 // When Ray is unavailable or the merchant is offline, the app disables the button (isDisabled); while Ray works on it, the app shows
@@ -252,10 +247,6 @@ TestAiHoverDisabledOrLoading.play = async ({ canvasElement }) => {
     getComputedStyle(loadingNeutral).backgroundColor,
   );
   fireEvent.click(working);
-  if (!canPlay)
-    console.info(
-      'TestAiHoverDisabledOrLoading: no AI hover can play here (no WebGL2), so only the disabled and loading buttons were checked',
-    );
 };
 
 export default {

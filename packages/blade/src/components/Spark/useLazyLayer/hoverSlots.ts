@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { whyCantAnimate } from '../RazorSenseEngine';
 import { canHover, isKeyboardFocused, whenHoverOrKeyboardFocus } from './hoverDevice';
 
@@ -64,6 +65,14 @@ type HoverSlot = {
 
 const slots = new Set<Slot>();
 let pointer: [number, number] | null = null;
+/**
+ * The pointer's place is kept this long once the last slot has gone (nothing's followed meanwhile): an effect's re-run takes a
+ * button's slot out and puts it back, and on a page with a single AI button the pointer resting on it was forgotten, its hover off
+ * till the pointer moved (the PR review). Past this it's not known.
+ */
+const KEEP_POINTER_MS = 1000;
+/** when the last slot went (0: there are slots, or there never were) */
+let emptySince = 0;
 let frame = 0;
 /** the slots held but not told yet, told one a task (handOver) */
 const handing: Slot[] = [];
@@ -249,7 +258,12 @@ const holdNearPointer = (
     nearSince: 0,
     lastDistance: Infinity,
   };
-  if (!slots.size) listen(true);
+  if (!slots.size) {
+    // (a pointer from before the last slot went is kept only for a moment: it hasn't been followed since)
+    if (emptySince && performance.now() - emptySince > KEEP_POINTER_MS) pointer = null;
+    emptySince = 0;
+    listen(true);
+  }
   slots.add(slot);
   schedule();
   return {
@@ -276,7 +290,7 @@ const holdNearPointer = (
         focusTimer = 0;
         window.clearTimeout(handTimer);
         handTimer = 0;
-        pointer = null;
+        emptySince = performance.now();
       }
     },
   };
@@ -292,6 +306,45 @@ const whyCantPlayHover = (): string | null =>
     ? 'reduced motion'
     : whyCantAnimate() ?? null;
 const canPlayHover = (): boolean => !whyCantPlayHover();
+
+let isProbed = false;
+/** whether whyCantPlayHover has run on this page (its WebGL2 probe is made once) */
+const isHoverProbed = (): boolean => isProbed;
+/**
+ * `onProbed()` once whyCantPlayHover can be read at no cost: its first call makes a WebGL2 context to check the GPU and drops it,
+ * synchronously (a long task on some GPUs), so it's made when the page is idle, not as an AI button mounts right after the first
+ * paint (the PR review). Once a page; a browser without requestIdleCallback (Safari) waits a moment. Returns a cancel.
+ */
+const whenHoverProbed = (onProbed: () => void): (() => void) => {
+  if (isProbed) {
+    onProbed();
+    return () => undefined;
+  }
+  const probe = (): void => {
+    // (the GPU's check alone: reduced motion is read again as it's needed)
+    whyCantAnimate();
+    isProbed = true;
+    onProbed();
+  };
+  if (typeof window.requestIdleCallback === 'function') {
+    const id = window.requestIdleCallback(probe, { timeout: 2000 });
+    return () => window.cancelIdleCallback(id);
+  }
+  const timer = window.setTimeout(probe, 200);
+  return () => window.clearTimeout(timer);
+};
+/**
+ * A layer's wait for that probe: false till it has run (once `isWanted`: the layer could start, on screen), true from then on (at
+ * once on a page that has probed already)
+ */
+const useHoverProbed = (isWanted: boolean): boolean => {
+  const [hasProbed, setHasProbed] = useState(isHoverProbed);
+  useEffect(() => {
+    if (hasProbed || !isWanted) return undefined;
+    return whenHoverProbed(() => setHasProbed(true));
+  }, [hasProbed, isWanted]);
+  return hasProbed;
+};
 
 type KeyboardFocus = {
   /** focused from the keyboard now */
@@ -338,6 +391,7 @@ export {
   holdNearPointer,
   canPlayHover,
   whyCantPlayHover,
+  useHoverProbed,
   canHover,
   whenHoverOrKeyboardFocus,
   followKeyboardFocus,

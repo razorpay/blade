@@ -106,8 +106,8 @@ export default {
 
 type ButtonStoryArgs = Omit<ButtonProps, 'children'>;
 
-// a story gives each button only what it can take: `color="neutral"` and `aiHover="razorsense"` are the primary button's,
-// `aiHover="ray-investigate"` the secondary's (on any other button they throw in development)
+// a story gives each button only what it can take: `color="neutral"` and `aiHover="razorsense"` are the neutral primary button's,
+// `aiHover="ray-investigate"` the default secondary's (`color="primary"`; on any other button they throw in development)
 const argsFor = (
   { aiHover, ...args }: ButtonStoryArgs,
   variant: NonNullable<ButtonProps['variant']>,
@@ -118,7 +118,9 @@ const argsFor = (
   ...(aiHover === 'razorsense' && variant === 'primary' && color === 'neutral'
     ? { aiHover }
     : null),
-  ...(aiHover?.startsWith('ray-') && variant === 'secondary' ? { aiHover } : null),
+  ...(aiHover?.startsWith('ray-') && variant === 'secondary' && (color ?? 'primary') === 'primary'
+    ? { aiHover }
+    : null),
 });
 
 const ButtonTemplate: StoryFn<typeof ButtonComponent> = ({ children = 'Button', ...args }) => {
@@ -599,7 +601,7 @@ AIHovers.parameters = {
   },
 };
 
-/** 24 rows, each with both AI hovers: their canvases are made only near the pointer, at most 3 on the page at once */
+/** 24 rows, each with both AI hovers: their canvases are made only near the pointer, at most 3 hovers holding theirs at once */
 export const AIHoversOnManyButtons: StoryFn<typeof ButtonComponent> = () => {
   return (
     <BaseBox display="flex" flexDirection="column" gap="spacing.3">
@@ -634,7 +636,7 @@ AIHoversOnManyButtons.parameters = {
   docs: {
     description: {
       story:
-        'A table of 24 rows, each with both AI hovers. A browser keeps only so many WebGL canvases on a page, so a hover makes its canvases only while the pointer is on or near its button, or it has keyboard focus: at most 3 on the page at once, none at rest.',
+        'A table of 24 rows, each with both AI hovers. A browser keeps only so many WebGL canvases on a page, so a hover makes its canvases only while the pointer is on or near its button, or it has keyboard focus: at most 3 hovers hold theirs at once (about 6–7 WebGL contexts in all, as each Ray held has his search film’s too), none at rest.',
     },
   },
 };

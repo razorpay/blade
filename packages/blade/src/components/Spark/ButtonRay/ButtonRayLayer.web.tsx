@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
+import styled from 'styled-components';
 import { loadFreshEngine, measureScreen } from '../RazorSenseEngine';
 import type { CreateFreshEngine, FreshDoc, FreshEngine, FreshStage } from '../RazorSenseEngine';
 import { Ray } from '../Ray';
@@ -10,6 +11,7 @@ import {
   canHover,
   followKeyboardFocus,
   holdNearPointer,
+  useHoverProbed,
   whenHoverOrKeyboardFocus,
   whyCantPlayHover,
 } from '../useLazyLayer/hoverSlots';
@@ -119,7 +121,10 @@ const smooth01 = (u: number): number => {
 };
 const css = ([r, g, b]: number[]): string => `rgb(${r},${g},${b})`;
 
-/** whether the button grows when it's given more padding: not where its parent sets its width (stretched, a grid cell) */
+/**
+ * whether the button grows when it's given more padding: not where its parent sets its width (stretched, a grid cell). Two
+ * layouts (a read, a write, a read): the layer keeps the answer till the button's size changes
+ */
 const canWiden = (button: HTMLElement): boolean => {
   const before = button.offsetWidth;
   const own = button.style.paddingRight;
@@ -144,6 +149,40 @@ const labelOf = (button: HTMLElement): HTMLElement | null =>
   [...button.querySelectorAll<HTMLElement>('*')].find(
     (e) => e.childElementCount === 0 && (e.textContent ?? '').trim().length > 0,
   ) ?? null;
+
+/**
+ * The dark wash's glow: the label's text again, blurred, behind its letters. Its own element over the label's box, beside the
+ * label, not in it (in it, React dropped it as the label changed, and the button's text read "Investigate Investigate" to tests and
+ * analytics; the PR review). Its text comes from an attribute (`data-text`), drawn by CSS, so it's no text of the button's: its
+ * innerText and textContent are the label's alone, and `aria-hidden` keeps it from the button's name.
+ */
+const Bloom = styled.span({
+  position: 'absolute',
+  left: 0,
+  top: 0,
+  zIndex: 0,
+  whiteSpace: 'pre',
+  pointerEvents: 'none',
+  opacity: 0,
+  '&::before': { content: 'attr(data-text)' },
+});
+/**
+ * what the glow takes from the label so its letters lie on the label's: set `important`, as a page's own CSS may set a font on
+ * every span with `!important` (Blade's Storybook does)
+ */
+const FONT = [
+  'font-family',
+  'font-size',
+  'font-style',
+  'font-weight',
+  'font-stretch',
+  'font-feature-settings',
+  'font-variation-settings',
+  'line-height',
+  'letter-spacing',
+  'word-spacing',
+  'text-transform',
+];
 
 /**
  * Ray's canvases are drawn at the screen's density (at most 2) times how much bigger than his box he's shown, so a big button's
@@ -180,10 +219,13 @@ const ButtonRayLayer = ({
   const hostRef = useRef<HTMLSpanElement>(null);
   const edgeRef = useRef<HTMLElement>(null);
   const rayRef = useRef<HTMLSpanElement>(null);
+  const bloomRef = useRef<HTMLSpanElement>(null);
   const [isOnScreen, setIsOnScreen] = useState(false);
   // a device that can't hover (a phone): nothing probed or loaded (the engine, the strip's comp, Ray and his film) till the button
   // is focused from a keyboard
   const [canStart, setCanStart] = useState(canHover);
+  // the GPU checked (whyCantPlayHover's WebGL2 probe), at idle time once a page: not as the button mounts (the PR review)
+  const isProbed = useHoverProbed(isEnabled && canStart && isOnScreen);
   // Ray's there only while the hover holds its canvases (the pointer on or near the button)
   const [isRayUp, setIsRayUp] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
@@ -226,8 +268,10 @@ const ButtonRayLayer = ({
     const strip = stripRef.current;
     const edge = edgeRef.current;
     const host = hostRef.current;
+    const bloom = bloomRef.current;
     const button = strip?.parentElement;
-    if (!isEnabled || !canStart || !isOnScreen || !strip || !host || !button) return undefined;
+    if (!isEnabled || !canStart || !isOnScreen || !isProbed || !strip || !host || !button)
+      return undefined;
     // reduced motion, no GPU drawing WebGL2, a page already too slow: Blade's own hover, nothing loaded
     const cantPlay = whyCantPlayHover();
     if (cantPlay) {
@@ -274,28 +318,32 @@ const ButtonRayLayer = ({
       washOff: 0,
       label: null as HTMLElement | null,
       labelWidth: 1,
-      // the label's own text when its width was read: a label changed during the wash is measured again
+      // the label's text when its width was read: a label changed during the wash is measured again
       labelText: '',
       // the label's own colour, read before the wash paints it (painted, its colour is transparent)
       ink: [0, 0, 0],
-      // how far the button's content runs on past its text (measured at rest)
+      // how far the button's content runs on past its text (measured at rest, and again as its content resizes mid-hover)
       slack: 0,
-      // the label's own inline position (the dark bloom needs it relative)
-      labelPosition: '',
+      // the glow is shown (dark): laid over the label
+      isBloomOn: false,
     };
-    let bloom: HTMLSpanElement | null = null;
-    // the label's own text, not the dark glow's copy of it
-    const ownText = (label: HTMLElement): string =>
-      Array.from(label.childNodes)
-        .filter((node) => node !== bloom)
-        .map((node) => node.textContent ?? '')
-        .join('');
+    // whether the button can widen (canWiden: two layouts), kept till its size changes; null: not known
+    let widens: boolean | null = null;
+    let widensAt = 0;
+    const canWidenNow = (): boolean => {
+      if (widens === null) {
+        widens = canWiden(button);
+        widensAt = button.offsetWidth;
+      }
+      return widens;
+    };
     // the wash's band: the theme's primary colour, its middle lifted towards white
     const washTint = rgb(tint);
     const washMiddle = washTint.map((q) => Math.round(q + (255 - q) * WASH.lift[mode]));
 
     // Blade's label runs on a little past its text: Ray and the opened end are measured from the text's own end, as in flow 9
-    const slackOf = (): number => {
+    // (`padding`: the right padding the button has now, Blade's own at rest, the widening's mid-hover)
+    const slackOf = (padding = basePadding): number => {
       const label = labelOf(button);
       if (!label) return 0;
       const range = document.createRange();
@@ -306,7 +354,7 @@ const ButtonRayLayer = ({
       content?.querySelectorAll('svg').forEach((icon) => {
         end = Math.max(end, icon.getBoundingClientRect().right);
       });
-      const contentEnd = button.getBoundingClientRect().right - basePadding;
+      const contentEnd = button.getBoundingClientRect().right - padding;
       return Math.max(0, contentEnd - end);
     };
     const measure = (): void => {
@@ -345,19 +393,51 @@ const ButtonRayLayer = ({
         void S.label.offsetWidth;
         S.label.style.transition = '';
       }
-      if (bloom && S.label) S.label.style.position = S.labelPosition;
-      bloom?.remove();
-      bloom = null;
+      if (bloom && S.isBloomOn) {
+        S.isBloomOn = false;
+        bloom.style.opacity = '0';
+        bloom.removeAttribute('data-text');
+      }
+    };
+    // the glow laid over the label: its box, and its font so its letters lie on the label's (read as the wash starts, and again
+    // as the label changes)
+    const layBloom = (label: HTMLElement): void => {
+      if (!bloom) return;
+      const at = button.getBoundingClientRect();
+      const box = label.getBoundingClientRect();
+      const font = getComputedStyle(label);
+      FONT.forEach((name) => {
+        bloom.style.setProperty(name, font.getPropertyValue(name), 'important');
+      });
+      Object.assign(bloom.style, {
+        transform: `translate(${box.left - at.left - button.clientLeft}px, ${
+          box.top - at.top - button.clientTop
+        }px)`,
+        width: `${box.width}px`,
+        height: `${box.height}px`,
+        filter: `blur(${WASH.bloomBlur * S.g}px)`,
+      });
     };
     const paintWash = (u: number, k: number): void => {
+      // the label replaced during the wash (a new element): the wash moves to the new one
+      if (S.label && !S.label.isConnected) {
+        S.label = labelOf(button);
+        S.labelText = '';
+        if (S.label) S.ink = rgb(getComputedStyle(S.label).color);
+        else clearWash();
+      }
       const label = S.label;
       if (!label) return;
-      // the label changed during the wash (its text updated in place): its width read again, and the glow's copy with it
-      const text = ownText(label);
+      // the label changed during the wash (its text updated in place): its width read again, and the glow laid over it again
+      const text = label.textContent ?? '';
       if (text !== S.labelText) {
         S.labelText = text;
         S.labelWidth = Math.max(1, label.offsetWidth);
-        if (bloom) bloom.textContent = text;
+        if (S.isBloomOn) {
+          // (laid first: its reads before the new text's write)
+          layBloom(label);
+          bloom?.setAttribute('data-text', text);
+        }
       }
       const { ink } = S;
       const mix = (to: number[]): string => css(ink.map((q, n) => Math.round(q + (to[n] - q) * k)));
@@ -388,24 +468,8 @@ const ButtonRayLayer = ({
         // painted at once (Blade's colour transition would show the letters under the paint as they fade)
         transition: 'none',
       });
-      if (mode === 'dark' && WASH.bloom > 0) {
+      if (bloom && S.isBloomOn) {
         // the glow: the band alone, blurred, behind the letters
-        if (!bloom) {
-          bloom = document.createElement('span');
-          bloom.setAttribute('aria-hidden', 'true');
-          bloom.textContent = text;
-          Object.assign(bloom.style, {
-            position: 'absolute',
-            inset: '0',
-            pointerEvents: 'none',
-            zIndex: '-1',
-            filter: `blur(${WASH.bloomBlur * S.g}px)`,
-          });
-          // (its own position kept, given back in clearWash)
-          S.labelPosition = label.style.position;
-          label.style.position = label.style.position || 'relative';
-          label.append(bloom);
-        }
         const clear = 'rgba(0,0,0,0)';
         Object.assign(bloom.style, {
           backgroundImage: band(css(washTint), css(washMiddle), css(washTint), clear),
@@ -531,7 +595,7 @@ const ButtonRayLayer = ({
       if (on) {
         if (!isHeld || hasGivenUp) return; // (once it's held, it shows if the pointer's still on the button)
         // its parent sets its width (stretched, a grid cell): it can't widen for him, so it keeps its own hover
-        if (!S.isOn && S.e === 0 && !canWiden(button)) {
+        if (!S.isOn && S.e === 0 && !canWidenNow()) {
           if (!hasWarned) {
             hasWarned = true;
             noteHover('ray', "off: it can't widen (its parent sets its width)");
@@ -570,7 +634,13 @@ const ButtonRayLayer = ({
           if (S.label) {
             S.ink = rgb(getComputedStyle(S.label).color);
             S.labelWidth = Math.max(1, S.label.offsetWidth);
-            S.labelText = ownText(S.label);
+            S.labelText = S.label.textContent ?? '';
+            // (dark) the glow laid over it now, with the rest that's read as it starts: not in a frame, after a write
+            if (bloom && WASH.bloom > 0) {
+              S.isBloomOn = true;
+              bloom.setAttribute('data-text', S.labelText);
+              layBloom(S.label);
+            }
           }
         }
         S.washT0 = performance.now();
@@ -621,7 +691,7 @@ const ButtonRayLayer = ({
       isHeld = held;
       if (held) {
         // made as the pointer nears (the strip's first frame and his films ready for the hover), shown if it's already on it
-        if (canWiden(button)) make();
+        if (canWidenNow()) make();
         if (isWanted()) show(true);
         return;
       }
@@ -641,9 +711,32 @@ const ButtonRayLayer = ({
         slot?.update();
       }, 0);
     };
-    // the button resized at rest (its label, its container, a font coming in): the strip and its spot of the card follow
+    // its content resized mid-hover (the label changed: "Investigating…" as it's clicked): the button's width at rest, where its
+    // text ends, the strip and Ray all follow, at once (the PR review: he stayed where the old label ended, over its new words).
+    // Read in the observer's callback, after the layout it was told of: the button's width has the padding the widening wrote
+    const refitOpen = (): void => {
+      const open = S.padding ? parseFloat(S.padding) : basePadding;
+      S.w0 = button.offsetWidth - open + basePadding;
+      S.slack = slackOf(open);
+      fitStrip();
+      place();
+    };
+    // the button's content: its label and icons (a relabel resizes it; the widening doesn't, only the button around it)
+    let content: Element | null = null;
+    // the button resized at rest (its label, its container, a font coming in): whether it can widen is looked at again, and the
+    // strip and its spot of the card follow
     let refitTimer = 0;
-    const resize = new ResizeObserver(() => {
+    const resize = new ResizeObserver((entries) => {
+      if (S.isOn || S.e > 0) {
+        // (the button's own size changes every frame as it widens: only its content's counts)
+        if (engine && entries.some((entry) => entry.target === content)) refitOpen();
+        return;
+      }
+      entries.forEach((entry) => {
+        if (entry.target !== button) return;
+        const width = entry.borderBoxSize?.[0]?.inlineSize ?? button.offsetWidth;
+        if (Math.round(width) !== Math.round(widensAt)) widens = null;
+      });
       window.clearTimeout(refitTimer);
       refitTimer = window.setTimeout(() => {
         if (S.isOn || S.e > 0 || !engine) return;
@@ -695,6 +788,11 @@ const ButtonRayLayer = ({
         }
         createEngine = createFreshEngine;
         resize.observe(button);
+        const label = labelOf(button);
+        content = label
+          ? [...button.children].find((child) => child.contains(label)) ?? null
+          : null;
+        if (content) resize.observe(content);
         button.addEventListener('pointerenter', enter);
         button.addEventListener('pointerleave', leave);
         slot = holdNearPointer(button, {
@@ -725,7 +823,7 @@ const ButtonRayLayer = ({
       release();
       setIsRayUp(false);
     };
-  }, [isEnabled, canStart, isOnScreen, mode, tint, INV, gapTrim]);
+  }, [isEnabled, canStart, isOnScreen, isProbed, mode, tint, INV, gapTrim]);
 
   return (
     <>
@@ -757,6 +855,7 @@ const ButtonRayLayer = ({
           }}
         />
       </span>
+      {mode === 'dark' ? <Bloom ref={bloomRef} aria-hidden="true" /> : null}
       <span
         aria-hidden="true"
         style={{

@@ -5,6 +5,7 @@ import {
   canHover,
   followKeyboardFocus,
   holdNearPointer,
+  useHoverProbed,
   whenHoverOrKeyboardFocus,
   whyCantPlayHover,
 } from '../useLazyLayer/hoverSlots';
@@ -133,6 +134,9 @@ const ButtonRazorSenseLayer = ({
   const [isOnScreen, setIsOnScreen] = useState(false);
   // a device that can't hover (a phone): nothing probed or loaded till the button is focused from a keyboard
   const [canStart, setCanStart] = useState(canHover);
+  // the GPU checked (whyCantPlayHover's WebGL2 probe), at idle time once a page: not as the button mounts, right after the first
+  // paint (the PR review)
+  const isProbed = useHoverProbed(isEnabled && canStart && isOnScreen);
   const onLiveRef = useRef(onLiveChange);
   onLiveRef.current = onLiveChange;
 
@@ -174,7 +178,16 @@ const ButtonRazorSenseLayer = ({
     const layer = layerRef.current;
     const host = hostRef.current;
     const button = layer?.parentElement;
-    if (!isEnabled || !canStart || !isOnScreen || square === null || !layer || !host || !button)
+    if (
+      !isEnabled ||
+      !canStart ||
+      !isOnScreen ||
+      !isProbed ||
+      square === null ||
+      !layer ||
+      !host ||
+      !button
+    )
       return undefined;
     // reduced motion, no GPU drawing WebGL2, a page already too slow: Blade's own hover, nothing loaded
     const cantPlay = whyCantPlayHover();
@@ -481,7 +494,7 @@ const ButtonRazorSenseLayer = ({
       layer.style.opacity = '0';
       release();
     };
-  }, [isEnabled, canStart, isOnScreen, square, mode]);
+  }, [isEnabled, canStart, isOnScreen, isProbed, square, mode]);
 
   return (
     <span

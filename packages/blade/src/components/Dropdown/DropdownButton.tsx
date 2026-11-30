@@ -63,6 +63,8 @@ const _DropdownButton = ({
       testID={testID}
       ref={triggererRef as any}
       color={color}
+      // (left out of its props, and of what `rest` forwards too: a JS caller or a cast can't give a dropdown trigger an AI hover)
+      aiHover={undefined}
       accessibilityProps={{
         label: accessibilityLabel,
         hasPopup: getActionListContainerRole(hasFooterAction, 'DropdownButton'),

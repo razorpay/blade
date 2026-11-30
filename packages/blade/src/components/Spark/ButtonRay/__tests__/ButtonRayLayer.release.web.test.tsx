@@ -74,11 +74,19 @@ jest.mock('../../useLazyLayer/hoverSlots', () => ({
 }));
 
 const saved = {
+  matchMedia: window.matchMedia,
   IntersectionObserver: window.IntersectionObserver,
   ResizeObserver: window.ResizeObserver,
 };
 beforeAll(() => {
   Object.assign(window, {
+    // a device that can hover (jsdom has no matchMedia: there, nothing loads); no reduced motion
+    matchMedia: (query: string) => ({
+      matches: query.includes('any-hover: hover'),
+      media: query,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }),
     IntersectionObserver: class {
       private callback: (entries: { isIntersecting: boolean }[]) => void;
       constructor(callback: (entries: { isIntersecting: boolean }[]) => void) {
