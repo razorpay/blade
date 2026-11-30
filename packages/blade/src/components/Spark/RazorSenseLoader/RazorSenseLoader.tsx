@@ -5,7 +5,12 @@ import type { SplashClock, SplashClockState } from './splashClock';
 import { runFreshStage, toHex } from '../RazorSenseEngine';
 import type { FreshEngine, FreshStage } from '../RazorSenseEngine';
 import { FRESH_RANGES, holdInRange } from '../RazorSenseEngine/freshRanges';
-import { stillStyle, useStill } from '../RazorSenseEngine/useStill';
+import {
+  stillStyle,
+  useIsStillOnly,
+  useStill,
+  useStillOnlyLoad,
+} from '../RazorSenseEngine/useStill';
 import { useTheme } from '~components/BladeProvider';
 import { metaAttribute, MetaConstants } from '~utils/metaAttribute';
 import { useMergeRefs } from '~utils/useMergeRefs';
@@ -16,6 +21,11 @@ const loadLoaderStill = (colorScheme: 'light' | 'dark'): Promise<string> =>
   colorScheme === 'dark'
     ? import('./stills/loaderDark').then((m) => m.loaderDark)
     : import('./stills/loaderLight').then((m) => m.loaderLight);
+/** its still with reduced motion: the glyph at its loop's start, as the engine held it there (the same look, no GPU context) */
+const loadLoaderReducedStill = (colorScheme: 'light' | 'dark'): Promise<string> =>
+  colorScheme === 'dark'
+    ? import('./stills/loaderReducedDark').then((m) => m.loaderReducedDark)
+    : import('./stills/loaderReducedLight').then((m) => m.loaderReducedLight);
 
 /** how long the still takes to fade out once the page is ready (ms) */
 const STILL_FADE = 400;
@@ -87,7 +97,14 @@ const RazorSenseLoader = forwardRef<HTMLDivElement, RazorSenseLoaderProps>(
     const [isLeaving, setIsLeaving] = useState(false);
     // its still stands in while the splash has no frame yet (its GPU getting ready), and stays if it can't animate
     const [isWaiting, setIsWaiting] = useState(false);
-    const still = useStill((hasFailed || isWaiting) && !isDone, mode, loadLoaderStill);
+    // reduced motion: its still while loading, with no GPU context (it drew the glyph on one); then straight to the plain background
+    const isStillOnly = useIsStillOnly();
+    const still = useStill(
+      (hasFailed || isWaiting || isStillOnly) && !isDone,
+      mode,
+      isStillOnly ? loadLoaderReducedStill : loadLoaderStill,
+    );
+    useStillOnlyLoad(isStillOnly && Boolean(still), onLoad);
     // where its clock is (read by the safety net below)
     const clockStateRef = useRef<SplashClockState>({ t: 0, alive: 0 });
 
@@ -113,8 +130,8 @@ const RazorSenseLoader = forwardRef<HTMLDivElement, RazorSenseLoaderProps>(
       // a splash that has played out stays done: a new color scheme or scale doesn't start it again (the box shows the plain
       // background), so onComplete is only ever called once
       if (isDoneRef.current) return undefined;
-      // (couldn't animate: it stays on its still, a new color scheme just changes the still)
-      if (hasFailedRef.current) return undefined;
+      // (couldn't animate: it stays on its still, a new color scheme just changes the still; reduced motion: its still)
+      if (hasFailedRef.current || isStillOnly) return undefined;
       return runFreshStage({
         moduleName: 'RazorSenseLoader',
         getBox: () => boxRef.current,
@@ -140,7 +157,8 @@ const RazorSenseLoader = forwardRef<HTMLDivElement, RazorSenseLoaderProps>(
           engineRef.current = engine;
           clockRef.current = clock;
           if (stage.reducedMotion) {
-            // reduced motion: the glyph, still, while loading; then straight to the plain background
+            // reduced motion turned on after it mounted (as it mounts, it shows its still instead): the glyph, still, while
+            // loading; then straight to the plain background
             const t = isLoadingRef.current ? clock.a : clock.end;
             stage.settle(() => engine.player.seek(t, t));
             if (!isLoadingRef.current) complete();
@@ -197,7 +215,8 @@ const RazorSenseLoader = forwardRef<HTMLDivElement, RazorSenseLoaderProps>(
         return undefined;
       }
       if (!clockRef.current && !hasFailed) {
-        // ready before the splash started drawing (its engine still loading): nothing to play out, the page comes in now
+        // ready before the splash started drawing (its engine still loading), or none started (reduced motion: its still): nothing
+        // to play out, the page comes in now
         complete();
         return undefined;
       }

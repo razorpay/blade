@@ -7,6 +7,7 @@ import type { ChatStateInputs, ChatStates, OutcomeMemory } from './chatStates';
 import { runFreshStage, withRoom } from '../RazorSenseEngine';
 import type { FreshStage } from '../RazorSenseEngine';
 import { watchLayout } from '../RazorSenseEngine/watchLayout';
+import { useIsStillOnly } from '../RazorSenseEngine/useStill';
 import { useTheme } from '~components/BladeProvider';
 
 /**
@@ -48,8 +49,9 @@ type ChatStageOptions = {
 
 /**
  * The chat's RazorSense on one canvas (flow 9's chat comp and its ChatDriver), for RazorSenseChat and for RazorSenseThinking and
- * RazorSenseBottomWave on their own. Returns the keystroke signal for the bottom wave's typing surge, and whether it has gone to
- * its still (it can't animate here: the stage is freed and the component shows its still instead).
+ * RazorSenseBottomWave on their own. Returns the keystroke signal for the bottom wave's typing surge, whether it has gone to its
+ * still (it can't animate here: the stage is freed and the component shows its still instead), and whether it shows only its
+ * still (reduced motion: no stage at all; the component is loaded once its still shows).
  */
 /** frames between reads of where the chat's parts are when nothing has said they moved (a CSS transition moves them quietly) */
 const ANCHOR_REREAD = 12;
@@ -72,7 +74,7 @@ const useChatStage = ({
   isListening = false,
   voiceStream,
   outcome,
-}: ChatStageOptions): { keystroke: () => void; isStill: boolean } => {
+}: ChatStageOptions): { keystroke: () => void; isStill: boolean; isStillOnly: boolean } => {
   const { colorScheme } = useTheme();
   const mode = colorScheme === 'dark' ? 'dark' : 'light';
   const onLoadRef = useRef(onLoad);
@@ -115,10 +117,12 @@ const useChatStage = ({
   // its stills stand in while it has no frame yet (its GPU getting ready), as when it can't animate
   const [isWaiting, setIsWaiting] = useState(false);
   const isStillRef = useRef(false);
+  // reduced motion: its stills, with no GPU context (it drew one still frame on one: ~171 MB for the chat)
+  const isStillOnly = useIsStillOnly() && isEnabled;
 
   useEffect(() => {
-    // (gone to its still: it stays there, a new color scheme or scale just changes the still)
-    if (!isEnabled || isStillRef.current) return undefined;
+    // (gone to its still: it stays there, a new color scheme or scale just changes the still; reduced motion: its stills)
+    if (!isEnabled || isStillRef.current || isStillOnly) return undefined;
     return runFreshStage({
       moduleName,
       getBox: () => stageRef.current,
@@ -170,9 +174,10 @@ const useChatStage = ({
           for (let i = 0; i < steps; i++) driver.step(engine.player, 0.25, from + i * 250, false);
         }
         if (stage.reducedMotion) {
-          // reduced motion: one still frame of where it is (thinking, or settled to the bottom wave), settled first (quiet steps:
-          // thinking fades in, the answer surges down); when that changes, the new one, settled. The steps run on a clock of
-          // their own that only goes forward. It's drawn where the parts are now, and drawn again when they move.
+          // reduced motion turned on after it mounted (as it mounts, it shows its stills instead): one still frame of where it is
+          // (thinking, or settled to the bottom wave), settled first (quiet steps: thinking fades in, the answer surges down);
+          // when that changes, the new one, settled. The steps run on a clock of their own that only goes forward. It's drawn
+          // where the parts are now, and drawn again when they move.
           let clock = now;
           const draw = (): void => {
             // (offline dropped, the voice look up, an outcome's moment: settled, then drawn)
@@ -324,7 +329,7 @@ const useChatStage = ({
   }, [isThinking]);
 
   const keystroke = useCallback(() => driverRef.current?.hit(performance.now() / 1000), []);
-  return { keystroke, isStill: isStill || isWaiting };
+  return { keystroke, isStill: isStill || isWaiting || isStillOnly, isStillOnly };
 };
 
 export { useChatStage };

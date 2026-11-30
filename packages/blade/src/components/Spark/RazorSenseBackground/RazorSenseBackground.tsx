@@ -13,8 +13,12 @@ import type {
   FreshStops,
 } from '../RazorSenseEngine';
 import { FRESH_RANGES, holdInRange } from '../RazorSenseEngine/freshRanges';
-import { stillStyle, useStill } from '../RazorSenseEngine/useStill';
-import { prefersReducedMotion } from '../RazorSenseEngine/FreshStage';
+import {
+  stillStyle,
+  useIsStillOnly,
+  useStill,
+  useStillOnlyLoad,
+} from '../RazorSenseEngine/useStill';
 import { backgroundPlaceDark, backgroundPlaceLight } from './place';
 import { useTheme } from '~components/BladeProvider';
 import { metaAttribute, MetaConstants } from '~utils/metaAttribute';
@@ -130,11 +134,9 @@ const RazorSenseBackground = forwardRef<HTMLDivElement, RazorSenseBackgroundProp
     // all that shows: the piece at its loop's start, as the engine would draw it (within 1 / 255) without a GPU context (~51-68 MB)
     // for one frame (the PR review)
     const [isWaiting, setIsWaiting] = useState(false);
-    const [isStillOnly] = useState(prefersReducedMotion);
+    const isStillOnly = useIsStillOnly();
     const still = useStill(hasFailed || isWaiting || isStillOnly, mode, loadBackgroundStill);
-    useEffect(() => {
-      if (isStillOnly && still) onLoadRef.current?.();
-    }, [isStillOnly, still]);
+    useStillOnlyLoad(isStillOnly && Boolean(still), onLoad);
 
     // the piece placed in the box (and only its part in the box drawn): again whenever the box changes size
     const place = (): void => {
