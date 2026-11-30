@@ -30,17 +30,10 @@ const keycapFontSize: Record<KeycapSize, keyof FontSize> = {
   large: 100,
 };
 
-// Key symbols draw smaller than letters in the code font.
-// They use one font size step up, so they look as big as a capital letter.
-const keycapSymbols = ['⌘', '⇧', '⌥', '⌃', '↵', '⌫', '⌦', '↑', '↓', '←', '→'] as const;
+// Key symbols draw in the system font, not the code font: the code font draws them small and thin,
+// and its ⌫ has an oversized cross. In the system font they match a capital letter at the letter size.
+const keycapSymbols = ['⌘', '⇧', '⌥', '⌃', '↵', '⌫', '↑', '↓', '←', '→'] as const;
 type KeycapSymbol = typeof keycapSymbols[number];
-
-const keycapSymbolFontSize: Record<KeycapSize, keyof FontSize> = {
-  xsmall: 50,
-  small: 75,
-  medium: 100,
-  large: 200,
-};
 
 // Moves the label down, in px, so a capital letter or digit has the same gap above and below on the face.
 // The line box alone puts capitals high. Measured on web with the code font (Menlo), rounded to 0.5px.
@@ -51,20 +44,19 @@ const keycapLabelOffset: Record<KeycapSize, number> = {
   large: 0,
 };
 
-// Each symbol sits at its own height in its font, so each gets its own offset, in px.
-// A negative value moves the symbol up.
+// Each symbol sits at its own height in the system font, so each gets its own offset, in px.
+// A negative value moves the symbol up. Measured on web, rounded to 0.5px.
 const keycapSymbolOffset: Record<KeycapSymbol, Record<KeycapSize, number>> = {
-  '⌘': { xsmall: 0.5, small: 1, medium: 1, large: 1 },
-  '⇧': { xsmall: -0.5, small: 0, medium: -0.5, large: -0.5 },
-  '⌥': { xsmall: 0.5, small: 1, medium: 0.5, large: 0.5 },
-  '⌃': { xsmall: 3, small: 3.5, medium: 3.5, large: 4 },
-  '↵': { xsmall: -1, small: -1, medium: -1.5, large: -1.5 },
-  '⌫': { xsmall: 0, small: 0.5, medium: 0.5, large: 0.5 },
-  '⌦': { xsmall: 0, small: 0.5, medium: 0.5, large: 0.5 },
-  '↑': { xsmall: -0.5, small: -0.5, medium: -0.5, large: -0.5 },
-  '↓': { xsmall: -0.5, small: -0.5, medium: -0.5, large: -0.5 },
-  '←': { xsmall: -0.5, small: 0, medium: -0.5, large: -0.5 },
-  '→': { xsmall: -0.5, small: 0, medium: -0.5, large: -0.5 },
+  '⌘': { xsmall: 0, small: -0.5, medium: -0.5, large: 0 },
+  '⇧': { xsmall: 0, small: -0.5, medium: -0.5, large: 0 },
+  '⌥': { xsmall: 0, small: -0.5, medium: -0.5, large: 0 },
+  '⌃': { xsmall: 1.5, small: 1, medium: 2, large: 2.5 },
+  '↵': { xsmall: 1, small: 0.5, medium: 1, large: 1.5 },
+  '⌫': { xsmall: 0, small: -0.5, medium: -0.5, large: 0 },
+  '↑': { xsmall: 0, small: -0.5, medium: -0.5, large: 0 },
+  '↓': { xsmall: 0, small: -0.5, medium: -0.5, large: 0 },
+  '←': { xsmall: 0, small: -0.5, medium: -0.5, large: 0 },
+  '→': { xsmall: 0, small: -0.5, medium: -0.5, large: 0 },
 };
 
 const keycapLineHeight: Record<KeycapSize, keyof Typography['lineHeights']> = {
@@ -112,7 +104,6 @@ export {
   keycapHeight,
   keycapPaddingX,
   keycapFontSize,
-  keycapSymbolFontSize,
   keycapLabelOffset,
   keycapSymbolOffset,
   isKeycapSymbol,

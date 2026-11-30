@@ -73,19 +73,24 @@ describe('<Keycap />', () => {
     expect(getLabel(getByTestId('pressed'))).toHaveStyle({ color: colors.normal });
   });
 
-  it('should draw modifier symbols one font size step larger and centre labels optically', () => {
+  it('should draw key symbols in the system font and centre labels optically', () => {
     const { getByTestId } = renderWithTheme(
       <>
         <Keycap testID="letter">K</Keycap>
         <Keycap testID="symbol">⌘</Keycap>
       </>,
     );
-    // medium: letters use fontSize 75 (12px), symbols use fontSize 100 (14px)
+    // medium: both use fontSize 75 (12px); letters move down 1px, ⌘ moves up 0.5px
     expect(getLabel(getByTestId('letter'))).toHaveStyle({
       fontSize: '0.75rem',
       transform: 'translateY(1px)',
     });
-    expect(getLabel(getByTestId('symbol'))).toHaveStyle({ fontSize: '0.875rem' });
+    expect(getLabel(getByTestId('letter')).style.fontFamily).toBe('');
+    expect(getLabel(getByTestId('symbol'))).toHaveStyle({
+      fontSize: '0.75rem',
+      transform: 'translateY(-0.5px)',
+    });
+    expect(getLabel(getByTestId('symbol')).style.fontFamily).toContain('-apple-system');
   });
 
   it('should show a subtle white label at rest and a normal white label when pressed', () => {

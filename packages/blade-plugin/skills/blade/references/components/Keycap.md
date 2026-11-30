@@ -4,7 +4,7 @@ Keycap
 
 ## Description
 
-Keycap shows one keyboard key, for example `K` or `Esc`, as a small white key with a mono label. It renders a `<kbd>` on web and works on React Native. Key symbols (⌘ ⇧ ⌥ ⌃ ↵ ⌫ ⌦ ↑ ↓ ← →) draw one font size step larger than letters, and each label is centred optically on the key. Use it to name a single key inside text or next to a label. For a combo of keys with Mac and Windows labels, use `KeyboardShortcut`.
+Keycap shows one keyboard key, for example `K` or `Esc`, as a small white key with a mono label. It renders a `<kbd>` on web and works on React Native. Key symbols (⌘ ⇧ ⌥ ⌃ ↵ ⌫ ↑ ↓ ← →) draw in the system font, and each label is centred optically on the key. Use it to name a single key inside text or next to a label. For a combo of keys with Mac and Windows labels, use `KeyboardShortcut`.
 
 ## Important Constraints
 
@@ -50,7 +50,7 @@ type KeycapProps = {
 - Use `Keycap` for one key inside text, for example "Press Esc to close".
 - Pass `isPressed` from your own keydown and keyup handlers when the UI reacts to the key.
 - Use `color="white"` on dark surfaces.
-- Pass modifier symbols as plain characters, for example `<Keycap>⌘</Keycap>`. Keycap sizes and centres them.
+- Pass modifier symbols as plain characters, for example `<Keycap>⌘</Keycap>`. Keycap draws them in the system font and centres them.
 - Match `size` to the text next to it: `small` or `xsmall` beside small text, `medium` beside body text.
 
 **Don't**

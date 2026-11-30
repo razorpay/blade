@@ -60,7 +60,7 @@ Default.args = {
 Default.storyName = 'Default';
 
 const sizes = ['xsmall', 'small', 'medium', 'large'] as const;
-const labels = ['K', '7', '⌘', '⇧', '⌥', '⌃', '↵', '⌫', '⌦', '↑', '↓', '←', '→', 'Esc'];
+const labels = ['K', '7', '⌘', '⇧', '⌥', '⌃', '↵', '⌫', '↑', '↓', '←', '→', 'Esc', 'Del'];
 
 const SizesTemplate: StoryFn<typeof KeycapComponent> = () => (
   <Box display="flex" flexDirection="column" gap="spacing.5">

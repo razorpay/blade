@@ -124,7 +124,7 @@ type KeyboardShortcutProps = {
 | `ctrl`      | ⌃        | Ctrl      | Control            |
 | `enter`     | ↵        | Enter     | Enter              |
 | `esc`       | Esc      | Esc       | Escape             |
-| `delete`    | ⌦        | Del       | Delete             |
+| `delete`    | Del      | Del       | Delete             |
 | `backspace` | ⌫        | Backspace | Backspace          |
 | `tab`       | Tab      | Tab       | Tab                |
 | `up`        | ↑        | ↑         | Up arrow           |
@@ -143,19 +143,22 @@ type KeyboardShortcutProps = {
 ## Look
 
 - White key: `surface.background.gray.intense` fill, 1px `surface.border.gray.normal` border, 2px bottom edge, `border.radius.xsmall`.
-- Mono label in the code font. `surface.text.gray.muted` at rest, `surface.text.gray.normal` when pressed.
+- Mono label in the code font. Key symbols use the system font (see below). `surface.text.gray.muted` at rest, `surface.text.gray.normal` when pressed.
 - Pressed: the bottom edge goes to 1px and the top of the key moves down 1px. The key keeps its place in the layout. With reduced motion, only the label colour changes.
 - Side padding is close to the gap above a capital letter, so the gap looks the same on all sides.
 - A single character gives a square key.
 - `color="white"`: `interactive.background.staticWhite.faded` fill, `interactive.border.staticWhite.faded` border, `surface.text.staticWhite.subtle` label at rest and `surface.text.staticWhite.normal` when pressed.
-- Key symbols (⌘ ⇧ ⌥ ⌃ ↵ ⌫ ⌦ ↑ ↓ ← →) draw smaller than letters in the code font. They use one font size step up, so they look as big as a capital letter.
+- Key symbols (⌘ ⇧ ⌥ ⌃ ↵ ⌫ ↑ ↓ ← →) draw in the system font, at the letter font size. Menlo draws them small and thin, and its ⌫ has an oversized cross. In the system font they draw cleanly, at the weight of K, and their ink is as tall as K at the same font size (at 12px: ⌘ 8.7px, K 8.75px). So the one-step-up size used with Menlo is no longer needed.
+  - Web: `-apple-system, BlinkMacSystemFont, "Segoe UI Symbol", "Segoe UI", sans-serif`. Blade has no token for the system font. The text token (Inter) covers only ↑ and ↓ in Blade's font files, so other symbols would fall back to Lucida Grande and Arial, with mixed weights.
+  - On a Mac this gives San Francisco for all symbols except ↵, which comes from Lucida Grande. Windows uses Segoe UI Symbol.
+  - Native: `System` on iOS (San Francisco), `sans-serif` on Android (Roboto with its system fallbacks).
 
-| Size   | Height | Letter font size | Symbol font size | Side padding    |
-| ------ | ------ | ---------------- | ---------------- | --------------- |
-| xsmall | 14px   | 25 (10px)        | 50 (11px)        | spacing.1 (2px) |
-| small  | 16px   | 50 (11px)        | 75 (12px)        | spacing.1 (2px) |
-| medium | 20px   | 75 (12px)        | 100 (14px)       | spacing.2 (4px) |
-| large  | 24px   | 100 (14px)       | 200 (16px)       | size.6 (6px)    |
+| Size   | Height | Font size  | Side padding    |
+| ------ | ------ | ---------- | --------------- |
+| xsmall | 14px   | 25 (10px)  | spacing.1 (2px) |
+| small  | 16px   | 50 (11px)  | spacing.1 (2px) |
+| medium | 20px   | 75 (12px)  | spacing.2 (4px) |
+| large  | 24px   | 100 (14px) | size.6 (6px)    |
 
 Blade has no 6px spacing token, so the large size uses the 6px size token. `spacing.3` is 8px, which is 2.7px more than the gap above the letter.
 
@@ -164,16 +167,16 @@ Blade has no 6px spacing token, so the large size uses the 6px size token. `spac
 The line box puts capital letters high on the face: at medium, a K had 3.25px above and 5px below. So the label moves down by a measured offset, and capital letters and digits get the same gap above and below. Each symbol sits at its own height in its font, so each symbol has its own offset.
 
 - The face is the area inside the 1px top border and above the bottom edge.
-- The gaps were measured in Chrome on web: the real baseline of the label, plus canvas `measureText` for the ink of the glyph in Menlo.
+- The gaps were measured in Chrome on web: the real baseline of the label, plus canvas `measureText` for the ink of the glyph in its font (Menlo for letters, the system font for symbols).
 - Offsets are rounded to 0.5px. After the offset, a capital letter is within 0.3px of centre, and words and symbols are within 0.5px.
-- Native uses the same offsets. Native uses the platform mono font (Menlo on iOS, the Android monospace font), and the offsets were measured on web, so native can be up to about 1px off centre.
+- Native uses the same offsets. Native uses the platform mono font for letters (Menlo on iOS, the Android monospace font) and the platform system font for symbols, and the offsets were measured on web, so native can be up to about 1px off centre.
 
-| Size   | Letter and digit offset | ⌘   | ⇧    | ⌥   | ⌃   | ↵    | ⌫ ⌦ | ↑ ↓  | ← →  |
-| ------ | ----------------------- | --- | ---- | --- | --- | ---- | --- | ---- | ---- |
-| xsmall | 0                       | 0.5 | -0.5 | 0.5 | 3   | -1   | 0   | -0.5 | -0.5 |
-| small  | 0.5                     | 1   | 0    | 1   | 3.5 | -1   | 0.5 | -0.5 | 0    |
-| medium | 1                       | 1   | -0.5 | 0.5 | 3.5 | -1.5 | 0.5 | -0.5 | -0.5 |
-| large  | 0                       | 1   | -0.5 | 0.5 | 4   | -1.5 | 0.5 | -0.5 | -0.5 |
+| Size   | Letter and digit offset | ⌘ ⇧ ⌥ ⌫ ↑ ↓ ← → | ⌃   | ↵   |
+| ------ | ----------------------- | --------------- | --- | --- |
+| xsmall | 0                       | 0               | 1.5 | 1   |
+| small  | 0.5                     | -0.5            | 1   | 0.5 |
+| medium | 1                       | -0.5            | 2   | 1   |
+| large  | 0                       | 0               | 2.5 | 1.5 |
 
 ## Examples
 
@@ -227,6 +230,7 @@ const [pressedKeys, setPressedKeys] = React.useState([]);
 | Pressed state    | Label goes from muted to full, key sinks 1px    | Blue accent fill                                  | Accent is too loud for a hint.                              |
 | Label centring   | Measured offset per size and per symbol         | Centre the line box                               | The line box put capital letters high on the face.          |
 | Modifier order   | Sorted by OS convention                         | Keep the order the product passes                 | Mac and Windows order modifiers differently.                |
+| Symbol font      | System font, at the letter size                 | Code font one size step up; text token (Inter)    | Menlo draws ⌫ badly. Inter in Blade covers only ↑ and ↓.    |
 | Who sets pressed | Product passes `isPressed` or `pressedKeys`     | Keycap listens to the keyboard                    | No key listeners inside Blade.                              |
 | Structure        | Two components                                  | One component for a key or an array; combo only   | Each has one job. A product can place a single key in text. |
 | Mac labels       | All symbols                                     | Words for Option, Shift, Control; tooltip per key | Matches macOS menus and keeps keys small.                   |

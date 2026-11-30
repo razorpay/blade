@@ -58,7 +58,7 @@ type KeyboardShortcutProps = {
   DataAnalyticsAttribute;
 ```
 
-Key names, Mac or Windows: `mod` (⌘ or Ctrl), `alt` (⌥ or Alt), `shift` (⇧ or Shift), `ctrl` (⌃ or Ctrl), `enter` (↵ or Enter), `esc` (Esc), `delete` (⌦ or Del), `backspace` (⌫ or Backspace), `tab` (Tab), `up` `down` `left` `right` (↑ ↓ ← →). A single letter shows in upper case. Any other string shows as given.
+Key names, Mac or Windows: `mod` (⌘ or Ctrl), `alt` (⌥ or Alt), `shift` (⇧ or Shift), `ctrl` (⌃ or Ctrl), `enter` (↵ or Enter), `esc` (Esc), `delete` (Del), `backspace` (⌫ or Backspace), `tab` (Tab), `up` `down` `left` `right` (↑ ↓ ← →). A single letter shows in upper case. Any other string shows as given.
 
 Modifiers always show first in the OS order, whatever order you pass: ⌃ ⌥ ⇧ ⌘ on Mac, Ctrl + Alt + Shift on Windows. On Windows, `mod` and `ctrl` are the same key, so Ctrl shows once. The spoken label follows the same order.
 

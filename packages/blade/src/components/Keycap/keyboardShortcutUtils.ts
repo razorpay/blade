@@ -33,7 +33,7 @@ const namedKeys: Record<string, Record<KeyboardPlatform, KeyLabel>> = {
     windows: { label: 'Esc', spokenLabel: 'Escape' },
   },
   delete: {
-    mac: { label: '⌦', spokenLabel: 'Delete' },
+    mac: { label: 'Del', spokenLabel: 'Delete' },
     windows: { label: 'Del', spokenLabel: 'Delete' },
   },
   backspace: {

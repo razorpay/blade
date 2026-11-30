@@ -6,7 +6,6 @@ import {
   keycapFontSize,
   keycapLabelOffset,
   keycapLineHeight,
-  keycapSymbolFontSize,
   keycapSymbolOffset,
 } from './keycapTokens';
 import type { KeycapProps } from './types';
@@ -54,14 +53,15 @@ const _Keycap = (
         <BaseText
           as={isReactNative() ? undefined : 'span'}
           fontFamily="code"
-          fontSize={isSymbol ? keycapSymbolFontSize[size] : keycapFontSize[size]}
+          fontSize={keycapFontSize[size]}
           lineHeight={keycapLineHeight[size]}
           fontWeight="regular"
           color={isPressed ? colors.pressedText : colors.text}
           style={
-            getKeycapLabelStyle(
-              isSymbol ? keycapSymbolOffset[children][size] : keycapLabelOffset[size],
-            ) as never
+            getKeycapLabelStyle({
+              offset: isSymbol ? keycapSymbolOffset[children][size] : keycapLabelOffset[size],
+              isSymbol,
+            }) as never
           }
         >
           {children}

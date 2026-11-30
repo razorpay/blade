@@ -84,7 +84,7 @@ describe('<KeyboardShortcut />', () => {
       </>,
     );
     expect(getCaps(getByTestId('mac')).map((cap) => cap.textContent)).toEqual([
-      '⌦',
+      'Del',
       '⌫',
       'Tab',
       '↑',

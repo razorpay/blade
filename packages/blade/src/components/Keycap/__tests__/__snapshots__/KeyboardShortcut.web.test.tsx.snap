@@ -65,23 +65,6 @@ exports[`<KeyboardShortcut /> should render KeyboardShortcut with Mac and Window
 .c5.c5.c5.c5.c5 {
   color: hsla(204,9%,42%,1);
   font-family: "Menlo",San Francisco Mono,Courier New,Roboto Mono,monospace;
-  font-size: 0.875rem;
-  font-weight: 400;
-  font-style: normal;
-  -webkit-text-decoration-line: none;
-  text-decoration-line: none;
-  line-height: 1.0625rem;
-  -webkit-letter-spacing: 0px;
-  -moz-letter-spacing: 0px;
-  -ms-letter-spacing: 0px;
-  letter-spacing: 0px;
-  margin: 0;
-  padding: 0;
-}
-
-.c6.c6.c6.c6.c6 {
-  color: hsla(204,9%,42%,1);
-  font-family: "Menlo",San Francisco Mono,Courier New,Roboto Mono,monospace;
   font-size: 0.75rem;
   font-weight: 400;
   font-style: normal;
@@ -150,7 +133,7 @@ exports[`<KeyboardShortcut /> should render KeyboardShortcut with Mac and Window
           <span
             class="c5"
             data-blade-component="base-text"
-            style="transform: translateY(1px);"
+            style="transform: translateY(-0.5px); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI Symbol", "Segoe UI", sans-serif;"
           >
             ⌘
           </span>
@@ -164,7 +147,7 @@ exports[`<KeyboardShortcut /> should render KeyboardShortcut with Mac and Window
           class="c4"
         >
           <span
-            class="c6"
+            class="c5"
             data-blade-component="base-text"
             style="transform: translateY(1px);"
           >
@@ -196,7 +179,7 @@ exports[`<KeyboardShortcut /> should render KeyboardShortcut with Mac and Window
           class="c4"
         >
           <span
-            class="c6"
+            class="c5"
             data-blade-component="base-text"
             style="transform: translateY(1px);"
           >
@@ -205,7 +188,7 @@ exports[`<KeyboardShortcut /> should render KeyboardShortcut with Mac and Window
         </span>
       </kbd>
       <span
-        class="c6"
+        class="c5"
         data-blade-component="base-text"
       >
         +
@@ -218,7 +201,7 @@ exports[`<KeyboardShortcut /> should render KeyboardShortcut with Mac and Window
           class="c4"
         >
           <span
-            class="c6"
+            class="c5"
             data-blade-component="base-text"
             style="transform: translateY(1px);"
           >

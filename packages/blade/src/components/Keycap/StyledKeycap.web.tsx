@@ -26,8 +26,22 @@ const StyledKeycapFace = styled.span<StyledKeycapFaceProps>((props) => ({
   }),
 }));
 
-// Moves the label down by the optical offset. The face is a flex box, so the label can take a transform.
-const getKeycapLabelStyle = (offset: number): React.CSSProperties | undefined =>
-  offset ? { transform: `translateY(${offset}px)` } : undefined;
+// Blade has no token for the system font. Key symbols use it because it draws them cleanly
+// and at the weight of the code font's letters.
+const systemFontFamily =
+  '-apple-system, BlinkMacSystemFont, "Segoe UI Symbol", "Segoe UI", sans-serif';
+
+// Moves the label down by the optical offset, and draws key symbols in the system font.
+// The face is a flex box, so the label can take a transform.
+const getKeycapLabelStyle = ({
+  offset,
+  isSymbol,
+}: {
+  offset: number;
+  isSymbol: boolean;
+}): React.CSSProperties => ({
+  ...(offset && { transform: `translateY(${offset}px)` }),
+  ...(isSymbol && { fontFamily: systemFontFamily }),
+});
 
 export { StyledKeycap, StyledKeycapFace, getKeycapLabelStyle };

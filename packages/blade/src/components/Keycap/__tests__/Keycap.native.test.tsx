@@ -65,6 +65,11 @@ describe('<Keycap />', () => {
     });
   });
 
+  it('should draw key symbols in the system font', () => {
+    const { getByText } = renderWithTheme(<Keycap>⌘</Keycap>);
+    expect(StyleSheet.flatten(getByText('⌘').props.style)).toMatchObject({ fontFamily: 'System' });
+  });
+
   it('should accept testID', () => {
     const { getByTestId } = renderWithTheme(<Keycap testID="keycap">K</Keycap>);
     expect(getByTestId('keycap')).toBeTruthy();

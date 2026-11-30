@@ -27,9 +27,17 @@ const StyledKeycapFace = ({
 };
 
 // Moves the label down by the optical offset. The offset was measured on web.
+// Key symbols draw in the system font: San Francisco on iOS, Roboto with its fallbacks on Android.
 // Android's default font padding pushes the label off centre, so it is turned off.
-const getKeycapLabelStyle = (offset: number): TextStyle => ({
+const getKeycapLabelStyle = ({
+  offset,
+  isSymbol,
+}: {
+  offset: number;
+  isSymbol: boolean;
+}): TextStyle => ({
   transform: [{ translateY: offset }],
+  ...(isSymbol && { fontFamily: isAndroid() ? 'sans-serif' : 'System' }),
   ...(isAndroid() && { includeFontPadding: false }),
 });
 
