@@ -6,9 +6,8 @@ import { TextAnimationStyles } from '~components/GenUI/GenUIComponents';
 import { createRehypeAnimate } from '~components/GenUI/rehypeAnimate';
 
 /**
- * GenUI's TEXT, drawn by RAY's chat rules. Keeps GenUI's word fade while the reply streams: the
- * opening paragraph shows as body text straight away and grows into the main title if a title
- * follows it.
+ * GenUI's TEXT, drawn by RAY's chat rules. Keeps GenUI's word fade while the reply streams; the
+ * reply's opening paragraph is the main title from its first word, so nothing it draws restyles.
  */
 const RayChatOutputText = memo(({ content, index }: { content?: string; index?: number }) => {
   const { isAnimating, animateOptions } = useGenUIAnimation();

@@ -4,7 +4,7 @@ RayChatOutput
 
 ## Description
 
-RayChatOutput draws RAY's chat text: the words an AI assistant writes outside the cards (answers, questions back, "nothing found", lead-ins to a card). It takes one message as Markdown and draws it the way RAY's chat looks. When a title follows its opening paragraph (a reply with sections), that paragraph, the answer, is the main title; a short reply stays body text. Then come titles, body text, lists, inline IDs and code. While a reply streams, its opening paragraph shows as body text straight away and, if a title arrives after it, grows into the main title with a soft ease-out over 320 ms (instantly with reduced motion). `rayChatOutputGenUI` makes GenUI draw its `TEXT` this way, while GenUI's cards and tables stay its own.
+RayChatOutput draws RAY's chat text: the words an AI assistant writes outside the cards (answers, questions back, "nothing found", lead-ins to a card). It takes one message as Markdown and draws it the way RAY's chat looks. Its opening paragraph, the answer, is the main title from its first word, short replies included; an opening that starts in bold stays bold body text. Then come titles, body text, lists, inline IDs and code. Nothing a streaming reply has drawn is ever restyled. `rayChatOutputGenUI` makes GenUI draw its `TEXT` this way, while GenUI's cards and tables stay its own.
 
 ## Important Constraints
 

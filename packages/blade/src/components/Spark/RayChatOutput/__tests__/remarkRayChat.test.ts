@@ -52,46 +52,41 @@ describe('remarkRayChat', () => {
     expect(gaps(blocks)).toEqual([undefined, '24', '12', '16', '16', '24', '12']);
   });
 
-  it('makes the opening paragraph the main title when a title follows it', () => {
-    const blocks = run(paragraph(text('The answer.')), heading(3, text('First')));
-    expect(leads(blocks)).toEqual([true, false]);
-  });
-
-  it('keeps a short reply as body text', () => {
-    expect(leads(run(paragraph(text('No paid orders.'))))).toEqual([false]);
+  it('makes the opening paragraph the main title, whatever follows it', () => {
+    expect(leads(run(paragraph(text('The answer.')), heading(3, text('First'))))).toEqual([
+      true,
+      false,
+    ]);
     const twoParagraphs = run(
       paragraph(text('No paid orders.')),
       paragraph(text('Try another date.')),
     );
-    expect(leads(twoParagraphs)).toEqual([false, false]);
+    expect(leads(twoParagraphs)).toEqual([true, false]);
     expect(gaps(twoParagraphs)).toEqual([undefined, '16']);
   });
 
-  it('decides when the second block starts, so a title further down does not count', () => {
-    const blocks = run(paragraph(text('One.')), paragraph(text('Two.')), heading(3, text('Later')));
-    expect(leads(blocks)).toEqual([false, false, false]);
-    expect(leads(run(paragraph(text('One.')), divider(), heading(3, text('Later'))))).toEqual([
-      false,
+  it('makes a short reply the main title from its first word, so streaming never restyles it', () => {
+    expect(leads(run(paragraph(text('No'))))).toEqual([true]);
+    expect(leads(run(paragraph(text('No paid orders.'))))).toEqual([true]);
+  });
+
+  it('keeps an opening paragraph that starts in bold as bold body text', () => {
+    // closed bold, alone or leading a sentence
+    expect(leads(run(paragraph(strong(text('Important nuance:')))))).toEqual([false]);
+    expect(leads(run(paragraph(strong(text('No paid orders')), text(' were found.'))))).toEqual([
       false,
     ]);
+    // bold still streaming in: its ** hasn't closed yet, so it's still literal text
+    expect(leads(run(paragraph(text('**Important'))))).toEqual([false]);
   });
 
-  it('draws the opening paragraph straight away, marked so it can grow into the main title', () => {
-    // mid-stream: the paragraph alone is body text, marked as the opening paragraph
-    const alone = run(paragraph(text('Your payouts are')));
-    expect(types(alone)).toEqual(['paragraph']);
-    expect(alone[0].data?.hProperties?.dataRayChatOpening).toBe(true);
-    expect(leads(alone)).toEqual([false]);
-    // once a title follows, the same paragraph becomes the main title
-    expect(leads(run(paragraph(text('On time.')), heading(3, text('F'))))).toEqual([true, false]);
-    // nothing to mark when the reply opens with something else
-    expect(run(list())[0].data?.hProperties?.dataRayChatOpening).toBeUndefined();
+  it('has no main title when the reply opens with something other than a paragraph', () => {
+    expect(leads(run(list(), paragraph(text('After.'))))).toEqual([false, false]);
   });
 
-  it('has no main title, and marks nothing, when told so (a later TEXT in a GenUI reply)', () => {
+  it('has no main title when told so (a later TEXT in a GenUI reply)', () => {
     const blocks = runWith({ hasMainTitle: false }, paragraph(text('More')), heading(3, text('F')));
     expect(leads(blocks)).toEqual([false, false]);
-    expect(blocks[0].data?.hProperties?.dataRayChatOpening).toBeUndefined();
   });
 
   it('has no main title when the reply opens with a title', () => {

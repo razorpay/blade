@@ -2,8 +2,8 @@
  * A remark plugin that applies RAY's chat rules to the Markdown tree's top-level blocks:
  *
  *   paragraph with line breaks       ─▶  one paragraph per line
- *   the opening paragraph            ─▶  the main title  (data-ray-chat-lead) when the block right
- *                                        after it is a title; a short reply stays body text
+ *   the opening paragraph            ─▶  the main title  (data-ray-chat-lead), unless it starts
+ *                                        in bold
  *   ---                              ─▶  removed; the block after it opens a section
  *   every block after the first      ─▶  data-ray-chat-gap:
  *                                          24  a title, or the block after a divider  (before a section)
@@ -11,11 +11,11 @@
  *                                              (Figma: 11, its paragraph spacing; 12 is Blade's nearest)
  *                                          16  any other block
  *
- * The main title is the one rule that looks ahead, at the second block. While a reply streams,
- * its opening paragraph is drawn straight away as body text (marked data-ray-chat-opening), and
- * if a title follows it the component grows it into the main title. Every other rule looks only
- * at a block and the blocks before it, so nothing else a streaming reply has drawn changes. A bold
- * line on its own stays bold body text, as in Figma.
+ * Every rule looks only at a block and the blocks before it, so a streaming reply never restyles
+ * what it has drawn. The main title is decided by the opening paragraph's first word: a plain
+ * paragraph is the main title (the owner, 30 Nov: "always title"); one that starts in bold, like
+ * a bold line on its own, stays bold body text, as Figma draws it. While that bold streams in,
+ * its `**` is still literal text, which is why it's judged by how the paragraph starts.
  *
  * Gaps live on the blocks as attributes so the styles map them to spacing tokens, and so they
  * can be tested without a layout engine.
@@ -61,6 +61,13 @@ const splitAtLineBreaks = (paragraph: MarkdownNode): MarkdownNode[] => {
     .map((children) => ({ ...paragraph, children }));
 };
 
+/** Starts in bold: a closed `**…**`, or one still streaming in, whose `**` is literal text so far. */
+const startsInBold = (paragraph: MarkdownNode): boolean => {
+  const first = (paragraph.children ?? []).find((node) => !isBlank(node));
+  if (first?.type === 'strong') return true;
+  return first?.type === 'text' && /^\s*(\*\*|__)/.test(first.value ?? '');
+};
+
 const setProperties = (node: MarkdownNode, properties: Record<string, unknown>): void => {
   node.data = { ...node.data, hProperties: { ...node.data?.hProperties, ...properties } };
 };
@@ -77,11 +84,12 @@ const remarkRayChat = ({ hasMainTitle = true }: RemarkRayChatOptions = {}) => (
     return lines;
   });
 
-  // The opening paragraph is the main title when the block right after it is a title.
-  const drawn = blocks.filter((node) => !DRAWS_NOTHING.has(node.type));
-  const opening = hasMainTitle && drawn[0]?.type === 'paragraph' ? drawn[0] : undefined;
-  if (opening) setProperties(opening, { dataRayChatOpening: true });
-  const mainTitle = drawn[1]?.type === 'heading' ? opening : undefined;
+  // The opening paragraph is the main title, unless it starts in bold.
+  const opening = blocks.find(
+    (node) => !DRAWS_NOTHING.has(node.type) && node.type !== 'thematicBreak',
+  );
+  const mainTitle =
+    hasMainTitle && opening?.type === 'paragraph' && !startsInBold(opening) ? opening : undefined;
 
   const kept: MarkdownNode[] = [];
   let previous: MarkdownNode | undefined;

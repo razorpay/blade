@@ -95,9 +95,12 @@ export const BoldLineAndHeadings: StoryFn = () => (
   </>
 );
 BoldLineAndHeadings.play = async ({ canvasElement }) => {
-  // A bold line on its own stays bold body text, as Figma draws it.
+  // The opening paragraph is the main title; a bold line on its own stays bold body text, as Figma
+  // draws it.
   const blocks = blocksOf(canvasElement);
   await expect(blocks.map((block) => block.tagName)).toEqual(['P', 'P', 'P']);
+  await expect(blocks[0]).toHaveAttribute('data-ray-chat-lead');
+  await expect(style(blocks[0]).fontSize).toBe('20px');
   await expect(blocks[1]).toHaveTextContent('Important nuance:');
   await expect(style(blocks[1]).fontSize).toBe('14px');
   await expect(marginsTop(blocks)).toEqual(['0px', '16px', '16px']);
@@ -111,10 +114,13 @@ export const NoSections: StoryFn = () => (
   <Answer>{'No paid orders were found on 21 Sep 2026.\n\nTry another date.'}</Answer>
 );
 NoSections.play = async ({ canvasElement }) => {
-  // A short reply stays body text: only an opening paragraph followed by a title is the main title.
+  // The opening paragraph is the main title, sections or not.
   const blocks = blocksOf(canvasElement);
-  await expect(blocks.some((block) => block.hasAttribute('data-ray-chat-lead'))).toBe(false);
-  await expect([style(blocks[0]).fontSize, style(blocks[1]).fontSize]).toEqual(['14px', '14px']);
+  await expect(blocks.map((block) => block.hasAttribute('data-ray-chat-lead'))).toEqual([
+    true,
+    false,
+  ]);
+  await expect([style(blocks[0]).fontSize, style(blocks[1]).fontSize]).toEqual(['20px', '14px']);
   await expect(marginsTop(blocks)).toEqual(['0px', '16px']);
 };
 
@@ -213,9 +219,9 @@ const StreamingAnswer = ({ reply }: { reply: string }) => {
 const isMainTitle = (block?: Element) => Boolean(block?.hasAttribute('data-ray-chat-lead'));
 
 /**
- * Streams the story's reply chunk by chunk and watches every drawn block. A block's look (type,
- * colour, gap) must never change, except the opening paragraph growing into the main title: that
- * may happen once, with a crossfade copy over it while it grows.
+ * Streams the story's reply chunk by chunk and watches every drawn block: its look (type, colour,
+ * gap) must never change once it's drawn. Returns the changes, and whether the opening paragraph
+ * was the main title on the first chunk.
  */
 const streamReply = async (canvasElement: HTMLElement, reply: string) => {
   const look = (block: Element) => {
@@ -232,24 +238,15 @@ const streamReply = async (canvasElement: HTMLElement, reply: string) => {
   const nextChunk = within(canvasElement).getByTestId('next-chunk');
   const firstLooks: string[] = [];
   const changes: string[] = [];
-  const grewAt: number[] = [];
-  let wasCrossfaded = false;
-  let drawnWhileStreaming = 0;
+  let wasMainTitleAtFirstChunk = false;
   // Chunks arrive one after another, so each waits for the last one to be drawn.
   for (let chunk = 1; chunk <= chunksOf(reply).length; chunk++) {
-    const openingWasMainTitle = isMainTitle(blocksOf(canvasElement)[0]);
     nextChunk.click();
     // eslint-disable-next-line no-await-in-loop
     await new Promise((resolve) => requestAnimationFrame(resolve));
     const blocks = blocksOf(canvasElement);
-    if (chunk === 1) drawnWhileStreaming = blocks.length;
-    if (isMainTitle(blocks[0]) !== openingWasMainTitle) {
-      grewAt.push(chunk);
-      wasCrossfaded = Boolean(blocks[0].querySelector('[data-ray-chat-was]'));
-    }
+    if (chunk === 1) wasMainTitleAtFirstChunk = isMainTitle(blocks[0]);
     blocks.forEach((block, index) => {
-      // the opening paragraph is judged by its growing, not its look, once it's the main title
-      if (index === 0 && isMainTitle(block)) return;
       const now = look(block);
       firstLooks[index] = firstLooks[index] ?? now;
       if (now !== firstLooks[index]) {
@@ -258,44 +255,54 @@ const streamReply = async (canvasElement: HTMLElement, reply: string) => {
       }
     });
   }
-  // let a grow finish
-  await new Promise((resolve) => setTimeout(resolve, 400));
-  return { changes, grewAt, wasCrossfaded, drawnWhileStreaming };
+  return { changes, wasMainTitleAtFirstChunk };
+};
+
+const expectMainTitle = async (block: Element) => {
+  await expect(isMainTitle(block)).toBe(true);
+  await expect([style(block).fontFamily.split(',')[0], style(block).fontSize]).toEqual([
+    '"TASA Orbiter"',
+    '20px',
+  ]);
 };
 
 export const StreamsWithoutJumps: StoryFn = () => <StreamingAnswer reply={STREAMED_REPLY} />;
 StreamsWithoutJumps.play = async ({ canvasElement }) => {
-  const { changes, grewAt, wasCrossfaded, drawnWhileStreaming } = await streamReply(
-    canvasElement,
-    STREAMED_REPLY,
-  );
+  const { changes, wasMainTitleAtFirstChunk } = await streamReply(canvasElement, STREAMED_REPLY);
+  // nothing drawn ever changes; the opening paragraph is the main title from its first word
   await expect(changes.join('\n')).toBe('');
-  // drawn straight away, then grown once into the main title, crossfading
-  await expect(drawnWhileStreaming).toBe(1);
-  await expect(grewAt).toHaveLength(1);
-  await expect(wasCrossfaded).toBe(true);
-  const opening = blocksOf(canvasElement)[0];
-  await expect(isMainTitle(opening)).toBe(true);
-  await expect([style(opening).fontFamily.split(',')[0], style(opening).fontSize]).toEqual([
-    '"TASA Orbiter"',
-    '20px',
-  ]);
-  await expect(opening.querySelector('[data-ray-chat-was]')).toBeNull();
+  await expect(wasMainTitleAtFirstChunk).toBe(true);
+  await expectMainTitle(blocksOf(canvasElement)[0]);
 };
 
 const SHORT_REPLY = 'No paid orders were found on 21 Sep 2026.';
 
-export const ShortReplyEndsAsBody: StoryFn = () => <StreamingAnswer reply={SHORT_REPLY} />;
-ShortReplyEndsAsBody.play = async ({ canvasElement }) => {
-  const { changes, grewAt, drawnWhileStreaming } = await streamReply(canvasElement, SHORT_REPLY);
+export const ShortReplyIsTitleFromFirstWord: StoryFn = () => (
+  <StreamingAnswer reply={SHORT_REPLY} />
+);
+ShortReplyIsTitleFromFirstWord.play = async ({ canvasElement }) => {
+  const { changes, wasMainTitleAtFirstChunk } = await streamReply(canvasElement, SHORT_REPLY);
   await expect(changes.join('\n')).toBe('');
-  // shown while it streamed, never grown, ends as body text
-  await expect(drawnWhileStreaming).toBe(1);
-  await expect(grewAt).toEqual([]);
+  await expect(wasMainTitleAtFirstChunk).toBe(true);
   const blocks = blocksOf(canvasElement);
   await expect(blocks).toHaveLength(1);
-  await expect(isMainTitle(blocks[0])).toBe(false);
-  await expect(style(blocks[0]).fontSize).toBe('14px');
+  await expectMainTitle(blocks[0]);
+};
+
+const BOLD_OPENING_REPLY = '**Important nuance:** you can remit up to $250,000 a year.';
+
+export const BoldOpeningStaysBody: StoryFn = () => <StreamingAnswer reply={BOLD_OPENING_REPLY} />;
+BoldOpeningStaysBody.play = async ({ canvasElement }) => {
+  // An opening that starts in bold is bold body text, decided at its first ** so it never restyles.
+  const { changes, wasMainTitleAtFirstChunk } = await streamReply(
+    canvasElement,
+    BOLD_OPENING_REPLY,
+  );
+  await expect(changes.join('\n')).toBe('');
+  await expect(wasMainTitleAtFirstChunk).toBe(false);
+  const [opening] = blocksOf(canvasElement);
+  await expect(isMainTitle(opening)).toBe(false);
+  await expect(style(opening).fontSize).toBe('14px');
 };
 
 export const TitleKeepsRupee: StoryFn = () => (

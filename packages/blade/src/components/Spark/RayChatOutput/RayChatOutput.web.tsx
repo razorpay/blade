@@ -1,6 +1,6 @@
 import React from 'react';
 import ReactMarkdown from 'react-markdown';
-import type { Components, ExtraProps, Options } from 'react-markdown';
+import type { Components, Options } from 'react-markdown';
 import type { Element } from 'hast';
 import styled from 'styled-components';
 import { cleanRayText, TABLE_BLOCK } from './cleanRayText';
@@ -27,15 +27,9 @@ import type { BladeElementRef } from '~utils/types';
  *   bold                 gray.normal, 600 in light, 700 in dark
  *
  * Gaps come from remarkRayChat as data-ray-chat-gap: 12 under a title and between a paragraph's
- * lines, 16 between blocks, 24 before a section.
- *
- * While a reply streams, its opening paragraph shows as body text; when a title arrives after it,
- * it grows into the main title with the owner's soft ease-out (GROW). Size, line height, letter
- * spacing, colour and the height all move together; the fonts can't, so a body-text copy fades out
- * over it (data-ray-chat-was) while the text fades in. Reduced motion switches at once.
+ * lines, 16 between blocks, 24 before a section. The main title (data-ray-chat-lead) is decided by
+ * the opening paragraph's first word, so a streaming reply never restyles what it has drawn.
  */
-/** The owner's ease for the grow ("a nice ease"): a soft ease-out. Not a Blade motion token. */
-const GROW = { durationMs: 320, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' };
 
 const StyledRayChatOutput = styled(BaseBox)<{ $isDark: boolean }>`
   ${({ theme, $isDark }) => {
@@ -48,7 +42,6 @@ const StyledRayChatOutput = styled(BaseBox)<{ $isDark: boolean }>`
       .split(',')
       .map((family) => family.trim());
     const titleFamily = [headingFace, fonts.family.text, ...headingFallbacks].join(', ');
-    const grow = `${GROW.durationMs}ms ${GROW.easing}`;
 
     return `
       font-family: ${fonts.family.text};
@@ -121,39 +114,6 @@ const StyledRayChatOutput = styled(BaseBox)<{ $isDark: boolean }>`
 
       & blockquote { margin: 0; padding: 0; }
       & blockquote > * + * { margin-top: ${makeSpace(spacing[5])}; }
-
-      & [data-ray-chat-opening] {
-        position: relative;
-        transition: font-size ${grow}, line-height ${grow}, letter-spacing ${grow}, color ${grow};
-      }
-      & [data-ray-chat-was] {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        font-family: ${fonts.family.text};
-        font-size: ${makeTypographySize(fonts.size[100])};
-        font-weight: ${fonts.weight.regular};
-        line-height: ${makeTypographySize(lineHeights[200])};
-        letter-spacing: ${makeLetterSpacing(letterSpacings[50], fonts.size[100])};
-        color: ${colors.surface.text.gray.subtle};
-        text-wrap: pretty;
-        pointer-events: none;
-        user-select: none;
-        animation: ray-chat-output-fade-out ${grow} both;
-      }
-      /* GenUI's word fade has played already; it shouldn't replay in the copy. */
-      & [data-ray-chat-was] [data-animate-word] { animation: none; }
-      & [data-ray-chat-growing] > [data-ray-chat-now] {
-        animation: ray-chat-output-fade-in ${grow} both;
-      }
-      @keyframes ray-chat-output-fade-in { from { opacity: 0; } to { opacity: 1; } }
-      @keyframes ray-chat-output-fade-out { from { opacity: 1; } to { opacity: 0; } }
-      @media (prefers-reduced-motion: reduce) {
-        & [data-ray-chat-opening] { transition: none; }
-        & [data-ray-chat-was] { display: none; }
-        & [data-ray-chat-growing] > [data-ray-chat-now] { animation: none; }
-      }
     `;
   }}
 `;
@@ -218,57 +178,12 @@ const gapOfFirstChild = (node?: Element): string | undefined => {
   return first?.type === 'element' ? (first.properties.dataRayChatGap as string) : undefined;
 };
 
-const hasDataAttribute = (props: object, name: string): boolean => {
-  const value = (props as Record<string, unknown>)[name];
-  return value !== undefined && value !== false;
-};
-
-/**
- * A paragraph. The opening one (data-ray-chat-opening) shows as body text and, if a title arrives
- * after it while the reply streams, grows into the main title: for GROW.durationMs its body-text
- * copy fades out over the growing text.
- */
-const ChatParagraph = ({
-  node: _node,
-  children,
-  ...props
-}: React.ComponentPropsWithoutRef<'p'> & ExtraProps): React.ReactElement => {
-  const isMainTitle = hasDataAttribute(props, 'data-ray-chat-lead');
-  const [wasMainTitle, setWasMainTitle] = React.useState(isMainTitle);
-  const [isGrowing, setIsGrowing] = React.useState(false);
-  if (isMainTitle !== wasMainTitle) {
-    // Adjusting state on a prop change: it grows only when it becomes the main title once drawn.
-    setWasMainTitle(isMainTitle);
-    setIsGrowing(isMainTitle);
-  }
-  React.useEffect(() => {
-    if (!isGrowing) return undefined;
-    const timer = setTimeout(() => setIsGrowing(false), GROW.durationMs);
-    return () => clearTimeout(timer);
-  }, [isGrowing]);
-
-  if (!hasDataAttribute(props, 'data-ray-chat-opening')) return <p {...props}>{children}</p>;
-  return (
-    <p {...props} data-ray-chat-growing={isGrowing ? '' : undefined}>
-      {isGrowing ? (
-        // Hidden from screen readers and keyboards: its links can't be tabbed to.
-        // (`inert` through a spread: React 18's types don't list it yet.)
-        <span aria-hidden="true" {...{ inert: '' }} data-ray-chat-was="">
-          {children}
-        </span>
-      ) : null}
-      <span data-ray-chat-now="">{children}</span>
-    </p>
-  );
-};
-
 // Kept at module level so a streaming reply re-renders without remounting its elements.
 const remarkPlugins = [remarkRayChat] as Options['remarkPlugins'];
 const remarkPluginsWithoutMainTitle = [
   [remarkRayChat, { hasMainTitle: false }],
 ] as Options['remarkPlugins'];
 const markdownComponents: Components = {
-  p: ChatParagraph,
   // Italic is drawn as plain text.
   em: ({ children }) => <span>{children}</span>,
   // Blade's Link, as GenUI's TEXT draws links.
@@ -342,9 +257,9 @@ const BaseRayChatOutput = React.forwardRef(_BaseRayChatOutput);
 
 /**
  * Draws one RAY chat message, its Markdown, the way RAY's chat looks: the opening paragraph (the
- * answer) as the main title when a title follows it, short replies as body text, then titles, body,
- * lists and code by the chat rules. While a reply streams, its opening paragraph shows as body text
- * and grows smoothly into the main title if a title arrives after it.
+ * answer) as the main title from its first word, short replies included, then titles, body, lists
+ * and code by the chat rules. An opening that starts in bold stays bold body text. Nothing a
+ * streaming reply has drawn is ever restyled.
  *
  * RAY's text is always tidied first, by design: this is RAY's component. Its JSON wrapper is
  * unwrapped, a literal `\n` becomes a line break, emoji are dropped, and a Markdown table becomes

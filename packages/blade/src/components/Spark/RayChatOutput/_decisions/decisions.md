@@ -52,7 +52,7 @@ The owner picked these values on 24 Nov 2026. They are all Blade tokens; the Fig
 
 ```
 markdown ─▶ cleanRayText ─▶ react-markdown (remark-parse ─▶ remarkRayChat ─▶ hast ─▶ [word fade]) ─▶ elements
-            wrapper · \n · emoji      line breaks · main title (if a title follows) · divider → gap · data-ray-chat-gap
+            wrapper · \n · emoji      line breaks · main title (first block) · divider → gap · data-ray-chat-gap
 ```
 
 - **`cleanRayText`** tidies what RAY writes. It unwraps the `{"assistant_reply": …}` wrapper (even mid-stream), turns a literal `\n` into a line break, and drops emoji. Code is left as written.
@@ -73,13 +73,15 @@ markdown ─▶ cleanRayText ─▶ react-markdown (remark-parse ─▶ remarkRa
   - keep only the first of two messages that say the same thing;
   - 16 between messages.
 - **Tables** are drawn as cards (the owner: tables and cards are handled separately), so there's no `remark-gfm`. `cleanRayText` turns a Markdown table in RAY's text into a `ray-table` block: one row per line, cells split by tabs, and the columns' alignment after the block's name. RayChatOutput draws it as aligned plain text: a borderless table in the body font (Inter, which has ₹) with tabular figures and a bold header row. It's not a code block, so it has no copy button and no code font. It scrolls sideways only when it's too wide. Strikethrough and task lists aren't parsed either.
-- **Nothing restyles while streaming (the owner, 24 Nov).**
-  - **Main title:** the opening paragraph is the main title when the block right after it is a title; a short reply stays body text (the owner: "short replies can be chill"). A reply whose first title comes later than the second block keeps the paragraph as body.
-  - **The smooth grow (the owner's pick):** while a reply streams, the opening paragraph shows straight away as body text, with GenUI's word fade. If a title arrives after it, it grows into the main title with the owner's "nice ease", a soft ease-out `cubic-bezier(0.22, 1, 0.36, 1)` over 320 ms. That's not a Blade motion token; none matches. Size, line height, letter spacing, colour, the font crossfade and the height glide all use it. Inter to TASA can't be interpolated, so a body-text copy (`data-ray-chat-was`, aria-hidden) fades out over the growing text. The paragraph's height grows with it, so the text below glides. Reduced motion switches at once. A transition only runs on a change, so a finished reply opens in its final style and needs no streaming signal; there's no `isStreaming` prop.
-  - **Other rules** look only at a block and the blocks before it.
-  - **Bold lines:** a bold line on its own stays bold body text, as Figma draws "Important nuance:". A title rule could only apply once its `**` closed.
+- **Nothing restyles while streaming.**
+  - **Main title: always (the owner, 30 Nov: "always title").** The reply's opening paragraph is the main title (TASA 20/26, `gray.normal`) from its first word, whatever follows it, short replies included. This replaces two earlier choices:
+    - 24 Nov, "short replies can be chill": the main title only when a title followed the paragraph.
+    - The smooth grow: the paragraph streamed as body text and grew into the title, on a custom 320 ms curve, once a title arrived.
+      Saurav asked why the text a reader is reading should change under them at all. After comparing five options, the owner picked this one: nothing is held back, nothing restyles, and no custom motion is needed.
+  - **Every rule** looks only at a block and the blocks before it, and the main title is decided at the opening paragraph's first word.
+  - **Bold lines:** a bold line on its own stays bold body text, as Figma draws "Important nuance:". An opening paragraph that starts in bold is not the main title either. That's judged by its first characters, because while the bold streams in its `**` is still literal text, so "only bold" could only be known once it closed.
   - **Tables:** a table is a block from its first `|` row.
   - **GenUI:** only the reply's first component can open with the main title.
-  - **The check:** `StreamsWithoutJumps` streams a reply word by word and checks that no drawn block changes its look. The opening paragraph may change once, into the main title, with the crossfade. `ShortReplyEndsAsBody` checks that a short reply shows while it streams and ends as body text. Markdown still changes inline text as it closes (`**bold**` turns bold), and the last block can change while its own syntax is half typed (a lone `-` is a list until it becomes `---`).
+  - **The check:** `StreamsWithoutJumps` streams a reply word by word and checks that no drawn block ever changes its look. `ShortReplyIsTitleFromFirstWord` checks that a short reply is the main title from its first chunk. `BoldOpeningStaysBody` checks that a bold opening stays body text throughout. Markdown still changes inline text as it closes (`**bold**` turns bold), and the last block can change while its own syntax is half typed (a lone `-` is a list until it becomes `---`).
 - **Line breaks inside bold or links** stay as spaces. Only line breaks directly in a paragraph start a new one.
 - **React Native:** not yet. It throws, like the other Spark components.

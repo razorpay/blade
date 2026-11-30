@@ -16,7 +16,7 @@ const FIGMA_URL =
 const Page = (): ReactElement => (
   <StoryPageWrapper
     componentName="RayChatOutput"
-    componentDescription="RayChatOutput draws RAY's chat text (the words outside the cards) the way RAY's chat looks: its opening paragraph (the answer) as the main title when a title follows it, short replies as body text, then titles, body, lists and code. While a reply streams, the opening paragraph shows as body text and grows into the main title if a title follows it. It tidies RAY's text before drawing it: its JSON wrapper, literal \n and emoji. Use rayChatOutputGenUI to make GenUI draw its TEXT this way."
+    componentDescription="RayChatOutput draws RAY's chat text (the words outside the cards) the way RAY's chat looks: its opening paragraph (the answer) as the main title from its first word, short replies included, then titles, body, lists and code. Nothing a streaming reply has drawn is ever restyled. It tidies RAY's text before drawing it: its JSON wrapper, literal \n and emoji. Use rayChatOutputGenUI to make GenUI draw its TEXT this way."
     figmaURL={FIGMA_URL}
     apiDecisionLink={null}
     imports={`import { RayChatOutput, rayChatOutputGenUI } from '@razorpay/blade/components';`}
@@ -81,6 +81,12 @@ const RayChatOutputTemplate: StoryFn<typeof RayChatOutput> = ({ children, ...arg
 export const Default = RayChatOutputTemplate.bind({});
 Default.storyName = 'Default';
 Default.args = { children: FIGMA_REPLY };
+
+export const ShortReply = RayChatOutputTemplate.bind({});
+ShortReply.storyName = 'Short Reply';
+ShortReply.args = {
+  children: 'No paid orders were found on 21 Sep 2026.\n\nWant me to check 22 Sep instead?',
+};
 
 export const EveryMarkdownPart = RayChatOutputTemplate.bind({});
 EveryMarkdownPart.storyName = 'Every Markdown Part';
