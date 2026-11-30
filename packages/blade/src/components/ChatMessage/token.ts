@@ -1,4 +1,5 @@
-import { size, colors as globalColors } from '~tokens/global';
+import { border, size } from '~tokens/global';
+import { makeSize } from '~utils/makeSize';
 
 type CardStyle = {
   bottom: number;
@@ -15,6 +16,18 @@ const chatMessageToken = {
     backgroundColor: {
       default: 'surface.background.gray.intense',
       error: 'feedback.background.negative.subtle',
+    },
+    // Web self bubble. Native still uses the values above.
+    web: {
+      backgroundColor: 'feedback.background.neutral.subtle',
+      textColor: 'surface.text.gray.subtle',
+      // 10px and 14px have no spacing token. The nearest are spacing.3 (8px) and spacing.4 (12px).
+      padding: [makeSize(size[10]), makeSize(size[14])],
+      // 18px corners have no radius token. The 4px bottom-right corner is radius xsmall.
+      borderRadius: {
+        corner: size[18],
+        tail: border.radius.xsmall,
+      },
     },
   },
   imagePreview: {
@@ -54,16 +67,9 @@ const chatMessageToken = {
     ] as CardStyle[],
   },
   messageBubble: {
-    boxShadow: '0px 0.5px 4px 0px',
-    boxShadowColor: {
-      light: globalColors.neutral.blueGrayLight.a906,
-      dark: globalColors.neutral.black[50],
-    },
-    // React Native shadow props hand-tuned to visually match the bespoke web `boxShadow` above.
-    // Web intentionally uses this subtle shadow (offset y 0.5px, 4px blur) instead of the
+    // React Native only. This subtle shadow (offset y 0.5px, 4px blur) is used instead of the
     // `lowRaised` elevation token, which renders a heavier/darker shadow on native
-    // (offset y 2, radius 2, Android elevation 8). These values mirror the web shadow's
-    // color/opacity/blur/offset so the bubble looks equally subtle on both platforms.
+    // (offset y 2, radius 2, Android elevation 8). The web self bubble has no shadow.
     nativeShadow: {
       light: {
         shadowColor: 'hsla(206, 10%, 29%, 1)',

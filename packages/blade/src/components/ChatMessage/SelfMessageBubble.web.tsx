@@ -2,14 +2,14 @@ import React from 'react';
 import styled from 'styled-components';
 import type { CommonChatMessageProps } from './types';
 import { chatMessageToken } from './token';
-import { getMessageBubbleBoxShadow } from './utils';
 import BaseBox from '~components/Box/BaseBox';
 import { FormHint } from '~components/Form/FormHint';
-import { useTheme } from '~utils';
+import { makeBorderSize } from '~utils/makeBorderSize';
 
 const StyledSelfMessageBubble = styled(BaseBox)(() => {
-  const { colorScheme } = useTheme();
-  return getMessageBubbleBoxShadow(colorScheme);
+  const corner = makeBorderSize(chatMessageToken.self.web.borderRadius.corner);
+  const tail = makeBorderSize(chatMessageToken.self.web.borderRadius.tail);
+  return { borderRadius: `${corner} ${corner} ${tail} ${corner}` };
 });
 
 const SelfMessageBubble = ({
@@ -26,9 +26,8 @@ const SelfMessageBubble = ({
   return (
     <BaseBox display="flex" flexDirection="column">
       <StyledSelfMessageBubble
-        backgroundColor={chatMessageToken.self.backgroundColor.default}
-        padding={isChildText ? 'spacing.4' : 'spacing.0'}
-        borderRadius="large"
+        backgroundColor={chatMessageToken.self.web.backgroundColor}
+        padding={isChildText ? chatMessageToken.self.web.padding : 'spacing.0'}
         width="fit-content"
         height="auto"
         alignSelf="flex-end"

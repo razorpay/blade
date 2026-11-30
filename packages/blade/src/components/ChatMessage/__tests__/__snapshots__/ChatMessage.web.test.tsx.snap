@@ -550,13 +550,12 @@ exports[`<ChatMessage/> should render error message correctly 1`] = `
   -webkit-align-self: flex-end;
   -ms-flex-item-align: end;
   align-self: flex-end;
-  padding: 12px;
+  padding: 10px 14px;
   height: auto;
   width: -webkit-fit-content;
   width: -moz-fit-content;
   width: fit-content;
-  background-color: hsla(0,0%,100%,1);
-  border-radius: 16px;
+  background-color: hsla(206,10%,29%,0.09);
   border: thin;
   border-color: hsla(206,10%,29%,0.12);
   border-style: solid;
@@ -595,7 +594,7 @@ exports[`<ChatMessage/> should render error message correctly 1`] = `
 }
 
 .c4.c4.c4.c4.c4 {
-  color: hsla(0,0%,2%,1);
+  color: hsla(200,10%,18%,1);
   font-family: "Inter","Inter Fallback Arial",Arial;
   font-size: 0.875rem;
   font-weight: 400;
@@ -636,7 +635,7 @@ exports[`<ChatMessage/> should render error message correctly 1`] = `
 }
 
 .c3.c3.c3.c3.c3 {
-  box-shadow: 0px 0.5px 4px 0px hsla(206,10%,29%,0.06);
+  border-radius: 18px 18px 4px 18px;
 }
 
 @media screen and (min-width:320px) {
@@ -780,13 +779,12 @@ exports[`<ChatMessage/> should render last message correctly 1`] = `
   -webkit-align-self: flex-end;
   -ms-flex-item-align: end;
   align-self: flex-end;
-  padding: 12px;
+  padding: 10px 14px;
   height: auto;
   width: -webkit-fit-content;
   width: -moz-fit-content;
   width: fit-content;
-  background-color: hsla(0,0%,100%,1);
-  border-radius: 16px;
+  background-color: hsla(206,10%,29%,0.09);
   border: thin;
   border-color: hsla(206,10%,29%,0.12);
   border-style: solid;
@@ -799,7 +797,7 @@ exports[`<ChatMessage/> should render last message correctly 1`] = `
 }
 
 .c4.c4.c4.c4.c4 {
-  color: hsla(0,0%,2%,1);
+  color: hsla(200,10%,18%,1);
   font-family: "Inter","Inter Fallback Arial",Arial;
   font-size: 0.875rem;
   font-weight: 400;
@@ -817,7 +815,7 @@ exports[`<ChatMessage/> should render last message correctly 1`] = `
 }
 
 .c3.c3.c3.c3.c3 {
-  box-shadow: 0px 0.5px 4px 0px hsla(206,10%,29%,0.06);
+  border-radius: 18px 18px 4px 18px;
 }
 
 @media screen and (min-width:320px) {
@@ -911,13 +909,12 @@ exports[`<ChatMessage/> should render last message correctly 2`] = `
   -webkit-align-self: flex-end;
   -ms-flex-item-align: end;
   align-self: flex-end;
-  padding: 12px;
+  padding: 10px 14px;
   height: auto;
   width: -webkit-fit-content;
   width: -moz-fit-content;
   width: fit-content;
-  background-color: hsla(0,0%,100%,1);
-  border-radius: 16px;
+  background-color: hsla(206,10%,29%,0.09);
   border: thin;
   border-color: hsla(206,10%,29%,0.12);
   border-style: solid;
@@ -930,7 +927,7 @@ exports[`<ChatMessage/> should render last message correctly 2`] = `
 }
 
 .c4.c4.c4.c4.c4 {
-  color: hsla(0,0%,2%,1);
+  color: hsla(200,10%,18%,1);
   font-family: "Inter","Inter Fallback Arial",Arial;
   font-size: 0.875rem;
   font-weight: 400;
@@ -948,7 +945,7 @@ exports[`<ChatMessage/> should render last message correctly 2`] = `
 }
 
 .c3.c3.c3.c3.c3 {
-  box-shadow: 0px 0.5px 4px 0px hsla(206,10%,29%,0.06);
+  border-radius: 18px 18px 4px 18px;
 }
 
 @media screen and (min-width:320px) {

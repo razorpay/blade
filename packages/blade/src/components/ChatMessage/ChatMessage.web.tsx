@@ -3,6 +3,7 @@ import { SelfMessageBubble } from './SelfMessageBubble.web';
 import { DefaultMessageBubble } from './DefaultMessageBubble.web';
 import type { ChatMessageProps } from './types';
 import { ThumbnailPreview } from './ThumbnailPreview.web';
+import { chatMessageToken } from './token';
 import { RollingText } from '~components/RollingText';
 import { Text } from '~components/Typography';
 import BaseBox from '~components/Box/BaseBox';
@@ -70,6 +71,8 @@ const _ChatMessage: React.ForwardRefRenderFunction<BladeElementRef, ChatMessageP
           ? Array.isArray(loadingText)
             ? 'feedback.text.positive.intense'
             : 'surface.text.gray.muted'
+          : senderType === 'self'
+          ? chatMessageToken.self.web.textColor
           : 'surface.text.gray.normal'
       }
       weight="regular"
