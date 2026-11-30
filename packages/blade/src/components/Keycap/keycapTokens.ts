@@ -30,9 +30,9 @@ const keycapFontSize: Record<KeycapSize, keyof FontSize> = {
   large: 100,
 };
 
-// Modifier symbols draw smaller than letters in the code font.
+// Key symbols draw smaller than letters in the code font.
 // They use one font size step up, so they look as big as a capital letter.
-const keycapSymbols = ['⌘', '⇧', '⌥', '⌃', '↵'] as const;
+const keycapSymbols = ['⌘', '⇧', '⌥', '⌃', '↵', '⌫', '⌦', '↑', '↓', '←', '→'] as const;
 type KeycapSymbol = typeof keycapSymbols[number];
 
 const keycapSymbolFontSize: Record<KeycapSize, keyof FontSize> = {
@@ -59,6 +59,12 @@ const keycapSymbolOffset: Record<KeycapSymbol, Record<KeycapSize, number>> = {
   '⌥': { xsmall: 0.5, small: 1, medium: 0.5, large: 0.5 },
   '⌃': { xsmall: 3, small: 3.5, medium: 3.5, large: 4 },
   '↵': { xsmall: -1, small: -1, medium: -1.5, large: -1.5 },
+  '⌫': { xsmall: 0, small: 0.5, medium: 0.5, large: 0.5 },
+  '⌦': { xsmall: 0, small: 0.5, medium: 0.5, large: 0.5 },
+  '↑': { xsmall: -0.5, small: -0.5, medium: -0.5, large: -0.5 },
+  '↓': { xsmall: -0.5, small: -0.5, medium: -0.5, large: -0.5 },
+  '←': { xsmall: -0.5, small: 0, medium: -0.5, large: -0.5 },
+  '→': { xsmall: -0.5, small: 0, medium: -0.5, large: -0.5 },
 };
 
 const keycapLineHeight: Record<KeycapSize, keyof Typography['lineHeights']> = {

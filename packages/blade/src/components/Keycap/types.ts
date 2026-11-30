@@ -30,10 +30,14 @@ type KeycapProps = {
 
 type KeyboardShortcutProps = {
   /**
-   * Key names of the shortcut, in order.
+   * Key names of the shortcut.
    *
-   * `mod`, `alt`, `shift`, `ctrl`, `enter` and `esc` render as the platform's label
-   * (for example `mod` is ⌘ on Mac and Ctrl on Windows). Any other string renders as given.
+   * `mod`, `alt`, `shift`, `ctrl`, `enter`, `esc`, `delete`, `backspace`, `tab`, `up`, `down`,
+   * `left` and `right` render as the platform's label (for example `mod` is ⌘ on Mac and Ctrl on Windows).
+   * Any other string renders as given.
+   *
+   * Modifiers show first, in the OS order: ⌃ ⌥ ⇧ ⌘ on Mac, Ctrl Alt Shift on Windows.
+   * Other keys keep the order given.
    *
    * @example ['mod', 'k']
    */

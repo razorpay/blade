@@ -86,7 +86,7 @@ type KeycapProps = {
 ```typescript
 type KeyboardShortcutProps = {
   /**
-   * Key names of the shortcut, in order. See the key names table.
+   * Key names of the shortcut. Modifiers show first in the OS order. See the key names table.
    */
   keys: string[];
   /**
@@ -116,19 +116,29 @@ type KeyboardShortcutProps = {
 
 #### Key names
 
-| Key name   | Mac      | Windows  | Spoken             |
-| ---------- | -------- | -------- | ------------------ |
-| `mod`      | ⌘        | Ctrl     | Command or Control |
-| `alt`      | ⌥        | Alt      | Option or Alt      |
-| `shift`    | ⇧        | Shift    | Shift              |
-| `ctrl`     | ⌃        | Ctrl     | Control            |
-| `enter`    | ↵        | Enter    | Enter              |
-| `esc`      | Esc      | Esc      | Escape             |
-| one letter | upper    | upper    | the letter         |
-| any other  | as given | as given | as given           |
+| Key name    | Mac      | Windows   | Spoken             |
+| ----------- | -------- | --------- | ------------------ |
+| `mod`       | ⌘        | Ctrl      | Command or Control |
+| `alt`       | ⌥        | Alt       | Option or Alt      |
+| `shift`     | ⇧        | Shift     | Shift              |
+| `ctrl`      | ⌃        | Ctrl      | Control            |
+| `enter`     | ↵        | Enter     | Enter              |
+| `esc`       | Esc      | Esc       | Escape             |
+| `delete`    | ⌦        | Del       | Delete             |
+| `backspace` | ⌫        | Backspace | Backspace          |
+| `tab`       | Tab      | Tab       | Tab                |
+| `up`        | ↑        | ↑         | Up arrow           |
+| `down`      | ↓        | ↓         | Down arrow         |
+| `left`      | ←        | ←         | Left arrow         |
+| `right`     | →        | →         | Right arrow        |
+| one letter  | upper    | upper     | the letter         |
+| any other   | as given | as given  | as given           |
 
 - Mac: all symbols, no separator. Example: ⇧ ⌘ Z.
 - Windows: words, with a "+" between caps. Example: Ctrl + K.
+- Modifiers show first, in the OS order, whatever order the product passes: ⌃ ⌥ ⇧ ⌘ on Mac, Ctrl Alt Shift on Windows. Other keys keep the order given. So `['shift', 'mod', 'z']` is ⇧ ⌘ Z on Mac and Ctrl + Shift + Z on Windows.
+- On Windows, `mod` and `ctrl` are the same key. If both are passed, Ctrl shows once, and either name in `pressedKeys` presses it.
+- The spoken label follows the same order.
 
 ## Look
 
@@ -138,7 +148,7 @@ type KeyboardShortcutProps = {
 - Side padding is close to the gap above a capital letter, so the gap looks the same on all sides.
 - A single character gives a square key.
 - `color="white"`: `interactive.background.staticWhite.faded` fill, `interactive.border.staticWhite.faded` border, `surface.text.staticWhite.subtle` label at rest and `surface.text.staticWhite.normal` when pressed.
-- Modifier symbols (⌘ ⇧ ⌥ ⌃ ↵) draw smaller than letters in the code font. They use one font size step up, so they look as big as a capital letter.
+- Key symbols (⌘ ⇧ ⌥ ⌃ ↵ ⌫ ⌦ ↑ ↓ ← →) draw smaller than letters in the code font. They use one font size step up, so they look as big as a capital letter.
 
 | Size   | Height | Letter font size | Symbol font size | Side padding    |
 | ------ | ------ | ---------------- | ---------------- | --------------- |
@@ -158,12 +168,12 @@ The line box puts capital letters high on the face: at medium, a K had 3.25px ab
 - Offsets are rounded to 0.5px. After the offset, a capital letter is within 0.3px of centre, and words and symbols are within 0.5px.
 - Native uses the same offsets. Native uses the platform mono font (Menlo on iOS, the Android monospace font), and the offsets were measured on web, so native can be up to about 1px off centre.
 
-| Size   | Letter and digit offset | ⌘   | ⇧    | ⌥   | ⌃   | ↵    |
-| ------ | ----------------------- | --- | ---- | --- | --- | ---- |
-| xsmall | 0                       | 0.5 | -0.5 | 0.5 | 3   | -1   |
-| small  | 0.5                     | 1   | 0    | 1   | 3.5 | -1   |
-| medium | 1                       | 1   | -0.5 | 0.5 | 3.5 | -1.5 |
-| large  | 0                       | 1   | -0.5 | 0.5 | 4   | -1.5 |
+| Size   | Letter and digit offset | ⌘   | ⇧    | ⌥   | ⌃   | ↵    | ⌫ ⌦ | ↑ ↓  | ← →  |
+| ------ | ----------------------- | --- | ---- | --- | --- | ---- | --- | ---- | ---- |
+| xsmall | 0                       | 0.5 | -0.5 | 0.5 | 3   | -1   | 0   | -0.5 | -0.5 |
+| small  | 0.5                     | 1   | 0    | 1   | 3.5 | -1   | 0.5 | -0.5 | 0    |
+| medium | 1                       | 1   | -0.5 | 0.5 | 3.5 | -1.5 | 0.5 | -0.5 | -0.5 |
+| large  | 0                       | 1   | -0.5 | 0.5 | 4   | -1.5 | 0.5 | -0.5 | -0.5 |
 
 ## Examples
 
@@ -216,6 +226,7 @@ const [pressedKeys, setPressedKeys] = React.useState([]);
 | Padding          | Side padding close to the gap above the glyph   | Fixed side padding                                | Fixed padding made the key look wider than tall.            |
 | Pressed state    | Label goes from muted to full, key sinks 1px    | Blue accent fill                                  | Accent is too loud for a hint.                              |
 | Label centring   | Measured offset per size and per symbol         | Centre the line box                               | The line box put capital letters high on the face.          |
+| Modifier order   | Sorted by OS convention                         | Keep the order the product passes                 | Mac and Windows order modifiers differently.                |
 | Who sets pressed | Product passes `isPressed` or `pressedKeys`     | Keycap listens to the keyboard                    | No key listeners inside Blade.                              |
 | Structure        | Two components                                  | One component for a key or an array; combo only   | Each has one job. A product can place a single key in text. |
 | Mac labels       | All symbols                                     | Words for Option, Shift, Control; tooltip per key | Matches macOS menus and keeps keys small.                   |

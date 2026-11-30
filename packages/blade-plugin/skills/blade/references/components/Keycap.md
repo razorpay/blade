@@ -4,7 +4,7 @@ Keycap
 
 ## Description
 
-Keycap shows one keyboard key, for example `K` or `Esc`, as a small white key with a mono label. It renders a `<kbd>` on web and works on React Native. Modifier symbols (⌘ ⇧ ⌥ ⌃ ↵) draw one font size step larger than letters, and each label is centred optically on the key. Use it to name a single key inside text or next to a label. For a combo of keys with Mac and Windows labels, use `KeyboardShortcut`.
+Keycap shows one keyboard key, for example `K` or `Esc`, as a small white key with a mono label. It renders a `<kbd>` on web and works on React Native. Key symbols (⌘ ⇧ ⌥ ⌃ ↵ ⌫ ⌦ ↑ ↓ ← →) draw one font size step larger than letters, and each label is centred optically on the key. Use it to name a single key inside text or next to a label. For a combo of keys with Mac and Windows labels, use `KeyboardShortcut`.
 
 ## Important Constraints
 

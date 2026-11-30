@@ -17,10 +17,14 @@ The following types represent the props that the KeyboardShortcut component acce
 ```typescript
 type KeyboardShortcutProps = {
   /**
-   * Key names of the shortcut, in order.
+   * Key names of the shortcut.
    *
-   * `mod`, `alt`, `shift`, `ctrl`, `enter` and `esc` render as the platform's label
-   * (for example `mod` is ⌘ on Mac and Ctrl on Windows). Any other string renders as given.
+   * `mod`, `alt`, `shift`, `ctrl`, `enter`, `esc`, `delete`, `backspace`, `tab`, `up`, `down`,
+   * `left` and `right` render as the platform's label (for example `mod` is ⌘ on Mac and Ctrl on Windows).
+   * Any other string renders as given.
+   *
+   * Modifiers show first, in the OS order: ⌃ ⌥ ⇧ ⌘ on Mac, Ctrl Alt Shift on Windows.
+   * Other keys keep the order given.
    *
    * @example ['mod', 'k']
    */
@@ -54,7 +58,9 @@ type KeyboardShortcutProps = {
   DataAnalyticsAttribute;
 ```
 
-Key names: `mod` (⌘ or Ctrl), `alt` (⌥ or Alt), `shift` (⇧ or Shift), `ctrl` (⌃ or Ctrl), `enter` (↵ or Enter), `esc` (Esc). A single letter shows in upper case. Any other string shows as given.
+Key names, Mac or Windows: `mod` (⌘ or Ctrl), `alt` (⌥ or Alt), `shift` (⇧ or Shift), `ctrl` (⌃ or Ctrl), `enter` (↵ or Enter), `esc` (Esc), `delete` (⌦ or Del), `backspace` (⌫ or Backspace), `tab` (Tab), `up` `down` `left` `right` (↑ ↓ ← →). A single letter shows in upper case. Any other string shows as given.
+
+Modifiers always show first in the OS order, whatever order you pass: ⌃ ⌥ ⇧ ⌘ on Mac, Ctrl + Alt + Shift on Windows. On Windows, `mod` and `ctrl` are the same key, so Ctrl shows once. The spoken label follows the same order.
 
 ## Usage Guidelines
 
@@ -68,7 +74,8 @@ Key names: `mod` (⌘ or Ctrl), `alt` (⌥ or Alt), `shift` (⇧ or Shift), `ctr
 
 **Don't**
 
-- Don't write platform labels such as `'⌘'` or `'Ctrl'` into `keys`. Use the key names.
+- Don't write platform labels such as `'⌘'`, `'Ctrl'` or `'↑'` into `keys`. Use the key names.
+- Don't use one KeyboardShortcut for a key sequence, such as G then H. It shows the keys as one combo.
 - Don't use `KeyboardShortcut` for one key in running text. Use `Keycap`.
 - Don't use it as a button. It is not interactive and adds no key listeners.
 

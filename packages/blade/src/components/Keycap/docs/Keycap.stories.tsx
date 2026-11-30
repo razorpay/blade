@@ -60,29 +60,32 @@ Default.args = {
 Default.storyName = 'Default';
 
 const sizes = ['xsmall', 'small', 'medium', 'large'] as const;
-const labels = ['K', '7', '⌘', '⇧', '⌥', '⌃', '↵', 'Esc'];
+const labels = ['K', '7', '⌘', '⇧', '⌥', '⌃', '↵', '⌫', '⌦', '↑', '↓', '←', '→', 'Esc'];
 
 const SizesTemplate: StoryFn<typeof KeycapComponent> = () => (
   <Box display="flex" flexDirection="column" gap="spacing.5">
     {sizes.map((size) => (
-      <Box key={size} display="flex" flexDirection="row" alignItems="center" gap="spacing.5">
+      <Box key={size} display="flex" flexDirection="row" alignItems="flex-start" gap="spacing.5">
         <Box width="60px">
           <Text size="small" color="surface.text.gray.muted">
             {size}
           </Text>
         </Box>
-        <Box display="flex" flexDirection="row" alignItems="center" gap="spacing.2">
-          {labels.map((label) => (
-            <KeycapComponent key={label} size={size}>
-              {label}
-            </KeycapComponent>
-          ))}
-        </Box>
-        <Box display="flex" flexDirection="row" alignItems="center" gap="spacing.2">
-          {labels.map((label) => (
-            <KeycapComponent key={label} size={size} isPressed>
-              {label}
-            </KeycapComponent>
+        <Box display="flex" flexDirection="column" gap="spacing.3">
+          {[false, true].map((isPressed) => (
+            <Box
+              key={String(isPressed)}
+              display="flex"
+              flexDirection="row"
+              alignItems="center"
+              gap="spacing.2"
+            >
+              {labels.map((label) => (
+                <KeycapComponent key={label} size={size} isPressed={isPressed}>
+                  {label}
+                </KeycapComponent>
+              ))}
+            </Box>
           ))}
         </Box>
       </Box>

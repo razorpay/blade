@@ -1,7 +1,7 @@
 import React from 'react';
 import { Keycap } from './Keycap';
 import { keycapColors, keycapFontSize, keycapLineHeight } from './keycapTokens';
-import { getKeyLabel, isKeyPressed } from './keyboardShortcutUtils';
+import { getKeyLabel, isKeyPressed, sortKeys } from './keyboardShortcutUtils';
 import type { KeyboardPlatform, KeyboardShortcutProps, KeycapColor, KeycapSize } from './types';
 import { BaseText } from '~components/Typography/BaseText';
 import { isReactNative } from '~utils';
@@ -14,7 +14,8 @@ type KeyboardShortcutKeysProps = Pick<KeyboardShortcutProps, 'keys'> & {
 };
 
 /**
- * The caps of a shortcut. Mac shows caps side by side, Windows puts a "+" between caps.
+ * The caps of a shortcut, with modifiers first in the OS order.
+ * Mac shows caps side by side, Windows puts a "+" between caps.
  */
 const KeyboardShortcutKeys = ({
   keys,
@@ -24,7 +25,7 @@ const KeyboardShortcutKeys = ({
   color,
 }: KeyboardShortcutKeysProps): React.ReactElement => (
   <>
-    {keys.map((key, index) => (
+    {sortKeys(keys, platform).map((key, index) => (
       <React.Fragment key={`${key}-${index}`}>
         {platform === 'windows' && index > 0 ? (
           <BaseText
@@ -37,7 +38,7 @@ const KeyboardShortcutKeys = ({
             +
           </BaseText>
         ) : null}
-        <Keycap size={size} color={color} isPressed={isKeyPressed(key, pressedKeys)}>
+        <Keycap size={size} color={color} isPressed={isKeyPressed(key, pressedKeys, platform)}>
           {getKeyLabel(key, platform).label}
         </Keycap>
       </React.Fragment>

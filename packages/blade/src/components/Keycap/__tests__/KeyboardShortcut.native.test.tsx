@@ -36,4 +36,16 @@ describe('<KeyboardShortcut />', () => {
     expect(getAllByText('+')).toHaveLength(1);
     expect(getByTestId('shortcut')).toHaveProp('accessibilityLabel', 'Control K');
   });
+
+  it('should sort modifiers into the OS order', () => {
+    Platform.OS = 'ios';
+    const { getByTestId, rerender } = renderWithTheme(
+      <KeyboardShortcut keys={['shift', 'mod', 'z']} testID="shortcut" />,
+    );
+    expect(getByTestId('shortcut')).toHaveProp('accessibilityLabel', 'Shift Command Z');
+    rerender(
+      <KeyboardShortcut keys={['shift', 'mod', 'z']} platform="windows" testID="shortcut" />,
+    );
+    expect(getByTestId('shortcut')).toHaveProp('accessibilityLabel', 'Control Shift Z');
+  });
 });

@@ -1,6 +1,5 @@
 import React from 'react';
 import type { StoryFn, Meta } from '@storybook/react-vite';
-import { Keycap } from '../Keycap';
 import { KeyboardShortcut } from '../KeyboardShortcut';
 import type { KeyboardShortcutProps } from '../types';
 import { Toast } from '~components/Toast/Toast';
@@ -87,7 +86,7 @@ const AskBar = (): React.ReactElement => (
         trailing={
           <Box display="flex" flexDirection="row" alignItems="center" gap="spacing.3">
             <Box display="flex" flexDirection="row" alignItems="center" gap="spacing.2">
-              <Keycap>Tab</Keycap>
+              <KeyboardShortcut keys={['tab']} platform={platform} />
               <Text size="small" color="surface.text.gray.muted">
                 to accept
               </Text>
@@ -112,7 +111,7 @@ const EditMenu = (): React.ReactElement => (
   <Surface
     title="Menu"
     size="small (16px), next to 14px item text"
-    slot="MenuItem trailing takes any node. Keys keep the order given, so Redo is ⇧ ⌘ Z on Mac and Shift + Ctrl + Z on Windows"
+    slot="MenuItem trailing takes any node. Redo is given as ['shift', 'mod', 'z'] and shows in the OS order: ⇧ ⌘ Z on Mac, Ctrl + Shift + Z on Windows"
     minHeight="260px"
   >
     {(platform) => (
@@ -132,13 +131,7 @@ const EditMenu = (): React.ReactElement => (
             <MenuItem
               title="Delete"
               color="negative"
-              trailing={
-                <KeyboardShortcut
-                  keys={[platform === 'mac' ? '⌫' : 'Del']}
-                  platform={platform}
-                  size="small"
-                />
-              }
+              trailing={<KeyboardShortcut keys={['delete']} platform={platform} size="small" />}
             />
           </MenuOverlay>
         </Menu>
@@ -318,8 +311,8 @@ const SearchPopover = (): React.ReactElement => (
               gap="spacing.2"
               flexWrap="wrap"
             >
-              <Keycap size="xsmall">↑</Keycap>
-              <Keycap size="xsmall">↓</Keycap>
+              <KeyboardShortcut keys={['up']} platform={platform} size="xsmall" />
+              <KeyboardShortcut keys={['down']} platform={platform} size="xsmall" />
               <Text size="small" color="surface.text.gray.muted">
                 to move,
               </Text>
@@ -327,7 +320,7 @@ const SearchPopover = (): React.ReactElement => (
               <Text size="small" color="surface.text.gray.muted">
                 to open,
               </Text>
-              <Keycap size="xsmall">Esc</Keycap>
+              <KeyboardShortcut keys={['esc']} platform={platform} size="xsmall" />
               <Text size="small" color="surface.text.gray.muted">
                 to close
               </Text>
