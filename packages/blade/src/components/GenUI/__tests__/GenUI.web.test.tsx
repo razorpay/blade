@@ -3760,19 +3760,53 @@ describe('<GenUI />', () => {
         expect(getByText('Heading 6')).toHaveStyle({ fontWeight: '500' });
       });
 
+      it('should render markdown body text with RAY reply typography', () => {
+        const ParagraphComponent = markdownComponents.p;
+        const UnorderedListComponent = markdownComponents.ul;
+        const ListItemComponent = markdownComponents.li;
+
+        const { getByText } = renderWithTheme(
+          <>
+            <ParagraphComponent>Body text</ParagraphComponent>
+            <UnorderedListComponent>
+              <ListItemComponent>List text</ListItemComponent>
+            </UnorderedListComponent>
+          </>,
+        );
+
+        const bodyText = getByText('Body text');
+        const listItem = getByText('List text').closest('li') as HTMLElement;
+
+        expect(bodyText).toHaveStyle({
+          color: 'rgb(5, 5, 5)',
+          fontSize: '0.875rem',
+          fontWeight: '400',
+          lineHeight: '1.25rem',
+        });
+        expect(listItem).toHaveStyle({
+          color: 'rgb(5, 5, 5)',
+          fontSize: '14px',
+          lineHeight: '20px',
+        });
+        // -0.013em at 14px
+        [bodyText, listItem].forEach((element) => {
+          expect(parseFloat(window.getComputedStyle(element).letterSpacing)).toBeCloseTo(-0.182);
+        });
+      });
+
       it('should render strong markdown with semibold weight', () => {
         const StrongComponent = markdownComponents.strong;
 
         const { getByText } = renderWithTheme(<StrongComponent>Strong text</StrongComponent>);
 
         expect(getByText('Strong text')).toHaveStyle({
-          color: 'rgb(41, 41, 41)',
+          color: 'rgb(5, 5, 5)',
           fontWeight: '600',
         });
         expect(getByText('Strong text').tagName).toBe('SPAN');
       });
 
-      it('should render body emphasis text with gray subtle color', () => {
+      it('should render body emphasis text with gray normal color', () => {
         const BoldComponent = markdownComponents.b;
         const StrongComponent = markdownComponents.strong;
         const EmphasisComponent = markdownComponents.em;
@@ -3789,17 +3823,17 @@ describe('<GenUI />', () => {
         );
 
         expect(getByText('Bold text')).toHaveStyle({
-          color: 'rgb(41, 41, 41)',
+          color: 'rgb(5, 5, 5)',
           fontWeight: '600',
         });
         expect(getByText('Bold text').tagName).toBe('SPAN');
         expect(getByText('Bold italic text')).toHaveStyle({
-          color: 'rgb(41, 41, 41)',
+          color: 'rgb(5, 5, 5)',
           fontStyle: 'italic',
         });
         expect(getByText('Bold italic text').tagName).toBe('SPAN');
         expect(getByText('Italic text')).toHaveStyle({
-          color: 'rgb(41, 41, 41)',
+          color: 'rgb(5, 5, 5)',
           fontStyle: 'italic',
         });
         expect(getByText('Italic text').tagName).toBe('SPAN');
