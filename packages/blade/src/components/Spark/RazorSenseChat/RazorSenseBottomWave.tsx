@@ -9,7 +9,7 @@ import { useStateStill } from './useStateStill';
 import { FRESH_RANGES, holdInRange } from '../RazorSenseEngine/freshRanges';
 import { placeSpill, watchSpill } from '../RazorSenseEngine/spillClip';
 import { loadBottomWaveStill } from './stillLoaders';
-import { stillStyle, useStill } from '../RazorSenseEngine/useStill';
+import { stillStyle, useStill, useStillOnlyLoad } from '../RazorSenseEngine/useStill';
 import { useTheme } from '~components/BladeProvider';
 import { metaAttribute, MetaConstants } from '~utils/metaAttribute';
 import { makeAccessible } from '~utils/makeAccessible';
@@ -119,7 +119,7 @@ const RazorSenseBottomWave = forwardRef<HTMLDivElement, RazorSenseBottomWaveProp
           );
       return { thinking: input, input, bar, leaveAt };
     };
-    const { keystroke, isStill } = useChatStage({
+    const { keystroke, isStill, isStillOnly } = useChatStage({
       moduleName: 'RazorSenseBottomWave',
       isEnabled: !chat,
       stageRef,
@@ -138,6 +138,7 @@ const RazorSenseBottomWave = forwardRef<HTMLDivElement, RazorSenseBottomWaveProp
       maxPixels: WAVE_PIXELS,
     });
     const still = useStill(!chat && isStill, mode, loadBottomWaveStill);
+    useStillOnlyLoad(isStillOnly && Boolean(still), onLoad);
     // (listening, or an outcome: its own still in its place)
     const stateStill = useStateStill(
       !chat && isStill,

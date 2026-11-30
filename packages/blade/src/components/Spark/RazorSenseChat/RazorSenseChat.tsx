@@ -20,7 +20,7 @@ import { useChatStage } from './useChatStage';
 import { useStateStill } from './useStateStill';
 import { FRESH_RANGES, holdInRange } from '../RazorSenseEngine/freshRanges';
 import { loadBottomWaveStill, loadThinkingStill } from './stillLoaders';
-import { useStill } from '../RazorSenseEngine/useStill';
+import { useStill, useStillOnlyLoad } from '../RazorSenseEngine/useStill';
 import { watchLayout } from '../RazorSenseEngine/watchLayout';
 import { useTheme } from '~components/BladeProvider';
 import { logger } from '~utils/logger';
@@ -109,7 +109,7 @@ const RazorSenseChat = forwardRef<HTMLDivElement, RazorSenseChatProps>(function 
     const top = input.top + input.height - REST_REACH_UP * s;
     return Math.max(0, Math.floor(top / REST_STEP) * REST_STEP);
   };
-  const { keystroke, isStill } = useChatStage({
+  const { keystroke, isStill, isStillOnly } = useChatStage({
     moduleName: 'RazorSenseChat',
     isEnabled: true,
     stageRef,
@@ -127,6 +127,7 @@ const RazorSenseChat = forwardRef<HTMLDivElement, RazorSenseChatProps>(function 
   });
   const thinkingStill = useStill(isStill, mode, loadThinkingStill);
   const bottomWaveStill = useStill(isStill, mode, loadBottomWaveStill);
+  useStillOnlyLoad(isStillOnly && Boolean(thinkingStill && bottomWaveStill), onLoad);
   // (listening, or an outcome: its own still in the bottom wave's place)
   const stateStill = useStateStill(
     isStill,
