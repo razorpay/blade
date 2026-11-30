@@ -1,5 +1,5 @@
 /**
- * How often the Rays on a page draw (the performance re-review, 2026-11-16). Each drawn frame's work (every Ray's) is timed. When it
+ * How often the Rays on a page draw. Each drawn frame's work (every Ray's) is timed. When it
  * takes more than a quarter of the time between frames, they draw every other frame (then every third, …), never under 30 fps, and
  * go back up once the work would fit in a fifth. A fast machine draws every frame; a slow one keeps the page responsive. His look
  * doesn't change, only how smoothly he moves: his moves run on real time, so their speed stays right.

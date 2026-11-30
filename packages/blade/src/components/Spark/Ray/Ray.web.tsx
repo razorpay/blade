@@ -5,6 +5,7 @@ import { canDraw } from './canDraw';
 import type { RayProps } from './types';
 import { useTheme } from '~components/BladeProvider';
 import BaseBox from '~components/Box/BaseBox';
+import { VisuallyHidden } from '~components/VisuallyHidden';
 import { getStyledProps } from '~components/Box/styledProps';
 import { metaAttribute, MetaConstants } from '~utils/metaAttribute';
 import { makeAccessible } from '~utils/makeAccessible';
@@ -82,14 +83,14 @@ const _Ray = (
   const wasRemovedRef = useRef(isRemoved); // his box was removed (or never laid out): back, he comes up out of the surface
   const hasMountedRef = useRef(false); // a director has started him: the landing dash is once, not again for a new one
   // `outcome` has had its turn (played, or cut short): a new director (his box back, reduced motion changed) doesn't play it again;
-  // set again, it plays (the fresh-eyes review)
+  // set again, it plays
   const isOutcomeOverRef = useRef(false);
   useEffect(() => {
     if (outcome) isOutcomeOverRef.current = false;
   }, [outcome]);
 
   // prefers-reduced-motion is read as his director starts, so when it changes while he's up a new director takes over, still or
-  // moving as it now says (the PR review: it was read once and kept for good)
+  // moving as it now says (not read once and kept for good)
   const [motionChanges, setMotionChanges] = useState(0);
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;
@@ -101,7 +102,7 @@ const _Ray = (
   }, []);
 
   // his director and engine load with his first render, a chunk of their own as each film is, so an app that imports Blade's
-  // components without rendering him never downloads them (the PR review); his box is laid out meanwhile (RAY_BOX)
+  // components without rendering him never downloads them; his box is laid out meanwhile (RAY_BOX)
   useEffect(() => {
     if (isRemoved || !boxRef.current || !canDraw()) return undefined;
     const isReturning = wasRemovedRef.current;
@@ -136,7 +137,7 @@ const _Ray = (
       .catch((error: unknown) => {
         // not loaded (offline, blocked, a chunk that failed) or it failed to start: said in development, and his box stays, empty.
         // Not tried again: browsers keep a failed import() for the page's life (checked in Chromium, Firefox and WebKit: no second
-        // request), so only a reload loads it (the PR review asked for a retry)
+        // request), so only a reload loads it (a retry would get the same failure)
         if (!isUnmounted && __DEV__) console.error('[Ray] his engine failed to load', error);
       });
     return () => {
@@ -174,8 +175,8 @@ const _Ray = (
   useEffect(() => {
     if (!shouldUnmountWhenHidden || isVisible) return;
     if (mountRef.current) {
-      // his director says when he's away (onAway); set while he was already away, it hasn't said since: it says again now (the
-      // PR review: turned on while he was hidden, his box stayed)
+      // his director says when he's away (onAway); set while he was already away, it hasn't said since: it says again now (else,
+      // turned on while he was hidden, his box would stay)
       mountRef.current.update(optionsRef.current);
       return;
     }
@@ -195,15 +196,23 @@ const _Ray = (
       flexShrink={0}
       width={makeSize(box.width)}
       height={makeSize(box.height)}
-      {...(accessibilityLabel && isVisible
-        ? // working on an answer, a status region (as DotLoader is), so a label that changes with the state can be announced; at rest,
-          // an image (the PR review, 2026-11-16)
-          makeAccessible({ role: state === 'idle' ? 'img' : 'status', label: accessibilityLabel })
-        : makeAccessible({ hidden: true }))}
+      // decorative without a label: hidden from assistive tech, picture and all
+      {...(accessibilityLabel ? {} : makeAccessible({ hidden: true }))}
       {...metaAttribute({ name: MetaConstants.Ray, testID })}
       {...makeAnalyticsAttribute(rest)}
       {...getStyledProps(rest)}
-    />
+    >
+      {/* with a label: one status region, there for as long as he has a label, its text the label while he's visible. Screen readers
+          announce a live region's text as it changes ("Searching…", then "Done"), not a new role or an aria-label change, and his
+          picture (his director's canvases) is hidden from them */}
+      {accessibilityLabel ? (
+        <VisuallyHidden>
+          <span {...makeAccessible({ role: 'status', liveRegion: 'polite' })}>
+            {isVisible ? accessibilityLabel : ''}
+          </span>
+        </VisuallyHidden>
+      ) : null}
+    </BaseBox>
   );
 };
 

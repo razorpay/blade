@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { RayMount } from '../RayMount';
+import { takeFilm } from '../filmPool';
 import type { RayMountOptions } from '../RayMount';
 
 // (jsdom has no 2D canvas: his drawing is a no-op here, and only where he starts is looked at)
@@ -54,7 +55,7 @@ describe('RayMount', () => {
     );
   });
 
-  // (Saurav's review of the hover commit, 7f1579e14: _scale and _lookY, the props Button's Ray hover sets, locked in)
+  // (_scale and _lookY, the private props Button's Ray hover sets)
   it("should cap his canvases' pixel ratio at 2, whatever _scale asks", () => {
     const was = Object.getOwnPropertyDescriptor(window, 'devicePixelRatio');
     const ratio = (dpr: number, scale?: number): number => {
@@ -103,5 +104,32 @@ describe('RayMount', () => {
     expect(script.keys[0].pose!.look).toEqual([1, expect.closeTo(2)]);
     expect(shared.look).toEqual([3, expect.closeTo(4)]);
     expect(script.keys[3].pose!.look).toEqual([0, expect.closeTo(0)]);
+  });
+
+  it("shouldn't put a film to sleep once another Ray has taken it from the pool", () => {
+    // (a film that gave him back is put to sleep after his next frame; let go of before then, another Ray can take it from the pool
+    // first, and that sleep would land on the other Ray's film)
+    const root = document.createElement('div');
+    document.body.append(root);
+    const mount = new RayMount(root, base) as any;
+    const host = {
+      canPark: true,
+      hasLens: false,
+      park: jest.fn(),
+      dispose: jest.fn(),
+      send: jest.fn(),
+      layer: document.createElement('div'),
+    };
+    const film = { id: 'search', host, ready: true, going: false, shownAt: 0, startTick: 0 };
+    mount.films.search = film;
+    mount.filmDone(film); // (it gave him back: to sleep after his next frame)
+    mount.releaseFilms(); // (not wanted: let go of, parked)
+    expect(host.park).toHaveBeenCalledTimes(1);
+    expect(takeFilm('search')).toBe(host); // (another Ray takes it)
+    host.send.mockClear();
+    mount.settle(); // (this Ray's next frame)
+    expect(host.send).not.toHaveBeenCalledWith({ ray: 'sleep' });
+    mount.dispose();
+    root.remove();
   });
 });

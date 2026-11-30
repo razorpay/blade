@@ -281,7 +281,7 @@ TestRayRehearsesAFilmLoadedAhead.play = async () => {
 };
 
 // A film still loading doesn't hold him up: hidden while his idle's film loads (on a slow connection), he hops off at once, not
-// once it's loaded or given up on (the PR review)
+// once it's loaded or given up on
 export const TestRayDoesntWaitForAFilm: StoryFn<typeof Ray> = () => {
   const [idle, setIdle] = useState<'rest' | 'coffee'>('rest');
   const [isVisible, setIsVisible] = useState(true);
@@ -525,7 +525,7 @@ const testVoice = (): FakeVoice => (window as any).__rayTestVoice;
  * so there the tests check what doesn't need audio to flow and leave out the levels it would carry (and his analyser, which he may not
  * be able to make there), and say so (a console warning).
  * Chromium always runs audio (headless too), so there it's never left out: audio that stopped working everywhere fails there, not
- * silently (Saurav's round 7).
+ * silently.
  */
 let audioRuns: Promise<boolean> | null = null;
 const canRunAudio = (): Promise<boolean> => {
@@ -695,7 +695,7 @@ TestRayPlaysSuccessAfterTheAnswer.play = async () => {
 };
 
 // An outcome cleared before it ever played stays cleared: an error asked for while its film is still loading, a new answer, then
-// `outcome` cleared with the next question: once that answer's done he rests, with no stale error (the simplify review)
+// `outcome` cleared with the next question: once that answer's done he rests, with no stale error
 export const TestRayClearedOutcomeStaysCleared: StoryFn<typeof Ray> = () => {
   const [state, setState] = useState<RayState>('idle');
   const [outcome, setOutcome] = useState<RayOutcome | undefined>(undefined);
@@ -734,7 +734,7 @@ TestRayClearedOutcomeStaysCleared.play = async () => {
 };
 
 // Offline and the error are the same film (droop): offline as the error ends, and the error as he's back online, start it again as it
-// settles. He stays seen all through, the film awake (the fresh-eyes review: it was put to sleep under him, and he was unseen)
+// settles. He stays seen all through, the film awake (it was once put to sleep under him, and he was unseen)
 export const TestRayOfflineAndErrorShareTheirFilm: StoryFn<typeof Ray> = () => {
   const [outcome, setOutcome] = useState<RayOutcome | undefined>(undefined);
   const [isOffline, setIsOffline] = useState(false);
@@ -794,7 +794,7 @@ TestRayOfflineAndErrorShareTheirFilm.play = async () => {
 };
 
 // `outcome` set again while one plays: the next one plays after it (or cuts it short, if it's the other one). "Play again" mid-Success
-// plays Success again; the error set mid-Success plays the error (the fresh-eyes review: both were dropped)
+// plays Success again; the error set mid-Success plays the error (both were once dropped)
 export const TestRayOutcomeSetAgainMidPlay: StoryFn<typeof Ray> = () => {
   const [outcome, setOutcome] = useState<RayOutcome | undefined>(undefined);
   const playAgain = (next: RayOutcome): void => {
@@ -840,7 +840,7 @@ TestRayOutcomeSetAgainMidPlay.play = async () => {
 };
 
 // An outcome that's had its turn isn't played again by a new director: his box removed and back (shouldUnmountWhenHidden). Set again,
-// it plays (the fresh-eyes review)
+// it plays
 export const TestRayDoesntReplayAPlayedOutcome: StoryFn<typeof Ray> = () => {
   const [outcome, setOutcome] = useState<RayOutcome | undefined>(undefined);
   const [isVisible, setIsVisible] = useState(true);
@@ -892,7 +892,7 @@ TestRayDoesntReplayAPlayedOutcome.play = async () => {
 };
 
 // The page's audio is made ahead as a voiceStream is handed over, but rests (suspended) till he listens, and again once he stops
-// (the fresh-eyes review: it ran for nothing)
+// (else it runs for nothing)
 export const TestRayAudioRestsTillHeListens: StoryFn<typeof Ray> = () => {
   const [isListening, setIsListening] = useState(false);
   const [voice] = useState<FakeVoice>(() => fakeVoice());
@@ -928,7 +928,7 @@ TestRayAudioRestsTillHeListens.play = async () => {
     );
   }
   // suspended while he listens (a browser that resumes audio only in a gesture): his frames try (at most once a second), and a
-  // gesture tries at once, even right after them (the second review: it was held back by their throttle)
+  // gesture tries at once, even right after them (not held back by their throttle)
   const ctx = audio()!;
   const resume = ctx.resume.bind(ctx);
   let resumes = 0;
@@ -1198,7 +1198,7 @@ TestRayListens.play = async () => {
 // The answer row's Ray comes up out of his row (canon hide's second half) and his first film takes him from there; as the answer's done
 // and he's hidden, his film's exit is cut once its prop is put away and he goes down from there (flow 10.5). Both his jumps at 1.7x.
 // Their pace is read off his own Ray (the hop's speed and part of canon hide); the clock checks only that nothing stalls, with room
-// for a slow CI machine and waitFor's polling (the fresh-eyes review)
+// for a slow CI machine and waitFor's polling
 export const TestRayRowHops: StoryFn<typeof Ray> = () => {
   const [state, setState] = useState<RayState>('working');
   const [isVisible, setIsVisible] = useState(false);
@@ -1451,7 +1451,7 @@ TestRayLoaderReducedMotion.play = async () => {
 
 // Each film draws inside its crop (FILM_CROP in RayMount): every film plays (the idle ones flip a coin too) and, a few times a second,
 // is drawn once more on its whole stage at the same moment, where nothing may fall outside the part its canvases cover. A film retuned
-// in Ray Studio to reach further fails here rather than being cut off (the performance review, 2026-11-16)
+// in Ray Studio to reach further fails here rather than being cut off
 const CROP_FILMS: {
   id: string;
   state?: RayState;
@@ -1547,7 +1547,7 @@ TestRayFilmsStayInTheirCrop.play = async () => {
 /**
  * Each story as on a page of its own: CI's test runner plays every story in this file on one page, so a story could take a film
  * another one parked (filmPool) or inherit its renderer check. Done after the last story's Ray has gone (its films parked as it
- * unmounts) and before the next one's director is made (it loads first): the second review.
+ * unmounts) and before the next one's director is made (it loads first).
  */
 const FreshPage = ({ children }: { children: React.ReactElement }): React.ReactElement => {
   React.useEffect(() => {

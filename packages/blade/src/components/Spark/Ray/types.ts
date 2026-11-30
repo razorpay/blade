@@ -1,4 +1,5 @@
 import type { DataAnalyticsAttribute, TestID } from '~utils/types';
+import type { Platform } from '~utils';
 import type { StyledPropsBlade } from '~components/Box/styledProps';
 
 /**
@@ -81,7 +82,7 @@ type RayProps = {
    * While it has text and focus he leans out towards the caret and follows it with his body and eyes; when it's cleared or
    * loses focus he goes back to his idle.
    */
-  watchedInputRef?: React.RefObject<HTMLElement | null>;
+  watchedInputRef?: Platform.Select<{ web: React.RefObject<HTMLElement | null>; native: undefined }>;
   /**
    * Whether he reacts to the pointer: he looks at it wherever it is on the page, and a click on him flips a coin (click
    * again while it's up for another). It's a delight with nothing for the app to do, so it has no handler and no keyboard
@@ -91,10 +92,10 @@ type RayProps = {
    */
   shouldReactToPointer?: boolean;
   /**
-   * When provided, Ray is exposed to assistive tech with this label while he's visible (with `isVisible={false}` he's hidden
-   * from it too): while `state` is an answer state, as a `status` region (as DotLoader is), so a label that changes with the
-   * state can be announced (screen readers announce a live region's text more reliably than its label); at rest, as an image.
-   * Leave it unset when he is decorative (the surrounding UI already says what's happening), so screen readers skip him.
+   * When provided, Ray has a `status` region (a polite live region) whose text is this label while he's visible (empty with
+   * `isVisible={false}`), so each change of it is announced ("Searching your settlements…", then "Done"); his picture itself is
+   * hidden from assistive tech. Leave it unset when he is decorative (the surrounding UI already says what's happening), so
+   * screen readers skip him.
    */
   accessibilityLabel?: string;
   /**
@@ -117,7 +118,7 @@ type RayProps = {
    * The voice he listens to while `isListening`: the `MediaStream` your page got from `getUserMedia` for its own voice input.
    * He only reads its level, once a frame; he never opens the mic himself and never records.
    */
-  voiceStream?: MediaStream;
+  voiceStream?: Platform.Select<{ web: MediaStream; native: undefined }>;
   /**
    * How the answer ended, played once when it's set: `success`, a jump with confetti and a little dance; `error`, a sigh and a
    * slow shake of his eyes. It waits for an answer's states to end, and for him to be back on his surface (`isVisible`), so set

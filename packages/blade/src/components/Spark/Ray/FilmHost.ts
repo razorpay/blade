@@ -59,7 +59,7 @@ let drawsOnCpu: boolean | null = null;
 
 /**
  * A WebGL context's renderer name: WebGL's own RENDERER where it's a real name (Firefox gives one there, and warns about the debug
- * extension: the second review), else the debug extension's (Chromium and WebKit answer "WebKit WebGL" to RENDERER).
+ * extension), else the debug extension's (Chromium and WebKit answer "WebKit WebGL" to RENDERER).
  */
 const rendererOf = (gl: WebGLRenderingContext): string => {
   const own = String(gl.getParameter(gl.RENDERER) ?? '');
@@ -153,7 +153,7 @@ class FilmHost {
     };
     // the component's messages -> the film's 'message' listeners. Asleep, a film doesn't draw: once it has its 'sleep' its
     // stage-sized canvases are emptied (with the engine's layers on them), and sized again as its 'start' comes, before it draws.
-    // Its script stays loaded, so it starts as quickly (the performance re-review: a kept idle film held about 25 MB)
+    // Its script stays loaded, so it starts as quickly (a kept idle film held about 25 MB)
     this.channel.port2.onmessage = (event) => {
       const { turn, message } = (event.data ?? {}) as { turn?: number; message?: FilmMessage };
       const ray = message && typeof message === 'object' ? message.ray : null;
@@ -308,8 +308,7 @@ class FilmHost {
   }
 
   /**
-   * The part of its stage the film draws on (the stage's CSS px), so its canvases cover only that, not the whole stage (the
-   * performance review, razorpay/blade#4116): the film sizes them with ray-core's stageCrop and moves its view by the part's corner, and
+   * The part of its stage the film draws on (the stage's CSS px), so its canvases cover only that, not the whole stage: the film sizes them with ray-core's stageCrop and moves its view by the part's corner, and
    * they're placed there. Set it before the film's first resize.
    */
   setCrop(crop: Crop | null): void {
@@ -439,7 +438,7 @@ class FilmHost {
     this.channel.port2.close();
     this.layer.remove();
     // its memory, now: a WebGL context is let go of (else contexts pile up till the browser drops its oldest, maybe the app's own
-    // chart or map), and every canvas it drew on is emptied (the PR review)
+    // chart or map), and every canvas it drew on is emptied
     this.gls.forEach((gl) => gl.getExtension('WEBGL_lose_context')?.loseContext());
     if (this.gls.length) FilmHost.lenses -= 1;
     this.gls.length = 0;
@@ -460,7 +459,7 @@ class FilmHost {
     (canvas as any).getContext = (type: string, attributes?: unknown) => {
       if (!type.includes('webgl')) return getContext(type, attributes);
       // (parked, it makes none: Searching makes its lens 250 ms after it's ready, so one parked sooner would make it in the pool,
-      // past its cap. It asks again as a Ray draws it: the second review)
+      // past its cap. It asks again as a Ray draws it)
       if (drawsOnCpu || this.pooled) return null;
       // (none with the caveat: a software renderer, or no WebGL at all; either way no lens. Not a page out of contexts: the browser
       // makes one then and lets go of its oldest. Not asked again without it: a context made on SwiftShader took 841 ms)
@@ -473,6 +472,9 @@ class FilmHost {
         context?.getExtension('WEBGL_lose_context')?.loseContext();
         return null;
       }
+      // (refused after the first lens was made: the browser blocking WebGL after repeated losses, or its GPU process gone to software,
+      // which the caveat refuses. No lens then; nothing null is kept, so parking and disposing still work and the lens count holds)
+      if (!context) return null;
       if (!this.gls.includes(context)) {
         this.gls.push(context);
         if (this.gls.length === 1) FilmHost.lenses += 1;
