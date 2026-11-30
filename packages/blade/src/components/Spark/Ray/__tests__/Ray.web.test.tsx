@@ -41,7 +41,9 @@ describe('<Ray />', () => {
   });
 
   it('should hide his picture from assistive tech, and have no image role', () => {
-    const { container, queryByRole } = renderWithTheme(<Ray accessibilityLabel="Ray, the assistant" />);
+    const { container, queryByRole } = renderWithTheme(
+      <Ray accessibilityLabel="Ray, the assistant" />,
+    );
     expect(queryByRole('img')).not.toBeInTheDocument();
     container.querySelectorAll('canvas').forEach((canvas) => {
       expect(canvas.closest('[aria-hidden="true"]')).not.toBeNull();
