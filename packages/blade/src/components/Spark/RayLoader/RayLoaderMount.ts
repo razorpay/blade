@@ -6,7 +6,7 @@
  * same film host and engine as Ray's own films (FilmHost). It isn't Ray on his seat: there's no rest to hand him over at and no Ray of
  * the component's own, only the film's path across the box.
  * - The box only has the wind on it: Ray is drawn on a canvas of his own around him (2.6 x 2 of his widths), moved with him, so his
- *   look's layers are his size, not the box's (Saurav's round-6 review: 11.5 MB of canvases for a full-width box, 1.4 MB now).
+ *   look's layers are his size, not the box's (a full-width box held 11.5 MB of canvases; 1.0 MB now).
  * - It draws in the page's one frame loop with Ray's (rayFrames), at its pace (rayPace), and its box's size comes from the resize
  *   observer's entry (no layout read).
  * - It loads only when a loader mounts (its film is a chunk of its own), and its first frame is drawn unseen (FilmHost's rehearse)
@@ -74,7 +74,7 @@ class RayLoaderMount {
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (typeof IntersectionObserver === 'function') {
       this.observer = new IntersectionObserver((entries) => {
-        this.isVisible = entries.some((e) => e.isIntersecting);
+        this.isVisible = entries[entries.length - 1].isIntersecting; // (the last entry is the current one: a fast scroll past queues two)
         if (this.isVisible) this.book();
         else if (this.isFinishing) this.finishNow(); // (out of sight mid-finish: nothing draws it, so nothing would end it)
       });
@@ -212,7 +212,7 @@ class RayLoaderMount {
     const [width, height] = this.size ?? [this.root.clientWidth, this.root.clientHeight];
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     this.host.resize(Math.max(1, Math.round(width)), Math.max(1, Math.round(height)), dpr);
-    // reduced motion: a new size empties his canvases, so his still is drawn again (it had stayed blank; the fresh-eyes review)
+    // reduced motion: a new size empties his canvases, so his still is drawn again (else it stays blank)
     if (this.reducedMotion && this.isReady && !this.isDone) this.still();
   }
 

@@ -1,8 +1,8 @@
 import { paceFor } from './rayPace';
 
 /**
- * The one frame loop the page's Rays draw in: every Ray's (RayMount) and every Ray loader's (RayLoaderMount; Saurav's round-6 review:
- * the loader had a loop of its own, outside the pace, so it drew every frame, 120 a second on a 120 Hz screen, while the page loaded).
+ * The one frame loop the page's Rays draw in: every Ray's (RayMount) and every Ray loader's (RayLoaderMount: a loop of
+ * its own, outside the pace, would draw every frame, 120 a second on a 120 Hz screen, while the page loads).
  * Each animation frame, the ones booked for it first read what they need measured (all of them, before any of them writes), then
  * draw. Their work is timed together and they draw every `pace`-th frame (rayPace): one pace for the whole page.
  */

@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-// onComplete is for the page being ready: never while it's still loading, whatever happens to his film or his director's chunk (the
-// fresh-eyes review). On a stand-in director, as if he could be drawn.
+// onComplete is for the page being ready: never while it's still loading, whatever happens to his film or his director's chunk. On a
+// stand-in director, as if he could be drawn.
 import React from 'react';
 import { act, render, waitFor } from '@testing-library/react';
 import { RayLoader } from '../RayLoader';
@@ -82,7 +82,7 @@ describe('<RayLoader /> onComplete', () => {
     expect(onComplete).toHaveBeenCalledTimes(1);
   });
 
-  it('shows his still from the first render till his film has drawn him (Saurav: the box was empty while it loaded)', async () => {
+  it('shows his still from the first render till his film has drawn him, so the box is never empty', async () => {
     const { rerender, container } = render(ui(true, jest.fn()));
     const still = (): HTMLImageElement | null => container.querySelector('img');
     expect(still()?.getAttribute('src')).toMatch(/^data:image\/webp;base64,/); // (at once, before anything has loaded)

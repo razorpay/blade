@@ -1347,7 +1347,7 @@ TestRayLoaderLoadsAndFinishes.play = async () => {
   ).toBe('true');
 };
 
-// The Ray loader's still (Saurav's round-6 review: the box was empty while his film loaded): up from the first render, where his film
+// The Ray loader's still (so the box isn't empty while his film loads): up from the first render, where his film
 // starts him (inside his own canvas as it first shows him), and gone once his film has drawn him
 export const TestRayLoaderShowsHisStillFirst: StoryFn<typeof RayLoader> = () => (
   <Box padding="spacing.8">
@@ -1382,7 +1382,7 @@ TestRayLoaderShowsHisStillFirst.play = async () => {
 };
 
 // A loader that finishes out of sight (its box hidden, or scrolled away), where nothing draws his finish: onComplete at once, so the page
-// never waits on it (the fresh-eyes review: it never came)
+// never waits on it (nothing would end it)
 export const TestRayLoaderFinishesOutOfSight: StoryFn<typeof RayLoader> = () => {
   const [isBoxShown, setIsBoxShown] = useState(true);
   const [isLoading, setIsLoading] = useState(true);

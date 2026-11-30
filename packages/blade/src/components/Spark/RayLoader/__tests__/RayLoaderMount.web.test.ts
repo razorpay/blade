@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // The Ray loader's director, on a made-up film (its engine and film host stand-ins): when it's done, and what it never does after
-// it's gone (each of these failed before the fresh-eyes review's fixes); and from Saurav's round-6 review, that it draws in the page's
-// one frame loop and takes its box's size from the resize observer's entry.
+// it's gone; that it draws in the page's one frame loop and takes its box's size from the resize observer's entry.
 import { RayLoaderMount } from '../RayLoaderMount';
 import { bookFrame, unbookFrame } from '../../Ray/rayFrames';
 
@@ -174,7 +173,7 @@ describe('RayLoaderMount', () => {
     mount.dispose();
   });
 
-  it("doesn't message his film once it's done: a theme or size change leaves it asleep (the bot's review of #4137)", async () => {
+  it("doesn't message his film once it's done: a theme or size change leaves it asleep", async () => {
     window.matchMedia = ((query: string) => ({
       matches: query.includes('prefers-reduced-motion'),
       media: query,

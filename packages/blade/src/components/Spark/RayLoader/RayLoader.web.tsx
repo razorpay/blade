@@ -21,7 +21,7 @@ const HEIGHT_IN_WIDTHS = 4;
 /**
  * His film's first frame as a still (Ray Studio's dash_still.py: what the film draws as he starts, 2x WebP, 1.1–1.7 KB each), shown from
  * the first render (a server's too) until his film has drawn him, so the box isn't empty while his director, the engine and his film
- * download (Saurav's round-6 review: about 70 KB, the first seconds of a slow connection). It sits where the film starts him: his path is
+ * download (about 70 KB: the first seconds of a slow connection). It sits where the film starts him: his path is
  * in % of the box's width and his floor at 0.76 of its height, so `box` is a share of each plus a few px. (A box under about two of his
  * widths tall draws him smaller in the film; the still stays his size.)
  */
@@ -94,7 +94,7 @@ const _RayLoader = (
     onCompleteRef.current?.();
   };
   // he's gone, or there's nothing to show (his film gave up or didn't load): onComplete once the page is ready too, never while it's
-  // still loading (the fresh-eyes review: a slow or failed chunk called it early)
+  // still loading (a slow or failed chunk mustn't call it early)
   const isGoneRef = useRef(false);
   const gone = (): void => {
     isGoneRef.current = true;

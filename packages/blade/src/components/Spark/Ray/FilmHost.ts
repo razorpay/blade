@@ -330,7 +330,7 @@ class FilmHost {
 
   /**
    * Its canvases placed over the part of the stage they cover (whole device px). One the film places itself (`data-own`: the Dash
-   * film's canvas around Ray, moved with him, RayLoader's round-6 review) is left where the film puts it.
+   * film's canvas around Ray, moved with him) is left where the film puts it.
    */
   private place(): void {
     const d = this.devicePixelRatio || 1;
