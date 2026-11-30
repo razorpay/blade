@@ -50,6 +50,37 @@ exports[`<KeyboardShortcut /> should render KeyboardShortcut with Mac and Window
   justify-content: center;
   height: 20px;
   min-width: 20px;
+  width: 20px;
+  padding-left: 0;
+  padding-right: 0;
+  background-color: hsla(0,0%,100%,1);
+  border-color: hsla(203,8%,80%,1);
+  border-style: solid;
+  border-width: 1px;
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  box-sizing: border-box;
+  white-space: nowrap;
+}
+
+.c6.c6.c6.c6.c6 {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-flex-direction: row;
+  -ms-flex-direction: row;
+  flex-direction: row;
+  -webkit-align-items: center;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+  -ms-flex-pack: center;
+  justify-content: center;
+  height: 20px;
+  min-width: 20px;
   padding-left: 4px;
   padding-right: 4px;
   background-color: hsla(0,0%,100%,1);
@@ -144,7 +175,7 @@ exports[`<KeyboardShortcut /> should render KeyboardShortcut with Mac and Window
         data-blade-component="keycap"
       >
         <span
-          class="c4"
+          class="c6"
         >
           <span
             class="c5"
@@ -176,7 +207,7 @@ exports[`<KeyboardShortcut /> should render KeyboardShortcut with Mac and Window
         data-blade-component="keycap"
       >
         <span
-          class="c4"
+          class="c6"
         >
           <span
             class="c5"
@@ -198,7 +229,7 @@ exports[`<KeyboardShortcut /> should render KeyboardShortcut with Mac and Window
         data-blade-component="keycap"
       >
         <span
-          class="c4"
+          class="c6"
         >
           <span
             class="c5"

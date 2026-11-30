@@ -146,7 +146,7 @@ type KeyboardShortcutProps = {
 - Mono label in the code font. Key symbols use the system font (see below). `surface.text.gray.muted` at rest, `surface.text.gray.normal` when pressed.
 - Pressed: the bottom edge goes to 1px and the top of the key moves down 1px. The key keeps its place in the layout. With reduced motion, only the label colour changes.
 - Side padding is close to the gap above a capital letter, so the gap looks the same on all sides.
-- A single character gives a square key.
+- A single character gives a square key. A key whose label is one symbol has a fixed width equal to its height and no side padding, because the system font draws symbols wider than code font letters. So ⌘ and K keys are the same size.
 - `color="white"`: `interactive.background.staticWhite.faded` fill, `interactive.border.staticWhite.faded` border, `surface.text.staticWhite.subtle` label at rest and `surface.text.staticWhite.normal` when pressed.
 - Key symbols (⌘ ⇧ ⌥ ⌃ ↵ ⌫ ↑ ↓ ← →) draw in the system font, at the letter font size. Menlo draws them small and thin, and its ⌫ has an oversized cross. In the system font they draw cleanly, at the weight of K, and their ink is as tall as K at the same font size (at 12px: ⌘ 8.7px, K 8.75px). So the one-step-up size used with Menlo is no longer needed.
   - Web: `-apple-system, BlinkMacSystemFont, "Segoe UI Symbol", "Segoe UI", sans-serif`. Blade has no token for the system font. The text token (Inter) covers only ↑ and ↓ in Blade's font files, so other symbols would fall back to Lucida Grande and Arial, with mixed weights.

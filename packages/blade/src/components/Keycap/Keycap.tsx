@@ -49,7 +49,7 @@ const _Keycap = (
       {...getStyledProps(props)}
       {...makeAnalyticsAttribute(props)}
     >
-      <StyledKeycapFace $size={size} $color={color} $isPressed={isPressed}>
+      <StyledKeycapFace $size={size} $color={color} $isPressed={isPressed} $isSymbol={isSymbol}>
         <BaseText
           as={isReactNative() ? undefined : 'span'}
           fontFamily="code"

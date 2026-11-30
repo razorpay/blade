@@ -70,6 +70,11 @@ describe('<Keycap />', () => {
     expect(StyleSheet.flatten(getByText('⌘').props.style)).toMatchObject({ fontFamily: 'System' });
   });
 
+  it('should render a single symbol key as a square', () => {
+    const { getByTestId } = renderWithTheme(<Keycap testID="keycap">⌘</Keycap>);
+    expect(getFaceStyle(getByTestId('keycap'))).toMatchObject({ width: 20, height: 20 });
+  });
+
   it('should accept testID', () => {
     const { getByTestId } = renderWithTheme(<Keycap testID="keycap">K</Keycap>);
     expect(getByTestId('keycap')).toBeTruthy();

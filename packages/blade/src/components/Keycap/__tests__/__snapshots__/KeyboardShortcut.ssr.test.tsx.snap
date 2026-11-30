@@ -34,7 +34,7 @@ exports[`<KeyboardShortcut /> should render Windows labels on server and Mac lab
   vertical-align: middle;
 }
 
-.c4.c4.c4.c4.c4 {
+.c6.c6.c6.c6.c6 {
   display: -webkit-box;
   display: -webkit-flex;
   display: -ms-flexbox;
@@ -54,6 +54,37 @@ exports[`<KeyboardShortcut /> should render Windows labels on server and Mac lab
   min-width: 20px;
   padding-left: 4px;
   padding-right: 4px;
+  background-color: hsla(0,0%,100%,1);
+  border-color: hsla(203,8%,80%,1);
+  border-style: solid;
+  border-width: 1px;
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  box-sizing: border-box;
+  white-space: nowrap;
+}
+
+.c4.c4.c4.c4.c4 {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-flex-direction: row;
+  -ms-flex-direction: row;
+  flex-direction: row;
+  -webkit-align-items: center;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+  -ms-flex-pack: center;
+  justify-content: center;
+  height: 20px;
+  min-width: 20px;
+  width: 20px;
+  padding-left: 0;
+  padding-right: 0;
   background-color: hsla(0,0%,100%,1);
   border-color: hsla(203,8%,80%,1);
   border-style: solid;
@@ -148,7 +179,7 @@ exports[`<KeyboardShortcut /> should render Windows labels on server and Mac lab
         data-blade-component="keycap"
       >
         <span
-          class="c4"
+          class="c6"
         >
           <span
             class="c5"

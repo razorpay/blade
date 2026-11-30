@@ -15,6 +15,7 @@ type StyledKeycapProps = {
 type StyledKeycapFaceProps = StyledKeycapProps & {
   $color: KeycapColor;
   $isPressed: boolean;
+  $isSymbol: boolean;
 };
 
 // The outer box keeps the full height, so a pressed key does not move the content around it.
@@ -31,6 +32,7 @@ const getStyledKeycapFaceStyles = ({
   $size,
   $color,
   $isPressed,
+  $isSymbol,
 }: StyledKeycapFaceProps): CSSObject => ({
   display: 'flex',
   flexDirection: 'row',
@@ -38,8 +40,14 @@ const getStyledKeycapFaceStyles = ({
   justifyContent: 'center',
   height: makeSize(keycapHeight[$size] - ($isPressed ? 1 : 0)),
   minWidth: makeSize(keycapHeight[$size]),
-  paddingLeft: makeSpace(keycapPaddingX[$size]),
-  paddingRight: makeSpace(keycapPaddingX[$size]),
+  // A symbol in the system font is wider than a code font letter, so a symbol key gets
+  // a fixed square width and no side padding. Then it is exactly as wide as it is tall, like K.
+  ...($isSymbol
+    ? { width: makeSize(keycapHeight[$size]), paddingLeft: 0, paddingRight: 0 }
+    : {
+        paddingLeft: makeSpace(keycapPaddingX[$size]),
+        paddingRight: makeSpace(keycapPaddingX[$size]),
+      }),
   backgroundColor: getIn(theme.colors, keycapColors[$color].background),
   borderColor: getIn(theme.colors, keycapColors[$color].border),
   borderStyle: 'solid',

@@ -73,6 +73,23 @@ describe('<Keycap />', () => {
     expect(getLabel(getByTestId('pressed'))).toHaveStyle({ color: colors.normal });
   });
 
+  it('should render a single symbol key exactly as wide as it is tall', () => {
+    const heights = { xsmall: '14px', small: '16px', medium: '20px', large: '24px' } as const;
+    (Object.keys(heights) as (keyof typeof heights)[]).forEach((size) => {
+      const { getByTestId } = renderWithTheme(
+        <Keycap size={size} testID={`symbol-${size}`}>
+          ⌘
+        </Keycap>,
+      );
+      expect(getFace(getByTestId(`symbol-${size}`))).toHaveStyle({
+        width: heights[size],
+        height: heights[size],
+        paddingLeft: '0px',
+        paddingRight: '0px',
+      });
+    });
+  });
+
   it('should draw key symbols in the system font and centre labels optically', () => {
     const { getByTestId } = renderWithTheme(
       <>
