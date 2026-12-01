@@ -72,7 +72,7 @@ const _ChatMessage: React.ForwardRefRenderFunction<BladeElementRef, ChatMessageP
             ? 'feedback.text.positive.intense'
             : 'surface.text.gray.muted'
           : senderType === 'self'
-          ? chatMessageToken.self.web.textColor
+          ? chatMessageToken.self.textColor
           : 'surface.text.gray.normal'
       }
       weight="regular"

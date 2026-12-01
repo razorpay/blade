@@ -12,19 +12,14 @@ type CardStyle = {
 const chatMessageToken = {
   default: {},
   self: {
-    padding: 'spacing.4',
+    // 10px and 14px have no spacing token. The nearest are spacing.3 (8px) and spacing.4 (12px).
+    padding: [makeSize(size[10]), makeSize(size[14])],
     backgroundColor: {
-      default: 'surface.background.gray.intense',
+      default: 'feedback.background.neutral.subtle',
       error: 'feedback.background.negative.subtle',
     },
-    // Web self bubble. Native still uses the values above.
-    web: {
-      backgroundColor: 'feedback.background.neutral.subtle',
-      textColor: 'surface.text.gray.subtle',
-      // 10px and 14px have no spacing token. The nearest are spacing.3 (8px) and spacing.4 (12px).
-      padding: [makeSize(size[10]), makeSize(size[14])],
-      borderRadius: 'large',
-    },
+    textColor: 'surface.text.gray.subtle',
+    borderRadius: 'large',
   },
   imagePreview: {
     maxVisibleStackImages: 3,
@@ -61,27 +56,6 @@ const chatMessageToken = {
         zIndex: 1,
       },
     ] as CardStyle[],
-  },
-  messageBubble: {
-    // React Native only. This subtle shadow (offset y 0.5px, 4px blur) is used instead of the
-    // `lowRaised` elevation token, which renders a heavier/darker shadow on native
-    // (offset y 2, radius 2, Android elevation 8). The web self bubble has no shadow.
-    nativeShadow: {
-      light: {
-        shadowColor: 'hsla(206, 10%, 29%, 1)',
-        shadowOpacity: 0.06,
-        shadowRadius: 4,
-        shadowOffset: { width: 0, height: 0.5 },
-        elevation: 1,
-      },
-      dark: {
-        shadowColor: 'hsla(0, 0%, 0%, 1)',
-        shadowOpacity: 0.18,
-        shadowRadius: 4,
-        shadowOffset: { width: 0, height: 0.5 },
-        elevation: 1,
-      },
-    },
   },
 } as const;
 

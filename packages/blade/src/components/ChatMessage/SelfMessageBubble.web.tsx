@@ -18,9 +18,9 @@ const SelfMessageBubble = ({
   return (
     <BaseBox display="flex" flexDirection="column">
       <BaseBox
-        backgroundColor={chatMessageToken.self.web.backgroundColor}
-        padding={isChildText ? chatMessageToken.self.web.padding : 'spacing.0'}
-        borderRadius={chatMessageToken.self.web.borderRadius}
+        backgroundColor={chatMessageToken.self.backgroundColor.default}
+        padding={isChildText ? chatMessageToken.self.padding : 'spacing.0'}
+        borderRadius={chatMessageToken.self.borderRadius}
         width="fit-content"
         height="auto"
         alignSelf="flex-end"
