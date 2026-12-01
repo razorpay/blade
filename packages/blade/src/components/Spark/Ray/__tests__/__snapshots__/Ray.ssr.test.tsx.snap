@@ -1,6 +1,6 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
-exports[`<Ray /> should render Ray on server 1`] = `"<div id="root"><div data-blade-component="ray" class="BaseBox-bksIuc gPMfIl"><div data-blade-component="visually-hidden" class="VisuallyHiddenweb__StyledVisuallyHidden-g3hls3-0 fVGPRy"><span role="status" aria-live="polite">Ray</span></div></div></div>"`;
+exports[`<Ray /> should render Ray on server 1`] = `"<div id="root"><div data-blade-component="ray" class="BaseBox-bksIuc gPMfIl"><div data-blade-component="visually-hidden" class="VisuallyHiddenweb__StyledVisuallyHidden-g3hls3-0 fVGPRy"><span role="status" aria-live="polite"></span></div></div></div>"`;
 
 exports[`<Ray /> should render Ray on server 2`] = `
 .c0.c0.c0.c0.c0 {
