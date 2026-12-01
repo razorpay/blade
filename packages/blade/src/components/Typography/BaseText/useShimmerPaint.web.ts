@@ -60,21 +60,28 @@ const useShimmerPaint = (
     return css`
       /* Anyone who asked the OS for less motion sees plain text */
       @media (prefers-reduced-motion: no-preference) {
-        background-image: linear-gradient(
-          90deg,
-          ${textColor} 0%,
-          ${textColor} 45%,
-          ${bandColor} 50%,
-          ${textColor} 55%,
-          ${textColor} 100%
-        );
-        background-size: var(${SHIMMER_VARS.size}, 300%) 100%;
-        background-position: var(${SHIMMER_VARS.from}, 100%) 0;
-        -webkit-background-clip: text;
-        background-clip: text;
-        /* Only the letters go see-through. 'color' is untouched, so underlines keep their solid colour */
-        -webkit-text-fill-color: transparent;
-        animation: ${shimmerSweep} ${cycleMs}ms ${easing} ${delayMs}ms ${iterations} both;
+        /*
+         * Browsers that can't clip a background to text or don't know color-mix() would drop the gradient
+         * but still make the letters see-through, leaving invisible text. They get plain text instead.
+         */
+        @supports ((-webkit-background-clip: text) or (background-clip: text)) and
+          (color: color-mix(in srgb, red 50%, transparent)) {
+          background-image: linear-gradient(
+            90deg,
+            ${textColor} 0%,
+            ${textColor} 45%,
+            ${bandColor} 50%,
+            ${textColor} 55%,
+            ${textColor} 100%
+          );
+          background-size: var(${SHIMMER_VARS.size}, 300%) 100%;
+          background-position: var(${SHIMMER_VARS.from}, 100%) 0;
+          -webkit-background-clip: text;
+          background-clip: text;
+          /* Only the letters go see-through. 'color' is untouched, so underlines keep their solid colour */
+          -webkit-text-fill-color: transparent;
+          animation: ${shimmerSweep} ${cycleMs}ms ${easing} ${delayMs}ms ${iterations} both;
+        }
       }
     `;
   }, [hasStarted, color, theme, duration, delay, repeat]);

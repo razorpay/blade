@@ -99,6 +99,21 @@ describe('<Shimmer />', () => {
     );
   });
 
+  it('should only paint in browsers that support text clipping and color-mix', () => {
+    renderWithTheme(
+      <Shimmer>
+        <Text>Guarded text</Text>
+      </Shimmer>,
+    );
+    // Without this guard, a browser missing color-mix() would drop the gradient but still hide the letters
+    const css = Array.from(document.querySelectorAll('style'))
+      .map((styleTag) => styleTag.textContent ?? '')
+      .join('');
+    expect(css).toMatch(
+      /@supports\s*\(\(-webkit-background-clip:\s*text\)\s*or\s*\(background-clip:\s*text\)\)\s*and\s*\(color:\s*color-mix\(in srgb,\s*red 50%,\s*transparent\)\)\s*{[^}]*-webkit-text-fill-color:\s*transparent/,
+    );
+  });
+
   it('should play twice with the default timing', () => {
     const { getByText } = renderWithTheme(
       <Shimmer>
