@@ -92,6 +92,13 @@ const _Ray = (
   // prefers-reduced-motion is read as his director starts, so when it changes while he's up a new director takes over, still or
   // moving as it now says (not read once and kept for good)
   const [motionChanges, setMotionChanges] = useState(0);
+  // his status region is empty when it first renders (his box laid out, on mount or back after being removed) and gets his label just
+  // after: screen readers announce a live region's text as it changes, not text it already has when it appears (a Ray that mounts
+  // already searching would have it skipped)
+  const [isStatusReady, setIsStatusReady] = useState(false);
+  useEffect(() => {
+    setIsStatusReady(!isRemoved);
+  }, [isRemoved]);
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;
     const query = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -208,7 +215,7 @@ const _Ray = (
       {accessibilityLabel ? (
         <VisuallyHidden>
           <span {...makeAccessible({ role: 'status', liveRegion: 'polite' })}>
-            {isVisible ? accessibilityLabel : ''}
+            {isStatusReady && isVisible ? accessibilityLabel : ''}
           </span>
         </VisuallyHidden>
       ) : null}
