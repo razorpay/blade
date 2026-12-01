@@ -68,7 +68,7 @@ type ShimmerProps = {
 
 **Do**
 
-- Use `Shimmer` to draw attention to one short piece of text that just appeared, like a nudge link ("Big amount? Collect in instalments").
+- Use `Shimmer` to draw attention to one short piece of text that just appeared, like a nudge link.
 - Wrap only the text you want to shimmer. Wrapping a `Card` shimmers every line of text inside it.
 - Keep `repeat` finite (the default is 2) for nudges, so the motion stops on its own.
 - Use `repeat="infinite"` only for loading text that disappears when the work is done, like "Thinking…".
@@ -84,38 +84,6 @@ type ShimmerProps = {
 - Don't rely on it for meaning. Users who turn on reduced motion see plain text.
 
 ## Example
-
-### Instalments Nudge
-
-This example shows a link that appears once the amount is large enough and shimmers twice to catch the eye.
-
-```tsx
-import { useState } from 'react';
-import { Shimmer, Link, TextInput, Box, ArrowRightIcon } from '@razorpay/blade/components';
-
-function InstalmentsNudgeExample() {
-  const [amount, setAmount] = useState('');
-  const isBigAmount = Number(amount) >= 10000;
-
-  return (
-    <Box display="flex" flexDirection="column" gap="spacing.2" maxWidth="320px">
-      <TextInput
-        label="Amount requested"
-        prefix="INR"
-        value={amount}
-        onChange={({ value }) => setAmount(value ?? '')}
-      />
-      {isBigAmount ? (
-        <Shimmer>
-          <Link href="#" size="small" icon={ArrowRightIcon} iconPosition="right">
-            Big amount? Collect in instalments
-          </Link>
-        </Shimmer>
-      ) : null}
-    </Box>
-  );
-}
-```
 
 ### Speed, Repeat and Scroll Trigger
 
