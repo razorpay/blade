@@ -60,42 +60,6 @@ const PlaygroundTemplate: StoryFn<typeof Shimmer> = (args) => {
 
 export const Playground = PlaygroundTemplate.bind({});
 
-const formatInr = (value: number): string => new Intl.NumberFormat('en-IN').format(value);
-
-/**
- * Recreates the instalments nudge from the Payment Links motion video:
- * the link shows up once the amount is big enough and shimmers twice to catch the eye.
- */
-export const InstalmentsNudge: StoryFn<typeof Shimmer> = () => {
-  const [amount, setAmount] = React.useState('');
-  const numericAmount = Number(amount.replace(/,/g, '')) || 0;
-  const isBigAmount = numericAmount >= 10000;
-
-  return (
-    <Box display="flex" flexDirection="column" gap="spacing.2" maxWidth="320px">
-      <TextInput
-        label="Amount requested"
-        prefix="INR"
-        placeholder="Type 25000"
-        value={amount}
-        onChange={({ value }) => setAmount(value ?? '')}
-      />
-      {numericAmount > 0 ? (
-        <Text size="small" color="surface.text.gray.muted">
-          ₹{formatInr(numericAmount)}
-        </Text>
-      ) : null}
-      {isBigAmount ? (
-        <Shimmer>
-          <Link href="#" size="small" icon={ArrowRightIcon} iconPosition="right">
-            Big amount? Collect in instalments
-          </Link>
-        </Shimmer>
-      ) : null}
-    </Box>
-  );
-};
-
 /**
  * Any Blade text inside <Shimmer> picks it up, in its own colour. No new colour tokens needed.
  */
