@@ -1,0 +1,43 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`<Shimmer /> should render its children 1`] = `
+.c0.c0.c0.c0.c0 {
+  color: hsla(0,0%,2%,1);
+  font-family: "Inter","Inter Fallback Arial",Arial;
+  font-size: 0.875rem;
+  font-weight: 400;
+  font-style: normal;
+  -webkit-text-decoration-line: none;
+  text-decoration-line: none;
+  line-height: 1.25rem;
+  -webkit-letter-spacing: -0.18200000000000002px;
+  -moz-letter-spacing: -0.18200000000000002px;
+  -ms-letter-spacing: -0.18200000000000002px;
+  letter-spacing: -0.18200000000000002px;
+  margin: 0;
+  padding: 0;
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  .c1.c1.c1.c1.c1 {
+    background-image: linear-gradient( 90deg,hsla(0,0%,2%,1) 0%,hsla(0,0%,2%,1) 45%,color-mix(in srgb,hsla(0,0%,2%,1) 35%,transparent) 50%,hsla(0,0%,2%,1) 55%,hsla(0,0%,2%,1) 100% );
+    background-size: var(--blade-shimmer-size,300%) 100%;
+    background-position: var(--blade-shimmer-from,100%) 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    -webkit-animation: cesYjW-450290765 1280ms cubic-bezier(0.3,0,0.2,1) 480ms 2 both;
+    animation: cesYjW-450290765 1280ms cubic-bezier(0.3,0,0.2,1) 480ms 2 both;
+  }
+}
+
+<div>
+  <p
+    class="c0 c1"
+    data-blade-component="text"
+    letter-spacing="50"
+  >
+    Big amount? Collect in instalments
+  </p>
+</div>
+`;
