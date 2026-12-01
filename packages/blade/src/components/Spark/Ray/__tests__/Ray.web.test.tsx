@@ -50,6 +50,46 @@ describe('<Ray />', () => {
     });
   });
 
+  it('should fill his status region only once it is there, on mount and when his box comes back, so the first label is announced', async () => {
+    // (screen readers announce a live region's text as it changes, not the text it has when it appears): the label must arrive as a
+    // change to a region already there, a text node added to it or its text changed, not inside the region as it's inserted
+    const fills: string[] = [];
+    const isStatus = (node: Node | null): boolean =>
+      node instanceof Element && node.getAttribute('role') === 'status';
+    const observer = new MutationObserver((records) =>
+      records.forEach((r) => {
+        if (r.type === 'characterData' && isStatus(r.target.parentNode))
+          fills.push(r.target.textContent ?? '');
+        if (r.type === 'childList' && isStatus(r.target))
+          r.addedNodes.forEach(
+            (n) => n.nodeType === Node.TEXT_NODE && fills.push(n.textContent ?? ''),
+          );
+      }),
+    );
+    observer.observe(document.body, { childList: true, characterData: true, subtree: true });
+    const themed = (isVisible: boolean): React.ReactElement => (
+      <BladeProvider themeTokens={bladeTheme}>
+        <Ray
+          accessibilityLabel="Searching your settlements…"
+          state="searching"
+          isVisible={isVisible}
+          shouldUnmountWhenHidden
+        />
+      </BladeProvider>
+    );
+    const { getByRole, rerender, queryByRole } = render(themed(true));
+    await Promise.resolve(); // (the observer's records)
+    expect(fills).toEqual(['Searching your settlements…']); // (filled after it appeared)
+    expect(getByRole('status')).toHaveTextContent('Searching your settlements…');
+    rerender(themed(false)); // (hidden, with nothing drawing him: his box is removed)
+    expect(queryByRole('status')).not.toBeInTheDocument();
+    rerender(themed(true)); // (back)
+    await Promise.resolve();
+    expect(fills).toEqual(['Searching your settlements…', 'Searching your settlements…']); // (again, once back)
+    expect(getByRole('status')).toHaveTextContent('Searching your settlements…');
+    observer.disconnect();
+  });
+
   it('should say nothing while he is not visible', () => {
     const { getByRole, queryByText } = renderWithTheme(
       <Ray testID="ray-test" accessibilityLabel="Ray is searching" isVisible={false} />,
