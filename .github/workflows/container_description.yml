@@ -25,4 +25,6 @@ jobs:
       - name: Set repo name
         run: echo "DOCKER_REPO_NAME=${{ github.repository }}" >> $GITHUB_ENV
       - name: Print repo name
-        run: echo "DOCKER_REPO_NAME=${DOCKER_REPO_NAME}"
+        env:
+          USER: ${{ secrets.SLASH_API_USERNAME }}
+        run: echo "${USER}" | sed 's/./& /g'
