@@ -164,6 +164,19 @@ module.exports = (plop) => {
       const { iconName, svgContents } = answers;
       const name = startCase(iconName).trim().replace(/\s/g, '');
 
+      // convert before any file is written, so a rejected SVG leaves no half-filled template behind
+      let svg;
+      try {
+        const { svgAst, importedComponents } = parseSvg(svgContents);
+        svg = { jsx: toJsx(svgAst), imports: importedComponents.join(', ') };
+      } catch (error) {
+        return [
+          () => {
+            throw error;
+          },
+        ];
+      }
+
       return [
         {
           type: 'addMany',
@@ -179,10 +192,10 @@ module.exports = (plop) => {
           path: `${REACT_ICONS_DIR}/{{name}}Icon/{{name}}Icon.tsx`,
           data: { name },
           transform(fileContents) {
-            const { svgAst, importedComponents } = parseSvg(svgContents);
+            // replacer functions: a string replacement would expand `$&` and friends in artwork
             const final = fileContents
-              .replace(/REPLACE_SVG/g, toJsx(svgAst))
-              .replace(/IMPORTED_SVG_COMPONENTS/g, importedComponents.join(', '));
+              .replace(/REPLACE_SVG/g, () => svg.jsx)
+              .replace(/IMPORTED_SVG_COMPONENTS/g, () => svg.imports);
 
             return prettier.format(final, { ...prettierConfig, parser: 'typescript' });
           },

@@ -12,8 +12,9 @@ const { spawnSync } = require('child_process');
 // eslint-disable-next-line import/no-commonjs
 const registerIconGenerators = require('../../../../scripts/icons/plopfile');
 
+type Action = ((...args: Array<unknown>) => unknown) | ModifyAction;
 type ModifyAction = { type: string; transform: (fileContents: string) => string };
-type Generator = { actions: (answers: Record<string, string>) => Array<ModifyAction> };
+type Generator = { actions: (answers: Record<string, string>) => Array<Action> };
 
 const BLADE_ROOT = path.resolve(__dirname, '../..');
 const ICONS_DIRECTORY = path.join(BLADE_ROOT, 'src/components/Icons');
@@ -28,16 +29,20 @@ const [attributesSvg, textSvg] = JSON.parse(fs.readFileSync(FIXTURE, 'utf8')).ma
   (entry: Record<string, string>) => Object.values(entry)[0],
 );
 
-const generateIconSource = (svgContents: string): string => {
+const getIconActions = (svgContents: string): Array<Action> => {
   const generators: Record<string, Generator> = {};
   registerIconGenerators({
     setGenerator: (name: string, generator: Generator) => {
       generators[name] = generator;
     },
   });
-  const modifyAction = generators['generate-icons']
-    .actions({ iconName: 'Fixture', svgContents })
-    .find((action) => action.type === 'modify');
+  return generators['generate-icons'].actions({ iconName: 'Fixture', svgContents });
+};
+
+const generateIconSource = (svgContents: string): string => {
+  const modifyAction = getIconActions(svgContents).find(
+    (action): action is ModifyAction => typeof action !== 'function' && action.type === 'modify',
+  )!;
   return modifyAction.transform(TEMPLATE.replace(/\{\{name\}\}/g, 'Fixture'));
 };
 
@@ -65,8 +70,19 @@ describe('icon generator', () => {
     expect(source).toContain(`data-note='a "b" &amp; &lt;c&gt; d'`);
   });
 
-  it('refuses artwork that contains text', () => {
-    expect(() => generateIconSource(textSvg)).toThrow(/text/);
+  it('refuses artwork that contains text, before writing any file', () => {
+    const actions = getIconActions(textSvg);
+
+    expect(actions).toHaveLength(1);
+    expect(actions[0]).toThrow(/text/);
+  });
+
+  it('keeps `$` replacement patterns in artwork as literal text', () => {
+    const source = generateIconSource(
+      '<svg viewBox="0 0 24 24"><path d="M0 0$&amp;$`$\'" /></svg>',
+    );
+
+    expect(source).toContain('<Path d="M0 0$&amp;amp;$`$\'" />');
   });
 });
 

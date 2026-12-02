@@ -157,6 +157,15 @@ const checkViewBox = ({ svg, componentName }) => {
 /** Characters that mean something in the generated `.tsx`; artwork never needs them. */
 const SOURCE_SYNTAX_CHARACTERS = /[{}<>`$]/;
 
+/** Must match `ATTRIBUTE_NAME` in `scripts/icons/plopfile.js`, which refuses any other name. */
+const ATTRIBUTE_NAME = /^[A-Za-z][\w.:-]*$/;
+
+// the generator refuses these, so reject them here rather than list a component that never gets written
+const hasUnsupportedNode = (node) =>
+  node.type === 'text' ||
+  Object.keys(node.attributes).some((name) => !ATTRIBUTE_NAME.test(name)) ||
+  node.children.some(hasUnsupportedNode);
+
 const collectSvgStrings = (node) => [
   ...Object.entries(node.attributes).flat(),
   node.value,
@@ -168,13 +177,20 @@ const collectSvgStrings = (node) => [
  * there is turned away before it reaches the generator, which escapes it as a second line.
  */
 const checkSvgContent = ({ svg, componentName }) => {
-  let strings;
+  let svgAst;
   try {
-    strings = collectSvgStrings(parseSync(svg));
+    svgAst = parseSync(svg);
   } catch (error) {
     blockers.push(`\`${componentName}\` is not valid SVG (${error.message}). Export it again.`);
     return false;
   }
+  if (hasUnsupportedNode(svgAst)) {
+    blockers.push(
+      `\`${componentName}\` was not generated: its SVG has text or an unsupported attribute name. Convert text to outlines in Figma and export again.`,
+    );
+    return false;
+  }
+  const strings = collectSvgStrings(svgAst);
   if (strings.some((string) => SOURCE_SYNTAX_CHARACTERS.test(string))) {
     blockers.push(
       `\`${componentName}\` was not generated: its SVG has an attribute or text containing one of \`{ } < > $\` or a backtick. Remove it from the layer in Figma and export again.`,
