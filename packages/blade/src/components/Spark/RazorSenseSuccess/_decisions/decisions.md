@@ -27,3 +27,10 @@ Success-blob's 'Success piece' as its own component: success 1's orb rises into 
 - Its beat: success-blob's piece has no text of its own (its page hides the chat's text while the piece plays), so the label takes its beat from the badge's, as today's success card brings its heading in after its badge: 0.3 s after the badge starts popping (2.86 s light, the same in dark), fading in and rising 20 px over 0.5 s on an ease-out. It's never shown before the orb has become the badge, and it's in its place from the start, so nothing moves when it comes in.
 - Reduced motion and no WebGL2: the badge, its check and its label (at once with reduced motion; with the badge's pop where it can't animate).
 - The story only sets it: its controls are the label's text and on / off.
+
+## Its orb's size (2026-12-02)
+
+- The user, through the Cards revamp: `orbSize` (default 1, as tuned) scales the orb's settled size, as the cards page plays it (`cards.html`'s `acPlay`).
+- In the orb's comp (Comp 3, `cmvkmldz1`), every `s:sDrop:s` key from its arrival (`moments.top`, 1.66 s) on is multiplied by it, and so are its blur keys (`s:sDrop:bh` and `bv`) from that moment. The rise's first key stays as tuned, so it still comes in big and settles smaller. The white tick over it (`tick.size`, `tick.stroke`) scales with it; the check it turns into, and the badge, stay Blade's.
+- It's one factor for both modes, on each mode's own tuned arrive size (light 0.6, dark 1). A card uses 0.7. It's held between 0.5 and 1.5.
+- At 1 the tuned document and piece are used as they are, so `RazorSense`'s `circleSlideUp` (the orb alone, at 1) is unchanged.
