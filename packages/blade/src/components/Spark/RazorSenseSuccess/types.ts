@@ -17,6 +17,13 @@ type RazorSenseSuccessProps = {
    */
   onComplete?: () => void;
   /**
+   * The orb's size once it has risen into place, x its tuned size (light and dark are each tuned their own): it still rises in as
+   * big as tuned and settles to this, the white tick over it with it. A card where the orb sits under a smaller badge uses 0.7.
+   * Held between 0.5 and 1.5. Read as it starts playing.
+   * @default 1
+   */
+  orbSize?: number;
+  /**
    * Called once its orb is showing: its first frame drawn on the GPU. Not called when it can't animate or with reduced motion:
    * then the badge shows alone.
    */

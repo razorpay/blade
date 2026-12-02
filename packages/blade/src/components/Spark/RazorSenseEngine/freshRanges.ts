@@ -15,6 +15,8 @@ const FRESH_RANGES = {
    */
   chatInputWidth: { min: 280, max: 1260 },
   chatInputHeight: { min: 58, max: 320 },
+  /** RazorSenseSuccess's orb once it's in place, x its tuned size (light 0.6, dark 1 of the pack's): a card's 0.7 down to half */
+  orbSize: { min: 0.5, max: 1.5 },
 } as const;
 
 const warned = new Set<string>();

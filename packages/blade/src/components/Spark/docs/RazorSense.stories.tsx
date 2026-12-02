@@ -1531,10 +1531,11 @@ export const RzpGlassSuccessAnimation = RzpGlassSuccessAnimationTemplate.bind({}
  * it again); `onComplete` when it has played out. Light and dark are their own tunings: switch them in the bar. The 2.0 twin of Rzp
  * Glass Success Animation above.
  */
-export const RzpGlassSuccessAnimationV2: StoryFn<{ label: string; hasLabel: boolean }> = ({
-  label,
-  hasLabel,
-}) => {
+export const RzpGlassSuccessAnimationV2: StoryFn<{
+  label: string;
+  hasLabel: boolean;
+  orbSize: number;
+}> = ({ label, hasLabel, orbSize }) => {
   const { colorScheme, setColorScheme } = useTheme();
   const [run, setRun] = useState(0);
   const [isComplete, setIsComplete] = useState(false);
@@ -1570,8 +1571,10 @@ export const RzpGlassSuccessAnimationV2: StoryFn<{ label: string; hasLabel: bool
       </Box>
       <Box flex="1" display="flex" alignItems="center" justifyContent="center" overflow="hidden">
         <RazorSenseSuccess
-          key={run}
+          // (orbSize is read as it starts playing: a new one plays it again)
+          key={`${run} ${orbSize}`}
           label={hasLabel ? label : undefined}
+          orbSize={orbSize}
           onComplete={() => setIsComplete(true)}
         />
       </Box>
@@ -1579,12 +1582,19 @@ export const RzpGlassSuccessAnimationV2: StoryFn<{ label: string; hasLabel: bool
   );
 };
 RzpGlassSuccessAnimationV2.storyName = 'Rzp Glass Success Animation 2.0';
-RzpGlassSuccessAnimationV2.args = { label: 'Payment received', hasLabel: true };
+RzpGlassSuccessAnimationV2.args = { label: 'Payment received', hasLabel: true, orbSize: 1 };
 RzpGlassSuccessAnimationV2.argTypes = {
   label: { control: 'text', description: 'The text under the badge (`label`)' },
   hasLabel: { control: 'boolean', description: 'With a label, or the badge alone' },
+  orbSize: {
+    control: { type: 'range', min: 0.5, max: 1.5, step: 0.05 },
+    description:
+      "The orb's size once it's in place, x its tuned size (`orbSize`; a card uses 0.7). It still rises in as big as tuned",
+  },
 };
-RzpGlassSuccessAnimationV2.parameters = { controls: { include: ['label', 'hasLabel'] } };
+RzpGlassSuccessAnimationV2.parameters = {
+  controls: { include: ['label', 'hasLabel', 'orbSize'] },
+};
 
 const RippleWaveAnimationTemplate: StoryFn<typeof RazorSenseComponent> = () => {
   // (Ray's Dash film, held: it draws Ray, so no spinning Ray mark over it, as the screens that use it had)
