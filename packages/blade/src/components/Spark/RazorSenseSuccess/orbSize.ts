@@ -1,4 +1,4 @@
-import type { FreshDoc, FreshSuccessPiece } from '../RazorSenseEngine/types';
+import type { FreshDoc, FreshKey, FreshSuccessPiece } from '../RazorSenseEngine/types';
 
 /** the orb's own comp in the pack's document (its Comp 3) */
 const ORB_COMP = 'cmvkmldz1';
@@ -16,20 +16,22 @@ type Layer = {
  * The orb's comp with its settled size x `orbSize`: its size and blur keys from its arrival (`top`, s) on, so it still rises in as
  * big as tuned and settles to the new size (as the cards page plays it). The same document at 1.
  */
+/** the orb's comp's keys in the document */
+const orbKeysOf = (doc: FreshDoc): Record<string, Key[] | undefined> | undefined =>
+  (doc.stack as Layer[] | undefined)?.find((layer) => layer.id === ORB_COMP)?.doc?.K;
+
 const withOrbSize = (doc: FreshDoc, orbSize: number, top: number): FreshDoc => {
-  const stack = doc.stack as Layer[] | undefined;
-  if (orbSize === 1 || !stack) return doc;
+  const keys = orbKeysOf(doc);
+  if (orbSize === 1 || !keys) return doc;
+  const sized = { ...keys };
+  for (const name of SIZED_KEYS) {
+    sized[name] = keys[name]?.map((k) => (k.t >= top - 1e-3 ? { ...k, v: k.v * orbSize } : k));
+  }
   return {
     ...doc,
-    stack: stack.map((layer) => {
-      const keys = layer.id === ORB_COMP ? layer.doc?.K : undefined;
-      if (!keys) return layer;
-      const sized = { ...keys };
-      for (const name of SIZED_KEYS) {
-        sized[name] = keys[name]?.map((k) => (k.t >= top - 1e-3 ? { ...k, v: k.v * orbSize } : k));
-      }
-      return { ...layer, doc: { ...layer.doc, K: sized } };
-    }),
+    stack: (doc.stack as Layer[]).map((layer) =>
+      layer.id === ORB_COMP ? { ...layer, doc: { ...layer.doc, K: sized } } : layer,
+    ),
   };
 };
 
@@ -46,4 +48,12 @@ const pieceWithOrbSize = (piece: FreshSuccessPiece, orbSize: number): FreshSucce
         },
       };
 
-export { withOrbSize, pieceWithOrbSize, ORB_COMP };
+/** the orb's opacity and size keys in the document (what its white tick follows out with no badge); null if it has none */
+const orbFadeOf = (doc: FreshDoc): { op: FreshKey[]; s: FreshKey[] } | null => {
+  const keys = orbKeysOf(doc);
+  const op = keys?.['s:sDrop:op'];
+  const s = keys?.['s:sDrop:s'];
+  return op && s ? { op: (op as unknown) as FreshKey[], s: (s as unknown) as FreshKey[] } : null;
+};
+
+export { withOrbSize, pieceWithOrbSize, orbFadeOf, ORB_COMP };

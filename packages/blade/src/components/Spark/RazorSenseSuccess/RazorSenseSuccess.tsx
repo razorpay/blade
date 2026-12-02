@@ -1,9 +1,17 @@
 import React, { forwardRef, useEffect, useRef, useState } from 'react';
 import type { RazorSenseSuccessProps } from './types';
-import { LABEL_AFTER, LABEL_DUR, hexRgb, makeOverlay, overlayAt } from './successOverlay';
+import {
+  LABEL_AFTER,
+  LABEL_DUR,
+  hexRgb,
+  makeOverlay,
+  overlayAt,
+  tickOnlyAt,
+  tickOnlyFor,
+} from './successOverlay';
 import type { SuccessOverlay } from './successOverlay';
 import { successPieceDark, successPieceLight } from './piece';
-import { pieceWithOrbSize, withOrbSize } from './orbSize';
+import { orbFadeOf, pieceWithOrbSize, withOrbSize } from './orbSize';
 import { FRESH_RANGES, holdInRange } from '../RazorSenseEngine/freshRanges';
 import { runFreshStage, toHex } from '../RazorSenseEngine';
 import type { FreshStage, FreshSuccessPiece } from '../RazorSenseEngine';
@@ -117,6 +125,8 @@ const RazorSenseSuccessBase = forwardRef<HTMLDivElement, RazorSenseSuccessIntern
       style,
       testID,
       orbSize = 1,
+      showBadge = true,
+      onSettle,
       isOrbOnly = false,
       clock,
     },
@@ -150,6 +160,19 @@ const RazorSenseSuccessBase = forwardRef<HTMLDivElement, RazorSenseSuccessIntern
     onLoadRef.current = onLoad;
     const onErrorRef = useRef(onError);
     onErrorRef.current = onError;
+    const onSettleRef = useRef(onSettle);
+    onSettleRef.current = onSettle;
+    // no badge of its own (`showBadge={false}`, or RazorSense's orb alone): the orb, then nothing; the screen's own badge is the one.
+    // One path for both: the orb alone draws no white tick either (the screen's tick lands on it)
+    const isBadgeless = isOrbOnly || !showBadge;
+    const hasWhiteTick = !isOrbOnly;
+    // (once: the orb's tick landed, or at once where the orb doesn't play)
+    const isSettledRef = useRef(false);
+    const settle = (): void => {
+      if (isSettledRef.current) return;
+      isSettledRef.current = true;
+      onSettleRef.current?.();
+    };
     // (once: its first frame, or at once where the orb can't play)
     const isLoadedRef = useRef(false);
     const load = (): void => {
@@ -204,16 +227,19 @@ const RazorSenseSuccessBase = forwardRef<HTMLDivElement, RazorSenseSuccessIntern
       const inkHex = toHex(ink);
       const inkRgb = inkHex ? hexRgb(inkHex) : null;
       const m = piece.moments;
-      // (couldn't animate, or still had nothing drawn after a moment: a success doesn't wait on a GPU; the badge pops in alone. The
-      // orb alone has no badge: it's done, and onLoad comes now, so a screen waiting on it shows its own tick)
+      // (couldn't animate, or still had nothing drawn after a moment: a success doesn't wait on a GPU; the badge pops in alone. With
+      // no badge it's done at once: settled and complete, so a screen waiting on either shows its own badge now; the orb alone also
+      // calls onLoad, so a screen waiting on it shows its own tick)
       const toBadge = (): void => {
         freeStage();
-        if (isOrbOnly) {
+        if (isBadgeless) {
           toPhase('done');
-          load();
+          if (isOrbOnly) load();
+          settle();
+          complete();
         } else toPhase('badge');
       };
-      // reduced motion: the badge as it ends, with its check, and nothing drawn by the GPU (the orb alone: nothing)
+      // reduced motion: the badge as it ends, with its check, and nothing drawn by the GPU (no badge: nothing)
       if (prefersReducedMotion()) {
         toBadge();
         return undefined;
@@ -275,6 +301,8 @@ const RazorSenseSuccessBase = forwardRef<HTMLDivElement, RazorSenseSuccessIntern
             opts: { fit: 'fixed', scale: z, alpha: true, paused: true, dpr: SUCCESS_DPR },
           });
           if (!engine) return false;
+          // (no badge: its white tick follows the orb out, by the orb's own keys)
+          const tickOnly = hasWhiteTick && isBadgeless ? tickOnlyFor(piece, orbFadeOf(doc)) : null;
           let t = clock?.from ?? 0;
           const speed = clock?.speed ?? 1;
           let heldMs = 0;
@@ -293,16 +321,23 @@ const RazorSenseSuccessBase = forwardRef<HTMLDivElement, RazorSenseSuccessIntern
             // (frames flowing again: a later hold counts from nothing, so short holds don't add up to the badge)
             heldMs = 0;
             t += dt * speed;
-            // the orb gone: its canvas goes, and what's left is the badge with Blade's own check
+            // its tick landed on the orb: a screen with its own badge brings it in now
+            if (t >= m.land) settle();
+            // the orb gone: its canvas goes, and what's left is the badge with Blade's own check (no badge: nothing, and it's complete)
             if (t >= m.gone) {
               freeStage();
               phaseRef.current = 'done';
               setPhase('done');
-              completeIn(Math.max(0, m.end - t) * 1000);
+              completeIn(isBadgeless ? 0 : Math.max(0, m.end - t) * 1000);
               return;
             }
             eng.player.seek(t, t);
-            if (isOrbOnly) return;
+            if (!hasWhiteTick) return;
+            if (tickOnly) {
+              tickOnlyAt(tickOnly, t, overlay);
+              putOverlay(overlay, ink, size / 2, null, tickRef.current, pathRef.current, null);
+              return;
+            }
             announce(overlayAt(piece, t, inkRgb, overlay));
             putOverlay(
               overlay,
@@ -353,6 +388,8 @@ const RazorSenseSuccessBase = forwardRef<HTMLDivElement, RazorSenseSuccessIntern
     // the badge alone (no orb): it pops in as Blade's does, with its check, then it's done (at once for reduced motion)
     useEffect(() => {
       if (phase !== 'badge') return undefined;
+      // (the badge in place of the orb's landed tick: settled as it comes in)
+      settle();
       if (prefersReducedMotion()) {
         phaseRef.current = 'done';
         setPhase('done');
@@ -397,7 +434,7 @@ const RazorSenseSuccessBase = forwardRef<HTMLDivElement, RazorSenseSuccessIntern
         }}
       >
         <div
-          {...(isOrbOnly
+          {...(isBadgeless
             ? makeAccessible({ hidden: true })
             : makeAccessible({ role: 'img', label: accessibilityLabel }))}
           style={{ position: 'relative', width: `${size}px`, height: `${size}px`, flexShrink: 0 }}
@@ -416,50 +453,48 @@ const RazorSenseSuccessBase = forwardRef<HTMLDivElement, RazorSenseSuccessIntern
               }}
             />
           ) : null}
-          {/* (the orb alone: no badge, tick or check of its own, the screen's tick is the one) */}
-          {isOrbOnly ? null : (
-            <>
-              <div
-                ref={badgeRef}
-                style={{
-                  position: 'absolute',
-                  inset: 0,
-                  borderRadius: '50%',
-                  backgroundColor: circle,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  visibility: isDone ? 'visible' : 'hidden',
-                  ...(isDone ? { opacity: 1, transform: 'none' } : null),
-                }}
-              >
-                {isDone || phase === 'badge' ? (
-                  <CheckIcon size="xlarge" color="feedback.icon.positive.intense" />
-                ) : null}
-              </div>
-              {phase === 'playing' ? (
-                <svg
-                  ref={tickRef}
-                  viewBox="0 0 100 100"
-                  aria-hidden="true"
-                  style={{
-                    position: 'absolute',
-                    left: 0,
-                    top: 0,
-                    overflow: 'visible',
-                    pointerEvents: 'none',
-                    opacity: 0,
-                    transformOrigin: 'center',
-                  }}
-                >
-                  <path ref={pathRef} fill="none" pathLength={1} strokeDasharray="1 1" />
-                </svg>
+          {/* (no badge: the screen's own badge is the one; the orb alone has no white tick either, the screen's tick is the one) */}
+          {isBadgeless ? null : (
+            <div
+              ref={badgeRef}
+              style={{
+                position: 'absolute',
+                inset: 0,
+                borderRadius: '50%',
+                backgroundColor: circle,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                visibility: isDone ? 'visible' : 'hidden',
+                ...(isDone ? { opacity: 1, transform: 'none' } : null),
+              }}
+            >
+              {isDone || phase === 'badge' ? (
+                <CheckIcon size="xlarge" color="feedback.icon.positive.intense" />
               ) : null}
-            </>
+            </div>
           )}
+          {hasWhiteTick && phase === 'playing' ? (
+            <svg
+              ref={tickRef}
+              viewBox="0 0 100 100"
+              aria-hidden="true"
+              style={{
+                position: 'absolute',
+                left: 0,
+                top: 0,
+                overflow: 'visible',
+                pointerEvents: 'none',
+                opacity: 0,
+                transformOrigin: 'center',
+              }}
+            >
+              <path ref={pathRef} fill="none" pathLength={1} strokeDasharray="1 1" />
+            </svg>
+          ) : null}
         </div>
-        {/* its label: in its place from the start (nothing moves when it comes in), shown as the badge pops in */}
-        {isOrbOnly ? null : (
+        {/* its label: in its place from the start (nothing moves when it comes in), shown as the badge pops in (no badge: none) */}
+        {isBadgeless ? null : (
           <>
             {label ? (
               <div
