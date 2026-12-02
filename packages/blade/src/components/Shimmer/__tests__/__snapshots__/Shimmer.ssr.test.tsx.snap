@@ -1,0 +1,203 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`<Shimmer /> should render on the server 1`] = `"<div id="root"><a data-blade-component="link" href="#" class="StyledBaseLinkweb__StyledLink-sc-1yj1z8h-0 fbBTol" role="link" aria-disabled="false"><span class="BaseBox-bksIuc hbpipW content-container" data-blade-component="base-box"><span class="StyledBaseText-foUshD BaseTextweb__StyledShimmerBaseText-sc-1ob51ew-0 bSCTOM bTpvAa" data-blade-component="base-text">Big amount? Collect in instalments</span></span></a></div>"`;
+
+exports[`<Shimmer /> should render on the server 2`] = `
+.c0.c0.c0.c0.c0 {
+  padding: 0;
+  background-color: transparent;
+  outline: none;
+  -webkit-text-decoration: none;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  display: inline-block;
+  border-radius: 8px;
+  -webkit-transition-property: box-shadow;
+  transition-property: box-shadow;
+  -webkit-transition-timing-function: cubic-bezier(0.3,0,0.2,1);
+  transition-timing-function: cubic-bezier(0.3,0,0.2,1);
+  -webkit-transition-duration: 80ms;
+  transition-duration: 80ms;
+}
+
+.c0.c0.c0.c0.c0 .content-container {
+  width: -webkit-max-content;
+  width: -moz-max-content;
+  width: max-content;
+  border-radius: 4px;
+}
+
+.c0.c0.c0.c0.c0:focus-visible .content-container {
+  outline: 4px solid hsla(218,89%,51%,0.18);
+  outline-offset: 1px;
+}
+
+.c0.c0.c0.c0.c0 * {
+  -webkit-transition-property: color,fill;
+  transition-property: color,fill;
+  -webkit-transition-timing-function: cubic-bezier(0.3,0,0.2,1);
+  transition-timing-function: cubic-bezier(0.3,0,0.2,1);
+  -webkit-transition-duration: 80ms;
+  transition-duration: 80ms;
+}
+
+.c1.c1.c1.c1.c1 {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-flex-direction: row;
+  -ms-flex-direction: row;
+  flex-direction: row;
+  -webkit-align-items: center;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+}
+
+.c2.c2.c2.c2.c2 {
+  color: hsla(218,87%,43%,1);
+  font-family: "Inter","Inter Fallback Arial",Arial;
+  font-size: 0.875rem;
+  font-weight: 500;
+  font-style: normal;
+  -webkit-text-decoration-line: none;
+  text-decoration-line: none;
+  line-height: 1.25rem;
+  -webkit-letter-spacing: 0px;
+  -moz-letter-spacing: 0px;
+  -ms-letter-spacing: 0px;
+  letter-spacing: 0px;
+  text-align: center;
+  margin: 0;
+  padding: 0;
+}
+
+@media (prefers-reduced-motion:no-preference) {
+
+}
+
+<div
+  id="root"
+>
+  <a
+    aria-disabled="false"
+    class="c0"
+    data-blade-component="link"
+    href="#"
+    role="link"
+  >
+    <span
+      class="c1 content-container"
+      data-blade-component="base-box"
+    >
+      <span
+        class="c2 "
+        data-blade-component="base-text"
+      >
+        Big amount? Collect in instalments
+      </span>
+    </span>
+  </a>
+</div>
+`;
+
+exports[`<Shimmer /> should render plain text on the server when waiting for the text to scroll into view 1`] = `"<div id="root"><a data-blade-component="link" href="#" class="StyledBaseLinkweb__StyledLink-sc-1yj1z8h-0 fbBTol" role="link" aria-disabled="false"><span class="BaseBox-bksIuc hbpipW content-container" data-blade-component="base-box"><span class="StyledBaseText-foUshD BaseTextweb__StyledShimmerBaseText-sc-1ob51ew-0 bSCTOM" data-blade-component="base-text">Big amount? Collect in instalments</span></span></a></div>"`;
+
+exports[`<Shimmer /> should render plain text on the server when waiting for the text to scroll into view 2`] = `
+.c0.c0.c0.c0.c0 {
+  padding: 0;
+  background-color: transparent;
+  outline: none;
+  -webkit-text-decoration: none;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  display: inline-block;
+  border-radius: 8px;
+  -webkit-transition-property: box-shadow;
+  transition-property: box-shadow;
+  -webkit-transition-timing-function: cubic-bezier(0.3,0,0.2,1);
+  transition-timing-function: cubic-bezier(0.3,0,0.2,1);
+  -webkit-transition-duration: 80ms;
+  transition-duration: 80ms;
+}
+
+.c0.c0.c0.c0.c0 .content-container {
+  width: -webkit-max-content;
+  width: -moz-max-content;
+  width: max-content;
+  border-radius: 4px;
+}
+
+.c0.c0.c0.c0.c0:focus-visible .content-container {
+  outline: 4px solid hsla(218,89%,51%,0.18);
+  outline-offset: 1px;
+}
+
+.c0.c0.c0.c0.c0 * {
+  -webkit-transition-property: color,fill;
+  transition-property: color,fill;
+  -webkit-transition-timing-function: cubic-bezier(0.3,0,0.2,1);
+  transition-timing-function: cubic-bezier(0.3,0,0.2,1);
+  -webkit-transition-duration: 80ms;
+  transition-duration: 80ms;
+}
+
+.c1.c1.c1.c1.c1 {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-flex-direction: row;
+  -ms-flex-direction: row;
+  flex-direction: row;
+  -webkit-align-items: center;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+}
+
+.c2.c2.c2.c2.c2 {
+  color: hsla(218,87%,43%,1);
+  font-family: "Inter","Inter Fallback Arial",Arial;
+  font-size: 0.875rem;
+  font-weight: 500;
+  font-style: normal;
+  -webkit-text-decoration-line: none;
+  text-decoration-line: none;
+  line-height: 1.25rem;
+  -webkit-letter-spacing: 0px;
+  -moz-letter-spacing: 0px;
+  -ms-letter-spacing: 0px;
+  letter-spacing: 0px;
+  text-align: center;
+  margin: 0;
+  padding: 0;
+}
+
+<div
+  id="root"
+>
+  <a
+    aria-disabled="false"
+    class="c0"
+    data-blade-component="link"
+    href="#"
+    role="link"
+  >
+    <span
+      class="c1 content-container"
+      data-blade-component="base-box"
+    >
+      <span
+        class="c2"
+        data-blade-component="base-text"
+      >
+        Big amount? Collect in instalments
+      </span>
+    </span>
+  </a>
+</div>
+`;
