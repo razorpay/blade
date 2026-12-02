@@ -4,16 +4,19 @@
 import React from 'react';
 import { act, render, waitFor } from '@testing-library/react';
 import { RayLoader } from '../RayLoader';
+import { DASH_STILL } from '../../Ray/engine/dashStill';
+import { DASH_STILL_REDUCED } from '../../Ray/engine/dashStillReduced';
 import { BladeProvider } from '~components/BladeProvider';
 import { bladeTheme } from '~tokens/theme';
 
 const mockMounts: any[] = [];
-const mockState = { failToStart: false, failImport: false, pendingImport: false };
+const mockState = { failToStart: false, failImport: false, pendingImport: false, imports: 0 };
 jest.mock('../../Ray/canDraw', () => ({ canDraw: () => true }));
 jest.mock('../RayLoaderMount', () => ({
   __esModule: true,
   // (its chunk failing to load: `import()` adopts a module that's a thenable, so this one rejects it while failImport is set)
   get then() {
+    mockState.imports += 1; // (its chunk asked for)
     if (mockState.pendingImport) return () => undefined; // (a download that never comes)
     return mockState.failImport
       ? (_resolve: unknown, reject: (error: Error) => void) => reject(new Error('its chunk failed'))
@@ -50,6 +53,7 @@ beforeEach(() => {
   mockState.failToStart = false;
   mockState.failImport = false;
   mockState.pendingImport = false;
+  mockState.imports = 0;
   jest.spyOn(console, 'error').mockImplementation(() => undefined);
 });
 afterEach(() => jest.restoreAllMocks());
@@ -149,5 +153,35 @@ describe('<RayLoader /> onComplete', () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(mockMounts).toHaveLength(0);
     expect(onComplete).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('<RayLoader /> with reduced motion', () => {
+  const realMatchMedia = window.matchMedia;
+  beforeEach(() => {
+    // (it matches only the reduced-motion query: the provider's breakpoints listen to their own)
+    window.matchMedia = ((query: string) => ({
+      matches: query.includes('prefers-reduced-motion'),
+      media: query,
+      addListener: () => undefined,
+      removeListener: () => undefined,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    })) as any;
+  });
+  afterEach(() => {
+    window.matchMedia = realMatchMedia;
+  });
+
+  it("shows his film's reduced-motion frame as a still, with no director, engine or film loaded, and completes as the page is ready", async () => {
+    const onComplete = jest.fn();
+    const { rerender, getByTestId } = render(ui(true, onComplete));
+    const still = (): HTMLImageElement => getByTestId('loader').querySelector('img')!;
+    expect(still().getAttribute('src')).toBe(DASH_STILL.medium.light); // (his first frame, till its module is in)
+    await waitFor(() => expect(still().getAttribute('src')).toBe(DASH_STILL_REDUCED.medium.light));
+    expect(mockState.imports).toBe(0); // (his director's chunk never asked for)
+    expect(mockMounts).toHaveLength(0);
+    rerender(ui(false, onComplete));
+    expect(onComplete).toHaveBeenCalledTimes(1); // (at once: no finish to play)
   });
 });

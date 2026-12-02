@@ -13,8 +13,8 @@
  *   before he starts, so that frame's one-off work isn't in a frame anyone sees.
  * - Started, he charges and dashes, and holds the dash while loading; `finish()` plays the slide, the turn, the jump and the drop
  *   through the floor, and calls `onDone` once he's gone.
- * - Reduced motion: one still frame of the dash while loading (drawn again when the box changes size), and done as soon as the page
- *   is ready.
+ * - Reduced motion: never made. The component shows the film's reduced-motion frame as a still (engine/dashStillReduced) and loads
+ *   none of this.
  * - Off-screen, it doesn't draw; its stage follows the box's size. Finished off-screen (or a film that never says it's done), it's done
  *   at once (or after FINISH_WAIT_MS), so a page never waits on a finish nobody sees.
  * - Held (`isHeld`, RazorSense's rippleWave): he charges, dashes and holds the dash for as long as it's mounted. There's no finish
@@ -29,7 +29,7 @@ import type { FilmMessage, FilmModule } from '../Ray/engineTypes';
 
 const START_WAIT_MS = 8000; // a film that never says it's ready is given up on: the loader is done when the page is
 const FINISH_WAIT_MS = 5000; // a finish that never says it's done (its frames stopped, a film error) is let go: about 3 s at most otherwise
-const STILL_TICKS = 4; // reduced motion: frames ticked for the still (its messages come a task later, then it draws)
+const REDRAW_TICKS = 4; // paused: frames ticked to draw a change into his held frame (its message comes a task later, then it draws)
 const SHOW_TICKS = 3; // it shows once it has run this many frames since its start (never the canvas it was asleep on)
 
 type RayLoaderMountOptions = {
@@ -53,7 +53,6 @@ class RayLoaderMount {
   private options: RayLoaderMountOptions;
   private readonly events: RayLoaderMountEvents;
   private readonly isHeld: boolean;
-  private readonly reducedMotion: boolean;
   private host: FilmHost | null = null;
   private isReady = false;
   private hasStarted = false;
@@ -64,7 +63,6 @@ class RayLoaderMount {
   private isShown = false;
   private size: [width: number, height: number] | null = null; // the box's (CSS px), from the resize observer
   private finishTimer: ReturnType<typeof setTimeout> | null = null;
-  private stillTicks = 0;
   private redrawTicks = 0; // (paused: frames left to draw a theme or size change into his held frame)
   private startTick = 0;
   private startTimer: ReturnType<typeof setTimeout> | null = null;
@@ -84,9 +82,6 @@ class RayLoaderMount {
     this.options = options;
     this.events = events;
     this.isHeld = isHeld;
-    this.reducedMotion =
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (typeof IntersectionObserver === 'function') {
       this.observer = new IntersectionObserver((entries) => {
         this.isVisible = entries[entries.length - 1].isIntersecting; // (the last entry is the current one: a fast scroll past queues two)
@@ -157,25 +152,24 @@ class RayLoaderMount {
     const wasPaused = !!this.options.isPaused;
     this.options = { ...this.options, ...options };
     if (wasPaused && !this.options.isPaused) this.book(); // (unpaused: he goes on, from now)
-    // (done: his film is asleep and stays so; a theme or size change mustn't message it, nor, with reduced motion, wake it for its still)
+    // (done: his film is asleep and stays so; a theme or size change mustn't message it)
     if (!this.host || !this.isReady || this.isDone || this.isDisposed) return;
     if (schemeChanged) this.host.send({ ray: 'mode', mode: this.options.colorScheme });
     if (sizeChanged) this.host.send({ ray: 'dash', px: RAY_BOX[this.options.size].width });
-    if (this.reducedMotion && (schemeChanged || sizeChanged)) this.still();
-    else if (this.isFrozen && (schemeChanged || sizeChanged)) {
+    if (this.isFrozen && (schemeChanged || sizeChanged)) {
       // paused: the change is drawn (its message comes a task later, then it draws), then he holds again
-      this.redrawTicks = STILL_TICKS;
+      this.redrawTicks = REDRAW_TICKS;
       this.book();
     }
   }
 
   /**
-   * The page is ready: the finish, then onDone (at once if he hasn't started, with reduced motion, or out of sight, where nothing
-   * draws it; at the latest FINISH_WAIT_MS on). Held, there's no finish: it does nothing.
+   * The page is ready: the finish, then onDone (at once if he hasn't started, or out of sight, where nothing draws it; at the latest
+   * FINISH_WAIT_MS on). Held, there's no finish: it does nothing.
    */
   finish(): void {
     if (this.isHeld || this.isDone || this.isFinishing || this.isDisposed) return;
-    if (!this.hasStarted || this.reducedMotion || !this.host || !this.isVisible) {
+    if (!this.hasStarted || !this.host || !this.isVisible) {
       this.finishNow();
       return;
     }
@@ -220,19 +214,11 @@ class RayLoaderMount {
       this.isReady = true;
       this.host.send({ ray: 'mode', mode: this.options.colorScheme });
       this.host.send({ ray: 'dash', px: RAY_BOX[this.options.size].width });
-      if (this.reducedMotion) this.still();
-      else this.host.send({ ray: 'rehearse' }); // one frame unseen (its first draw's one-off work), then asleep: the start wakes it
+      this.host.send({ ray: 'rehearse' }); // one frame unseen (its first draw's one-off work), then asleep: the start wakes it
       this.book();
       return;
     }
     if (m.ray === 'done' && this.isFinishing) this.finishNow();
-  }
-
-  /** Reduced motion: his still, drawn over the next few frames. */
-  private still(): void {
-    this.stillTicks = 0;
-    this.host?.send({ ray: 'still' });
-    this.book();
   }
 
   private layout(): void {
@@ -241,22 +227,14 @@ class RayLoaderMount {
     const [width, height] = this.size ?? [this.root.clientWidth, this.root.clientHeight];
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     this.host.resize(Math.max(1, Math.round(width)), Math.max(1, Math.round(height)), dpr);
-    // reduced motion: a new size empties his canvases, so his still is drawn again (else it stays blank)
-    if (this.reducedMotion && this.isReady && !this.isDone) this.still();
   }
 
   /**
    * Paused (held only), once he's shown: no frames, so his frame stays. His first frame is still drawn (the component's still hands
-   * over to it, and onShown comes); a reduced-motion still is drawn whatever (it doesn't move).
+   * over to it, and onShown comes).
    */
   private get isFrozen(): boolean {
-    return (
-      this.isHeld &&
-      !!this.options.isPaused &&
-      this.isShown &&
-      !this.reducedMotion &&
-      this.redrawTicks === 0
-    );
+    return this.isHeld && !!this.options.isPaused && this.isShown && this.redrawTicks === 0;
   }
 
   private book(): void {
@@ -276,13 +254,6 @@ class RayLoaderMount {
     const host = this.host;
     if (this.isDisposed || this.isDone) return;
     if (!host || !this.isReady) return; // (booked again as its film comes in and says it's ready)
-    if (this.reducedMotion) {
-      host.tick(now);
-      this.stillTicks += 1;
-      if (this.stillTicks >= 2) this.show(host);
-      if (this.stillTicks < STILL_TICKS) this.book();
-      return;
-    }
     if (!this.hasStarted) {
       // (the frame after its unseen one: he starts)
       if (host.rehearsed) {

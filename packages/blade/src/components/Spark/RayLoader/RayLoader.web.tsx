@@ -18,21 +18,29 @@ import type { BladeElementRef } from '~utils/types';
 // floor he drops through (Ray Studio's Dash film, measured over its whole run)
 const HEIGHT_IN_WIDTHS = 4;
 
+type Still = { light: string; dark: string; box: number[] };
+type Stills = Record<keyof typeof RAY_BOX, Still>;
+
+const prefersReducedMotion = (): boolean =>
+  typeof window.matchMedia === 'function' &&
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 /**
- * His film's first frame as a still (Ray Studio's dash_still.py: what the film draws as he starts, 2x WebP, 1.1–1.7 KB each), shown from
- * the first render (a server's too) until his film has drawn him, so the box isn't empty while his director, the engine and his film
- * download (about 70 KB: the first seconds of a slow connection). It sits where the film starts him: his path is
- * in % of the box's width and his floor at 0.76 of its height, so `box` is a share of each plus a few px. (A box under about two of his
- * widths tall draws him smaller in the film; the still stays his size.)
+ * A frame of his film as a still (Ray Studio's dash_still.py, 2x WebP), where the film draws it: his path is in % of the box's width and
+ * his floor at 0.76 of its height, so `box` is a share of each plus a few px. (A box under about two of his widths tall draws him smaller
+ * in the film; the still stays his size.)
+ * - DASH_STILL, his first frame (1.1–1.7 KB each), from the first render (a server's too) until his film has drawn him, so the box
+ *   isn't empty while his director, the engine and his film download (about 70 KB: the first seconds of a slow connection).
+ * - DASH_STILL_REDUCED, with reduced motion, in its place once its module is in (3–4.5 KB each): the film's reduced-motion frame,
+ *   mid-dash with the wind frozen, and none of the 70 KB downloaded.
  */
 const RayStill = ({
-  size,
+  still,
   colorScheme,
 }: {
-  size: keyof typeof RAY_BOX;
+  still: Still;
   colorScheme: 'light' | 'dark';
 }): React.ReactElement => {
-  const still = DASH_STILL[size];
   const [leftShare, leftPx, topShare, topPx, width, height] = still.box;
   return (
     <img
@@ -87,6 +95,8 @@ const _RayLoader = (
   const [isDone, setIsDone] = useState(false);
   // his film has drawn him: his still goes (it stays if his film never comes, as a still loader, till the page is ready)
   const [isFilmShown, setIsFilmShown] = useState(false);
+  // reduced motion: the film's own reduced-motion frame as a still, and no director, engine or film (once its module is in)
+  const [reducedStills, setReducedStills] = useState<Stills | null>(null);
   const isDoneRef = useRef(false);
   const complete = (): void => {
     if (isDoneRef.current) return;
@@ -107,9 +117,21 @@ const _RayLoader = (
   // his director, engine and film load with his first render, chunks of their own, so an app that doesn't show the loader never
   // downloads them
   useEffect(() => {
-    if (!boxRef.current || !canDraw()) return undefined;
+    if (!boxRef.current) return undefined;
     let mount: RayLoaderMount | null = null;
     let isUnmounted = false;
+    if (prefersReducedMotion()) {
+      // (read as he mounts, as his director would; its still if its module doesn't load: his first frame stays)
+      import('../Ray/engine/dashStillReduced')
+        .then(({ DASH_STILL_REDUCED }) => {
+          if (!isUnmounted) setReducedStills(DASH_STILL_REDUCED as Stills);
+        })
+        .catch(() => undefined);
+      return () => {
+        isUnmounted = true;
+      };
+    }
+    if (!canDraw()) return undefined;
     import('./RayLoaderMount')
       .then((module) => {
         if (isUnmounted || !boxRef.current || isDoneRef.current) return;
@@ -145,8 +167,8 @@ const _RayLoader = (
 
   useEffect(() => {
     if (isLoading) return;
-    // (gone already, nothing to draw him on, or his director not loaded yet: there's no finish to wait for, and a download that
-    // stalls mustn't hold up onComplete; the director's import does nothing once it's done)
+    // (gone already, nothing to draw him on, reduced motion (his still, no director), or his director not loaded yet: there's no finish
+    // to wait for, and a download that stalls mustn't hold up onComplete; the director's import does nothing once it's done)
     if (isGoneRef.current || !canDraw() || !mountRef.current) complete();
     else mountRef.current.finish();
   }, [isLoading]);
@@ -173,7 +195,9 @@ const _RayLoader = (
           height: typeof boxHeight === 'number' ? `${boxHeight}px` : boxHeight,
         }}
       >
-        {isFilmShown ? null : <RayStill size={size} colorScheme={scheme} />}
+        {isFilmShown ? null : (
+          <RayStill still={(reducedStills ?? (DASH_STILL as Stills))[size]} colorScheme={scheme} />
+        )}
       </div>
     </BaseBox>
   );

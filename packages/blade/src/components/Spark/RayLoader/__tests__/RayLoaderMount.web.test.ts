@@ -52,7 +52,6 @@ const observers: {
   intersection: null,
   resize: null,
 };
-const realMatchMedia = window.matchMedia;
 
 beforeEach(() => {
   mockFilm.current = deferred();
@@ -81,7 +80,6 @@ beforeEach(() => {
 afterEach(() => {
   jest.useRealTimers();
   jest.restoreAllMocks();
-  window.matchMedia = realMatchMedia;
   delete (window as any).IntersectionObserver;
   delete (window as any).ResizeObserver;
 });
@@ -175,41 +173,17 @@ describe('RayLoaderMount', () => {
     second.mount.dispose();
   });
 
-  it('draws its reduced-motion still again when its box changes size', async () => {
-    window.matchMedia = ((query: string) => ({
-      matches: query.includes('prefers-reduced-motion'),
-      media: query,
-    })) as any;
-    const mount = new RayLoaderMount(document.createElement('div'), OPTIONS, {});
-    mockFilm.current.resolve({});
-    await flush();
-    const host = mockHosts[0];
-    host.onMessage({ ray: 'ready' });
-    expect(host.send).toHaveBeenCalledWith({ ray: 'still' });
-    host.send.mockClear();
-    observers.resize!([{ contentRect: { width: 300, height: 192 } }]); // (a new size empties his canvases)
-    expect(host.send).toHaveBeenCalledWith({ ray: 'still' });
-    mount.dispose();
-  });
-
   it("doesn't message his film once it's done: a theme or size change leaves it asleep", async () => {
-    window.matchMedia = ((query: string) => ({
-      matches: query.includes('prefers-reduced-motion'),
-      media: query,
-    })) as any;
     const onDone = jest.fn();
-    const mount = new RayLoaderMount(document.createElement('div'), OPTIONS, { onDone });
-    mockFilm.current.resolve({});
-    await flush();
-    const host = mockHosts[0];
-    host.onMessage({ ray: 'ready' });
-    mount.finish(); // (reduced motion: done at once, his film asleep)
+    const { mount, host } = await started(onDone);
+    mount.finish();
+    host.onMessage({ ray: 'done' }); // (he's gone)
     expect(onDone).toHaveBeenCalledTimes(1);
     expect(host.send).toHaveBeenLastCalledWith({ ray: 'sleep' });
     host.send.mockClear();
     mount.update({ colorScheme: 'dark' });
     mount.update({ size: 'small' });
-    expect(host.send).not.toHaveBeenCalled(); // (no 'mode', 'dash', nor a 'still' that would wake it)
+    expect(host.send).not.toHaveBeenCalled(); // (no 'mode' nor 'dash' that would wake it)
     mount.dispose();
   });
 

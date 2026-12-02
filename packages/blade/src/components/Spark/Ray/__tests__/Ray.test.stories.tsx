@@ -7,6 +7,7 @@ import { Ray } from '..';
 import { RayLoader } from '../../RayLoader';
 import { rendererCheck, resetRendererCheck } from '../FilmHost';
 import { emptyFilmPool } from '../filmPool';
+import { DASH_STILL_REDUCED } from '../engine/dashStillReduced';
 import { Box } from '~components/Box';
 import { Button } from '~components/Button';
 import { ChatInput } from '~components/ChatInput';
@@ -86,8 +87,6 @@ const inkOf = (c: HTMLCanvasElement): number => {
   for (let i = 3; i < d.length; i += 4) if (d[i] > 2) ink++;
   return ink;
 };
-const inkIn = (el: Element): number =>
-  [...el.querySelectorAll('canvas')].reduce((sum, c) => sum + inkOf(c), 0);
 
 /**
  * prefers-reduced-motion: reduce, for the Rays and loaders inside it: set as it renders (before they read it), put back as it goes.
@@ -1410,7 +1409,8 @@ TestRayLoaderFinishesOutOfSight.play = async () => {
   await waitFor(() => expect(getByText('completed 1')).toBeTruthy(), { timeout: 1500 });
 };
 
-// The Ray loader with reduced motion: his still while loading, drawn again when the box changes size; ready, done at once
+// The Ray loader with reduced motion: his film's reduced-motion frame as a still, with no director (nor its engine or film) loaded; it stays
+// where the film would draw him as the box changes size; ready, done at once
 export const TestRayLoaderReducedMotion: StoryFn<typeof RayLoader> = () => {
   const [width, setWidth] = useState(720);
   const [isLoading, setIsLoading] = useState(true);
@@ -1432,17 +1432,25 @@ export const TestRayLoaderReducedMotion: StoryFn<typeof RayLoader> = () => {
 };
 TestRayLoaderReducedMotion.play = async () => {
   const { getByRole, getByText } = within(document.body);
-  const debug = (): any => loaderEl()?.__rayLoader?.debug;
-  const widest = (): number =>
-    Math.max(0, ...[...loaderEl().querySelectorAll('canvas')].map((c: any) => c.width));
-  await waitFor(() => expect(debug()).toMatchObject({ ready: true, started: false, shown: true }), {
-    timeout: 8000,
+  const still = (): HTMLImageElement | null => loaderEl()?.querySelector('img') ?? null;
+  const inBox = (): boolean => {
+    const box = loaderEl().getBoundingClientRect();
+    const r = still()!.getBoundingClientRect();
+    return r.left >= box.left && r.right <= box.right && r.top >= box.top && r.bottom <= box.bottom;
+  };
+  await waitFor(() => expect(still()?.getAttribute('src')).toBe(DASH_STILL_REDUCED.medium.light), {
+    timeout: 3000,
   });
-  await waitFor(() => expect(inkIn(loaderEl())).toBeGreaterThan(100), { timeout: 3000 }); // (his still)
-  const before = widest();
+  expect(inBox()).toBe(true);
+  await new Promise((resolve) => setTimeout(resolve, 1000));
+  expect(loaderEl().__rayLoader).toBeUndefined(); // (no director made)
+  expect(loaderEl().querySelectorAll('canvas')).toHaveLength(0); // (nor a film drawn)
   await userEvent.click(getByRole('button', { name: 'Narrower' }));
-  await waitFor(() => expect(widest()).toBeLessThan(before), { timeout: 3000 }); // (its stage resized: emptied)
-  await waitFor(() => expect(inkIn(loaderEl())).toBeGreaterThan(100), { timeout: 3000 }); // (and drawn again)
+  await waitFor(() => expect(loaderEl().getBoundingClientRect().width).toBe(480), {
+    timeout: 1000,
+  });
+  expect(still()?.getAttribute('src')).toBe(DASH_STILL_REDUCED.medium.light);
+  expect(inBox()).toBe(true);
   await userEvent.click(getByRole('button', { name: 'Finish' }));
   await waitFor(() => expect(getByText('completed 1')).toBeTruthy(), { timeout: 1000 }); // (at once)
 };
