@@ -2,18 +2,35 @@ import type { RazorSenseDrawProps } from '../RazorSenseEngine/drawProps';
 
 type RazorSenseSuccessProps = {
   /**
-   * Text under the badge (Blade's large heading), coming in as the badge pops in; any text. Without it, the badge alone.
+   * Text under the badge (Blade's large heading), coming in as the badge pops in; any text. Without it, the badge alone. Ignored
+   * with `showBadge={false}`.
    */
   label?: string;
   /**
    * What screen readers announce: the badge is exposed as an image with this name. As the badge pops in, its `label` (or this,
-   * without one) is announced politely.
+   * without one) is announced politely. With `showBadge={false}` it's decorative (hidden from screen readers): the screen's own
+   * badge says what succeeded.
    * @default 'Success'
    */
   accessibilityLabel?: string;
   /**
+   * Whether it ends on Blade's success badge. With `false` there's no badge, check or label of its own: the orb rises, draws its
+   * white tick, then shrinks and fades out with its tick, and nothing is left (a screen with its own badge, such as a card, brings
+   * it in at `onSettle`). It keeps its 80 px place in the layout, where the badge would be. `orbSize` still applies.
+   * @default true
+   */
+  showBadge?: boolean;
+  /**
+   * Called once the orb's white tick has landed (about 2.2 seconds in), as Blade's badge is about to pop in: a screen bringing in
+   * its own badge (`showBadge={false}`) starts it here. Where the orb doesn't play (reduced motion, or it can't animate), called at
+   * once.
+   */
+  onSettle?: () => void;
+  /**
    * Called once it has played out (about 5 seconds: the orb rises, Blade's success badge pops in where it is, its tick turns into
-   * the badge's check and its label comes in). The badge and label stay. It plays once per mount: mount it again, with a new `key`, to play it again.
+   * the badge's check and its label comes in). The badge and label stay. With `showBadge={false}`, once the orb has gone (about
+   * 3.4 seconds), and at once where the orb doesn't play. It plays once per mount: mount it again, with a new `key`, to play it
+   * again.
    */
   onComplete?: () => void;
   /**
@@ -25,7 +42,7 @@ type RazorSenseSuccessProps = {
   orbSize?: number;
   /**
    * Called once its orb is showing: its first frame drawn on the GPU. Not called when it can't animate or with reduced motion:
-   * then the badge shows alone.
+   * then the badge shows alone (with `showBadge={false}`, nothing shows).
    */
   onLoad?: () => void;
   /**
