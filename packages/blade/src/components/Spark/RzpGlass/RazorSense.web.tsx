@@ -168,7 +168,7 @@ const FreshRazorSense = forwardRef<HTMLDivElement, RzpGlassProps>(function Fresh
  * - `bottomWave`: the 2.0 bottom wave, settled under the chat input laid over the box, pulsing as it's typed in.
  * - `circleSlideUp`: `RazorSenseSuccess`'s orb alone, rising to where the screen's tick goes and timed to it (no badge or check of
  *   its own: the screen's tick is the one).
- * - `rippleWave`: Ray's Dash film from `RayLoader`, held: he charges, dashes and holds the dash across the box, with no finish.
+ * - `rippleWave`: Ray's Dash film from `RayLoader`, held: he charges, dashes and holds the dash in the box's middle, with no finish.
  *
  * `paused` holds it on a still frame; `onLoad` and `onError` are called as before. The props that set up today's shader and video
  * (`zoom`, `panX`, `startTime`, the gradient maps, `backgroundColor`...) have nothing to set in 2.0: they're accepted and left alone.

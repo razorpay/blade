@@ -240,8 +240,8 @@ type RzpGlassProps = RzpGlassConfig & {
    *   after it
    * - `bottomWave`: `RazorSenseBottomWave`'s wave, settled under the chat input laid over the box and pulsing as it's typed in (with
    *   no input over it, it drifts in the box)
-   * - `rippleWave`: Ray's Dash film from `RayLoader`, held: he charges, dashes and holds the dash across the box for as long as
-   *   it's shown, with no finish (with reduced motion, a still of it). It draws Ray, so lay no Ray mark over it
+   * - `rippleWave`: Ray's Dash film from `RayLoader`, held: he charges, dashes and holds the dash in the box's middle (at his 48 px)
+   *   for as long as it's shown, with no finish (with reduced motion, a still of it). It draws Ray, so lay no Ray mark over it
    *
    * The props that set up today's shader and video (`zoom`, `panX`, `startTime`, the gradient maps, `backgroundColor`...) are
    * accepted and ignored.

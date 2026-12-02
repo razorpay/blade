@@ -8,7 +8,7 @@ feat(blade): `RazorSense` now renders with RazorSense 2.0. Its props, presets an
 - `zoomed`: the 2.0 thinking glow when the box is a thinking band (at most 320 px tall and at least twice as wide as tall), and `RazorSenseBackground`'s look in a bigger box.
 - `circleSlideUp`: `RazorSenseSuccess`'s orb on its own. It rises to where the screen's tick goes and hands over to it, with no badge or check of its own. `onLoad` comes 1 s before that hand-over, matching when screens bring in their tick after it.
 - `bottomWave`: `RazorSenseBottomWave`'s wave. It settles under the chat input laid over the box and pulses as someone types in it. With no input over the box, it drifts in the box.
-- `rippleWave`: Ray's Dash film from `RayLoader`, held. Ray charges, dashes and holds the dash across the box, with no finish, and with reduced motion it shows a still of it. Screens that lay their own spinning Ray mark over it should drop the mark, or Ray shows twice.
+- `rippleWave`: Ray's Dash film from `RayLoader`, held. Ray charges, dashes and holds the dash in the middle of the box, with no finish, and with reduced motion it shows a still of it. Screens that lay their own spinning Ray mark over it should drop the mark, or Ray shows twice.
 
 Props with no meaning in 2.0 (`startTime`, `endTime`, `zoom`, `panX`, `panY`, the gradient maps, `backgroundColor` and the shader settings) are accepted and ignored. `paused` still holds it still, and `onLoad` and `onError` still fire. `RazorSense` no longer loads a video or images from the CDN, and `preloadRazorSenseAssets` preloads the 2.0 engine instead (for `rippleWave`, Ray's director and Dash film).
 

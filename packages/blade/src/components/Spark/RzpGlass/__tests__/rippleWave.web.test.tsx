@@ -22,6 +22,7 @@ jest.mock('../../RayLoader/RayLoaderMount', () => ({
       : undefined;
   },
   RayLoaderMount: class {
+    root: HTMLElement;
     options: any;
     events: any;
     isHeld: boolean;
@@ -31,7 +32,8 @@ jest.mock('../../RayLoader/RayLoaderMount', () => ({
 
     dispose = jest.fn();
 
-    constructor(_root: HTMLElement, options: any, events: any, isHeld: boolean) {
+    constructor(root: HTMLElement, options: any, events: any, isHeld: boolean) {
+      this.root = root;
       this.options = options;
       this.events = events;
       this.isHeld = isHeld;
@@ -79,12 +81,20 @@ describe('RippleWave (rippleWave)', () => {
     expect(onLoad).toHaveBeenCalledTimes(1);
   });
 
-  it('fills its parent, hidden from assistive tech', () => {
+  it('fills its parent, hidden from assistive tech, with his stage moved to put his held dash in the middle', async () => {
     const { container } = render(<RippleWave colorScheme="light" />);
     const box = container.firstElementChild as HTMLElement;
     expect(box.style.width).toBe('100%');
     expect(box.style.height).toBe('100%');
     expect(box.getAttribute('aria-hidden')).toBe('true');
+    // (the film's floor is at 76% of its stage, his held dash's middle 16 px above it and 2.5 px right of its middle)
+    const stage = box.firstElementChild as HTMLElement;
+    expect(stage.style.top).toBe('calc(-26% + 16px)');
+    expect(stage.style.left).toBe('-2.5px');
+    expect(stage.style.height).toBe('100%');
+    expect(stage.querySelector('img')).not.toBeNull(); // (his still moves with it)
+    await waitFor(() => expect(mockMounts).toHaveLength(1));
+    expect(mockMounts[0].root).toBe(stage); // (his film is drawn on it)
   });
 
   it('passes a theme or pause change to the director it has', async () => {

@@ -29,9 +29,18 @@ type RippleWaveProps = {
 // his width: the dashboard's Ray (the screens that use rippleWave are full-page loaders)
 const SIZE = 'medium';
 
+// centred in the box: the film stands him on a floor at FLOOR of its stage's height (as RayLoader shows him), so the stage is moved
+// to put his held dash's middle at the box's middle. Measured in Ray Studio's Dash film at his 48 px over the held dash (and its
+// reduced-motion frame): his body 31-32 px tall, its middle 16 px above the floor and 2.5 px right of the stage's middle.
+const FLOOR = 0.76;
+const MIDDLE_ABOVE_FLOOR = 16;
+const MIDDLE_RIGHT = 2.5;
+const STAGE_TOP = `calc(${Math.round((0.5 - FLOOR) * 100)}% + ${MIDDLE_ABOVE_FLOOR}px)`;
+
 /**
- * Fills its parent. His first frame as a still from the first render until his film has drawn him (it stays if he can't be
- * drawn); with reduced motion, the film's reduced-motion frame as a still, and nothing of the film loaded.
+ * Fills its parent, with Ray's held dash in its middle (his film's stage moved up, its stills with it). His first frame as a still
+ * from the first render until his film has drawn him (it stays if he can't be drawn); with reduced motion, the film's
+ * reduced-motion frame as a still, and nothing of the film loaded.
  */
 const RippleWave = ({
   isPaused = false,
@@ -105,7 +114,6 @@ const RippleWave = ({
 
   return (
     <div
-      ref={boxRef}
       aria-hidden
       style={{
         position: 'relative',
@@ -115,9 +123,21 @@ const RippleWave = ({
         height: '100%',
       }}
     >
-      {isFilmShown ? null : (
-        <RayStill still={(reducedStills ?? START_STILLS)[SIZE]} colorScheme={colorScheme} />
-      )}
+      {/* his stage: the box's size, moved so his held dash is in the box's middle (what's above it is cut, nothing's below) */}
+      <div
+        ref={boxRef}
+        style={{
+          position: 'absolute',
+          left: `${-MIDDLE_RIGHT}px`,
+          top: STAGE_TOP,
+          width: '100%',
+          height: '100%',
+        }}
+      >
+        {isFilmShown ? null : (
+          <RayStill still={(reducedStills ?? START_STILLS)[SIZE]} colorScheme={colorScheme} />
+        )}
+      </div>
     </div>
   );
 };
