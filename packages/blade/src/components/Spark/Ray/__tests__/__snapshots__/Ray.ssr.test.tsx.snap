@@ -43,9 +43,7 @@ exports[`<Ray /> should render Ray on server 2`] = `
       <span
         aria-live="polite"
         role="status"
-      >
-        Ray
-      </span>
+      />
     </div>
   </div>
 </div>
