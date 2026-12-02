@@ -26,6 +26,16 @@ const THINKING_BAND = { maxHeight: 320, minAspect: 2 };
 const TICK_IN_VIDEO = { x: 0.5, y: 0.45, aspect: 1.61 };
 /** when the screen's tick comes after `onLoad` (s): today's circle got there 0.94 to 1.0 s after it, and the story's tick pops at 1 s */
 const TICK_AFTER_LOAD = 1;
+/**
+ * the orb's clock for `circleSlideUp` (the PR review: screens time their tick from `onLoad`, 0.55 to 1 s after it, or take RazorSense
+ * away 1.4 to 1.5 s after mount, and can't change): `onLoad` at its first frame, as today's, its clock from where its rise starts
+ * (the first key of its rise; before it the orb isn't drawn), and as fast as hands it over to the screen's tick (Blade's badge's
+ * moment) 1 s after, as today's circle did. ~2.3x the success piece's own pace, which RazorSenseSuccess keeps.
+ */
+const ORB_CLOCK = {
+  from: successPieceLight.y[0].t,
+  speed: (successPieceLight.moments.badge - successPieceLight.y[0].t) / TICK_AFTER_LOAD,
+};
 
 /** the screen's tick in a box today's `circleSlideUp` covers (CSS px from its top-left) */
 const tickIn = (w: number, h: number): [number, number] => {
@@ -141,9 +151,7 @@ const FreshRazorSense = forwardRef<HTMLDivElement, RzpGlassProps>(function Fresh
     drawn = (
       <RazorSenseSuccessBase
         isOrbOnly
-        // (onLoad as long before Blade's badge would pop in as the screen waits after it: the screen's tick lands where and when the
-        // badge would have)
-        loadAt={successPieceLight.moments.badge - TICK_AFTER_LOAD}
+        clock={ORB_CLOCK}
         isPaused={isPaused}
         onLoad={onLoad}
         onError={onError}
