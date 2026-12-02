@@ -48,7 +48,7 @@ const PlaygroundTemplate: StoryFn<typeof Shimmer> = (args) => {
     <Box display="flex" flexDirection="column" gap="spacing.5" alignItems="flex-start">
       <Shimmer {...args} isActive={args.isActive && isActive}>
         <Link href="#" icon={ArrowRightIcon} iconPosition="right">
-          Big amount? Collect in instalments
+          See what’s new
         </Link>
       </Shimmer>
       <Button size="small" variant="secondary" onClick={replay}>
@@ -157,7 +157,7 @@ export const Speeds: StoryFn<typeof Shimmer> = () => {
           </Text>
           <Shimmer duration={duration} isActive={isActive}>
             <Link href="#" icon={ArrowRightIcon} iconPosition="right">
-              Big amount? Collect in instalments
+              See what’s new
             </Link>
           </Shimmer>
         </Box>
@@ -187,7 +187,7 @@ export const InView: StoryFn<typeof Shimmer> = () => (
     <Box height="120vh" />
     <Shimmer motionTriggers={['in-view']}>
       <Link href="#" icon={ArrowRightIcon} iconPosition="right">
-        Big amount? Collect in instalments
+        See what’s new
       </Link>
     </Shimmer>
     <Box height="40vh" />
