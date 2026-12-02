@@ -3700,7 +3700,7 @@ describe('<GenUI />', () => {
           lineHeight: '1.625rem',
         });
         expect(getByText('Figma Heading 3')).toHaveStyle({
-          color: 'rgb(41, 41, 41)',
+          color: 'rgb(5, 5, 5)',
           fontSize: '1.25rem',
           fontWeight: '500',
           lineHeight: '1.625rem',
@@ -3718,6 +3718,40 @@ describe('<GenUI />', () => {
           textTransform: 'uppercase',
           letterSpacing: '0.03em',
         });
+      });
+
+      it('should render h1 to h4 headings with the body text color', () => {
+        const H1Component = markdownComponents.h1;
+        const H2Component = markdownComponents.h2;
+        const H3Component = markdownComponents.h3;
+        const H4Component = markdownComponents.h4;
+        const H5Component = markdownComponents.h5;
+        const H6Component = markdownComponents.h6;
+        const ParagraphComponent = markdownComponents.p;
+
+        const { getByText } = renderWithTheme(
+          <>
+            <H1Component>Color Heading 1</H1Component>
+            <H2Component>Color Heading 2</H2Component>
+            <H3Component>Color Heading 3</H3Component>
+            <H4Component>Color Heading 4</H4Component>
+            <H5Component>Color Heading 5</H5Component>
+            <H6Component>Color Heading 6</H6Component>
+            <ParagraphComponent>Color body text</ParagraphComponent>
+          </>,
+        );
+
+        const bodyTextColor = window.getComputedStyle(getByText('Color body text')).color;
+
+        expect(bodyTextColor).toBe('rgb(5, 5, 5)');
+        ['Color Heading 1', 'Color Heading 2', 'Color Heading 3', 'Color Heading 4'].forEach(
+          (heading) => {
+            expect(getByText(heading)).toHaveStyle({ color: bodyTextColor });
+          },
+        );
+        // h5 and h6 keep surface.text.gray.muted
+        expect(getByText('Color Heading 5')).toHaveStyle({ color: 'rgb(97, 97, 97)' });
+        expect(getByText('Color Heading 6')).toHaveStyle({ color: 'rgb(97, 97, 97)' });
       });
 
       it('should collapse top margin for stacked markdown headings', () => {
