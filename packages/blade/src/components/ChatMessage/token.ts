@@ -1,5 +1,4 @@
 import { size } from '~tokens/global';
-import { makeSize } from '~utils/makeSize';
 
 type CardStyle = {
   bottom: number;
@@ -12,8 +11,7 @@ type CardStyle = {
 const chatMessageToken = {
   default: {},
   self: {
-    // 10px and 14px have no spacing token. The nearest are spacing.3 (8px) and spacing.4 (12px).
-    padding: [makeSize(size[10]), makeSize(size[14])],
+    padding: 'spacing.4',
     backgroundColor: {
       default: 'feedback.background.neutral.subtle',
       error: 'feedback.background.negative.subtle',

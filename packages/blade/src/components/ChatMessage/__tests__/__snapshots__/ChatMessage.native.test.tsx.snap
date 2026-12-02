@@ -55,10 +55,10 @@ exports[`<ChatMessage /> (native) should render error state correctly 1`] = `
                 "alignSelf": "flex-end",
                 "backgroundColor": "hsla(206, 10%, 29%, 0.09)",
                 "borderRadius": 16,
-                "paddingBottom": 10,
-                "paddingLeft": 14,
-                "paddingRight": 14,
-                "paddingTop": 10,
+                "paddingBottom": 12,
+                "paddingLeft": 12,
+                "paddingRight": 12,
+                "paddingTop": 12,
               },
             ]
           }
@@ -557,10 +557,10 @@ exports[`<ChatMessage /> (native) should render self message (default type) corr
                 "alignSelf": "flex-end",
                 "backgroundColor": "hsla(206, 10%, 29%, 0.09)",
                 "borderRadius": 16,
-                "paddingBottom": 10,
-                "paddingLeft": 14,
-                "paddingRight": 14,
-                "paddingTop": 10,
+                "paddingBottom": 12,
+                "paddingLeft": 12,
+                "paddingRight": 12,
+                "paddingTop": 12,
               },
             ]
           }
@@ -673,10 +673,10 @@ exports[`<ChatMessage /> (native) should render self message (last type) correct
                 "alignSelf": "flex-end",
                 "backgroundColor": "hsla(206, 10%, 29%, 0.09)",
                 "borderRadius": 16,
-                "paddingBottom": 10,
-                "paddingLeft": 14,
-                "paddingRight": 14,
-                "paddingTop": 10,
+                "paddingBottom": 12,
+                "paddingLeft": 12,
+                "paddingRight": 12,
+                "paddingTop": 12,
               },
             ]
           }

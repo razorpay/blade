@@ -550,7 +550,7 @@ exports[`<ChatMessage/> should render error message correctly 1`] = `
   -webkit-align-self: flex-end;
   -ms-flex-item-align: end;
   align-self: flex-end;
-  padding: 10px 14px;
+  padding: 12px;
   height: auto;
   width: -webkit-fit-content;
   width: -moz-fit-content;
@@ -743,7 +743,7 @@ exports[`<ChatMessage/> should render last message correctly 1`] = `
   -webkit-align-self: flex-end;
   -ms-flex-item-align: end;
   align-self: flex-end;
-  padding: 10px 14px;
+  padding: 12px;
   height: auto;
   width: -webkit-fit-content;
   width: -moz-fit-content;
@@ -837,7 +837,7 @@ exports[`<ChatMessage/> should render last message correctly 2`] = `
   -webkit-align-self: flex-end;
   -ms-flex-item-align: end;
   align-self: flex-end;
-  padding: 10px 14px;
+  padding: 12px;
   height: auto;
   width: -webkit-fit-content;
   width: -moz-fit-content;
