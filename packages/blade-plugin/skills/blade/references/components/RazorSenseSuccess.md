@@ -13,6 +13,7 @@ RazorSenseSuccess is RazorSense's success moment, as the RazorSense system made 
 - In the layout it's the badge (80 x 80 px), and its label under it when it has one (24 px below, Blade's large heading, centred). The orb rises from below the badge, over what's there, and goes: leave it room, and don't clip its parent tightly.
 - `label` is any text; without it, the badge alone. It's in its place from the start (nothing moves when it shows) and comes in 0.3 s after the badge starts to pop, fading in and rising 20 px over 0.5 s, never before the orb has become the badge.
 - It plays once per mount, about 5 seconds, and calls `onComplete` at the end. Mount it again (a new `key`) to play it again.
+- `orbSize` sets the orb's size once it has risen into place, as a factor of its tuned size; light and dark are each tuned their own. The orb still rises in as big as tuned, then settles to this size, and the white tick on it scales with it. The badge and its check stay Blade's 80 px. A card uses 0.7. It's held between 0.5 and 1.5, and it's read as it starts playing.
 - The badge and its check are Blade's own: the circle in `feedback.background.positive.subtle`, `CheckIcon` (xlarge) in `feedback.icon.positive.intense`.
 - The orb's GPU context and memory go as soon as the orb is gone (about 3.4 seconds in); the badge stays as plain HTML.
 - When it can't animate (no WebGL2, a GPU that only draws on the CPU, its engine failing to load, or no first frame within a moment) it calls `onError` and the badge pops in with its check (and its label after it), with no orb: a success never waits on a GPU.
@@ -42,6 +43,13 @@ type RazorSenseSuccessProps = {
    * the badge's check and its label comes in). The badge and label stay. It plays once per mount: mount it again, with a new `key`, to play it again.
    */
   onComplete?: () => void;
+  /**
+   * The orb's size once it has risen into place, x its tuned size (light and dark are each tuned their own): it still rises in as
+   * big as tuned and settles to this, the white tick over it with it. A card where the orb sits under a smaller badge uses 0.7.
+   * Held between 0.5 and 1.5. Read as it starts playing.
+   * @default 1
+   */
+  orbSize?: number;
   /**
    * Holds the animation where it is.
    * @default false
