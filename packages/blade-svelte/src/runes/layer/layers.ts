@@ -6,9 +6,10 @@ import type { Layer } from '../base/layer-stack.svelte';
 /** What an open overlay answers to the stack. */
 export interface LayerEntry {
   /**
-   * A modal surface (modal, sheet, drawer): it owns the scrim, inerts the
-   * rest and answers back. A floating one (popover, menu, tooltip) only
-   * answers Escape while it is the topmost layer. Default true.
+   * A modal surface (modal, sheet, drawer): it owns the scrim, counts for
+   * `isModalOpen()` (the app inerts its page with it) and answers back. A
+   * floating one (popover, menu, tooltip) only answers Escape while it is
+   * the topmost layer. Default true.
    */
   isModal?: boolean;
   /**
@@ -75,7 +76,7 @@ export function createLayers(): Layers {
   });
 
   // Floating layers sit among the modal ones but take no part in the
-  // scrim, the inert page or back.
+  // scrim, `isModalOpen()` or back.
   function top(): Layer<LayerEntry> | undefined {
     const list = stack.entries;
     for (let i = list.length - 1; i >= 0; i--) {
