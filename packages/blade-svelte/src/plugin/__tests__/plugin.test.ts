@@ -9,7 +9,7 @@ import type { Stats } from 'webpack';
 import { prepareSvg } from '../svg.js';
 import { buildFont } from '../font.js';
 import { toWoff2 } from '../woff2.js';
-import { readTrueType, readWoff2 } from './font-reader';
+import { readTrueType, readWoff2 } from '../../test/font-reader';
 import { createIconCore, ICON_SVGS, PACKAGE_ICONS } from '../core.js';
 import vitePlugin from '../vite.js';
 import webpackPlugin from '../webpack.js';
