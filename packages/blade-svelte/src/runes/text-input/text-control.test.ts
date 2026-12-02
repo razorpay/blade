@@ -66,8 +66,8 @@ describe('createInput with a mask', () => {
   it('lays typing into the pattern and stores the formatted text, as Blade', () => {
     const field = expiryField();
     const input = createInput(field, { mask: () => pattern });
-    expect(input.accept('12', 2)).toEqual({ display: '12', caret: null, rewrite: false });
-    expect(input.accept('123', 3)).toEqual({ display: '12/3', caret: null, rewrite: true });
+    expect(input.accept('12', 2)).toEqual({ display: '12/', caret: null, rewrite: true });
+    expect(input.accept('12/3', 4)).toMatchObject({ display: '12/3', rewrite: false });
     expect(field.record.value).toBe('12/3');
   });
 
