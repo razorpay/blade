@@ -300,6 +300,8 @@ class FreshStage {
   private easedTo = 0;
   private settleId = 0;
   private showId = 0;
+  /** (paused before its first frame: that frame drawn, held, till it shows) */
+  private heldFirstId = 0;
   // its canvas waiting to show a frame past this one (showOnFirstFrame), looked at each frame till showUntil when not running
   private isShowPending = false;
   private showAfter = 0;
@@ -544,6 +546,8 @@ class FreshStage {
     this.stopLoop();
     if (this.settleId) cancelAnimationFrame(this.settleId);
     this.settleId = 0;
+    if (this.heldFirstId) cancelAnimationFrame(this.heldFirstId);
+    this.heldFirstId = 0;
     cancelAnimationFrame(this.showId);
     this.showId = 0;
     window.clearTimeout(this.sleepTimer);
@@ -761,11 +765,41 @@ class FreshStage {
     engine.setRunning(isRunning && !this.driver);
     if (isRunning && this.driver) this.startLoop();
     else this.stopLoop();
+    if (!isRunning && this.isPaused) this.drawHeldFirst();
     this.updateSleep();
     // (its first frame looked for again, now that one may come)
     this.checkShown();
     this.armFirstDrawWatch();
   };
+
+  /**
+   * Paused before its first frame (`isPaused` from the start, or before its engine drew): that frame is drawn all the same, a step of
+   * nothing, and held, so a paused piece shows its own frame, not its still, and is loaded (onShown) as it would be playing (the PR
+   * review: a paused RazorSense never called onLoad). Drawn each frame till it shows (its GPU getting ready, as long as a first frame
+   * may take), then nothing more till it plays.
+   */
+  private drawHeldFirst(): void {
+    if (this.heldFirstId || !this.driver || !this.isShowPending) return;
+    const until = performance.now() + FIRST_DRAW_MS;
+    const step = (): void => {
+      this.heldFirstId = 0;
+      const { engine, driver } = this;
+      const canDraw =
+        !this.isDestroyed &&
+        this.isPaused &&
+        this.isOnScreen &&
+        !document.hidden &&
+        !this.reducedMotion &&
+        this.isShowPending;
+      if (!engine || !driver || !canDraw) return;
+      driver(engine, 0);
+      this.checkShown();
+      if (this.isShowPending && performance.now() < until) {
+        this.heldFirstId = requestAnimationFrame(step);
+      }
+    };
+    step();
+  }
 
   private startLoop(): void {
     if (this.rafId) return;

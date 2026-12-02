@@ -1,5 +1,5 @@
 /**
- * The Voice 2.0 story's voice: the stream a page hands RazorSense while it listens (`voiceStream`). Either the page's own microphone
+ * The Voice story's voice: the stream a page hands RazorSense while it listens (`voiceStream`). Either the page's own microphone
  * (as an app's dictation has it), or speechtest's made-up sentence (send/razorsense-blade/voice-*: page.js fakeRead), played as tones
  * in the four pitch bands RazorSense reads, so it can be seen without a microphone. Nothing here plays out loud.
  */
