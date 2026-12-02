@@ -1,4 +1,5 @@
 // @vitest-environment node
+/* eslint-disable no-bitwise -- WOFF2 and TrueType pack their fields into bits */
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -35,6 +36,14 @@ function tempRoot(): string {
     ROCKET.replace('M4 4', 'M2 2'),
   );
   return root;
+}
+
+/** The table as a WOFF2 encoder writes it: `head` gets bit 11 of its flags. */
+function encoded(tag: string, table: Buffer): Buffer {
+  if (tag !== 'head') return table;
+  const head = Buffer.from(table);
+  head.writeUInt16BE(head.readUInt16BE(16) | 0x0800, 16);
+  return head;
 }
 
 /** The private-use codepoints a woff2 maps, read from its cmap. */
@@ -147,7 +156,11 @@ describe('buildFont', () => {
     expect([...font.tables.keys()]).toEqual(
       [...sfnt.tables.keys()].filter((tag) => tag !== 'glyf' && tag !== 'loca').sort(),
     );
-    for (const [tag, table] of font.tables) expect(table.equals(sfnt.tables.get(tag)!)).toBe(true);
+    expect(sfnt.tables.get('head')!.readUInt16BE(16) & 0x0800).toBe(0);
+    expect(font.tables.get('head')!.readUInt16BE(16) & 0x0800).toBe(0x0800);
+    for (const [tag, table] of font.tables) {
+      expect(table.equals(encoded(tag, sfnt.tables.get(tag)!))).toBe(true);
+    }
     expect(woff2.length).toBeLessThan(0.45 * ttf.length);
   });
 
@@ -166,7 +179,9 @@ describe('buildFont', () => {
     const font = readWoff2(toWoff2(patched));
     expect(font.transforms.get('glyf')).toBe(3);
     expect(font.transforms.get('loca')).toBe(3);
-    for (const [tag, table] of tables) expect(font.tables.get(tag)!.equals(table)).toBe(true);
+    for (const [tag, table] of tables) {
+      expect(font.tables.get(tag)!.equals(encoded(tag, table))).toBe(true);
+    }
   });
 });
 

@@ -273,6 +273,12 @@ export function toWoff2(ttf) {
       const transformed = tag === 'glyf' ? glyf : Buffer.alloc(0);
       directory.push(...base128(transformed.length));
       stream.push(transformed);
+    } else if (tag === 'head') {
+      // WOFF2 §5: encoders MUST set bit 11 of `flags` (the font went through a
+      // lossless modifying transform). Decoders recompute the checksums.
+      const head = Buffer.from(data);
+      head.writeUInt16BE(head.readUInt16BE(16) | 0x0800, 16);
+      stream.push(head);
     } else {
       stream.push(data);
     }
