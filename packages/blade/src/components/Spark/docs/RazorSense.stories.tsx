@@ -25,7 +25,7 @@ import StoryPageWrapper from '~utils/storybook/StoryPageWrapper';
 import { Box } from '~components/Box';
 import { Heading, Text } from '~components/Typography';
 import { Button } from '~components/Button';
-import { ArrowUpIcon, RayIcon, RazorpayIcon } from '~components/Icons';
+import { ArrowUpIcon, CheckIcon, RayIcon, RazorpayIcon } from '~components/Icons';
 import { List, ListItem, ListItemText } from '~components/List';
 import { ChatMessage } from '~components/ChatMessage';
 import { ChatInput } from '~components/ChatInput';
@@ -1179,16 +1179,20 @@ RazorSensePropsExplanation.storyName = 'RazorSense Props';
  * RazorSense's success moment, `RazorSenseSuccess` (its orb is what `RazorSense`'s `circleSlideUp` draws), as the RazorSense system made it: a glass orb rises into place with a white
  * tick on it, then shrinks and fades as Blade's success badge pops in where it was, and the tick turns into the badge's check. Its
  * `label` (the controls: its text, and on or off) comes in under the badge as it pops in. It plays once when it mounts (Replay mounts
- * it again); `onComplete` when it has played out. Light and dark are their own tunings: switch them in the bar.
+ * it again); `onSettle` as its tick lands, `onComplete` when it has played out. Light and dark are their own tunings: switch them in
+ * the bar. With Show Badge off it has no badge of its own: the orb and its tick go, and the screen brings its own badge in at
+ * `onSettle` (here, one the orb's size, as a card has it).
  */
 export const RzpGlassSuccessAnimation: StoryFn<{
   label: string;
   hasLabel: boolean;
   orbSize: number;
-}> = ({ label, hasLabel, orbSize }) => {
+  showBadge: boolean;
+}> = ({ label, hasLabel, orbSize, showBadge }) => {
   const { colorScheme, setColorScheme } = useTheme();
   const [run, setRun] = useState(0);
   const [isComplete, setIsComplete] = useState(false);
+  const [isSettled, setIsSettled] = useState(false);
   return (
     <Box
       margin="-32px"
@@ -1210,29 +1214,79 @@ export const RzpGlassSuccessAnimation: StoryFn<{
           variant="secondary"
           onClick={() => {
             setIsComplete(false);
+            setIsSettled(false);
             setRun((n) => n + 1);
           }}
         >
           Replay
         </Button>
         <Text size="small" color="surface.text.gray.muted">
-          {isComplete ? 'onComplete fired' : 'Playing'}
+          {isComplete
+            ? 'onSettle fired · onComplete fired'
+            : isSettled
+            ? 'onSettle fired'
+            : 'Playing'}
         </Text>
       </Box>
       <Box flex="1" display="flex" alignItems="center" justifyContent="center" overflow="hidden">
-        <RazorSenseSuccess
-          // (orbSize is read as it starts playing: a new one plays it again)
-          key={`${run} ${orbSize}`}
-          label={hasLabel ? label : undefined}
-          orbSize={orbSize}
-          onComplete={() => setIsComplete(true)}
-        />
+        <Box position="relative">
+          <RazorSenseSuccess
+            // (orbSize and showBadge are read as it starts playing: a new one plays it again)
+            key={`${run} ${orbSize} ${showBadge}`}
+            label={hasLabel ? label : undefined}
+            orbSize={orbSize}
+            showBadge={showBadge}
+            onSettle={() => setIsSettled(true)}
+            onComplete={() => setIsComplete(true)}
+          />
+          {/* (no badge of its own: the screen's, in at onSettle, the orb's size) */}
+          {showBadge ? null : (
+            <Box
+              position="absolute"
+              top="spacing.0"
+              left="spacing.0"
+              width="80px"
+              height="80px"
+              display="flex"
+              alignItems="center"
+              justifyContent="center"
+              pointerEvents="none"
+            >
+              <motion.div
+                key={run}
+                initial={{ scale: 0, opacity: 0 }}
+                animate={isSettled ? { scale: 1, opacity: 1 } : { scale: 0, opacity: 0 }}
+                transition={{ duration: 0.5, ease: [0.34, 1.56, 0.64, 1] }}
+              >
+                <Box
+                  backgroundColor="feedback.background.positive.subtle"
+                  borderRadius="max"
+                  width={`${Math.round(80 * orbSize)}px`}
+                  height={`${Math.round(80 * orbSize)}px`}
+                  display="flex"
+                  alignItems="center"
+                  justifyContent="center"
+                >
+                  <CheckIcon
+                    size={orbSize < 0.85 ? 'large' : 'xlarge'}
+                    color="feedback.icon.positive.intense"
+                  />
+                </Box>
+              </motion.div>
+            </Box>
+          )}
+        </Box>
       </Box>
     </Box>
   );
 };
 RzpGlassSuccessAnimation.storyName = 'Rzp Glass Success Animation';
-RzpGlassSuccessAnimation.args = { label: 'Payment received', hasLabel: true, orbSize: 1 };
+RzpGlassSuccessAnimation.args = {
+  label: 'Payment received',
+  hasLabel: true,
+  orbSize: 1,
+  showBadge: true,
+};
 RzpGlassSuccessAnimation.argTypes = {
   label: { control: 'text', description: 'The text under the badge (`label`)' },
   hasLabel: { control: 'boolean', description: 'With a label, or the badge alone' },
@@ -1241,9 +1295,14 @@ RzpGlassSuccessAnimation.argTypes = {
     description:
       "The orb's size once it's in place, x its tuned size (`orbSize`; a card uses 0.7). It still rises in as big as tuned",
   },
+  showBadge: {
+    control: 'boolean',
+    description:
+      "Ends on Blade's badge (`showBadge`). Off: no badge, check or label of its own; the orb and its tick go, and the screen's own badge comes in at `onSettle` (the dashboard's all-clear card: off, with orbSize 0.7)",
+  },
 };
 RzpGlassSuccessAnimation.parameters = {
-  controls: { include: ['label', 'hasLabel', 'orbSize'] },
+  controls: { include: ['label', 'hasLabel', 'orbSize', 'showBadge'] },
 };
 
 const motionGStyle = {

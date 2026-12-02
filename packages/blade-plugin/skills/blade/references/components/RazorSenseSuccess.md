@@ -15,9 +15,11 @@ RazorSenseSuccess is RazorSense's success moment, as the RazorSense system made 
 - It plays once per mount, about 5 seconds, and calls `onComplete` at the end. Mount it again (a new `key`) to play it again.
 - `orbSize` sets the orb's size once it has risen into place, as a factor of its tuned size; light and dark are each tuned their own. The orb still rises in as big as tuned, then settles to this size, and the white tick on it scales with it. The badge and its check stay Blade's 80 px. A card uses 0.7. It's held between 0.5 and 1.5, and it's read as it starts playing.
 - The badge and its check are Blade's own: the circle in `feedback.background.positive.subtle`, `CheckIcon` (xlarge) in `feedback.icon.positive.intense`.
+- `showBadge={false}` leaves out Blade's badge, its check and the label: the orb rises, draws its white tick, then shrinks and fades out with its tick, and nothing is left. It keeps its 80 px place in the layout. A screen with its own badge (the dashboard's all-clear card: `showBadge={false}`, `orbSize={0.7}`) brings it in at `onSettle`. With no badge it's decorative: hidden from screen readers, so the screen's own badge or text says what succeeded. `onComplete` comes once the orb has gone (about 3.4 seconds).
+- `onSettle` is called as the orb's white tick lands (about 2.2 seconds in, 0.4 seconds before Blade's badge pops in). Where the orb doesn't play (reduced motion, or it can't animate), `onSettle` is called at once.
 - The orb's GPU context and memory go as soon as the orb is gone (about 3.4 seconds in); the badge stays as plain HTML.
-- When it can't animate (no WebGL2, a GPU that only draws on the CPU, its engine failing to load, or no first frame within a moment) it calls `onError` and the badge pops in with its check (and its label after it), with no orb: a success never waits on a GPU.
-- With reduced motion on it shows the badge with its check, and its label, at once and calls `onComplete`.
+- When it can't animate (no WebGL2, a GPU that only draws on the CPU, its engine failing to load, or no first frame within a moment) it calls `onError` and the badge pops in with its check (and its label after it), with no orb: a success never waits on a GPU. With `showBadge={false}` it calls `onSettle` and `onComplete` at once instead.
+- With reduced motion on it shows the badge with its check, and its label, at once and calls `onSettle` and `onComplete`. With `showBadge={false}` it shows nothing and calls them at once, so the screen's own badge shows straight away.
 - Screen readers see the badge as an image labelled by `accessibilityLabel` (default "Success"); the label is read as text. As the badge pops in, the label (or `accessibilityLabel`, without one) is announced politely.
 - The engine and the orb's data load on demand (a dynamic import) the first time it renders.
 - Its `ref`, `className` and `style` go to its root element (web).
@@ -29,18 +31,35 @@ The following types represent the props that the RazorSenseSuccess component acc
 ```ts
 type RazorSenseSuccessProps = {
   /**
-   * Text under the badge (Blade's large heading), coming in as the badge pops in; any text. Without it, the badge alone.
+   * Text under the badge (Blade's large heading), coming in as the badge pops in; any text. Without it, the badge alone. Ignored
+   * with `showBadge={false}`.
    */
   label?: string;
   /**
    * What screen readers announce: the badge is exposed as an image with this name. As the badge pops in, its `label` (or this,
-   * without one) is announced politely.
+   * without one) is announced politely. With `showBadge={false}` it's decorative (hidden from screen readers): the screen's own
+   * badge says what succeeded.
    * @default 'Success'
    */
   accessibilityLabel?: string;
   /**
+   * Whether it ends on Blade's success badge. With `false` there's no badge, check or label of its own: the orb rises, draws its
+   * white tick, then shrinks and fades out with its tick, and nothing is left (a screen with its own badge, such as a card, brings
+   * it in at `onSettle`). It keeps its 80 px place in the layout, where the badge would be. `orbSize` still applies.
+   * @default true
+   */
+  showBadge?: boolean;
+  /**
+   * Called once the orb's white tick has landed (about 2.2 seconds in), as Blade's badge is about to pop in: a screen bringing in
+   * its own badge (`showBadge={false}`) starts it here. Where the orb doesn't play (reduced motion, or it can't animate), called at
+   * once.
+   */
+  onSettle?: () => void;
+  /**
    * Called once it has played out (about 5 seconds: the orb rises, Blade's success badge pops in where it is, its tick turns into
-   * the badge's check and its label comes in). The badge and label stay. It plays once per mount: mount it again, with a new `key`, to play it again.
+   * the badge's check and its label comes in). The badge and label stay. With `showBadge={false}`, once the orb has gone (about
+   * 3.4 seconds), and at once where the orb doesn't play. It plays once per mount: mount it again, with a new `key`, to play it
+   * again.
    */
   onComplete?: () => void;
   /**
@@ -57,7 +76,7 @@ type RazorSenseSuccessProps = {
   isPaused?: boolean;
   /**
    * Called once its orb is showing: its first frame drawn on the GPU. Not called when it can't animate or with reduced motion:
-   * then the badge shows alone.
+   * then the badge shows alone (with `showBadge={false}`, nothing shows).
    */
   onLoad?: () => void;
   /**
@@ -83,6 +102,7 @@ type RazorSenseSuccessProps = {
 
 - Show it where a success badge belongs, at the moment something succeeds: a payment received, a setup finished.
 - Give it its message as `label`, so the text comes in with the badge, not before.
+- Where the screen has its own badge (a card), use `showBadge={false}` and bring that badge in at `onSettle`.
 - Mount it again (a new `key`) to play it again.
 
 **Don't**
@@ -109,4 +129,40 @@ const PaymentReceived = ({ amount }) => (
 );
 
 export default PaymentReceived;
+```
+
+### A card with its own badge
+
+The orb plays at the card's size with no badge of its own; the card's badge comes in as the orb's tick lands.
+
+```jsx
+import React, { useState } from 'react';
+import { Box, CheckIcon, RazorSenseSuccess } from '@razorpay/blade/components';
+
+const AllClear = () => {
+  const [isSettled, setIsSettled] = useState(false);
+  return (
+    <Box position="relative" width="80px" height="80px">
+      <RazorSenseSuccess showBadge={false} orbSize={0.7} onSettle={() => setIsSettled(true)} />
+      {isSettled ? (
+        <Box
+          position="absolute"
+          top="spacing.4"
+          left="spacing.4"
+          width="56px"
+          height="56px"
+          borderRadius="max"
+          backgroundColor="feedback.background.positive.subtle"
+          display="flex"
+          alignItems="center"
+          justifyContent="center"
+        >
+          <CheckIcon size="large" color="feedback.icon.positive.intense" />
+        </Box>
+      ) : null}
+    </Box>
+  );
+};
+
+export default AllClear;
 ```
