@@ -15,6 +15,11 @@ import { assignWithoutSideEffects } from '~utils/assignWithoutSideEffects';
 import { makeAnalyticsAttribute } from '~utils/makeAnalyticsAttribute';
 import type { BladeElementRef } from '~utils/types';
 
+// how long his status region is there, empty, before his label goes in: screen readers announce a live region's text as it changes,
+// not text it already has as it appears, and they only see a change once the region is in their accessibility tree. Filled in the
+// same task it's added in, the label isn't announced (VoiceOver on Chrome); 100 ms leaves room for slower screen readers too.
+const STATUS_FILL_MS = 100;
+
 /**
  * Ray, Razorpay's AI mascot, drawn by Ray Studio's engine.
  *
@@ -92,13 +97,18 @@ const _Ray = (
   // prefers-reduced-motion is read as his director starts, so when it changes while he's up a new director takes over, still or
   // moving as it now says (not read once and kept for good)
   const [motionChanges, setMotionChanges] = useState(0);
-  // his status region is empty when it first renders (his box laid out, on mount or back after being removed) and gets his label just
-  // after: screen readers announce a live region's text as it changes, not text it already has when it appears (a Ray that mounts
-  // already searching would have it skipped)
+  // his status region is empty when it appears (on mount, back after his box was removed, or as he's given a label) and gets his
+  // label STATUS_FILL_MS later, so a Ray that mounts already searching has it announced (see STATUS_FILL_MS)
+  const hasStatus = !isRemoved && Boolean(accessibilityLabel);
   const [isStatusReady, setIsStatusReady] = useState(false);
   useEffect(() => {
-    setIsStatusReady(!isRemoved);
-  }, [isRemoved]);
+    if (!hasStatus) {
+      setIsStatusReady(false); // (gone: empty again when it's back)
+      return undefined;
+    }
+    const timer = setTimeout(() => setIsStatusReady(true), STATUS_FILL_MS);
+    return () => clearTimeout(timer); // (unmounted, or gone again before it's filled)
+  }, [hasStatus]);
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;
     const query = window.matchMedia('(prefers-reduced-motion: reduce)');
