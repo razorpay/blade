@@ -20,6 +20,8 @@ const sizeBox = (w: number, h: number): void => {
   jest.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(h);
 };
 afterEach(() => jest.restoreAllMocks());
+// (rippleWave's module is imported as it mounts: loaded here first, so a cold worker's first load of it isn't inside a test's waitFor)
+beforeAll(() => import('../rippleWave'));
 
 const stills = (container: HTMLElement): string[] =>
   Array.from(container.querySelectorAll('img')).map((img) => img.getAttribute('src') ?? '');
