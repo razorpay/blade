@@ -86,6 +86,7 @@ His box is his rest footprint and never changes size (unless `shouldUnmountWhenH
 ## Accessibility
 
 - Decorative by default (`aria-hidden`). With `accessibilityLabel`, his box has one status region (a polite live region) whose text is the label while he's visible: it's there for as long as he has a label, so each change of it ("Searching…", then "Done") is announced. A role that appears or changes, or a changed `aria-label`, usually isn't. His picture is hidden from assistive tech.
+- The region appears empty (on mount, when his box comes back, when he's given a label) and gets the label 100 ms later. Screen readers announce a live region's text as it changes, not the text it has as it appears, and only once the region is in their accessibility tree: filled in the same task, VoiceOver on Chrome says nothing for a Ray that mounts already searching. Two animation frames were enough there; 100 ms leaves room for slower screen readers. On the server it renders empty.
 - The coin flip is a pointer delight with no keyboard equivalent, since it carries no information.
 - `prefers-reduced-motion`: one still frame, no animation: at rest, or the state's own still (offline, error, the mic: drawn by its film; Success: his dance, happy eyes). An outcome's still stays about as long as it would play. Turned on or off while he's up, he follows it (a new director takes over, still or moving).
 - `isOffline` and `outcome` aren't announced by Ray (he's decorative unless labelled): the page says what happened in text too.

@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, render } from '@testing-library/react';
+import { act, fireEvent, render } from '@testing-library/react';
 import { Ray } from '../Ray';
 import { RAY_BOX } from '../rayBox';
 import { rayBoxSize } from '../RayMount';
@@ -26,18 +26,23 @@ describe('<Ray />', () => {
   });
 
   it('should say his label in a status region, one that stays as the label changes, so each change is announced', () => {
+    jest.useFakeTimers();
     const themed = (ray: React.ReactElement): React.ReactElement => (
       <BladeProvider themeTokens={bladeTheme}>{ray}</BladeProvider>
     );
     const { getByRole, rerender } = render(
       themed(<Ray accessibilityLabel="Searching your settlements…" state="searching" />),
     );
+    act(() => {
+      jest.advanceTimersByTime(100); // (filled once it's there: below)
+    });
     const status = getByRole('status');
     expect(status).toHaveTextContent('Searching your settlements…');
     expect(status).toHaveAttribute('aria-live', 'polite');
     rerender(themed(<Ray accessibilityLabel="Done" state="idle" />)); // (the answer's done: back at rest)
     expect(getByRole('status')).toBe(status); // (the same region: a changed role or a new one isn't announced)
-    expect(status).toHaveTextContent('Done');
+    expect(status).toHaveTextContent('Done'); // (at once: a change to a region that's there)
+    jest.useRealTimers();
   });
 
   it('should hide his picture from assistive tech, and have no image role', () => {
@@ -50,44 +55,65 @@ describe('<Ray />', () => {
     });
   });
 
-  it('should fill his status region only once it is there, on mount and when his box comes back, so the first label is announced', async () => {
-    // (screen readers announce a live region's text as it changes, not the text it has when it appears): the label must arrive as a
-    // change to a region already there, a text node added to it or its text changed, not inside the region as it's inserted
-    const fills: string[] = [];
-    const isStatus = (node: Node | null): boolean =>
-      node instanceof Element && node.getAttribute('role') === 'status';
-    const observer = new MutationObserver((records) =>
-      records.forEach((r) => {
-        if (r.type === 'characterData' && isStatus(r.target.parentNode))
-          fills.push(r.target.textContent ?? '');
-        if (r.type === 'childList' && isStatus(r.target))
-          r.addedNodes.forEach(
-            (n) => n.nodeType === Node.TEXT_NODE && fills.push(n.textContent ?? ''),
-          );
-      }),
-    );
-    observer.observe(document.body, { childList: true, characterData: true, subtree: true });
-    const themed = (isVisible: boolean): React.ReactElement => (
+  it('should fill his status region 100 ms after it appears (on mount, when his box comes back, when he gets a label), so the first label is announced', () => {
+    // (screen readers announce a live region's text as it changes, not the text it has as it appears, and only once the region is in
+    // their accessibility tree: filled in the task it's added in, VoiceOver on Chrome says nothing)
+    jest.useFakeTimers();
+    const themed = (isVisible: boolean, label?: string): React.ReactElement => (
       <BladeProvider themeTokens={bladeTheme}>
         <Ray
-          accessibilityLabel="Searching your settlements…"
+          accessibilityLabel={label}
           state="searching"
           isVisible={isVisible}
           shouldUnmountWhenHidden
         />
       </BladeProvider>
     );
-    const { getByRole, rerender, queryByRole } = render(themed(true));
-    await Promise.resolve(); // (the observer's records)
-    expect(fills).toEqual(['Searching your settlements…']); // (filled after it appeared)
-    expect(getByRole('status')).toHaveTextContent('Searching your settlements…');
-    rerender(themed(false)); // (hidden, with nothing drawing him: his box is removed)
+    const label = 'Searching your settlements…';
+    const later = (ms: number): void =>
+      act(() => {
+        jest.advanceTimersByTime(ms);
+      });
+    const { getByRole, rerender, queryByRole } = render(themed(true, label));
+    expect(getByRole('status')).toHaveTextContent(''); // (on mount: there, empty)
+    later(99);
+    expect(getByRole('status')).toHaveTextContent('');
+    later(1);
+    expect(getByRole('status')).toHaveTextContent(label);
+
+    rerender(themed(false, label)); // (hidden, with nothing drawing him: his box is removed)
     expect(queryByRole('status')).not.toBeInTheDocument();
-    rerender(themed(true)); // (back)
-    await Promise.resolve();
-    expect(fills).toEqual(['Searching your settlements…', 'Searching your settlements…']); // (again, once back)
-    expect(getByRole('status')).toHaveTextContent('Searching your settlements…');
-    observer.disconnect();
+    rerender(themed(true, label)); // (back)
+    expect(getByRole('status')).toHaveTextContent('');
+    later(100);
+    expect(getByRole('status')).toHaveTextContent(label);
+
+    rerender(themed(true)); // (his label taken away: decorative, no region)
+    expect(queryByRole('status')).not.toBeInTheDocument();
+    rerender(themed(true, label)); // (given one again)
+    expect(getByRole('status')).toHaveTextContent('');
+    later(100);
+    expect(getByRole('status')).toHaveTextContent(label);
+    jest.useRealTimers();
+  });
+
+  it('should drop the fill when he goes before it, on unmount or when his box is removed first', () => {
+    jest.useFakeTimers();
+    const themed = (isVisible: boolean): React.ReactElement => (
+      <BladeProvider themeTokens={bladeTheme}>
+        <Ray accessibilityLabel="Searching" isVisible={isVisible} shouldUnmountWhenHidden />
+      </BladeProvider>
+    );
+    const { unmount, rerender, getByRole } = render(themed(true));
+    const timers = jest.getTimerCount();
+    rerender(themed(false)); // (removed before it's filled)
+    expect(jest.getTimerCount()).toBe(timers - 1);
+    rerender(themed(true));
+    expect(getByRole('status')).toHaveTextContent(''); // (back: empty, filled later, not at once)
+    expect(jest.getTimerCount()).toBe(timers);
+    unmount();
+    expect(jest.getTimerCount()).toBe(timers - 1);
+    jest.useRealTimers();
   });
 
   it('should say nothing while he is not visible', () => {
