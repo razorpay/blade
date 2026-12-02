@@ -25,7 +25,7 @@ import StoryPageWrapper from '~utils/storybook/StoryPageWrapper';
 import { Box } from '~components/Box';
 import { Heading, Text } from '~components/Typography';
 import { Button } from '~components/Button';
-import { ArrowUpIcon, CheckIcon, RayIcon, RazorpayIcon } from '~components/Icons';
+import { ArrowUpIcon, RayIcon, RazorpayIcon } from '~components/Icons';
 import { List, ListItem, ListItemText } from '~components/List';
 import { ChatMessage } from '~components/ChatMessage';
 import { ChatInput } from '~components/ChatInput';
@@ -59,7 +59,7 @@ export default {
 } as Meta<RazorSenseProps>;
 
 /**
- * the stories' ground in dark (RazorSense's own, drawn with 2.0 now, and the 2.0 ones): flow 10.5's dark page (#131315), the ground the pieces' dark looks are made on. Blade's dark
+ * every story's ground in dark: flow 10.5's dark page (#131315), the ground the pieces' dark looks are made on. Blade's dark
  * surface.background.gray.moderate is #131415, a level off it; the canvas's own (gray.intense, #1F2123) is lighter, and the pieces'
  * near-black ground showed on it as a darker patch. Light keeps the canvas's own
  */
@@ -78,14 +78,14 @@ const RazorSenseTemplate: StoryFn<typeof RazorSenseComponent> = (args) => {
 export const Default = RazorSenseTemplate.bind({});
 
 /**
- * RazorSense 2.0's loading splash, `RazorSenseLoader`: the Razorpay glyph loops while `isLoading` is true. "Finish loading"
+ * RazorSense's loading splash, `RazorSenseLoader`: the Razorpay glyph loops while `isLoading` is true. "Finish loading"
  * sets it to false: the glyph grows and everything fades to the plain background, then `onComplete` is called. Light or dark:
  * Color Scheme in the toolbar.
  *
- * Not a like-for-like swap for Default above: Default is a full-screen background that keeps playing; Default 2.0 is a
- * splash that plays while the page loads and then gets out of the way.
+ * Not the same as Default above: Default is a full-screen background that keeps playing; Loader is a splash that plays while
+ * the page loads and then gets out of the way.
  */
-export const DefaultV2: StoryFn<typeof RazorSenseLoader> = () => {
+export const Loader: StoryFn<typeof RazorSenseLoader> = () => {
   const ground = useDarkGround();
   const [run, setRun] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
@@ -124,53 +124,14 @@ export const DefaultV2: StoryFn<typeof RazorSenseLoader> = () => {
     </Box>
   );
 };
-DefaultV2.storyName = 'Default 2.0 (Loader)';
-DefaultV2.parameters = { controls: { disable: true } };
+Loader.storyName = 'Loader';
+Loader.parameters = { controls: { disable: true } };
 
 /**
- * RazorSense follows Blade's color scheme — there is no dark-mode prop. When the
- * surrounding `BladeProvider` is in `dark`, every preset automatically picks up its
- * dark counterpart: the dark gradient maps, a black background, bloom off, a damped
- * light sweep and a black specular tint. Explicit props still override it.
+ * RazorSense follows Blade's color scheme, with no dark-mode prop: in `dark`, every piece draws its own dark comp (and its dark
+ * still, when it can't animate). Here `RazorSenseChatBackground` behind a chat input.
  */
-export const ColorSchemeAware: StoryFn<typeof RazorSenseComponent> = () => {
-  const ground = useDarkGround();
-  const { colorScheme, setColorScheme } = useTheme();
-
-  return (
-    <Box
-      display="flex"
-      flexDirection="column"
-      height="100vh"
-      gap="spacing.4"
-      backgroundColor={ground}
-    >
-      <Box display="flex" alignItems="center" gap="spacing.4">
-        <Button
-          variant="secondary"
-          size="medium"
-          onClick={() => setColorScheme(colorScheme === 'dark' ? 'light' : 'dark')}
-        >
-          Toggle color scheme
-        </Button>
-        <Text color="surface.text.gray.muted">
-          Current color scheme: <Text weight="semibold">{colorScheme}</Text>
-        </Text>
-      </Box>
-      <Box flex="1" position="relative">
-        <RazorSenseComponent width="100%" height="100%" preset="default" />
-      </Box>
-    </Box>
-  );
-};
-ColorSchemeAware.storyName = 'Color Scheme Aware';
-
-/**
- * RazorSense 2.0 follows Blade's color scheme too, with no dark-mode prop: in `dark`, each of the five components draws its own
- * dark comp (and its dark still, when it can't animate). Here `RazorSenseChatBackground` behind a chat input. The 2.0 twin of
- * Color Scheme Aware above.
- */
-export const ColorSchemeAwareV2: StoryFn<typeof RazorSenseChatBackground> = () => {
+export const ColorSchemeAware: StoryFn<typeof RazorSenseChatBackground> = () => {
   const ground = useDarkGround();
   const { colorScheme, setColorScheme } = useTheme();
 
@@ -207,27 +168,20 @@ export const ColorSchemeAwareV2: StoryFn<typeof RazorSenseChatBackground> = () =
     </Box>
   );
 };
-ColorSchemeAwareV2.storyName = 'Color Scheme Aware 2.0';
-ColorSchemeAwareV2.parameters = { controls: { disable: true } };
-
-export const DefaultPaused = RazorSenseTemplate.bind({});
-DefaultPaused.args = {
-  paused: true,
-  startTime: 8,
-  animateLightIndependently: true,
-  lightStartFrame: 0,
-};
+ColorSchemeAware.storyName = 'Color Scheme Aware';
+ColorSchemeAware.parameters = { controls: { disable: true } };
 
 /**
- * RazorSense 2.0's big piece for a page's background, `RazorSenseBackground`, as the login page has it: soft fluted bands drifting
+ * RazorSense's big piece for a page's background, `RazorSenseBackground` (what `RazorSense`'s `default` draws), as the login page
+ * has it: soft fluted bands drifting
  * and breathing, its colours on a slow loop of their own. It fills its box; the piece is placed as designed and the box cuts off
- * what falls outside it (only that part is drawn). Light and dark are their own tunings: switch them in the bar. The 2.0 twin of
- * Default Paused above, a full-page piece.
+ * what falls outside it (only that part is drawn). Light and dark are their own tunings: switch them in the bar. It starts
+ * paused (`isPaused`, on its first frame): Play runs it.
  */
-export const DefaultPausedV2: StoryFn<{ scale: number }> = ({ scale }) => {
+export const DefaultPaused: StoryFn<{ scale: number }> = ({ scale }) => {
   const ground = useDarkGround();
   const { colorScheme, setColorScheme } = useTheme();
-  const [isPaused, setIsPaused] = useState(false);
+  const [isPaused, setIsPaused] = useState(true);
   return (
     <Box
       margin="-32px"
@@ -254,19 +208,19 @@ export const DefaultPausedV2: StoryFn<{ scale: number }> = ({ scale }) => {
     </Box>
   );
 };
-DefaultPausedV2.storyName = 'Default Paused 2.0';
+DefaultPaused.storyName = 'Default Paused';
 // (shown smaller than the login page has it: at 1, on Storybook's canvas, it reads too big; Scale takes it back up to 1 and past)
-DefaultPausedV2.args = { scale: 0.8 };
-DefaultPausedV2.argTypes = {
+DefaultPaused.args = { scale: 0.8 };
+DefaultPaused.argTypes = {
   scale: {
     control: { type: 'range', min: 0.75, max: 1.25, step: 0.05 },
     description:
       'The piece bigger or smaller, round the middle of its box (1: as the login page has it)',
   },
 };
-DefaultPausedV2.parameters = { controls: { include: ['scale'] } };
+DefaultPaused.parameters = { controls: { include: ['scale'] } };
 
-/** the controls the 2.0 stories share: the box the effect fits (the chat input sits centred in it), the effect's scale, and where it sits */
+/** the controls the pieces' stories share: the box the effect fits (the chat input sits centred in it), the effect's scale, and where it sits */
 type EffectControls = { width: number; height: number; scale: number; x: number; y: number };
 const effectArgTypes = (width: { min: number; max: number }) => ({
   width: {
@@ -340,20 +294,14 @@ const ControlledInput = ({
 );
 
 /**
- * RazorSense 2.0 behind the chat input on a landing, `RazorSenseChatBackground`: the background of a chat input on its own (a
- * landing, a home screen), not of `RazorSenseChat` (an assistant chat draws its own: Bottom Surge 2.0). Wrap the chat input and a
+ * RazorSense behind the chat input on a landing, `RazorSenseChatBackground`: the background of a chat input on its own (a
+ * landing, a home screen), not of `RazorSenseChat` (an assistant chat draws its own: Bottom Surge). Wrap the chat input and a
  * soft fluted strip sits behind it, drifting and breathing. Type in it to see its typing surge: it pulses with the typing and dies back down after.
  * The controls size the box it fits, scale it and move it. Hide UI makes the chat input see-through, so only RazorSense shows
  * (it still takes typing while hidden). Go offline: it fades away under its colours (`isOffline`); back online, it fades back in,
  * and turned round mid-way, it goes back from where it is.
  */
-export const DefaultPausedChatBackgroundV2: StoryFn<EffectControls> = ({
-  width,
-  height,
-  scale,
-  x,
-  y,
-}) => {
+export const ChatBackground: StoryFn<EffectControls> = ({ width, height, scale, x, y }) => {
   const ground = useDarkGround();
   const [isUiHidden, setIsUiHidden] = useState(false);
   const [isOffline, setIsOffline] = useState(false);
@@ -390,61 +338,20 @@ export const DefaultPausedChatBackgroundV2: StoryFn<EffectControls> = ({
     </Box>
   );
 };
-DefaultPausedChatBackgroundV2.args = { width: 840, height: 0, scale: 1, x: 0, y: 0 };
-DefaultPausedChatBackgroundV2.argTypes = effectArgTypes({ min: 280, max: 1260 });
-DefaultPausedChatBackgroundV2.parameters = {
+ChatBackground.args = { width: 840, height: 0, scale: 1, x: 0, y: 0 };
+ChatBackground.argTypes = effectArgTypes({ min: 280, max: 1260 });
+ChatBackground.parameters = {
   controls: { include: ['width', 'height', 'scale', 'x', 'y'] },
 };
-DefaultPausedChatBackgroundV2.storyName = 'Default Paused 2.0 (Chat Background)';
-
-export const Zoomed: StoryFn<typeof RazorSenseComponent> = () => {
-  const ground = useDarkGround();
-  return (
-    <Box
-      position="relative"
-      display="flex"
-      alignItems="center"
-      height="400px"
-      width="100%"
-      backgroundColor={ground}
-    >
-      <Box
-        width="800px"
-        height="250px"
-        position="absolute"
-        top="40px"
-        left="0px"
-        right="0px"
-        bottom="0px"
-        margin="auto"
-        zIndex={0}
-      >
-        <RazorSenseComponent preset="zoomed" width="100%" height="100%" />
-      </Box>
-      <Box marginLeft="200px" position="relative" zIndex={1} maxWidth="500px">
-        <ChatMessage
-          senderType="other"
-          leading={<RayIcon size="xlarge" color="surface.icon.onSea.onSubtle" />}
-          isLoading={true}
-          loadingText={['Thinking...', 'Processing your request...']}
-        >
-          <Text color="surface.text.gray.normal" size="medium">
-            Your KYC has been verified successfully. All documents are in order and your identity
-            has been confirmed.
-          </Text>
-        </ChatMessage>
-      </Box>
-    </Box>
-  );
-};
+ChatBackground.storyName = 'Chat Background';
 
 /**
- * Zoomed's 2.0 twin: the same loading `ChatMessage` (`isLoading` with its `loadingText`), inside a `RazorSenseChat`. Nothing
- * else changes on the message: inside the chat its loading text shows as RazorSense 2.0's thinking label and the chat thinks
- * behind it. "Finish loading" sets `isLoading` to false: the answer shows and the thinking surges down into the
+ * RazorSense thinking behind a loading `ChatMessage` (`isLoading` with its `loadingText`), inside a `RazorSenseChat` (what
+ * `RazorSense`'s `zoomed` draws in a thinking band). Nothing else changes on the message: inside the chat its loading text shows as
+ * RazorSense's thinking label and the chat thinks behind it. "Finish loading" sets `isLoading` to false: the answer shows and the thinking surges down into the
  * `RazorSenseBottomWave` under the chat input. "Load again" brings it back up.
  */
-export const ZoomedV2: StoryFn<typeof RazorSenseChat> = () => {
+export const Zoomed: StoryFn<typeof RazorSenseChat> = () => {
   const [isLoading, setIsLoading] = useState(true);
   return (
     <Box
@@ -520,50 +427,18 @@ export const ZoomedV2: StoryFn<typeof RazorSenseChat> = () => {
     </Box>
   );
 };
-ZoomedV2.storyName = 'Zoomed 2.0';
-ZoomedV2.parameters = { controls: { disable: true } };
-
-const BottomWaveTemplate: StoryFn<typeof RazorSenseComponent> = () => {
-  const ground = useDarkGround();
-  return (
-    <Box margin="-32px" position="relative" height="100vh" backgroundColor={ground}>
-      {/* RazorSense at the bottom */}
-      <Box position="absolute" bottom="-40px" left="0px" right="0px">
-        <RazorSenseComponent
-          width="100%"
-          height="250px"
-          preset="bottomWave"
-          backgroundColor={[1, 1, 1]}
-        />
-      </Box>
-      {/* ChatInput in the middle, offset 8px from bottom */}
-      <Box
-        position="absolute"
-        bottom="24px"
-        left="0px"
-        right="0px"
-        display="flex"
-        justifyContent="center"
-        paddingX="spacing.4"
-      >
-        <Box width="100%" maxWidth="600px">
-          <ChatInput placeholder="Ask anything..." />
-        </Box>
-      </Box>
-    </Box>
-  );
-};
-export const BottomWave = BottomWaveTemplate.bind({});
+Zoomed.storyName = 'Zoomed';
+Zoomed.parameters = { controls: { disable: true } };
 
 /**
- * RazorSense 2.0's bottom wave, `RazorSenseBottomWave`: wrap the chat input (here a one-line one, as a chat has under its answers)
+ * RazorSense's bottom wave, `RazorSenseBottomWave` (what `RazorSense`'s `bottomWave` draws): wrap the chat input (here a one-line one, as a chat has under its answers)
  * and a faint wave settles under it, its path drifting.
  * Type in it to see the typing surge: it pulses with the typing and dies back down after. "Finish with success" and "Finish with
  * error" set its `outcome`, as an app does once an answer that ran a task has filled in (the surge has long settled into the wave
  * by then): its green or red splash plays once and ends at its rest. "Go offline" drops it below the page (`isOffline`). The
  * buttons only set those props. The controls size the box it settles under, scale it and move it.
  */
-export const BottomWaveV2: StoryFn<EffectControls> = ({ width, height, scale, x, y }) => {
+export const BottomWave: StoryFn<EffectControls> = ({ width, height, scale, x, y }) => {
   const ground = useDarkGround();
   const [outcome, setOutcome] = useState<'success' | 'error' | undefined>();
   const [isOffline, setIsOffline] = useState(false);
@@ -628,19 +503,19 @@ export const BottomWaveV2: StoryFn<EffectControls> = ({ width, height, scale, x,
     </Box>
   );
 };
-BottomWaveV2.args = { width: 760, height: 0, scale: 1, x: 0, y: 0 };
-BottomWaveV2.argTypes = effectArgTypes({ min: 280, max: 1260 });
-BottomWaveV2.parameters = { controls: { include: ['width', 'height', 'scale', 'x', 'y'] } };
-BottomWaveV2.storyName = 'Bottom Wave 2.0';
+BottomWave.args = { width: 760, height: 0, scale: 1, x: 0, y: 0 };
+BottomWave.argTypes = effectArgTypes({ min: 280, max: 1260 });
+BottomWave.parameters = { controls: { include: ['width', 'height', 'scale', 'x', 'y'] } };
+BottomWave.storyName = 'Bottom Wave';
 
 /**
- * RazorSense 2.0's bottom surge, `RazorSenseChat`: thinking loops on the `RazorSenseThinking` label while it's shown.
+ * RazorSense's bottom surge, `RazorSenseChat`: thinking loops on the `RazorSenseThinking` label while it's shown.
  * "Finish thinking" swaps it for the answer: the thinking surges down into the `RazorSenseBottomWave` under the chat input and
  * settles there. "Think again" shows it again: the wave rises back up to the label (the surge, backwards) and thinks on. "Go
  * offline" drops the wave below the chat (`isOffline`); back online, it rises back. (An answer's success or error plays on the
- * wave after it has settled: `outcome`, in Bottom Wave 2.0.)
+ * wave after it has settled: `outcome`, in Bottom Wave.)
  */
-export const BottomSurgeV2: StoryFn<typeof RazorSenseChat> = () => {
+export const BottomSurge: StoryFn<typeof RazorSenseChat> = () => {
   const [isThinking, setIsThinking] = useState(true);
   const [isOffline, setIsOffline] = useState(false);
   return (
@@ -727,8 +602,8 @@ export const BottomSurgeV2: StoryFn<typeof RazorSenseChat> = () => {
     </Box>
   );
 };
-BottomSurgeV2.storyName = 'Bottom Surge 2.0';
-BottomSurgeV2.parameters = { controls: { disable: true } };
+BottomSurge.storyName = 'Bottom Surge';
+BottomSurge.parameters = { controls: { disable: true } };
 
 /** a landing's suggested questions, by category (flow 10.5's) */
 const SUGGESTIONS: Record<string, string[]> = {
@@ -802,14 +677,14 @@ const SuggestionTray = ({ onPick }: { onPick: (question: string) => void }) => {
 };
 
 /**
- * RazorSense 2.0 listening (`isListening`, with the page's own microphone stream as `voiceStream`): on a landing
- * (`RazorSenseChatBackground`, the voice dashboard: Default Paused 2.0 (Chat Background) listening) its strip morphs into a row of blobs along its line; under a chat's input
+ * RazorSense listening (`isListening`, with the page's own microphone stream as `voiceStream`): on a landing
+ * (`RazorSenseChatBackground`, the voice dashboard: Chat Background listening) its strip morphs into a row of blobs along its line; under a chat's input
  * (`RazorSenseChat`'s bottom wave, the voice bottom) a row of blobs grows on the wave's top edge, breathing while it's silent. Each
  * blob is a pitch band of the voice. On the landing the suggested questions' tray sits under the input, as on flow 10.5's: the voice look
  * shows round the input, the tray over what's below it. "Listen" starts it with a made-up sentence (or your microphone, with "Use my mic": the story
  * opens it, as an app's dictation would; RazorSense only reads it). "Stop" morphs it back.
  */
-export const VoiceV2: StoryFn<typeof RazorSenseChat> = () => {
+export const Voice: StoryFn<typeof RazorSenseChat> = () => {
   const ground = useDarkGround();
   const [place, setPlace] = useState<'landing' | 'chat'>('landing');
   const [isMic, setIsMic] = useState(false);
@@ -950,8 +825,8 @@ export const VoiceV2: StoryFn<typeof RazorSenseChat> = () => {
     </Box>
   );
 };
-VoiceV2.storyName = 'Voice 2.0';
-VoiceV2.parameters = { controls: { disable: true } };
+Voice.storyName = 'Voice';
+Voice.parameters = { controls: { disable: true } };
 
 type CardControls = { width: number; height: number; ctaLabel: string };
 /**
@@ -1300,238 +1175,13 @@ const RazorSensePropsTemplate: StoryFn<typeof RazorSenseComponent> = () => {
 export const RazorSensePropsExplanation = RazorSensePropsTemplate.bind({});
 RazorSensePropsExplanation.storyName = 'RazorSense Props';
 
-const RzpGlassSuccessAnimationTemplate: StoryFn<typeof RazorSenseComponent> = () => {
-  const ground = useDarkGround();
-  const [isLoaded, setIsLoaded] = useState(false);
-  const [assetsPreloaded, setAssetsPreloaded] = useState(false);
-
-  useEffect(() => {
-    preloadRazorSenseAssets('circleSlideUp')
-      .then(() => {
-        setAssetsPreloaded(true);
-      })
-      .catch((error) => {
-        console.error('Failed to preload assets:', error);
-      });
-  }, []);
-
-  if (!assetsPreloaded) {
-    return <div>Loading...</div>;
-  }
-
-  return (
-    <Box display="flex" flexDirection="column" height="100vh">
-      {/* Main area: shader display */}
-      <Box
-        flex="1"
-        position="relative"
-        backgroundColor={ground ?? 'surface.background.gray.intense'}
-        overflow="hidden"
-        display="flex"
-        alignItems="center"
-        justifyContent="center"
-      >
-        {/* Success UI Card (the page's own colour, as the main area's) */}
-        <Box
-          position="relative"
-          zIndex={100}
-          backgroundColor={ground ?? 'surface.background.gray.intense'}
-          padding="spacing.10"
-          borderRadius="large"
-          display="flex"
-          flexDirection="column"
-          alignItems="center"
-          gap="spacing.6"
-          maxWidth="500px"
-          width="90%"
-        >
-          {/* Success Icon with RzpGlass animation */}
-          <Box position="relative" width="80px" height="80px">
-            <motion.div
-              initial={{
-                opacity: 0,
-              }}
-              animate={{
-                opacity: isLoaded ? 0 : 1,
-              }}
-              transition={{
-                delay: isLoaded ? 0.5 : 0,
-                duration: isLoaded ? 1.5 : 0.3,
-                ease: 'easeOut',
-              }}
-              style={{
-                position: 'absolute',
-                top: '50%',
-                left: '50%',
-                transform: 'translate(-50%, -45%)',
-              }}
-            >
-              <RazorSenseComponent
-                width="500px"
-                height="800px"
-                preset="circleSlideUp"
-                edgeFeather={[0, 0, 0.2, 0]}
-                onLoad={() => setIsLoaded(true)}
-              />
-            </motion.div>
-
-            {/* Success Icon */}
-            <motion.div
-              initial={{
-                scale: 0,
-                opacity: 0,
-              }}
-              animate={{
-                scale: isLoaded ? 1 : 0,
-                opacity: isLoaded ? 1 : 0,
-              }}
-              transition={{
-                delay: 1,
-                duration: 0.5,
-                ease: [0.34, 1.56, 0.64, 1],
-              }}
-              style={{
-                position: 'relative',
-                zIndex: 1,
-              }}
-            >
-              <Box
-                backgroundColor="feedback.background.positive.subtle"
-                borderRadius="max"
-                width="80px"
-                height="80px"
-                display="flex"
-                alignItems="center"
-                justifyContent="center"
-              >
-                <CheckIcon size="xlarge" color="feedback.icon.positive.intense" />
-              </Box>
-            </motion.div>
-          </Box>
-
-          <motion.div
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '24px',
-              width: '100%',
-            }}
-            initial="hidden"
-            animate={isLoaded ? 'visible' : 'hidden'}
-            variants={{
-              visible: {
-                transition: {
-                  delayChildren: 1.3,
-                  staggerChildren: 0.1,
-                },
-              },
-            }}
-          >
-            {/* Heading */}
-            <motion.div
-              variants={{
-                hidden: {
-                  opacity: 0,
-                  y: 20,
-                },
-                visible: {
-                  opacity: 1,
-                  y: 0,
-                },
-              }}
-              transition={{
-                duration: 0.5,
-                ease: 'easeOut',
-              }}
-            >
-              <Heading size="large" textAlign="center">
-                You&apos;re officially in!
-              </Heading>
-            </motion.div>
-
-            {/* Description Text */}
-            <motion.div
-              variants={{
-                hidden: {
-                  opacity: 0,
-                  y: 20,
-                },
-                visible: {
-                  opacity: 1,
-                  y: 0,
-                },
-              }}
-              transition={{
-                duration: 0.5,
-                ease: 'easeOut',
-              }}
-            >
-              <Text size="medium" textAlign="center" color="surface.text.gray.muted">
-                Now relax while the formal checks happen. We&apos;re sending a little cheer your way
-                in the meantime.
-              </Text>
-            </motion.div>
-
-            {/* CTA Button */}
-            <motion.div
-              variants={{
-                hidden: {
-                  opacity: 0,
-                  y: 20,
-                },
-                visible: {
-                  opacity: 1,
-                  y: 0,
-                },
-              }}
-              transition={{
-                duration: 0.5,
-                ease: 'easeOut',
-              }}
-            >
-              <Button variant="primary" size="large" isFullWidth>
-                Lets! Get Started
-              </Button>
-            </motion.div>
-
-            {/* Countdown Text */}
-            <motion.div
-              variants={{
-                hidden: {
-                  opacity: 0,
-                  y: 20,
-                },
-                visible: {
-                  opacity: 1,
-                  y: 0,
-                },
-              }}
-              transition={{
-                duration: 0.5,
-                ease: 'easeOut',
-              }}
-            >
-              <Text size="small" textAlign="center" color="surface.text.gray.muted">
-                Redirecting to your Razorpay home in 15 seconds
-              </Text>
-            </motion.div>
-          </motion.div>
-        </Box>
-      </Box>
-    </Box>
-  );
-};
-
-export const RzpGlassSuccessAnimation = RzpGlassSuccessAnimationTemplate.bind({});
-
 /**
- * RazorSense 2.0's success moment, `RazorSenseSuccess`, as the RazorSense system made it: a glass orb rises into place with a white
+ * RazorSense's success moment, `RazorSenseSuccess` (its orb is what `RazorSense`'s `circleSlideUp` draws), as the RazorSense system made it: a glass orb rises into place with a white
  * tick on it, then shrinks and fades as Blade's success badge pops in where it was, and the tick turns into the badge's check. Its
  * `label` (the controls: its text, and on or off) comes in under the badge as it pops in. It plays once when it mounts (Replay mounts
- * it again); `onComplete` when it has played out. Light and dark are their own tunings: switch them in the bar. The 2.0 twin of Rzp
- * Glass Success Animation above.
+ * it again); `onComplete` when it has played out. Light and dark are their own tunings: switch them in the bar.
  */
-export const RzpGlassSuccessAnimationV2: StoryFn<{
+export const RzpGlassSuccessAnimation: StoryFn<{
   label: string;
   hasLabel: boolean;
   orbSize: number;
@@ -1581,9 +1231,9 @@ export const RzpGlassSuccessAnimationV2: StoryFn<{
     </Box>
   );
 };
-RzpGlassSuccessAnimationV2.storyName = 'Rzp Glass Success Animation 2.0';
-RzpGlassSuccessAnimationV2.args = { label: 'Payment received', hasLabel: true, orbSize: 1 };
-RzpGlassSuccessAnimationV2.argTypes = {
+RzpGlassSuccessAnimation.storyName = 'Rzp Glass Success Animation';
+RzpGlassSuccessAnimation.args = { label: 'Payment received', hasLabel: true, orbSize: 1 };
+RzpGlassSuccessAnimation.argTypes = {
   label: { control: 'text', description: 'The text under the badge (`label`)' },
   hasLabel: { control: 'boolean', description: 'With a label, or the badge alone' },
   orbSize: {
@@ -1592,7 +1242,7 @@ RzpGlassSuccessAnimationV2.argTypes = {
       "The orb's size once it's in place, x its tuned size (`orbSize`; a card uses 0.7). It still rises in as big as tuned",
   },
 };
-RzpGlassSuccessAnimationV2.parameters = {
+RzpGlassSuccessAnimation.parameters = {
   controls: { include: ['label', 'hasLabel', 'orbSize'] },
 };
 
@@ -2614,7 +2264,7 @@ TweakpanePlayground.storyName = 'Tweakpane Playground';
 // Login Page Story
 // ---------------------------------------------------------------------------
 
-/** today's login page's form (its right panel), shared by Login Page and Login Page 2.0 */
+/** today's login page's form (its right panel) */
 const LoginForm = (): ReactElement => {
   const [email, setEmail] = useState('');
   return (
@@ -2739,82 +2389,11 @@ const LoginPitch = (): ReactElement => (
   </Box>
 );
 
-const LoginPageTemplate: StoryFn<typeof RazorSenseComponent> = () => {
-  const ground = useDarkGround();
-  const [assetsPreloaded, setAssetsPreloaded] = useState(false);
-
-  useEffect(() => {
-    preloadRazorSenseAssets('default')
-      .then(() => setAssetsPreloaded(true))
-      .catch(console.error);
-  }, []);
-
-  if (!assetsPreloaded) {
-    return (
-      <Box
-        display="flex"
-        alignItems="center"
-        justifyContent="center"
-        height="100vh"
-        backgroundColor="surface.background.gray.intense"
-      >
-        <Text>Loading...</Text>
-      </Box>
-    );
-  }
-
-  return (
-    <Box
-      display="flex"
-      height="100vh"
-      margin="-32px"
-      backgroundColor={ground ?? 'surface.background.gray.intense'}
-    >
-      {/* Left Panel - RazorSense Gradient */}
-      <Box
-        flex="1"
-        position="relative"
-        overflow="hidden"
-        display={{ base: 'none', m: 'flex' }}
-        flexDirection="column"
-        justifyContent="flex-end"
-        padding="spacing.10"
-      >
-        {/* RazorSense Background */}
-        <Box position="absolute" top="0px" left="0px" right="0px" bottom="0px" zIndex={0}>
-          <RazorSenseComponent
-            slitAngle={20 * (Math.PI / 180)}
-            numSegments={20}
-            startTime={8}
-            animateLightIndependently={true}
-            lightStartFrame={0}
-            paused={true}
-            width="100%"
-            height="100%"
-            preset="default"
-            zoom={3}
-            panX={0.0}
-            panY={0.0}
-          />
-        </Box>
-
-        <LoginPitch />
-      </Box>
-
-      <LoginForm />
-    </Box>
-  );
-};
-
-export const LoginPage = LoginPageTemplate.bind({});
-LoginPage.storyName = 'Login Page';
-
 /**
- * Today's login page with RazorSense 2.0's big piece behind it (`RazorSenseBackground`), as the login mirror has it: the piece laid
- * on the whole page (its box), placed and scaled as the login page places it for that size, and the form's panel over it. The
- * form and the pitch are the Login Page story's own. Light and dark are their own tunings: switch them in the bar.
+ * Today's login page with RazorSense's big piece behind it (`RazorSenseBackground`), as the login mirror has it: the piece laid
+ * on the whole page (its box), placed and scaled as the login page places it for that size, and the form's panel over it. Light and dark are their own tunings: switch them in the bar.
  */
-export const LoginPageV2: StoryFn<typeof RazorSenseBackground> = () => {
+export const LoginPage: StoryFn<typeof RazorSenseBackground> = () => {
   const ground = useDarkGround();
   const { colorScheme, setColorScheme } = useTheme();
   return (
@@ -2856,5 +2435,5 @@ export const LoginPageV2: StoryFn<typeof RazorSenseBackground> = () => {
     </Box>
   );
 };
-LoginPageV2.storyName = 'Login Page 2.0';
-LoginPageV2.parameters = { controls: { disable: true } };
+LoginPage.storyName = 'Login Page';
+LoginPage.parameters = { controls: { disable: true } };

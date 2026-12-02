@@ -109,7 +109,7 @@ TestRazorSenseKeepsItsInputsUsable.play = async ({ canvasElement }) => {
 };
 
 export default {
-  title: 'Components/Interaction Tests/RazorSense 2.0',
+  title: 'Components/Interaction Tests/RazorSense',
   component: RazorSenseChat,
   parameters: {
     controls: {

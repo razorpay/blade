@@ -1,5 +1,6 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import React from 'react';
-import { waitFor } from '@testing-library/react';
+import { act, waitFor } from '@testing-library/react';
 import { RazorSense, preloadRazorSenseAssets } from '../index';
 import { pieceFor, tickIn } from '../RazorSense';
 import * as legacyUtils from '../utils';
@@ -164,5 +165,31 @@ describe('what each preset draws', () => {
     await expect(preloadRazorSenseAssets('circleSlideUp')).resolves.toBeUndefined();
     expect(legacy).not.toHaveBeenCalled();
     expect(createElement.mock.calls.some(([tag]) => tag === 'video' || tag === 'img')).toBe(false);
+  });
+});
+
+describe('RazorSense in a box that opens later', () => {
+  it('a box mounted 0 px tall picks what it draws once it has a size (zoomed: a page, not the thinking band)', async () => {
+    // (a ResizeObserver this test calls by hand: jsdom has none)
+    let resized: (() => void) | null = null;
+    const ownResizeObserver = (window as any).ResizeObserver;
+    (window as any).ResizeObserver = class {
+      constructor(cb: () => void) {
+        resized = cb;
+      }
+      observe = jest.fn();
+      disconnect = jest.fn();
+    };
+    let size = { w: 1200, h: 0 };
+    jest.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(() => size.w);
+    jest.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(() => size.h);
+    const { container } = renderWithTheme(<RazorSense preset="zoomed" />);
+    // (collapsed: nothing drawn yet)
+    expect(stills(container)).toEqual([]);
+    expect(container.querySelector('[data-blade-component="razorsense-background"]')).toBeNull();
+    size = { w: 1200, h: 700 };
+    act(() => resized?.());
+    await waitFor(() => expect(stills(container)).toEqual(['still:background']));
+    (window as any).ResizeObserver = ownResizeObserver;
   });
 });

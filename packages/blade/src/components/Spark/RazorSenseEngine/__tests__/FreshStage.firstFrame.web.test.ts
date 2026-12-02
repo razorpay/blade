@@ -104,6 +104,36 @@ describe('FreshStage: looking for its first frame', () => {
     stage.destroy();
   });
 
+  it('paused before its first frame, with a clock: that frame drawn (a step of nothing) and shown, then nothing more', () => {
+    const { FreshStage, runFrames, pendingFrames } = setup();
+    runFrames(70, 1000 / 60);
+    const onShown = jest.fn();
+    const engine = engineMock();
+    const box = document.createElement('div');
+    const stage = new FreshStage(box, () => engine, { onShown });
+    stage.mount({ doc: {}, opts: {} });
+    // (its GPU ready on the second try)
+    let tries = 0;
+    const driver = jest.fn((_engine: unknown, _dt: number) => {
+      tries += 1;
+      if (tries >= 2) engine.draw();
+    });
+    // (paused first: this harness's cancelAnimationFrame cancels nothing, so a loop started by the driver would keep going)
+    stage.setPaused(true);
+    stage.setDriver(driver);
+    expect(driver).toHaveBeenCalledWith(engine, 0);
+    runFrames(3, 1000 / 60);
+    expect(onShown).toHaveBeenCalledTimes(1);
+    expect(box.querySelector('canvas')!.style.visibility).toBe('');
+    // (shown: held there, nothing drawn or looked for)
+    const calls = driver.mock.calls.length;
+    runFrames(60, 1000 / 60);
+    expect(driver.mock.calls.length).toBe(calls);
+    expect(driver.mock.calls.every(([, dt]) => dt === 0)).toBe(true);
+    expect(pendingFrames()).toBe(0);
+    stage.destroy();
+  });
+
   it('shows a frame drawn while paused by settle', () => {
     const { FreshStage, runFrames } = setup();
     runFrames(70, 1000 / 60);

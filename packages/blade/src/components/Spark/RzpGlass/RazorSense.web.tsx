@@ -110,8 +110,13 @@ const FreshRazorSense = forwardRef<HTMLDivElement, RzpGlassProps>(function Fresh
   const pickedRef = useRef<{ preset: RzpGlassProps['preset']; piece: Piece } | null>(null);
   const isPicked = pickedRef.current !== null && pickedRef.current.preset === preset;
   const box = useBoxSize(boxRef, !isPicked || pickedRef.current?.piece !== 'background');
-  if (box && !isPicked) pickedRef.current = { preset, piece: pieceFor(preset, box.w, box.h) };
-  const piece = box ? pickedRef.current?.piece : null;
+  // (only a box with a size: one mounted collapsed, or in a tab not shown yet, is read again as it opens. The PR review: a `zoomed`
+  // mounted 0 px tall and opened to a page kept the small thinking glow)
+  const hasSize = box !== null && box.w > 0 && box.h > 0;
+  if (hasSize && !isPicked) pickedRef.current = { preset, piece: pieceFor(preset, box.w, box.h) };
+  // (picked, it stays: a box that collapses later keeps what it draws)
+  const picked = pickedRef.current;
+  const piece = picked && picked.preset === preset ? picked.piece : null;
 
   let drawn: React.ReactElement | null = null;
   if (piece === 'background') {
