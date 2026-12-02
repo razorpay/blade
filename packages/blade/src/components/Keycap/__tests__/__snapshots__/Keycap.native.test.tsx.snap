@@ -30,7 +30,7 @@ exports[`<Keycap /> should render Keycap with default props 1`] = `
             "alignItems": "center",
             "backgroundColor": "hsla(0, 0%, 100%, 1)",
             "borderBottomWidth": 2,
-            "borderColor": "hsla(203, 8%, 80%, 1)",
+            "borderColor": "hsla(206, 10%, 29%, 0.12)",
             "borderRadius": 4,
             "borderStyle": "solid",
             "borderWidth": 1,

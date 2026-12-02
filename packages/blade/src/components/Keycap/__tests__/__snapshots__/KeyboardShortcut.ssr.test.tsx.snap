@@ -1,6 +1,6 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
-exports[`<KeyboardShortcut /> should render Windows labels on server and Mac labels after hydration on a Mac 1`] = `"<div id="root"><kbd data-blade-component="keyboard-shortcut" class="BaseBox-bksIuc KeyboardShortcutweb__StyledKeyboardShortcut-sc-1ffhtuw-0  jzyUUa"><span class="KeyboardShortcutweb__SpokenLabel-sc-1ffhtuw-1 hfgOGd">Control K</span><span aria-hidden="true" data-blade-component="base-box" class="BaseBox-bksIuc eHGxoV"><kbd data-blade-component="keycap" class="BaseBox-bksIuc StyledKeycapweb__StyledKeycap-sc-1lzzm89-0  eloVuy"><span class="StyledKeycapweb__StyledKeycapFace-sc-1lzzm89-1 kEGXjt"><span class="StyledBaseText-foUshD kCfrTM" style="transform:translateY(1px)" data-blade-component="base-text">Ctrl</span></span></kbd><span class="StyledBaseText-foUshD kCfrTM" data-blade-component="base-text">+</span><kbd data-blade-component="keycap" class="BaseBox-bksIuc StyledKeycapweb__StyledKeycap-sc-1lzzm89-0  eloVuy"><span class="StyledKeycapweb__StyledKeycapFace-sc-1lzzm89-1 kEGXjt"><span class="StyledBaseText-foUshD kCfrTM" style="transform:translateY(1px)" data-blade-component="base-text">K</span></span></kbd></span></kbd></div>"`;
+exports[`<KeyboardShortcut /> should render Windows labels on server and Mac labels after hydration on a Mac 1`] = `"<div id="root"><kbd data-blade-component="keyboard-shortcut" class="BaseBox-bksIuc KeyboardShortcutweb__StyledKeyboardShortcut-sc-1ffhtuw-0  jzyUUa"><span class="KeyboardShortcutweb__SpokenLabel-sc-1ffhtuw-1 hfgOGd">Control K</span><span aria-hidden="true" data-blade-component="base-box" class="BaseBox-bksIuc eHGxoV"><kbd data-blade-component="keycap" class="BaseBox-bksIuc StyledKeycapweb__StyledKeycap-sc-1lzzm89-0  eloVuy"><span class="StyledKeycapweb__StyledKeycapFace-sc-1lzzm89-1 eZIHdy"><span class="StyledBaseText-foUshD kCfrTM" style="transform:translateY(1px)" data-blade-component="base-text">Ctrl</span></span></kbd><span class="StyledBaseText-foUshD kCfrTM" data-blade-component="base-text">+</span><kbd data-blade-component="keycap" class="BaseBox-bksIuc StyledKeycapweb__StyledKeycap-sc-1lzzm89-0  eloVuy"><span class="StyledKeycapweb__StyledKeycapFace-sc-1lzzm89-1 eZIHdy"><span class="StyledBaseText-foUshD kCfrTM" style="transform:translateY(1px)" data-blade-component="base-text">K</span></span></kbd></span></kbd></div>"`;
 
 exports[`<KeyboardShortcut /> should render Windows labels on server and Mac labels after hydration on a Mac 2`] = `
 .c2.c2.c2.c2.c2 {
@@ -55,7 +55,7 @@ exports[`<KeyboardShortcut /> should render Windows labels on server and Mac lab
   padding-left: 4px;
   padding-right: 4px;
   background-color: hsla(0,0%,100%,1);
-  border-color: hsla(203,8%,80%,1);
+  border-color: hsla(206,10%,29%,0.12);
   border-style: solid;
   border-width: 1px;
   border-bottom-width: 2px;
@@ -86,7 +86,7 @@ exports[`<KeyboardShortcut /> should render Windows labels on server and Mac lab
   padding-left: 0;
   padding-right: 0;
   background-color: hsla(0,0%,100%,1);
-  border-color: hsla(203,8%,80%,1);
+  border-color: hsla(206,10%,29%,0.12);
   border-style: solid;
   border-width: 1px;
   border-bottom-width: 2px;

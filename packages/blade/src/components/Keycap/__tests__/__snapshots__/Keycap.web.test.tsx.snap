@@ -38,7 +38,7 @@ exports[`<Keycap /> should render Keycap with default props 1`] = `
   padding-left: 4px;
   padding-right: 4px;
   background-color: hsla(0,0%,100%,1);
-  border-color: hsla(203,8%,80%,1);
+  border-color: hsla(206,10%,29%,0.12);
   border-style: solid;
   border-width: 1px;
   border-bottom-width: 2px;

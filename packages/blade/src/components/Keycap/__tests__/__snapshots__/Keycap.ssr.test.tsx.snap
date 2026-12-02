@@ -1,6 +1,6 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
-exports[`<Keycap /> should render Keycap on server 1`] = `"<div id="root"><kbd data-blade-component="keycap" class="BaseBox-bksIuc StyledKeycapweb__StyledKeycap-sc-1lzzm89-0  ljpeXO"><span class="StyledKeycapweb__StyledKeycapFace-sc-1lzzm89-1 hrqLyR"><span class="StyledBaseText-foUshD hkamZJ" data-blade-component="base-text">Esc</span></span></kbd></div>"`;
+exports[`<Keycap /> should render Keycap on server 1`] = `"<div id="root"><kbd data-blade-component="keycap" class="BaseBox-bksIuc StyledKeycapweb__StyledKeycap-sc-1lzzm89-0  ljpeXO"><span class="StyledKeycapweb__StyledKeycapFace-sc-1lzzm89-1 egEJoG"><span class="StyledBaseText-foUshD hkamZJ" data-blade-component="base-text">Esc</span></span></kbd></div>"`;
 
 exports[`<Keycap /> should render Keycap on server 2`] = `
 .c0.c0.c0.c0.c0 {
@@ -40,7 +40,7 @@ exports[`<Keycap /> should render Keycap on server 2`] = `
   padding-left: 6px;
   padding-right: 6px;
   background-color: hsla(0,0%,100%,1);
-  border-color: hsla(203,8%,80%,1);
+  border-color: hsla(206,10%,29%,0.12);
   border-style: solid;
   border-width: 1px;
   border-bottom-width: 1px;

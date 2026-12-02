@@ -4,7 +4,7 @@ KeyboardShortcut
 
 ## Description
 
-KeyboardShortcut shows a combo of keys as keycaps, with Mac or Windows labels. For example `keys={['mod', 'k']}` shows ⌘ K on Mac and Ctrl + K on Windows, and screen readers hear "Command K" or "Control K". With `platform="auto"` it picks Mac labels on Apple devices (iOS on native) and Windows labels everywhere else (Android on native). Use it in menus, tooltips, search fields and help text to show the shortcut for an action.
+KeyboardShortcut shows a combo of keys as keycaps (white keys with a light translucent border), with Mac or Windows labels. For example `keys={['mod', 'k']}` shows ⌘ K on Mac and Ctrl + K on Windows, and screen readers hear "Command K" or "Control K". With `platform="auto"` it picks Mac labels on Apple devices (iOS on native) and Windows labels everywhere else (Android on native). Use it in menus, tooltips, search fields and help text to show the shortcut for an action.
 
 ## Important Constraints
 

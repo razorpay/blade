@@ -85,7 +85,7 @@ const keycapColors: Record<
 > = {
   default: {
     background: 'surface.background.gray.intense',
-    border: 'surface.border.gray.normal',
+    border: 'surface.border.gray.muted',
     text: 'surface.text.gray.muted',
     pressedText: 'surface.text.gray.normal',
   },

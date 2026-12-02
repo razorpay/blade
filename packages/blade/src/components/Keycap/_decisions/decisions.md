@@ -142,7 +142,7 @@ type KeyboardShortcutProps = {
 
 ## Look
 
-- White key: `surface.background.gray.intense` fill, 1px `surface.border.gray.normal` border, 2px bottom edge, `border.radius.xsmall`.
+- White key: `surface.background.gray.intense` fill, 1px `surface.border.gray.muted` border (translucent) and 2px bottom edge in the same colour, `border.radius.xsmall`.
 - Mono label in the code font. Key symbols use the system font (see below). `surface.text.gray.muted` at rest, `surface.text.gray.normal` when pressed.
 - Pressed: the bottom edge goes to 1px and the top of the key moves down 1px. The key keeps its place in the layout. With reduced motion, only the label colour changes.
 - Side padding is close to the gap above a capital letter, so the gap looks the same on all sides.
@@ -223,19 +223,20 @@ const [pressedKeys, setPressedKeys] = React.useState([]);
 
 ## Decisions
 
-| Decision         | Choice                                          | Rejected                                          | Reason                                                      |
-| ---------------- | ----------------------------------------------- | ------------------------------------------------- | ----------------------------------------------------------- |
-| Base look        | SideKick keycap with a white key and mono label | Flat fill, outline, one cap per combo             | Closest to today. The white key stands out on gray menus.   |
-| Padding          | Side padding close to the gap above the glyph   | Fixed side padding                                | Fixed padding made the key look wider than tall.            |
-| Pressed state    | Label goes from muted to full, key sinks 1px    | Blue accent fill                                  | Accent is too loud for a hint.                              |
-| Label centring   | Measured offset per size and per symbol         | Centre the line box                               | The line box put capital letters high on the face.          |
-| Modifier order   | Sorted by OS convention                         | Keep the order the product passes                 | Mac and Windows order modifiers differently.                |
-| Symbol font      | System font, at the letter size                 | Code font one size step up; text token (Inter)    | Menlo draws ⌫ badly. Inter in Blade covers only ↑ and ↓.    |
-| Who sets pressed | Product passes `isPressed` or `pressedKeys`     | Keycap listens to the keyboard                    | No key listeners inside Blade.                              |
-| Structure        | Two components                                  | One component for a key or an array; combo only   | Each has one job. A product can place a single key in text. |
-| Mac labels       | All symbols                                     | Words for Option, Shift, Control; tooltip per key | Matches macOS menus and keeps keys small.                   |
-| Dark surfaces    | `color="white"`                                 | Auto from Tooltip; no variant                     | Works on any dark surface and follows Blade's name.         |
-| Native           | Web and native                                  | Web only                                          | Blade norm.                                                 |
+| Decision         | Choice                                          | Rejected                                                              | Reason                                                                                                                                                                           |
+| ---------------- | ----------------------------------------------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Base look        | SideKick keycap with a white key and mono label | Flat fill, outline, one cap per combo                                 | Closest to today. The white key stands out on gray menus.                                                                                                                        |
+| Padding          | Side padding close to the gap above the glyph   | Fixed side padding                                                    | Fixed padding made the key look wider than tall.                                                                                                                                 |
+| Pressed state    | Label goes from muted to full, key sinks 1px    | Blue accent fill                                                      | Accent is too loud for a hint.                                                                                                                                                   |
+| Label centring   | Measured offset per size and per symbol         | Centre the line box                                                   | The line box put capital letters high on the face.                                                                                                                               |
+| Modifier order   | Sorted by OS convention                         | Keep the order the product passes                                     | Mac and Windows order modifiers differently.                                                                                                                                     |
+| Symbol font      | System font, at the letter size                 | Code font one size step up; text token (Inter)                        | Menlo draws ⌫ badly. Inter in Blade covers only ↑ and ↓.                                                                                                                         |
+| Border colour    | `surface.border.gray.muted` ("ghost key")       | `surface.border.gray.normal`; disabled or opacity steps for the label | A reviewer found the key too dark with the normal border. The label stays `surface.text.gray.muted` at rest for 4.5:1 contrast; disabled tokens and opacity steps fall below it. |
+| Who sets pressed | Product passes `isPressed` or `pressedKeys`     | Keycap listens to the keyboard                                        | No key listeners inside Blade.                                                                                                                                                   |
+| Structure        | Two components                                  | One component for a key or an array; combo only                       | Each has one job. A product can place a single key in text.                                                                                                                      |
+| Mac labels       | All symbols                                     | Words for Option, Shift, Control; tooltip per key                     | Matches macOS menus and keeps keys small.                                                                                                                                        |
+| Dark surfaces    | `color="white"`                                 | Auto from Tooltip; no variant                                         | Works on any dark surface and follows Blade's name.                                                                                                                              |
+| Native           | Web and native                                  | Web only                                                              | Blade norm.                                                                                                                                                                      |
 
 ## Open Questions
 
