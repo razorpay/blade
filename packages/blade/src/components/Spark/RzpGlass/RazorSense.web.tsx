@@ -1,0 +1,184 @@
+import React, { forwardRef, useEffect, useRef, useState } from 'react';
+import type { RzpGlassProps } from './types';
+import type { RippleWave as RippleWaveComponent } from './rippleWave';
+import { RazorSenseBackground } from '../RazorSenseBackground';
+import { ThinkingGlow } from '../RazorSenseChat/ThinkingGlow';
+import { WaveInBox } from '../RazorSenseChat/WaveInBox';
+import { RazorSenseSuccessBase } from '../RazorSenseSuccess/RazorSenseSuccess';
+import { successPieceLight } from '../RazorSenseSuccess/piece';
+import { useBoxSize } from '../RazorSenseEngine/useBoxSize';
+import { useTheme } from '~components/BladeProvider';
+import { useMergeRefs } from '~utils/useMergeRefs';
+import { makeAccessible } from '~utils/makeAccessible';
+
+/**
+ * `zoomed` is RazorSense's thinking look: the 2.0 thinking glow, in a box up to this tall and at least this many times as wide as
+ * it's tall (a band behind a thinking message: the Zoomed story's is 800 x 250). A box past that is a page or box background:
+ * `RazorSenseBackground`'s look.
+ */
+const THINKING_BAND = { maxHeight: 320, minAspect: 2 };
+
+/**
+ * Where today's `circleSlideUp` puts the screen's tick, in its video (1.61:1, as `presets.ts` has it, cover-fitted to the box): the
+ * middle across, 45 % down. Its circle rose to (0.50, 0.476) and went as the screen's tick popped in, 1 s after `onLoad` (measured
+ * in Storybook); the Rzp Glass Success Animation story lays its tick at 45 % down its 500 x 800 box, which is (0.5, 0.45) in the video.
+ */
+const TICK_IN_VIDEO = { x: 0.5, y: 0.45, aspect: 1.61 };
+/** when the screen's tick comes after `onLoad` (s): today's circle got there 0.94 to 1.0 s after it, and the story's tick pops at 1 s */
+const TICK_AFTER_LOAD = 1;
+
+/** the screen's tick in a box today's `circleSlideUp` covers (CSS px from its top-left) */
+const tickIn = (w: number, h: number): [number, number] => {
+  const videoW = Math.max(w, h * TICK_IN_VIDEO.aspect);
+  const videoH = videoW / TICK_IN_VIDEO.aspect;
+  return [w / 2 + (TICK_IN_VIDEO.x - 0.5) * videoW, h / 2 + (TICK_IN_VIDEO.y - 0.5) * videoH];
+};
+
+type Piece = 'background' | 'thinking' | 'success' | 'wave';
+
+/** what a preset draws with RazorSense 2.0, given its box (only `zoomed` reads it) */
+const pieceFor = (preset: RzpGlassProps['preset'], w: number, h: number): Piece => {
+  if (preset === 'circleSlideUp') return 'success';
+  if (preset === 'bottomWave') return 'wave';
+  if (preset === 'zoomed' && h <= THINKING_BAND.maxHeight && w >= h * THINKING_BAND.minAspect) {
+    return 'thinking';
+  }
+  return 'background';
+};
+
+/** its box, as today's: the size it's given, its own layer of the page, what it draws cut to it */
+const boxStyle = (
+  { width = '100%', height = '100%', style }: RzpGlassProps,
+  extra?: React.CSSProperties,
+): React.CSSProperties => ({
+  width,
+  height,
+  position: 'relative',
+  overflow: 'hidden',
+  ...extra,
+  ...style,
+});
+
+const toError = (error: unknown): Error =>
+  error instanceof Error ? error : new Error(String(error));
+
+/** `rippleWave`: its own module, loaded only for it (#4137 swaps that module for `RayLoader`'s look) */
+const RippleWaveBox = forwardRef<HTMLDivElement, RzpGlassProps>(function RippleWaveBox(props, ref) {
+  const mode = useTheme().colorScheme === 'dark' ? 'dark' : 'light';
+  const [RippleWave, setRippleWave] = useState<typeof RippleWaveComponent | null>(null);
+  const onErrorRef = useRef(props.onError);
+  onErrorRef.current = props.onError;
+  useEffect(() => {
+    let isMounted = true;
+    import('./rippleWave')
+      .then((m) => {
+        if (isMounted) setRippleWave(() => m.RippleWave);
+      })
+      .catch((error: unknown) => {
+        if (isMounted) onErrorRef.current?.(toError(error));
+      });
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+  return (
+    <div ref={ref} className={props.className} style={boxStyle(props)}>
+      {RippleWave ? (
+        <RippleWave
+          isPaused={Boolean(props.paused)}
+          colorScheme={mode}
+          onLoad={props.onLoad}
+          onError={(error) => onErrorRef.current?.(toError(error))}
+        />
+      ) : null}
+    </div>
+  );
+});
+
+/** every other preset, drawn with a RazorSense 2.0 piece in its box */
+const FreshRazorSense = forwardRef<HTMLDivElement, RzpGlassProps>(function FreshRazorSense(
+  props,
+  ref,
+) {
+  const { preset, className, onLoad, onError } = props;
+  // (only `paused` as the screen set it: today's `zoomed` preset is paused on a frame of its video, and still moves)
+  const isPaused = Boolean(props.paused);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const mergedRef = useMergeRefs(ref, boxRef);
+  // what it draws, picked once its box is read, and again only for a new preset (a box that changes size doesn't swap it). The box
+  // is read as it mounts, and followed only by the pieces placed by it.
+  const pickedRef = useRef<{ preset: RzpGlassProps['preset']; piece: Piece } | null>(null);
+  const isPicked = pickedRef.current !== null && pickedRef.current.preset === preset;
+  const box = useBoxSize(boxRef, !isPicked || pickedRef.current?.piece !== 'background');
+  if (box && !isPicked) pickedRef.current = { preset, piece: pieceFor(preset, box.w, box.h) };
+  const piece = box ? pickedRef.current?.piece : null;
+
+  let drawn: React.ReactElement | null = null;
+  if (piece === 'background') {
+    drawn = (
+      <RazorSenseBackground
+        width="100%"
+        height="100%"
+        isPaused={isPaused}
+        onLoad={onLoad}
+        onError={onError}
+      />
+    );
+  } else if (piece === 'thinking' && box) {
+    drawn = (
+      <ThinkingGlow w={box.w} h={box.h} isPaused={isPaused} onLoad={onLoad} onError={onError} />
+    );
+  } else if (piece === 'wave' && box) {
+    drawn = <WaveInBox w={box.w} h={box.h} isPaused={isPaused} onLoad={onLoad} onError={onError} />;
+  } else if (piece === 'success' && box) {
+    const [x, y] = tickIn(box.w, box.h);
+    const half = successPieceLight.badge.size / 2;
+    drawn = (
+      <RazorSenseSuccessBase
+        isOrbOnly
+        // (onLoad as long before Blade's badge would pop in as the screen waits after it: the screen's tick lands where and when the
+        // badge would have)
+        loadAt={successPieceLight.moments.badge - TICK_AFTER_LOAD}
+        isPaused={isPaused}
+        onLoad={onLoad}
+        onError={onError}
+        style={{ position: 'absolute', left: `${x - half}px`, top: `${y - half}px` }}
+      />
+    );
+  }
+  return (
+    <div
+      ref={mergedRef}
+      className={className}
+      {...makeAccessible({ hidden: true })}
+      style={boxStyle(props, { backgroundColor: 'transparent' })}
+    >
+      {drawn}
+    </div>
+  );
+});
+
+/**
+ * RazorSense
+ *
+ * Razorpay's AI glass, drawn with RazorSense 2.0. Its props and presets are as they were; what each draws is 2.0's:
+ * - `default` (and no preset): `RazorSenseBackground`'s look, filling the box.
+ * - `zoomed`: the 2.0 thinking glow in a thinking band (a box at most 320 px tall and at least twice as wide), `RazorSenseBackground`'s
+ *   look in a bigger box.
+ * - `bottomWave`: the 2.0 bottom wave, settled under the chat input laid over the box, pulsing as it's typed in.
+ * - `circleSlideUp`: `RazorSenseSuccess`'s orb alone, rising to where the screen's tick goes and timed to it (no badge or check of
+ *   its own: the screen's tick is the one).
+ * - `rippleWave`: drawn as before, for now.
+ *
+ * `paused` holds it on a still frame; `onLoad` and `onError` are called as before. The props that set up today's shader and video
+ * (`zoom`, `panX`, `startTime`, the gradient maps, `backgroundColor`...) have nothing to set in 2.0: they're accepted and left alone.
+ */
+const RazorSense = forwardRef<HTMLDivElement, RzpGlassProps>(function RazorSense(props, ref) {
+  return props.preset === 'rippleWave' ? (
+    <RippleWaveBox ref={ref} {...props} />
+  ) : (
+    <FreshRazorSense ref={ref} {...props} />
+  );
+});
+
+export { RazorSense, tickIn, pieceFor };

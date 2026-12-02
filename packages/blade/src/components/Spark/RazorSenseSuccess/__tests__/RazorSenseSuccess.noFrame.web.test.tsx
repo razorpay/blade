@@ -2,6 +2,7 @@
 import React from 'react';
 import { act } from '@testing-library/react';
 import { RazorSenseSuccess } from '../index';
+import { RazorSenseSuccessBase } from '../RazorSenseSuccess';
 import renderWithTheme from '~utils/testing/renderWithTheme';
 
 // Its stage, driven by hand: when it starts (its turn, on screen), whether it draws, whether its GPU holds its frames. A success
@@ -193,5 +194,52 @@ describe('<RazorSenseSuccess />: its waits count from its start', () => {
     unmount();
     later(5000);
     expect(onComplete).not.toHaveBeenCalled();
+  });
+});
+
+describe('<RazorSenseSuccess /> as the orb alone (RazorSense circleSlideUp)', () => {
+  beforeEach(() => {
+    run = null;
+    jest.useFakeTimers();
+  });
+  afterEach(() => jest.useRealTimers());
+
+  it('onLoad at loadAt on its clock, not its first frame; no badge, check or label; done once the orb is gone', () => {
+    const onLoad = jest.fn();
+    const onError = jest.fn();
+    const { container } = renderWithTheme(
+      <RazorSenseSuccessBase
+        isOrbOnly
+        loadAt={1.56}
+        label="Paid"
+        onLoad={onLoad}
+        onError={onError}
+      />,
+    );
+    const { stage, driver } = stageMock();
+    start(stage);
+    act(() => {
+      run.onDrawn();
+    });
+    const step = (seconds: number): void => {
+      act(() => {
+        // (its driver goes once the orb is gone)
+        for (let t = 0; t < seconds; t += 0.05) driver()?.(stage.mount(), 0.05);
+      });
+    };
+    step(1.5);
+    expect(onLoad).not.toHaveBeenCalled();
+    step(0.1);
+    expect(onLoad).toHaveBeenCalledTimes(1);
+    // (no badge, check, tick or label at any point, and nothing announced)
+    expect(container.querySelector('[role="img"]')).toBeNull();
+    expect(container.querySelector('svg')).toBeNull();
+    expect(container.textContent).toBe('');
+    step(2);
+    later(10);
+    expect(stage.destroy).toHaveBeenCalled();
+    expect(container.querySelector('[role="img"]')).toBeNull();
+    expect(onError).not.toHaveBeenCalled();
+    expect(onLoad).toHaveBeenCalledTimes(1);
   });
 });
