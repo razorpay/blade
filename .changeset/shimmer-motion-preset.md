@@ -6,11 +6,11 @@
 
 feat(Shimmer): add Shimmer motion preset for text
 
-New `Shimmer` component that sweeps a light band across Blade text to draw attention to it, for example a nudge link that appears after the user types a large amount.
+New `Shimmer` component that sweeps a light band across Blade text to draw attention to it, for example a nudge link that appears after a user action.
 
 ```jsx
 <Shimmer>
-  <Link href="#">Big amount? Collect in instalments</Link>
+  <Link href="#">See what's new</Link>
 </Shimmer>
 ```
 
