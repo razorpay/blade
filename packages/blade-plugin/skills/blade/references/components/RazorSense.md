@@ -8,7 +8,7 @@ RazorSense is Razorpay's AI glass, drawn with RazorSense 2.0 (the same engine as
 
 - `default` (or no preset): `RazorSenseBackground`'s look, filling the box.
 - `zoomed`: the 2.0 thinking glow when the box is a thinking band (at most 320 px tall and at least twice as wide as tall, such as an 800 x 250 box behind a loading message). In a bigger box it draws `RazorSenseBackground`'s look.
-- `circleSlideUp`: `RazorSenseSuccess`'s orb on its own, with no badge or check. It rises to where the screen's success tick goes (across the middle, 45% down the video it used to cover) and hands over to it. `onLoad` comes 1 s before that hand-over, so a tick brought in 1 s after `onLoad` lands on the orb.
+- `circleSlideUp`: `RazorSenseSuccess`'s orb on its own, with no badge or check. It rises to where the screen's success tick goes (across the middle, 45% down the video it used to cover) and hands over to it. `onLoad` comes at its first frame, as today, and the orb hands over about 1 s later, as today's circle did (its rise plays about 2.3x as fast as `RazorSenseSuccess`'s own), so screens keep their timing.
 - `bottomWave`: `RazorSenseBottomWave`'s wave, in the box. It settles under the chat input the screen lays over the box (the one overlapping it most) and pulses as someone types in any input, textarea or editable element over it. With no input over the box, it settles in the box's middle and drifts. No new prop: the screen changes nothing.
 - `rippleWave`: drawn as before, with today's glass shader and its CDN video. It moves to `RayLoader`'s look in #4137.
 
@@ -18,7 +18,7 @@ RazorSense is Razorpay's AI glass, drawn with RazorSense 2.0 (the same engine as
 
 - For `default`, `zoomed`, `bottomWave` and `circleSlideUp`, only `width`, `height`, `className`, `style`, `ref`, `paused`, `onLoad` and `onError` take effect. The props that set up the old shader and video (`startTime`, `endTime`, `zoom`, `panX`, `panY`, `edgeFeather`, the gradient maps, `backgroundColor`, the colorama, displacement, light and color-correction settings) are accepted and ignored, with no warnings. They still apply to `rippleWave`.
 - `zoomed` picks the thinking glow or the background once, from its box when it mounts. A box that changes size later doesn't switch it.
-- `paused` holds it on a still frame. `zoomed` animates unless `paused` is set.
+- `paused` holds it on a still frame. `zoomed` animates unless `paused` is set. `default` paused from when it mounts shows its still (the same frame) and draws nothing on the GPU until `paused` turns false.
 - It inherits 2.0's behaviour on every device. It steps down on a weak device, shows a still where it can't animate (calling `onError`), shows a still under reduced motion, and frees its GPU memory off screen. `circleSlideUp` with nothing to play calls `onError`, then `onLoad` at once, so a screen waiting on `onLoad` still shows its tick.
 - The component only works on **web**.
 - For new work, prefer the 2.0 components themselves: `RazorSenseBackground`, `RazorSenseThinking` / `RazorSenseChat`, `RazorSenseBottomWave` and `RazorSenseSuccess`. Their `isPaused` is RazorSense's `paused` (Blade's `is` prefix).
@@ -59,7 +59,7 @@ type RazorSenseProps = {
   gradientMapCanvas?: HTMLCanvasElement | null;
 
   // --- Playback ---
-  /** Holds it still (default: false). With RazorSense 2.0's presets, on its first frame (`onLoad` comes as it shows); `zoomed` animates unless this is set */
+  /** Holds it still (default: false). With RazorSense 2.0's presets, on its first frame (`onLoad` comes as it shows; `default` paused from its mount shows that frame as its still, with no GPU memory, till it plays); `zoomed` animates unless this is set */
   paused?: boolean;
   /** Video start time in seconds (default: 0) */
   startTime?: number;
@@ -176,7 +176,7 @@ type RazorSenseProps = {
   cycleRepetitionsDuration?: number;
 
   // --- Callbacks ---
-  /** Called once it's showing (`circleSlideUp`: 1 s before the orb hands over to the screen's tick, or at once where it can't play) */
+  /** Called once it's showing, as its first frame draws (`circleSlideUp`: the orb hands over to the screen's tick about 1 s later; where it can't play, at once) */
   onLoad?: () => void;
   /** Called when it can't animate here (it shows a still instead, or for `circleSlideUp` nothing) */
   onError?: (error: Error) => void;
@@ -262,7 +262,7 @@ export default PresetExamples;
 
 ### Paused Video with Independent Light Animation
 
-With RazorSense 2.0, `paused` holds the background on its first frame, and `onLoad` is called once it shows. The video and light props are accepted and ignored for this preset; they apply only to `rippleWave`.
+With RazorSense 2.0, `paused` holds the background on its first frame, and `onLoad` is called once it shows. Paused from when it mounts, the background shows that frame as its still, with no GPU memory, and starts drawing when `paused` turns false. The video and light props are accepted and ignored for this preset; they apply only to `rippleWave`.
 
 ```jsx
 import React from 'react';

@@ -41,11 +41,12 @@ type RazorSenseSuccessInternalProps = RazorSenseSuccessProps & {
   /** the orb alone: no badge, tick or label, nothing announced; done once the orb is gone */
   isOrbOnly?: boolean;
   /**
-   * `onLoad` comes at this moment of the orb's rise (s on its clock), not at its first frame (`RazorSense` sets it with `isOrbOnly`): the screen's tick
-   * comes a set time after `onLoad`, so it lands as the orb gets there. Where the orb can't play (reduced motion, or it can't
-   * animate), `onLoad` comes at once (after `onError`), so a screen waiting on it still shows its tick
+   * the orb's clock: it starts at `from` (s into its piece) and runs `speed` times as fast (`RazorSense` sets it with `isOrbOnly`,
+   * so the orb hands over to the screen's tick as soon after `onLoad`, at its first frame, as today's circle did). Where the orb
+   * can't play (reduced motion, or it can't animate), `onLoad` comes at once (after `onError`), so a screen waiting on it still
+   * shows its tick
    */
-  loadAt?: number;
+  clock?: { from: number; speed: number };
 };
 
 const prefersReducedMotion = (): boolean =>
@@ -117,7 +118,7 @@ const RazorSenseSuccessBase = forwardRef<HTMLDivElement, RazorSenseSuccessIntern
       testID,
       orbSize = 1,
       isOrbOnly = false,
-      loadAt,
+      clock,
     },
     forwardedRef,
   ) {
@@ -149,7 +150,7 @@ const RazorSenseSuccessBase = forwardRef<HTMLDivElement, RazorSenseSuccessIntern
     onLoadRef.current = onLoad;
     const onErrorRef = useRef(onError);
     onErrorRef.current = onError;
-    // (once: its first frame, or with isOrbOnly its loadAt moment, or at once where the orb can't play)
+    // (once: its first frame, or at once where the orb can't play)
     const isLoadedRef = useRef(false);
     const load = (): void => {
       if (isLoadedRef.current) return;
@@ -274,7 +275,8 @@ const RazorSenseSuccessBase = forwardRef<HTMLDivElement, RazorSenseSuccessIntern
             opts: { fit: 'fixed', scale: z, alpha: true, paused: true, dpr: SUCCESS_DPR },
           });
           if (!engine) return false;
-          let t = 0;
+          let t = clock?.from ?? 0;
+          const speed = clock?.speed ?? 1;
           let heldMs = 0;
           stage.setDriver((eng, dt) => {
             // its clock holds till its first frame is on screen, and while its GPU holds its frames back (a Direct3D copy of its shader
@@ -290,8 +292,7 @@ const RazorSenseSuccessBase = forwardRef<HTMLDivElement, RazorSenseSuccessIntern
             }
             // (frames flowing again: a later hold counts from nothing, so short holds don't add up to the badge)
             heldMs = 0;
-            t += dt;
-            if (loadAt !== undefined && t >= loadAt) load();
+            t += dt * speed;
             // the orb gone: its canvas goes, and what's left is the badge with Blade's own check
             if (t >= m.gone) {
               freeStage();
@@ -332,7 +333,7 @@ const RazorSenseSuccessBase = forwardRef<HTMLDivElement, RazorSenseSuccessIntern
         },
         onDrawn: () => {
           hasDrawn = true;
-          if (loadAt === undefined) load();
+          load();
         },
       });
       return () => {
