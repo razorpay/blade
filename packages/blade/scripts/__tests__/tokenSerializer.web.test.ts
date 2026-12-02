@@ -118,6 +118,60 @@ describe('serializeTokens', () => {
   });
 });
 
+describe('token value validation', () => {
+  /*
+   * Token values become TypeScript source and the declaration is read back, so a value outside
+   * the token grammar must be refused rather than written, and reading must never run it.
+   */
+  const markerHost = globalThis as { tokenValueRan?: boolean };
+  const SIDE_EFFECT = '(globalThis.tokenValueRan = true)';
+
+  afterEach(() => {
+    delete markerHost.tokenValueRan;
+  });
+
+  it.each([
+    [
+      'an operator expression in an expression value',
+      { k: 'e', v: `globalColors.x+${SIDE_EFFECT}` },
+    ],
+    ['a comma expression in an expression value', { k: 'e', v: `globalColors.x,${SIDE_EFFECT}` }],
+    ['a backtick in a template value', { k: 't', v: `red\`+${SIDE_EFFECT}+\`` }],
+    ['a non-member interpolation in a template value', { k: 't', v: `\${${SIDE_EFFECT}}` }],
+    ['an operator expression in a preserved value', { k: 'r', v: `globalColors.x+${SIDE_EFFECT}` }],
+    ['an untagged expression with an operator', `globalColors.x+${SIDE_EFFECT}`],
+    ['an untagged template with an embedded backtick', `\`red\`+${SIDE_EFFECT}+\`\``],
+  ])('refuses %s and names the token', (_label, value) => {
+    expect(() =>
+      serializeTokens({ onLight: { primary: { default: value } } }, EXPRESSION_ROOTS),
+    ).toThrow('`onLight.primary.default`');
+    expect(markerHost.tokenValueRan).toBeUndefined();
+  });
+
+  it('re-quotes an untagged quoted value so embedded quotes stay inside the string', () => {
+    const declarationSource = serializeTokens({ faint: `'x'+${SIDE_EFFECT}+''` }, EXPRESSION_ROOTS);
+
+    expect(declarationSource).toContain(`faint: 'x\\'+${SIDE_EFFECT}+\\'',`);
+    expect(findUnresolvableValueRoots({ fileContent: THEME_FILE, declarationSource })).toEqual([]);
+    expect(markerHost.tokenValueRan).toBeUndefined();
+  });
+
+  it('reads a declaration without running any of it', () => {
+    const declarationSource = `{ onLight: { faint: ${SIDE_EFFECT}, intense: globalColors.a[1] } }`;
+
+    expect(findUnresolvableValueRoots({ fileContent: THEME_FILE, declarationSource })).toEqual([
+      'globalThis',
+    ]);
+    expect(
+      collectTokenPathsFromSource(
+        THEME_FILE.replace("faint: 'transparent'", `faint: ${SIDE_EFFECT}`),
+        THEME_DECLARATION,
+      ).paths,
+    ).toContain('onLight.surface.background.primary.faint');
+    expect(markerHost.tokenValueRan).toBeUndefined();
+  });
+});
+
 describe('collectTokenPaths', () => {
   it('returns sorted leaf paths and treats a tagged value as a leaf, not a group', () => {
     const paths = collectTokenPaths({
