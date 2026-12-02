@@ -1,16 +1,8 @@
 import React from 'react';
-import styled from 'styled-components';
 import type { CommonChatMessageProps } from './types';
 import { chatMessageToken } from './token';
-import { getMessageBubbleBoxShadow } from './utils';
 import BaseBox from '~components/Box/BaseBox';
 import { FormHint } from '~components/Form/FormHint';
-import { useTheme } from '~utils';
-
-const StyledSelfMessageBubble = styled(BaseBox)(() => {
-  const { colorScheme } = useTheme();
-  return getMessageBubbleBoxShadow(colorScheme);
-});
 
 const SelfMessageBubble = ({
   children,
@@ -25,18 +17,16 @@ const SelfMessageBubble = ({
 
   return (
     <BaseBox display="flex" flexDirection="column">
-      <StyledSelfMessageBubble
+      <BaseBox
         backgroundColor={chatMessageToken.self.backgroundColor.default}
-        padding={isChildText ? 'spacing.4' : 'spacing.0'}
-        borderRadius="large"
+        padding={isChildText ? chatMessageToken.self.padding : 'spacing.0'}
+        borderRadius={chatMessageToken.self.borderRadius}
         width="fit-content"
         height="auto"
         alignSelf="flex-end"
-        border="thin"
-        borderColor="surface.border.gray.muted"
       >
         {children}
-      </StyledSelfMessageBubble>
+      </BaseBox>
       <BaseBox alignSelf="flex-end">
         {isError && <FormHint type="error" errorText={errorText} size="small" />}
       </BaseBox>

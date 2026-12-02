@@ -555,24 +555,21 @@ exports[`<ChatMessage/> should render error message correctly 1`] = `
   width: -webkit-fit-content;
   width: -moz-fit-content;
   width: fit-content;
-  background-color: hsla(0,0%,100%,1);
+  background-color: hsla(206,10%,29%,0.09);
   border-radius: 16px;
-  border: thin;
-  border-color: hsla(206,10%,29%,0.12);
-  border-style: solid;
 }
 
-.c5.c5.c5.c5.c5 {
+.c4.c4.c4.c4.c4 {
   -webkit-align-self: flex-end;
   -ms-flex-item-align: end;
   align-self: flex-end;
 }
 
-.c6.c6.c6.c6.c6 {
+.c5.c5.c5.c5.c5 {
   margin-top: 4px;
 }
 
-.c7.c7.c7.c7.c7 {
+.c6.c6.c6.c6.c6 {
   display: -webkit-box;
   display: -webkit-flex;
   display: -ms-flexbox;
@@ -587,15 +584,15 @@ exports[`<ChatMessage/> should render error message correctly 1`] = `
   gap: 4px;
 }
 
-.c8.c8.c8.c8.c8 {
+.c7.c7.c7.c7.c7 {
   -webkit-flex-shrink: 0;
   -ms-flex-negative: 0;
   flex-shrink: 0;
   margin-top: 2px;
 }
 
-.c4.c4.c4.c4.c4 {
-  color: hsla(0,0%,2%,1);
+.c3.c3.c3.c3.c3 {
+  color: hsla(200,10%,18%,1);
   font-family: "Inter","Inter Fallback Arial",Arial;
   font-size: 0.875rem;
   font-weight: 400;
@@ -612,7 +609,7 @@ exports[`<ChatMessage/> should render error message correctly 1`] = `
   word-break: break-word;
 }
 
-.c10.c10.c10.c10.c10 {
+.c9.c9.c9.c9.c9 {
   color: hsla(4,85%,44%,1);
   font-family: "Inter","Inter Fallback Arial",Arial;
   font-size: 0.6875rem;
@@ -631,42 +628,8 @@ exports[`<ChatMessage/> should render error message correctly 1`] = `
   margin-top: 0px;
 }
 
-.c9.c9.c9.c9.c9 {
+.c8.c8.c8.c8.c8 {
   display: block;
-}
-
-.c3.c3.c3.c3.c3 {
-  box-shadow: 0px 0.5px 4px 0px hsla(206,10%,29%,0.06);
-}
-
-@media screen and (min-width:320px) {
-  .c2.c2.c2.c2.c2 {
-    border-style: solid;
-  }
-}
-
-@media screen and (min-width:480px) {
-  .c2.c2.c2.c2.c2 {
-    border-style: solid;
-  }
-}
-
-@media screen and (min-width:768px) {
-  .c2.c2.c2.c2.c2 {
-    border-style: solid;
-  }
-}
-
-@media screen and (min-width:1024px) {
-  .c2.c2.c2.c2.c2 {
-    border-style: solid;
-  }
-}
-
-@media screen and (min-width:1200px) {
-  .c2.c2.c2.c2.c2 {
-    border-style: solid;
-  }
 }
 
 <div>
@@ -683,11 +646,11 @@ exports[`<ChatMessage/> should render error message correctly 1`] = `
         data-blade-component="base-box"
       >
         <div
-          class="c2 c3"
+          class="c2"
           data-blade-component="base-box"
         >
           <p
-            class="c4"
+            class="c3"
             data-blade-component="text"
             letter-spacing="50"
           >
@@ -695,24 +658,24 @@ exports[`<ChatMessage/> should render error message correctly 1`] = `
           </p>
         </div>
         <div
-          class="c5"
+          class="c4"
           data-blade-component="base-box"
         >
           <div
-            class="c6"
+            class="c5"
             data-blade-component="base-box"
           >
             <span
-              class="c7"
+              class="c6"
               data-blade-component="base-box"
             >
               <div
-                class="c8"
+                class="c7"
                 data-blade-component="box"
               >
                 <svg
                   aria-hidden="true"
-                  class="c9"
+                  class="c8"
                   data-blade-component="icon"
                   fill="none"
                   height="12px"
@@ -739,7 +702,7 @@ exports[`<ChatMessage/> should render error message correctly 1`] = `
                 </svg>
               </div>
               <span
-                class="c10"
+                class="c9"
                 data-blade-component="text"
                 letter-spacing="50"
               >
@@ -785,21 +748,18 @@ exports[`<ChatMessage/> should render last message correctly 1`] = `
   width: -webkit-fit-content;
   width: -moz-fit-content;
   width: fit-content;
-  background-color: hsla(0,0%,100%,1);
+  background-color: hsla(206,10%,29%,0.09);
   border-radius: 16px;
-  border: thin;
-  border-color: hsla(206,10%,29%,0.12);
-  border-style: solid;
 }
 
-.c5.c5.c5.c5.c5 {
+.c4.c4.c4.c4.c4 {
   -webkit-align-self: flex-end;
   -ms-flex-item-align: end;
   align-self: flex-end;
 }
 
-.c4.c4.c4.c4.c4 {
-  color: hsla(0,0%,2%,1);
+.c3.c3.c3.c3.c3 {
+  color: hsla(200,10%,18%,1);
   font-family: "Inter","Inter Fallback Arial",Arial;
   font-size: 0.875rem;
   font-weight: 400;
@@ -816,40 +776,6 @@ exports[`<ChatMessage/> should render last message correctly 1`] = `
   word-break: break-word;
 }
 
-.c3.c3.c3.c3.c3 {
-  box-shadow: 0px 0.5px 4px 0px hsla(206,10%,29%,0.06);
-}
-
-@media screen and (min-width:320px) {
-  .c2.c2.c2.c2.c2 {
-    border-style: solid;
-  }
-}
-
-@media screen and (min-width:480px) {
-  .c2.c2.c2.c2.c2 {
-    border-style: solid;
-  }
-}
-
-@media screen and (min-width:768px) {
-  .c2.c2.c2.c2.c2 {
-    border-style: solid;
-  }
-}
-
-@media screen and (min-width:1024px) {
-  .c2.c2.c2.c2.c2 {
-    border-style: solid;
-  }
-}
-
-@media screen and (min-width:1200px) {
-  .c2.c2.c2.c2.c2 {
-    border-style: solid;
-  }
-}
-
 <div>
   <div
     class="c0"
@@ -864,11 +790,11 @@ exports[`<ChatMessage/> should render last message correctly 1`] = `
         data-blade-component="base-box"
       >
         <div
-          class="c2 c3"
+          class="c2"
           data-blade-component="base-box"
         >
           <p
-            class="c4"
+            class="c3"
             data-blade-component="text"
             letter-spacing="50"
           >
@@ -876,7 +802,7 @@ exports[`<ChatMessage/> should render last message correctly 1`] = `
           </p>
         </div>
         <div
-          class="c5"
+          class="c4"
           data-blade-component="base-box"
         />
       </div>
@@ -916,21 +842,18 @@ exports[`<ChatMessage/> should render last message correctly 2`] = `
   width: -webkit-fit-content;
   width: -moz-fit-content;
   width: fit-content;
-  background-color: hsla(0,0%,100%,1);
+  background-color: hsla(206,10%,29%,0.09);
   border-radius: 16px;
-  border: thin;
-  border-color: hsla(206,10%,29%,0.12);
-  border-style: solid;
 }
 
-.c5.c5.c5.c5.c5 {
+.c4.c4.c4.c4.c4 {
   -webkit-align-self: flex-end;
   -ms-flex-item-align: end;
   align-self: flex-end;
 }
 
-.c4.c4.c4.c4.c4 {
-  color: hsla(0,0%,2%,1);
+.c3.c3.c3.c3.c3 {
+  color: hsla(200,10%,18%,1);
   font-family: "Inter","Inter Fallback Arial",Arial;
   font-size: 0.875rem;
   font-weight: 400;
@@ -947,40 +870,6 @@ exports[`<ChatMessage/> should render last message correctly 2`] = `
   word-break: break-word;
 }
 
-.c3.c3.c3.c3.c3 {
-  box-shadow: 0px 0.5px 4px 0px hsla(206,10%,29%,0.06);
-}
-
-@media screen and (min-width:320px) {
-  .c2.c2.c2.c2.c2 {
-    border-style: solid;
-  }
-}
-
-@media screen and (min-width:480px) {
-  .c2.c2.c2.c2.c2 {
-    border-style: solid;
-  }
-}
-
-@media screen and (min-width:768px) {
-  .c2.c2.c2.c2.c2 {
-    border-style: solid;
-  }
-}
-
-@media screen and (min-width:1024px) {
-  .c2.c2.c2.c2.c2 {
-    border-style: solid;
-  }
-}
-
-@media screen and (min-width:1200px) {
-  .c2.c2.c2.c2.c2 {
-    border-style: solid;
-  }
-}
-
 <div>
   <div
     class="c0"
@@ -995,11 +884,11 @@ exports[`<ChatMessage/> should render last message correctly 2`] = `
         data-blade-component="base-box"
       >
         <div
-          class="c2 c3"
+          class="c2"
           data-blade-component="base-box"
         >
           <p
-            class="c4"
+            class="c3"
             data-blade-component="text"
             letter-spacing="50"
           >
@@ -1007,7 +896,7 @@ exports[`<ChatMessage/> should render last message correctly 2`] = `
           </p>
         </div>
         <div
-          class="c5"
+          class="c4"
           data-blade-component="base-box"
         />
       </div>

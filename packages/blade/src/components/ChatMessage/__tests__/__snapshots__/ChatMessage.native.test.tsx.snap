@@ -46,41 +46,26 @@ exports[`<ChatMessage /> (native) should render error state correctly 1`] = `
       >
         <View
           alignSelf="flex-end"
-          backgroundColor="surface.background.gray.intense"
-          borderColor="surface.border.gray.muted"
+          backgroundColor="feedback.background.neutral.subtle"
           borderRadius="large"
-          borderWidth="thin"
           data-blade-component="base-box"
           style={
             [
               {
                 "alignSelf": "flex-end",
-                "backgroundColor": "hsla(0, 0%, 100%, 1)",
-                "borderColor": "hsla(206, 10%, 29%, 0.12)",
+                "backgroundColor": "hsla(206, 10%, 29%, 0.09)",
                 "borderRadius": 16,
-                "borderStyle": "solid",
-                "borderWidth": 1,
                 "paddingBottom": 12,
                 "paddingLeft": 12,
                 "paddingRight": 12,
                 "paddingTop": 12,
-              },
-              {
-                "elevation": 1,
-                "shadowColor": "hsla(206, 10%, 29%, 1)",
-                "shadowOffset": {
-                  "height": 0.5,
-                  "width": 0,
-                },
-                "shadowOpacity": 0.06,
-                "shadowRadius": 4,
               },
             ]
           }
         >
           <Text
             accessible={true}
-            color="surface.text.gray.normal"
+            color="surface.text.gray.subtle"
             data-blade-component="text"
             fontFamily="text"
             fontSize={100}
@@ -91,7 +76,7 @@ exports[`<ChatMessage /> (native) should render error state correctly 1`] = `
             style={
               [
                 {
-                  "color": "hsla(0, 0%, 2%, 1)",
+                  "color": "hsla(200, 10%, 18%, 1)",
                   "fontFamily": "Inter",
                   "fontSize": 14,
                   "fontStyle": "normal",
@@ -563,41 +548,26 @@ exports[`<ChatMessage /> (native) should render self message (default type) corr
       >
         <View
           alignSelf="flex-end"
-          backgroundColor="surface.background.gray.intense"
-          borderColor="surface.border.gray.muted"
+          backgroundColor="feedback.background.neutral.subtle"
           borderRadius="large"
-          borderWidth="thin"
           data-blade-component="base-box"
           style={
             [
               {
                 "alignSelf": "flex-end",
-                "backgroundColor": "hsla(0, 0%, 100%, 1)",
-                "borderColor": "hsla(206, 10%, 29%, 0.12)",
+                "backgroundColor": "hsla(206, 10%, 29%, 0.09)",
                 "borderRadius": 16,
-                "borderStyle": "solid",
-                "borderWidth": 1,
                 "paddingBottom": 12,
                 "paddingLeft": 12,
                 "paddingRight": 12,
                 "paddingTop": 12,
-              },
-              {
-                "elevation": 1,
-                "shadowColor": "hsla(206, 10%, 29%, 1)",
-                "shadowOffset": {
-                  "height": 0.5,
-                  "width": 0,
-                },
-                "shadowOpacity": 0.06,
-                "shadowRadius": 4,
               },
             ]
           }
         >
           <Text
             accessible={true}
-            color="surface.text.gray.normal"
+            color="surface.text.gray.subtle"
             data-blade-component="text"
             fontFamily="text"
             fontSize={100}
@@ -608,7 +578,7 @@ exports[`<ChatMessage /> (native) should render self message (default type) corr
             style={
               [
                 {
-                  "color": "hsla(0, 0%, 2%, 1)",
+                  "color": "hsla(200, 10%, 18%, 1)",
                   "fontFamily": "Inter",
                   "fontSize": 14,
                   "fontStyle": "normal",
@@ -694,41 +664,26 @@ exports[`<ChatMessage /> (native) should render self message (last type) correct
       >
         <View
           alignSelf="flex-end"
-          backgroundColor="surface.background.gray.intense"
-          borderColor="surface.border.gray.muted"
+          backgroundColor="feedback.background.neutral.subtle"
           borderRadius="large"
-          borderWidth="thin"
           data-blade-component="base-box"
           style={
             [
               {
                 "alignSelf": "flex-end",
-                "backgroundColor": "hsla(0, 0%, 100%, 1)",
-                "borderColor": "hsla(206, 10%, 29%, 0.12)",
+                "backgroundColor": "hsla(206, 10%, 29%, 0.09)",
                 "borderRadius": 16,
-                "borderStyle": "solid",
-                "borderWidth": 1,
                 "paddingBottom": 12,
                 "paddingLeft": 12,
                 "paddingRight": 12,
                 "paddingTop": 12,
-              },
-              {
-                "elevation": 1,
-                "shadowColor": "hsla(206, 10%, 29%, 1)",
-                "shadowOffset": {
-                  "height": 0.5,
-                  "width": 0,
-                },
-                "shadowOpacity": 0.06,
-                "shadowRadius": 4,
               },
             ]
           }
         >
           <Text
             accessible={true}
-            color="surface.text.gray.normal"
+            color="surface.text.gray.subtle"
             data-blade-component="text"
             fontFamily="text"
             fontSize={100}
@@ -739,7 +694,7 @@ exports[`<ChatMessage /> (native) should render self message (last type) correct
             style={
               [
                 {
-                  "color": "hsla(0, 0%, 2%, 1)",
+                  "color": "hsla(200, 10%, 18%, 1)",
                   "fontFamily": "Inter",
                   "fontSize": 14,
                   "fontStyle": "normal",
