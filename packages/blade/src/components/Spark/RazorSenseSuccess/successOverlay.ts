@@ -138,5 +138,42 @@ const overlayAt = (
   return out;
 };
 
-export { LABEL_AFTER, LABEL_DUR, hexRgb, makeOverlay, overlayAt, valueAt };
-export type { SuccessOverlay };
+/**
+ * What the white tick needs with no badge, made once as it starts (not per frame): the piece with its badge and the tick's turn into
+ * the check never coming, and the orb's own opacity and size keys (its comp's, null if it has none), with its size as it starts to fade
+ */
+type TickOnly = {
+  piece: FreshSuccessPiece;
+  fade: { op: FreshKey[]; s: FreshKey[] } | null;
+  fadesFrom: number;
+  settledSize: number;
+};
+
+const tickOnlyFor = (
+  piece: FreshSuccessPiece,
+  fade: { op: FreshKey[]; s: FreshKey[] } | null,
+): TickOnly => {
+  const fadesFrom = piece.moments.f0 ?? piece.moments.B;
+  return {
+    piece: { ...piece, moments: { ...piece.moments, badge: Infinity, hand: Infinity } },
+    fade,
+    fadesFrom,
+    settledSize: fade ? Math.max(1e-3, valueAt(fade.s, fadesFrom)) : 1,
+  };
+};
+
+/**
+ * What's drawn over the orb with no badge (`showBadge={false}`): the orb's white tick, drawn in on it as it arrives and staying
+ * white on it, then shrinking and fading out with the orb, by the orb's own size and opacity keys.
+ */
+const tickOnlyAt = (tick: TickOnly, t: number, out: SuccessOverlay): SuccessOverlay => {
+  overlayAt(tick.piece, t, null, out);
+  if (tick.fade && t > tick.fadesFrom) {
+    out.tick.scale *= valueAt(tick.fade.s, t) / tick.settledSize;
+    out.tick.opacity *= clamp01(valueAt(tick.fade.op, t));
+  }
+  return out;
+};
+
+export { LABEL_AFTER, LABEL_DUR, hexRgb, makeOverlay, overlayAt, tickOnlyAt, tickOnlyFor, valueAt };
+export type { SuccessOverlay, TickOnly };
