@@ -204,41 +204,42 @@ describe('<RazorSenseSuccess /> as the orb alone (RazorSense circleSlideUp)', ()
   });
   afterEach(() => jest.useRealTimers());
 
-  it('onLoad at loadAt on its clock, not its first frame; no badge, check or label; done once the orb is gone', () => {
+  it('onLoad at its first frame; its clock from `from` at `speed` (gone ~1.4 s later at 2.26x); no badge, check or label', () => {
     const onLoad = jest.fn();
     const onError = jest.fn();
     const { container } = renderWithTheme(
       <RazorSenseSuccessBase
         isOrbOnly
-        loadAt={1.56}
+        clock={{ from: 0.3, speed: 2.26 }}
         label="Paid"
         onLoad={onLoad}
         onError={onError}
       />,
     );
-    const { stage, driver } = stageMock();
+    const { stage, engine, driver } = stageMock();
     start(stage);
     act(() => {
       run.onDrawn();
     });
+    expect(onLoad).toHaveBeenCalledTimes(1);
     const step = (seconds: number): void => {
       act(() => {
         // (its driver goes once the orb is gone)
-        for (let t = 0; t < seconds; t += 0.05) driver()?.(stage.mount(), 0.05);
+        for (let t = 0; t < seconds; t += 0.05) driver()?.(engine, 0.05);
       });
     };
-    step(1.5);
-    expect(onLoad).not.toHaveBeenCalled();
-    step(0.1);
-    expect(onLoad).toHaveBeenCalledTimes(1);
+    // (its clock: from 0.3, 0.05 s a frame x 2.26 -> 1 s in, 0.3 + 2.26 = 2.56, Blade's badge's moment: the hand-over)
+    step(1);
+    const seconds = engine.player.seek.mock.calls.map(([t]: number[]) => t);
+    expect(seconds[seconds.length - 1]).toBeCloseTo(2.56, 1);
     // (no badge, check, tick or label at any point, and nothing announced)
     expect(container.querySelector('[role="img"]')).toBeNull();
     expect(container.querySelector('svg')).toBeNull();
     expect(container.textContent).toBe('');
-    step(2);
+    // (the orb gone at 3.36: 0.8 / 2.26 = ~0.35 s after the hand-over)
+    step(0.4);
     later(10);
     expect(stage.destroy).toHaveBeenCalled();
-    expect(container.querySelector('[role="img"]')).toBeNull();
     expect(onError).not.toHaveBeenCalled();
     expect(onLoad).toHaveBeenCalledTimes(1);
   });

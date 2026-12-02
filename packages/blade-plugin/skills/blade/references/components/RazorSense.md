@@ -8,7 +8,7 @@ RazorSense is Razorpay's AI glass, drawn with RazorSense 2.0 (the same engine as
 
 - `default` (or no preset): `RazorSenseBackground`'s look, filling the box.
 - `zoomed`: the 2.0 thinking glow when the box is a thinking band (at most 320 px tall and at least twice as wide as tall, such as an 800 x 250 box behind a loading message). In a bigger box it draws `RazorSenseBackground`'s look.
-- `circleSlideUp`: `RazorSenseSuccess`'s orb on its own, with no badge or check. It rises to where the screen's success tick goes (across the middle, 45% down the video it used to cover) and hands over to it. `onLoad` comes 1 s before that hand-over, so a tick brought in 1 s after `onLoad` lands on the orb.
+- `circleSlideUp`: `RazorSenseSuccess`'s orb on its own, with no badge or check. It rises to where the screen's success tick goes (across the middle, 45% down the video it used to cover) and hands over to it. `onLoad` comes at its first frame, as today, and the orb hands over about 1 s later, as today's circle did (its rise plays about 2.3x as fast as `RazorSenseSuccess`'s own), so screens keep their timing.
 - `bottomWave`: `RazorSenseBottomWave`'s wave, in the box. It settles under the chat input the screen lays over the box (the one overlapping it most) and pulses as someone types in any input, textarea or editable element over it. With no input over the box, it settles in the box's middle and drifts. No new prop: the screen changes nothing.
 - `rippleWave`: drawn as before, with today's glass shader and its CDN video. It moves to `RayLoader`'s look in #4137.
 
@@ -176,7 +176,7 @@ type RazorSenseProps = {
   cycleRepetitionsDuration?: number;
 
   // --- Callbacks ---
-  /** Called once it's showing (`circleSlideUp`: 1 s before the orb hands over to the screen's tick, or at once where it can't play) */
+  /** Called once it's showing, as its first frame draws (`circleSlideUp`: the orb hands over to the screen's tick about 1 s later; where it can't play, at once) */
   onLoad?: () => void;
   /** Called when it can't animate here (it shows a still instead, or for `circleSlideUp` nothing) */
   onError?: (error: Error) => void;
