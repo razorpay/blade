@@ -25,8 +25,8 @@ import { useMergeRefs } from '~utils/useMergeRefs';
  * Inside a RazorSenseChat it marks where the wave settles and the chat draws it, so the thinking surges down into it when the
  * answer is in. There its own `scale`, `isPaused`, `onLoad` and `onError` don't apply (the chat's do; it warns in development).
  *
- * Not RazorSense's `preset="bottomWave"`: that one is a static image, a decorative strip. This is the animated wave under a
- * chat input.
+ * RazorSense's `preset="bottomWave"` draws this wave too, in its own box under an input laid over it; for new work, wrap the chat
+ * input in this.
  *
  * @example
  * ```tsx

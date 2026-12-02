@@ -21,12 +21,12 @@
  */
 
 // React component
-export { RzpGlass as RazorSense } from './RzpGlass';
+export { RazorSense } from './RazorSense';
 
 export type { RzpGlassProps as RazorSenseProps } from './types';
 
 // Preload utilities
-export { preloadRazorSenseAssets } from './utils';
+export { preloadRazorSenseAssets } from './preload';
 
 // Preset types
 export type { RzpGlassPreset as RazorSensePreset } from './presets';

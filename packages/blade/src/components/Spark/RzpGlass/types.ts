@@ -146,7 +146,7 @@ type RzpGlassLightConfig = {
 // PLAYBACK CONFIG
 // ============================================
 type RzpGlassPlaybackConfig = {
-  /** Whether video is paused (default: false) */
+  /** Holds it still (default: false). With RazorSense 2.0's presets, a still frame; `zoomed` animates unless this is set */
   paused?: boolean;
   /** Video start time in seconds (default: 0) */
   startTime?: number;
@@ -231,16 +231,19 @@ type RzpGlassProps = RzpGlassConfig & {
   /** CSS height (default: '100%') */
   height?: string | number;
   /**
-   * Named preset that provides a base configuration.
-   * Any explicit props you pass will override the preset values.
-   * - `default`  — baseline, same as not passing a preset. For a full-page or full-box background, use RazorSense 2.0's
-   *   `RazorSenseBackground` instead
-   * - `zoomed`   — tight closeup with high zoom and edge feathering. As a page or box background, use `RazorSenseBackground` instead
-   * - `bottomWave` — a static image of a bottom wave, a decorative strip. For the animated wave under an assistant chat's input
-   *   (it drifts, pulses as you type, and takes the thinking's surge), use `RazorSenseBottomWave` instead
-   * - `rippleWave` — ray pulse video, ripple effect
-   * - `circleSlideUp` — success circle animation. For a success moment, use RazorSense 2.0's `RazorSenseSuccess` instead (the orb
-   *   rising into Blade's success badge and its check)
+   * What it draws, with RazorSense 2.0:
+   * - `default` (or no preset): `RazorSenseBackground`'s look, filling the box
+   * - `zoomed`: the 2.0 thinking glow in a thinking band (a box at most 320 px tall and at least twice as wide, as behind a loading
+   *   message), `RazorSenseBackground`'s look in a bigger box (picked from its box as it mounts)
+   * - `circleSlideUp`: `RazorSenseSuccess`'s orb alone, rising to where the screen's own success tick goes (across the middle, 45 %
+   *   down the video it covered) and handing over to it; `onLoad` comes 1 s before the hand-over, as screens bring their tick in 1 s
+   *   after it
+   * - `bottomWave`: `RazorSenseBottomWave`'s wave, settled under the chat input laid over the box and pulsing as it's typed in (with
+   *   no input over it, it drifts in the box)
+   * - `rippleWave`: ray pulse video, ripple effect (drawn as before for now)
+   *
+   * For every preset but `rippleWave`, the props that set up today's shader and video (`zoom`, `panX`, `startTime`, the
+   * gradient maps, `backgroundColor`...) are accepted and ignored.
    */
   preset?: RzpGlassPreset;
   /**
@@ -271,9 +274,9 @@ type RzpGlassProps = RzpGlassConfig & {
    * e.g. `gradientMap2Src="/colorama-gradient-map-green.jpg"`
    */
   gradientMap2Src?: string;
-  /** Callback when assets are loaded */
+  /** Called once it's showing (`circleSlideUp`: 1 s before the orb hands over to the screen's tick, or at once where it can't play) */
   onLoad?: () => void;
-  /** Callback on error */
+  /** Called when it can't animate here (it shows a still instead, or for `circleSlideUp` nothing) */
   onError?: (error: Error) => void;
   className?: string;
   style?: React.CSSProperties;

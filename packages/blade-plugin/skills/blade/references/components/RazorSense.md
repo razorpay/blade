@@ -4,21 +4,24 @@ RazorSense
 
 ## Description
 
-RazorSense is a WebGL-powered component that renders an animated glass refraction effect with video/image textures, colorama color grading, displacement, bloom, and light sweep effects. It ships with built-in presets for common use cases such as background waves, success animations, and zoomed-in card treatments. Assets can be preloaded with `preloadRazorSenseAssets()` to avoid frame skipping on mount.
+RazorSense is Razorpay's AI glass, drawn with RazorSense 2.0 (the same engine as `RazorSenseBackground`, `RazorSenseThinking` and `RazorSenseSuccess`). Its props and presets are the ones it has always had. What each preset draws:
+
+- `default` (or no preset): `RazorSenseBackground`'s look, filling the box.
+- `zoomed`: the 2.0 thinking glow when the box is a thinking band (at most 320 px tall and at least twice as wide as tall, such as an 800 x 250 box behind a loading message). In a bigger box it draws `RazorSenseBackground`'s look.
+- `circleSlideUp`: `RazorSenseSuccess`'s orb on its own, with no badge or check. It rises to where the screen's success tick goes (across the middle, 45% down the video it used to cover) and hands over to it. `onLoad` comes 1 s before that hand-over, so a tick brought in 1 s after `onLoad` lands on the orb.
+- `bottomWave`: `RazorSenseBottomWave`'s wave, in the box. It settles under the chat input the screen lays over the box (the one overlapping it most) and pulses as someone types in any input, textarea or editable element over it. With no input over the box, it settles in the box's middle and drifts. No new prop: the screen changes nothing.
+- `rippleWave`: drawn as before, with today's glass shader and its CDN video. It moves to `RayLoader`'s look in #4137.
+
+`preloadRazorSenseAssets()` preloads the 2.0 engine for its presets, or the CDN assets for `rippleWave`.
 
 ## Important Constraints
 
-- `videoSrc` and `imageSrc` are mutually exclusive — when `imageSrc` is provided, the video is not created.
-- Changing `gradientMapSrc` or `gradientMap2Src` re-initializes the WebGL context.
-- `preloadRazorSenseAssets(preset)` should be called and awaited before mounting the component with that preset to avoid visible loading artifacts.
-- The component only works on **web** (requires WebGL).
-- `edgeFeather` values range from 0 (no feather) to higher values for more aggressive feathering: `[top, right, bottom, left]`.
-- `backgroundColor` uses RGB in the `[0-1, 0-1, 0-1]` range — not hex or CSS colors.
-- Props always take priority over preset values.
-- `preset="bottomWave"` is a static image of a bottom wave, a decorative strip. For the animated wave under an assistant chat's input (it drifts, pulses as you type, and takes the thinking's surge), use `RazorSenseBottomWave`.
-- `preset="circleSlideUp"` is a success circle animation. For a success moment, use RazorSense 2.0's `RazorSenseSuccess` (the orb rising into Blade's success badge and its check).
-- For a full-page or full-box background (`preset="default"` or `"zoomed"`), use RazorSense 2.0's `RazorSenseBackground`.
-- Moving to a 2.0 component: RazorSense's `paused` is `isPaused` there (Blade's `is` prefix), on all seven.
+- For `default`, `zoomed`, `bottomWave` and `circleSlideUp`, only `width`, `height`, `className`, `style`, `ref`, `paused`, `onLoad` and `onError` take effect. The props that set up the old shader and video (`startTime`, `endTime`, `zoom`, `panX`, `panY`, `edgeFeather`, the gradient maps, `backgroundColor`, the colorama, displacement, light and color-correction settings) are accepted and ignored, with no warnings. They still apply to `rippleWave`.
+- `zoomed` picks the thinking glow or the background once, from its box when it mounts. A box that changes size later doesn't switch it.
+- `paused` holds it on a still frame. `zoomed` animates unless `paused` is set.
+- It inherits 2.0's behaviour on every device. It steps down on a weak device, shows a still where it can't animate (calling `onError`), shows a still under reduced motion, and frees its GPU memory off screen. `circleSlideUp` with nothing to play calls `onError`, then `onLoad` at once, so a screen waiting on `onLoad` still shows its tick.
+- The component only works on **web**.
+- For new work, prefer the 2.0 components themselves: `RazorSenseBackground`, `RazorSenseThinking` / `RazorSenseChat`, `RazorSenseBottomWave` and `RazorSenseSuccess`. Their `isPaused` is RazorSense's `paused` (Blade's `is` prefix).
 
 ## TypeScript Types
 
@@ -35,11 +38,11 @@ type RazorSenseProps = {
   /**
    * Named preset that provides a base configuration.
    * Any explicit props override the preset values.
-   * - 'default'       — baseline, same as not passing a preset (for a page or box background, use RazorSenseBackground)
-   * - 'zoomed'        — tight closeup with high zoom and edge feathering (as a page or box background, use RazorSenseBackground)
-   * - 'bottomWave'    — static image, bottom wave style (for the animated wave under a chat input, use RazorSenseBottomWave)
-   * - 'rippleWave'    — ray pulse video, ripple effect
-   * - 'circleSlideUp' — success circle animation (for a success moment, use RazorSenseSuccess)
+   * - 'default'       — RazorSenseBackground's look (same as not passing a preset)
+   * - 'zoomed'        — the 2.0 thinking glow in a thinking band (≤ 320 px tall, ≥ 2x as wide); RazorSenseBackground's look in a bigger box
+   * - 'bottomWave'    — RazorSenseBottomWave's wave, under the chat input laid over the box, pulsing as it's typed in
+   * - 'rippleWave'    — ray pulse video, ripple effect (drawn as before for now)
+   * - 'circleSlideUp' — RazorSenseSuccess's orb alone, handing over to the screen's own tick
    */
   preset?: RazorSensePreset;
   /** Base CDN path for loading default assets */
@@ -56,7 +59,7 @@ type RazorSenseProps = {
   gradientMapCanvas?: HTMLCanvasElement | null;
 
   // --- Playback ---
-  /** Whether video is paused (default: false) */
+  /** Holds it still (default: false). With RazorSense 2.0's presets, a still frame; `zoomed` animates unless this is set */
   paused?: boolean;
   /** Video start time in seconds (default: 0) */
   startTime?: number;
@@ -173,9 +176,9 @@ type RazorSenseProps = {
   cycleRepetitionsDuration?: number;
 
   // --- Callbacks ---
-  /** Called when assets are loaded */
+  /** Called once it's showing (`circleSlideUp`: 1 s before the orb hands over to the screen's tick, or at once where it can't play) */
   onLoad?: () => void;
-  /** Called on error */
+  /** Called when it can't animate here (it shows a still instead, or for `circleSlideUp` nothing) */
   onError?: (error: Error) => void;
 
   className?: string;
@@ -188,17 +191,17 @@ type RazorSenseProps = {
 **Do**
 
 - Use `RazorSense` for immersive, branded visual moments: success screens, hero sections, login pages, and loading states.
-- Use presets (`'default'`, `'zoomed'`, `'bottomWave'`, `'rippleWave'`, `'circleSlideUp'`) for quick setup; customize with individual props as needed.
-- Call `preloadRazorSenseAssets(preset)` before mounting to avoid visible frame skipping on first render.
-- Use `edgeFeather` for vignetting when overlaying text or UI on top of the animation.
+- Use presets (`'default'`, `'zoomed'`, `'bottomWave'`, `'rippleWave'`, `'circleSlideUp'`) for quick setup. The shader props customize only `rippleWave`.
+- For `bottomWave`, lay the chat input over the RazorSense box, so the wave settles under it and pulses as it's typed in.
+- Call `preloadRazorSenseAssets(preset)` before mounting so it starts drawing at once.
+- Give `zoomed` a thinking band (at most 320 px tall and at least twice as wide) behind a thinking message, and a bigger box for a background.
 - Layer `RazorSenseGradient` on top as a foreground icon overlay for the full Spark Animation pattern.
 
 **Don't**
 
 - Don't use `RazorSense` on React Native — it requires WebGL and is web-only.
-- Don't provide both `videoSrc` and `imageSrc` simultaneously — they are mutually exclusive.
-- Don't rapidly change `gradientMapSrc`/`gradientMap2Src` — these re-initialize WebGL and cause flicker.
-- Don't set extremely high `numSegments` — it causes performance degradation.
+- Don't rely on the shader props (`zoom`, `panX`, `edgeFeather`, the gradient maps and so on) to change `default`, `zoomed`, `bottomWave` or `circleSlideUp`: those presets draw with RazorSense 2.0 and ignore them.
+- Don't rapidly change `gradientMapSrc`/`gradientMap2Src` on `rippleWave`: these re-initialize WebGL and cause flicker.
 - Don't use `RazorSense` for simple transitions or button feedback — use standard CSS/framer-motion animations for lightweight effects.
 - Don't pass hex/CSS colors to `backgroundColor` — it expects normalized RGB `[0-1, 0-1, 0-1]`.
 
@@ -259,7 +262,7 @@ export default PresetExamples;
 
 ### Paused Video with Independent Light Animation
 
-Pauses the video at a specific frame while keeping the light sweep animating.
+With RazorSense 2.0, `paused` holds the background on a still frame. The video and light props are accepted and ignored for this preset; they apply to `bottomWave` and `rippleWave`.
 
 ```jsx
 import React from 'react';
@@ -285,7 +288,7 @@ export default PausedExample;
 
 ### Success Animation with Preloading
 
-Uses `preloadRazorSenseAssets` to preload assets before mounting, combined with a success UI card and framer-motion animations.
+Uses `preloadRazorSenseAssets` to preload the 2.0 engine before mounting, combined with a success UI card and framer-motion animations. The orb hands over to the card's own tick, which comes in 1 s after `onLoad`.
 
 ```jsx
 import React, { useState, useEffect } from 'react';
