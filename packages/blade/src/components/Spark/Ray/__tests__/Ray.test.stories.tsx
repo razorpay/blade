@@ -1360,8 +1360,8 @@ TestRayLoaderShowsHisStillFirst.play = async () => {
   await waitFor(() => expect(loaderEl()?.__rayLoader).toBeTruthy(), { timeout: 8000 });
   const mount = loaderEl().__rayLoader;
   let at: { still: DOMRect | undefined; his: DOMRect } | null = null;
-  const onShown = mount.onShown;
-  mount.onShown = (): void => {
+  const onShown = mount.events.onShown;
+  mount.events.onShown = (): void => {
     // (as his film first shows him: his still, not yet gone, and his own canvas, round him)
     at = {
       still: still()?.getBoundingClientRect(),

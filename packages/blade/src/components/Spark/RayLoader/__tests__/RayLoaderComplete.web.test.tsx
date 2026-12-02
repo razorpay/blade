@@ -8,12 +8,13 @@ import { BladeProvider } from '~components/BladeProvider';
 import { bladeTheme } from '~tokens/theme';
 
 const mockMounts: any[] = [];
-const mockState = { failToStart: false, failImport: false };
+const mockState = { failToStart: false, failImport: false, pendingImport: false };
 jest.mock('../../Ray/canDraw', () => ({ canDraw: () => true }));
 jest.mock('../RayLoaderMount', () => ({
   __esModule: true,
   // (its chunk failing to load: `import()` adopts a module that's a thenable, so this one rejects it while failImport is set)
   get then() {
+    if (mockState.pendingImport) return () => undefined; // (a download that never comes)
     return mockState.failImport
       ? (_resolve: unknown, reject: (error: Error) => void) => reject(new Error('its chunk failed'))
       : undefined;
@@ -25,10 +26,14 @@ jest.mock('../RayLoaderMount', () => ({
     update = jest.fn();
     dispose = jest.fn();
 
-    constructor(_root: HTMLElement, _options: unknown, onDone: () => void, onShown: () => void) {
+    constructor(
+      _root: HTMLElement,
+      _options: unknown,
+      events: { onDone: () => void; onShown: () => void },
+    ) {
       if (mockState.failToStart) throw new Error('its chunk failed');
-      this.onDone = onDone;
-      this.onShown = onShown;
+      this.onDone = events.onDone;
+      this.onShown = events.onShown;
       mockMounts.push(this);
     }
   },
@@ -44,6 +49,7 @@ beforeEach(() => {
   mockMounts.length = 0;
   mockState.failToStart = false;
   mockState.failImport = false;
+  mockState.pendingImport = false;
   jest.spyOn(console, 'error').mockImplementation(() => undefined);
 });
 afterEach(() => jest.restoreAllMocks());
@@ -122,14 +128,26 @@ describe('<RayLoader /> onComplete', () => {
     expect(mockMounts[0].dispose).toHaveBeenCalled();
   });
 
-  it('is never called once unmounted, even if his director then fails', async () => {
-    // the page ready while his director still loads, the loader gone, then the director's chunk fails to load: nothing's called
+  it('is called at once when loading ends before his director has loaded, never waiting on that download', () => {
+    mockState.pendingImport = true;
+    const onComplete = jest.fn();
+    const { rerender, queryByRole } = render(ui(true, onComplete));
+    rerender(ui(false, onComplete));
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    expect(queryByRole('progressbar')).not.toBeInTheDocument(); // (done: nothing rendered)
+    expect(mockMounts).toHaveLength(0);
+  });
+
+  it('is called once, at once, when the page is ready before his director has loaded, and never again after it fails', async () => {
+    // the page ready while his director still loads (onComplete straight away: no finish to wait for), the loader gone, then the
+    // director's chunk fails to load: nothing more is called
     mockState.failImport = true;
     const onComplete = jest.fn();
     const { unmount } = render(ui(false, onComplete));
+    expect(onComplete).toHaveBeenCalledTimes(1);
     unmount();
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(mockMounts).toHaveLength(0);
-    expect(onComplete).not.toHaveBeenCalled();
+    expect(onComplete).toHaveBeenCalledTimes(1);
   });
 });

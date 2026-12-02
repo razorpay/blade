@@ -113,12 +113,10 @@ const _RayLoader = (
     import('./RayLoaderMount')
       .then((module) => {
         if (isUnmounted || !boxRef.current || isDoneRef.current) return;
-        mount = new module.RayLoaderMount(
-          boxRef.current,
-          optionsRef.current,
-          () => goneRef.current(),
-          () => setIsFilmShown(true),
-        );
+        mount = new module.RayLoaderMount(boxRef.current, optionsRef.current, {
+          onDone: () => goneRef.current(),
+          onShown: () => setIsFilmShown(true),
+        });
         mountRef.current = mount;
         if (!isLoadingRef.current) mount.finish(); // (ready while he was loading: done at once)
       })
@@ -147,9 +145,10 @@ const _RayLoader = (
 
   useEffect(() => {
     if (isLoading) return;
-    // (gone already, or nothing to draw him on: there's no finish to wait for; his director still loading finishes as it starts)
-    if (isGoneRef.current || !canDraw()) complete();
-    else mountRef.current?.finish();
+    // (gone already, nothing to draw him on, or his director not loaded yet: there's no finish to wait for, and a download that
+    // stalls mustn't hold up onComplete; the director's import does nothing once it's done)
+    if (isGoneRef.current || !canDraw() || !mountRef.current) complete();
+    else mountRef.current.finish();
   }, [isLoading]);
 
   if (isDone) return null;

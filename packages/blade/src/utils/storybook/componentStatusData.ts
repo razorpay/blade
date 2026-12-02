@@ -1929,7 +1929,7 @@ const componentData: ComponentStatusDataType = [
   {
     name: 'RayLoader',
     description:
-      "The Ray loader (secondary): Ray dashes across while the page loads, then slides, turns, jumps and drops through the floor. Its props mirror RazorSenseLoader's.",
+      "The Ray loader (secondary): Ray dashes across while the page loads, then slides, turns, jumps and drops through the floor. Its loading props (isLoading, onComplete) match RazorSenseLoader's; once done it renders nothing.",
     platform: 'web',
     frameworks: {
       react: {
