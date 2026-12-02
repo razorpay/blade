@@ -1,5 +1,5 @@
 ---
-'@razorpay/blade-svelte': patch
+'@razorpay/blade-svelte': minor
 ---
 
 fix(blade-svelte): modals leave partner popups clickable; icon font without `wawoff2`; font files exported
