@@ -183,7 +183,12 @@ export default AssistantChat;
 
 ```jsx
 import React from 'react';
-import { ChatInput, RazorSenseBottomWave, RazorSenseChat, RazorSenseThinking } from '@razorpay/blade/components';
+import {
+  ChatInput,
+  RazorSenseBottomWave,
+  RazorSenseChat,
+  RazorSenseThinking,
+} from '@razorpay/blade/components';
 
 // `micStream` is the MediaStream the page's dictation already opened; `result` is how the task ended
 const Chat = ({ isWaitingForAnswer, isDictating, micStream, result, isOnline }) => (

@@ -2,4 +2,20 @@
 '@razorpay/blade': minor
 ---
 
-feat(blade): add RazorSense 2.0 components next to RazorSense (which is unchanged): `RazorSenseLoader` (the loading splash), `RazorSenseChatBackground` (behind a landing's chat input), and for an assistant chat `RazorSenseThinking`, `RazorSenseBottomWave` and `RazorSenseChat`, which connects them with the bottom surge. Inside a `RazorSenseChat`, a loading `ChatMessage` (`isLoading` with its `loadingText`) drives the thinking as it is; outside one, `ChatMessage` is unchanged. Web only; each shows a still frame of itself where it can't animate.
+feat(blade): `RazorSense` now renders with RazorSense 2.0. Its props, presets and ref are unchanged, so existing screens get the new look on upgrade with no code change:
+
+- `default`: `RazorSenseBackground`'s look, filling the box.
+- `zoomed`: the 2.0 thinking glow when the box is a thinking band (at most 320 px tall and at least twice as wide as tall), and `RazorSenseBackground`'s look in a bigger box.
+- `circleSlideUp`: `RazorSenseSuccess`'s orb on its own. It rises to where the screen's tick goes and hands over to it, with no badge or check of its own. `onLoad` comes 1 s before that hand-over, matching when screens bring in their tick after it.
+- `bottomWave`: `RazorSenseBottomWave`'s wave. It settles under the chat input laid over the box and pulses as someone types in it. With no input over the box, it drifts in the box.
+- `rippleWave`: rendered as before for now. It moves to `RayLoader`'s look in #4137.
+
+Props with no meaning in 2.0 (`startTime`, `endTime`, `zoom`, `panX`, `panY`, the gradient maps, `backgroundColor` and the shader settings) are accepted and ignored. `paused` still holds it still, and `onLoad` and `onError` still fire. For the 2.0 presets, `RazorSense` no longer loads a video or images from the CDN, and `preloadRazorSenseAssets` preloads the 2.0 engine instead.
+
+Also adds RazorSense 2.0 as components of their own:
+
+- `RazorSenseLoader`: the loading splash.
+- `RazorSenseChatBackground`: behind a landing page's chat input.
+- `RazorSenseThinking`, `RazorSenseBottomWave` and `RazorSenseChat`: for an assistant chat. `RazorSenseChat` connects the other two with the bottom surge.
+
+Inside a `RazorSenseChat`, a loading `ChatMessage` (`isLoading` with its `loadingText`) drives the thinking as it is. Outside one, `ChatMessage` is unchanged. Web only. Each piece shows a still frame of itself where it can't animate.
