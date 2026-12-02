@@ -1793,7 +1793,7 @@ const componentData: ComponentStatusDataType = [
   {
     name: 'RazorSenseLoader',
     description:
-      "RazorSense 2.0's loading splash: the Razorpay glyph loops while the page loads, then finishes its pass, grows and fades.",
+      "RazorSense's loading splash: the Razorpay glyph loops while the page loads, then finishes its pass, grows and fades.",
     platform: 'web',
     frameworks: {
       react: {
@@ -1808,7 +1808,7 @@ const componentData: ComponentStatusDataType = [
   {
     name: 'RazorSenseChatBackground',
     description:
-      "RazorSense 2.0's band behind a chat input on its own (a landing), pulsing as you type.",
+      "RazorSense's band behind a chat input on its own (a landing), pulsing as you type.",
     platform: 'web',
     frameworks: {
       react: {
@@ -1823,7 +1823,7 @@ const componentData: ComponentStatusDataType = [
   {
     name: 'RazorSenseThinking',
     description:
-      "RazorSense 2.0's thinking label with its glow; inside a RazorSenseChat, a loading ChatMessage shows it.",
+      "RazorSense's thinking label with its glow; inside a RazorSenseChat, a loading ChatMessage shows it.",
     platform: 'web',
     frameworks: {
       react: {
@@ -1837,8 +1837,7 @@ const componentData: ComponentStatusDataType = [
   },
   {
     name: 'RazorSenseBottomWave',
-    description:
-      "RazorSense 2.0's faint wave under a chat's input, drifting and pulsing as you type.",
+    description: "RazorSense's faint wave under a chat's input, drifting and pulsing as you type.",
     platform: 'web',
     frameworks: {
       react: {
@@ -1868,7 +1867,7 @@ const componentData: ComponentStatusDataType = [
   {
     name: 'RazorSenseBackground',
     description:
-      "RazorSense 2.0's big piece as a page background: soft fluted bands drifting and breathing, placed as the login page has it.",
+      "RazorSense's big piece as a page background: soft fluted bands drifting and breathing, placed as the login page has it.",
     platform: 'web',
     frameworks: {
       react: {
@@ -1883,7 +1882,7 @@ const componentData: ComponentStatusDataType = [
   {
     name: 'RazorSenseSuccess',
     description:
-      "RazorSense 2.0's success moment: a glass orb rises, then turns into Blade's success badge with its check and an optional label.",
+      "RazorSense's success moment: a glass orb rises, then turns into Blade's success badge with its check and an optional label.",
     platform: 'web',
     frameworks: {
       react: {
