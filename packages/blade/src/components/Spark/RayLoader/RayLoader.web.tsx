@@ -3,7 +3,8 @@ import type { RayLoaderMount } from './RayLoaderMount';
 import type { RayLoaderProps } from './types';
 import { canDraw } from '../Ray/canDraw';
 import { RAY_BOX } from '../Ray/rayBox';
-import { DASH_STILL } from '../Ray/engine/dashStill';
+import { RayStill, START_STILLS, loadReducedStills, prefersReducedMotion } from './RayStill';
+import type { Stills } from './RayStill';
 import { useTheme } from '~components/BladeProvider';
 import BaseBox from '~components/Box/BaseBox';
 import { getStyledProps } from '~components/Box/styledProps';
@@ -17,48 +18,6 @@ import type { BladeElementRef } from '~utils/types';
 // his box's height by default, in his widths: room for his charge (he pulls back tall), the dash, his jump at the finish and the
 // floor he drops through (Ray Studio's Dash film, measured over its whole run)
 const HEIGHT_IN_WIDTHS = 4;
-
-type Still = { light: string; dark: string; box: number[] };
-type Stills = Record<keyof typeof RAY_BOX, Still>;
-
-const prefersReducedMotion = (): boolean =>
-  typeof window.matchMedia === 'function' &&
-  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-/**
- * A frame of his film as a still (Ray Studio's dash_still.py, 2x WebP), where the film draws it: his path is in % of the box's width and
- * his floor at 0.76 of its height, so `box` is a share of each plus a few px. (A box under about two of his widths tall draws him smaller
- * in the film; the still stays his size.)
- * - DASH_STILL, his first frame (1.1–1.7 KB each), from the first render (a server's too) until his film has drawn him, so the box
- *   isn't empty while his director, the engine and his film download (about 70 KB: the first seconds of a slow connection).
- * - DASH_STILL_REDUCED, with reduced motion, in its place once its module is in (3–4.5 KB each): the film's reduced-motion frame,
- *   mid-dash with the wind frozen, and none of the 70 KB downloaded.
- */
-const RayStill = ({
-  still,
-  colorScheme,
-}: {
-  still: Still;
-  colorScheme: 'light' | 'dark';
-}): React.ReactElement => {
-  const [leftShare, leftPx, topShare, topPx, width, height] = still.box;
-  return (
-    <img
-      src={still[colorScheme]}
-      alt=""
-      aria-hidden
-      style={{
-        position: 'absolute',
-        left: `calc(${leftShare * 100}% + ${leftPx}px)`,
-        top: `calc(${topShare * 100}% + ${topPx}px)`,
-        width: `${width}px`,
-        height: `${height}px`,
-        maxWidth: 'none',
-        userSelect: 'none', // (no pointer: the stage has none)
-      }}
-    />
-  );
-};
 
 /**
  * The Ray loader (secondary): Ray charges up and dashes across his box while the page loads, and when it's ready (`isLoading`
@@ -122,9 +81,9 @@ const _RayLoader = (
     let isUnmounted = false;
     if (prefersReducedMotion()) {
       // (read as he mounts, as his director would; its still if its module doesn't load: his first frame stays)
-      import('../Ray/engine/dashStillReduced')
-        .then(({ DASH_STILL_REDUCED }) => {
-          if (!isUnmounted) setReducedStills(DASH_STILL_REDUCED as Stills);
+      loadReducedStills()
+        .then((stills) => {
+          if (!isUnmounted) setReducedStills(stills);
         })
         .catch(() => undefined);
       return () => {
@@ -196,7 +155,7 @@ const _RayLoader = (
         }}
       >
         {isFilmShown ? null : (
-          <RayStill still={(reducedStills ?? (DASH_STILL as Stills))[size]} colorScheme={scheme} />
+          <RayStill still={(reducedStills ?? START_STILLS)[size]} colorScheme={scheme} />
         )}
       </div>
     </BaseBox>

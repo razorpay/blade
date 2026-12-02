@@ -240,10 +240,11 @@ type RzpGlassProps = RzpGlassConfig & {
    *   after it
    * - `bottomWave`: `RazorSenseBottomWave`'s wave, settled under the chat input laid over the box and pulsing as it's typed in (with
    *   no input over it, it drifts in the box)
-   * - `rippleWave`: ray pulse video, ripple effect (drawn as before for now)
+   * - `rippleWave`: Ray's Dash film from `RayLoader`, held: he charges, dashes and holds the dash across the box for as long as
+   *   it's shown, with no finish (with reduced motion, a still of it). It draws Ray, so lay no Ray mark over it
    *
-   * For every preset but `rippleWave`, the props that set up today's shader and video (`zoom`, `panX`, `startTime`, the
-   * gradient maps, `backgroundColor`...) are accepted and ignored.
+   * The props that set up today's shader and video (`zoom`, `panX`, `startTime`, the gradient maps, `backgroundColor`...) are
+   * accepted and ignored.
    */
   preset?: RzpGlassPreset;
   /**

@@ -175,7 +175,7 @@ const CombinedExample = () => {
   const [assetsPreloaded, setAssetsPreloaded] = useState(false);
 
   useEffect(() => {
-    preloadRazorSenseAssets('rippleWave')
+    preloadRazorSenseAssets('default')
       .then(() => setAssetsPreloaded(true))
       .catch(console.error);
   }, []);
@@ -191,10 +191,10 @@ const CombinedExample = () => {
     >
       {/* Background shader */}
       <Box position="absolute" top="0px" left="0px" right="0px" bottom="0px">
-        <RazorSense width="100%" height="100%" preset="rippleWave" />
+        <RazorSense width="100%" height="100%" preset="default" />
       </Box>
 
-      {/* Gradient icon overlay */}
+      {/* Gradient icon overlay (over any preset but rippleWave, which draws Ray himself) */}
       <RazorSenseGradient
         style={{
           position: 'absolute',
