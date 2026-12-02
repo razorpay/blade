@@ -10,7 +10,7 @@ export const SHARED = {  };
 
 export default function mount($h) {
 const { document, window, location, parent, navigator, localStorage, fetch, addEventListener, removeEventListener, requestAnimationFrame, cancelAnimationFrame, setTimeout, clearTimeout, setInterval, clearInterval } = $h.env;
-const { simulate, draw, frameAt, eyesOfFrame, fitView, toCanvas, jumpAt, FIG, BASE, JUMP } = RC;
+const { simulate, draw, frameAt, eyesOfFrame, fitView, toCanvas, jumpAt, FIG, BASE, JUMP, LOOK, MODES } = RC;
 let DASH;
 {
 // ---- where it plays: ?embed (a flow, or Blade's RayLoader: the stage only, on the page's own ground), ?dark, ?play, ?flip (below) ----
@@ -20,32 +20,14 @@ let dormant = EMBED, slept = true, leaving = false, restartQ = false, STILL = fa
 //      its streaks); streak sizes are in his widths / heights so they read the same at any size ----
 function cbzK(x1, y1, x2, y2) { return u => cbz(x1, y1, x2, y2)(u); }   // (hoisted: the fixed eases above)
 const Q0 = { chargeMs: 700, snapMs: 200, tremble: 1.2,
-  moveMin: 260, moveMax: 420, lookMin: 80, lookMax: 260, blinks: 0,   // (2026-11-23, the user: "the eyes are behaving weirdly": no blinks in the dash, as Blast had none; a blink there was two odd slits)
-  amp: 8, hz: 7.4, waves: 1.4, angle: 46, reachR: 0.68, reachT: 0.83, pow: 1.05, harm: 0.02, ramp: 350, tipSeg: 36,
+  moveMin: 260, moveMax: 420, lookMin: 80, lookMax: 260, blinks: 0,     amp: 8, hz: 7.4, waves: 1.4, angle: 46, reachR: 0.68, reachT: 0.83, pow: 1.05, harm: 0.02, ramp: 350, tipSeg: 36,
   streaks: 1, gap: 45, lenMin: 0.51, lenMax: 1.68, vMin: 9.5, vMax: 21.1, thick: 1, alpha: 1, front: 0.4, spread: 1.75,
   minBlast: 500, backMs: 600, settle: 10, settleHz: 2.4, settleMs: 520, size: 0.2, flip: 1,
-  fSlideMs: 620, fBrake: 30, fTurnMs: 270, fTurnAt: 290, fCrouchMs: 200, fCrouch: 0.23, fJump: 0.9, fAir: 0.86 };   // (size 0.22 -> 0.2: room for the finish's jump)   // (2026-11-23: "a bit zoomed out" (was 0.3); "the whole thing the other way": flip = he dashes to the right)
-  // (fSlideMs / fSlide, 2026-11-23: "let him slide to a stop a lil towards the right before he jumps"; was fBrakeMs, in place)
-// (2026-11-23, the user: "in the side control panel just give me the easing controls and the timing of when the shape facing switch happens, I'll fix it
-//  myself, and start point in terms of x axis, how much left the dash takes him, then the dash itself is center and then how far he slides to the right"):
-//  his path in x (Ray px, + = the way he dashes: right as it is now; 0 = the dash's place in the middle), when he turns round in the finish (fTurnAt: ms
-//  into it; was fTurnEarly before the stop), and every move's ease as a cubic-bezier (x1, y1, x2, y2)
-// (then, 2026-11-23: "it ain't affecting: start point, which would be towards left that I can adjust, charge point which is how left he would go
-//  from there, then the dash is he'll come into the middle, and then the finish slides a certain bit and then jumps from there": the path is in %
-//  of the stage width from the middle (any zoom), dragging Starts at moves him there; the old xStart / xCharge / xDash / fSlide (Ray px) are unread)
-// (then: "if I restart he starts in the middle again, and stops very close to center": Stop takes him back to his start (bMoveMs), every run starts there;
-//  "the eye motions are very weird and jittery, it should be smooth transitions with nuances to charge, dash, then slide and jump": his eyes on their own
-//  timing (eEyeCharge, eyeLead / eyeSnapMs / eEyeSnap, eEyeHome), a look up into the jump and down as he falls (fLook))
-// (then: "the charge moving to the dash has a sudden change right before the dash, body and eyes; it has to start changing that shape right when the
-//  charge is done, so I need only 3 easing graphs: charge, into dash, into slide; the jump is already the one from the landing dash; have eye nuances
-//  and it follows the body properly; no gap between finishing the slide and the jump; and control of where the wind bits show, closer to him or full
-//  width": no hold (into the dash starts as the charge ends), one ease per move for his shape, his travel and his eyes (ezCharge / ezDash / ezSlide);
-//  his eyes ride his body on its timing, trailing it a beat (eyeTrail) and leading it into the dash (eyeLead); the crouch sits in the slide's end and
-//  he takes off as it ends; the wind across a share of the width around him (windSpan, 1 = full). The old eases / holdMs / dMoveMs are unread)
+  fSlideMs: 620, fBrake: 30, fTurnMs: 270, fTurnAt: 290, fCrouchMs: 200, fCrouch: 0.23, fJump: 0.9, fAir: 0.86 };     // the wind's colours: behind him, his own body colour (the engine's, for the light or dark he's drawn in, as his body is); in front, two
+// lighter blues from the tune, with a pair for dark (as the films' prop colours are: cupA / cupAD), the same in both by default
+Object.assign(Q0, { windFront: '#4a6cff', windFront2: '#6f8dff', windFrontD: '#4a6cff', windFront2D: '#6f8dff' });
 Object.assign(Q0, { pStart: -20, pCharge: 4, pDash: 0, pSlide: 6, bMoveMs: 700,
   ezCharge: [0.3, 0, 0.15, 1], ezDash: [0.25, 0.1, 0.1, 1], ezSlide: [0.3, 0.6, 0.35, 1], eyeTrail: 50, eyeLead: 40, fLook: 9, windSpan: 1 });
-// (2026-11-24, the user: "have Ray at the standard sizing, 40 px or whatever we use on flow 10.5 dashboard and LLM": flow 10.5 draws him 48 px wide
-//  (f5Width() at 1512 x 982, the landing and the chat bar alike): his width is in screen px now (rayPx); the old share-of-the-width size is unread)
 Q0.rayPx = 48;
 const EZ_TURN = cbzK(0.42, 0, 0.58, 1), EZ_CROUCH = cbzK(0.65, 0, 0.35, 1), EZ_BACK = cbzK(0.45, 0, 0.2, 1);   // (the turn, the landing dash's crouch, back to base: fixed)
 const KEY = 'ray-film-blast';
@@ -73,8 +55,6 @@ const eIO = u => u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
 // ---- Blast's keyframes (Figma 12:471, frame px): kf2 the charge, kf3 the dash; the eyes' three places in the dash (E3, E4, E5: blended at random) ----
 const B2 = [[80, 377], [484.5, 377], [594, -35], [190.5, 112.5]], B3 = [[-70, 377], [334.5, 377], [545, 75], [-38, 186]];
 const TH = 22 / 37.5, eye = (x, y, w = 1) => ({ p: [x, y], w });   // (a thin eye: 44 wide against 75)
-// (2026-11-23, the user: "the eyes look weird af, it's too far apart, this is not how it was": kf2 has them 162.5 apart, three times his gap;
-//  now as close as the dash keeps them (E3: 87.5), the thin one kept by the far edge, the full one in beside it; Figma's kf2 had 269.5)
 const E2 = [eye(344.5, 280.5), eye(432, 280.5, TH)], E3 = [eye(-5, 280.5, TH), eye(82.5, 280.5)], E4 = [eye(-12, 256.5, TH), eye(68.5, 269.5)], E5 = [eye(-12, 293.5, TH), eye(77.5, 293.5)];
 let U2, U3;   // (E2 / E3 as places on the charge's / the dash's body: set once uvIn is defined)
 const blend = w => E3.map((e, i) => ({ p: [w[0] * E3[i].p[0] + w[1] * E4[i].p[0] + w[2] * E5[i].p[0], w[0] * E3[i].p[1] + w[1] * E4[i].p[1] + w[2] * E5[i].p[1]], w: e.w }));
@@ -130,10 +110,6 @@ function finish(now = performance.now()) {
   fin = { t0: now, body: last ? last.body.map(p => p.slice()) : B0.map(p => p.slice()), eyes: last && last.eyes ? last.eyes.map(e => ({ p: e.p.slice(), w: e.w })) : null,
     amt: last && last.eyes ? (state === 'back' ? amt : 1) : 0, wk: WA.k, tau: WA.tau, ref: state === 'back' && snap ? snap.body : last ? last.body.map(p => p.slice()) : B0, x: last && last.x != null ? last.x : restX() };
   state = 'finish'; finQ = false; stopQ = false; if (sEnd > now) sEnd = now; label(); }
-// (2026-11-23, the user: "we had that one transition where he smoothly shifts from looking right to looking left at the end of the dash, rn it looks
-//  like a different step": flow 9's intro turned as it braked (turnOut 270 ms, ending 60 ms before the stop): the turn is inside the slide; then
-//  "the timing of when the shape facing switch happens, I'll fix it myself": fTurnAt (ms into the finish) + fTurnMs)
-// (the crouch sits in the slide's last fCrouchMs; he takes off as the slide ends: no gap)
 const finT = () => { const tB = Q.fSlideMs, tS = Math.max(0, Q.fTurnAt), tE = tS + Math.max(1, Q.fTurnMs), tT = Math.max(0, tB - Q.fCrouchMs), tC = tB, h = Q.fJump * 453.5, air = Math.max(120, 2000 * Math.sqrt(2 * h / JUMP.g) * Q.fAir); return { tB, tS, tE, tT, tC, h, air, tL: tC + air }; };
 function label() {  }
 function extend(tau) {   // his eyes' next places in the dash, as far ahead as needed (Blast's: a dart, a hold, random weights of the three)
@@ -223,8 +199,8 @@ function streaks(g, now, layer, view, at = null, hole = null) {
     const ts = sStart + i * Q.gap + rn(i, 1) * Q.gap; if (ts > sEnd) continue;
     const len = lerp(Q.lenMin, Q.lenMax, rn(i, 2)) * rw, v = lerp(vLo, vHi, rn(i, 3)), sec = (now - ts) / 1000; if (sec < 0 || sec * v > bW + len) continue;
     const head = bL + v * sec, tail = head - len, y = cy + (rn(i, 4) - 0.5) * rh * Q.spread, a = (0.25 + 0.35 * rn(i, 6)) * Q.alpha * (fw ? cl(Math.min(head - bL, bR - head) / fw) : 1);
-    // (all blue, 2026-11-24, the user: "I see some orange streaks in the wind, nah just have it blue": the white ones in front read warm on the dark ground)
-    const col = !front ? '#2d52e6' : rn(i, 8) < 0.35 ? '#4a6cff' : '#6f8dff', gr = g.createLinearGradient(tail, y, head, y);
+        const dk = mode === 'dark', body = (MODES[mode] && MODES[mode].color) || LOOK.color;   // (his body colour, as the engine draws him)
+    const col = !front ? body : rn(i, 8) < 0.35 ? (dk ? Q.windFrontD : Q.windFront) : (dk ? Q.windFront2D : Q.windFront2), gr = g.createLinearGradient(tail, y, head, y);
     gr.addColorStop(0, hexA(col, 0)); gr.addColorStop(1, hexA(col, a));
     g.strokeStyle = gr; g.lineWidth = (1 + rn(i, 5) * 2.2) * Q.thick * Math.max(0.6, rw / (274.5 * dpr)) * dpr; g.beginPath(); g.moveTo(tail, y); g.lineTo(head, y); g.stroke(); }
   g.restore(); }
