@@ -59,7 +59,7 @@ type RazorSenseProps = {
   gradientMapCanvas?: HTMLCanvasElement | null;
 
   // --- Playback ---
-  /** Holds it still (default: false). With RazorSense 2.0's presets, a still frame; `zoomed` animates unless this is set */
+  /** Holds it still (default: false). With RazorSense 2.0's presets, on its first frame (`onLoad` comes as it shows); `zoomed` animates unless this is set */
   paused?: boolean;
   /** Video start time in seconds (default: 0) */
   startTime?: number;
@@ -262,7 +262,7 @@ export default PresetExamples;
 
 ### Paused Video with Independent Light Animation
 
-With RazorSense 2.0, `paused` holds the background on a still frame. The video and light props are accepted and ignored for this preset; they apply to `bottomWave` and `rippleWave`.
+With RazorSense 2.0, `paused` holds the background on its first frame, and `onLoad` is called once it shows. The video and light props are accepted and ignored for this preset; they apply only to `rippleWave`.
 
 ```jsx
 import React from 'react';
