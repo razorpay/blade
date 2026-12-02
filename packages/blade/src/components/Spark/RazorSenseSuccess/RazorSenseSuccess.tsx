@@ -3,6 +3,8 @@ import type { RazorSenseSuccessProps } from './types';
 import { LABEL_AFTER, LABEL_DUR, hexRgb, makeOverlay, overlayAt } from './successOverlay';
 import type { SuccessOverlay } from './successOverlay';
 import { successPieceDark, successPieceLight } from './piece';
+import { pieceWithOrbSize, withOrbSize } from './orbSize';
+import { FRESH_RANGES, holdInRange } from '../RazorSenseEngine/freshRanges';
 import { runFreshStage, toHex } from '../RazorSenseEngine';
 import type { FreshStage, FreshSuccessPiece } from '../RazorSenseEngine';
 import { useTheme } from '~components/BladeProvider';
@@ -113,6 +115,7 @@ const RazorSenseSuccessBase = forwardRef<HTMLDivElement, RazorSenseSuccessIntern
       className,
       style,
       testID,
+      orbSize = 1,
       isOrbOnly = false,
       loadAt,
     },
@@ -120,7 +123,12 @@ const RazorSenseSuccessBase = forwardRef<HTMLDivElement, RazorSenseSuccessIntern
   ) {
     const { colorScheme, theme } = useTheme();
     const mode = colorScheme === 'dark' ? 'dark' : 'light';
-    const piece: FreshSuccessPiece = mode === 'dark' ? successPieceDark : successPieceLight;
+    // (its orb's settled size: the white tick over it with it; the doc's keys at it as it starts)
+    const orbScale = holdInRange(orbSize, FRESH_RANGES.orbSize, 'RazorSenseSuccess', 'orbSize');
+    const piece: FreshSuccessPiece = pieceWithOrbSize(
+      mode === 'dark' ? successPieceDark : successPieceLight,
+      orbScale,
+    );
     const circle = theme.colors.feedback.background.positive.subtle;
     const ink = theme.colors.feedback.icon.positive.intense;
     const size = piece.badge.size;
@@ -256,7 +264,11 @@ const RazorSenseSuccessBase = forwardRef<HTMLDivElement, RazorSenseSuccessIntern
         // (its comp asks for a clear canvas: its engine is made ahead, a step at a time)
         engineAlpha: true,
         start: (stage, comps) => {
-          const doc = mode === 'dark' ? comps.successDark : comps.successLight;
+          const doc = withOrbSize(
+            mode === 'dark' ? comps.successDark : comps.successLight,
+            orbScale,
+            piece.moments.top ?? piece.moments.tick,
+          );
           const engine = stage.mount({
             doc,
             opts: { fit: 'fixed', scale: z, alpha: true, paused: true, dpr: SUCCESS_DPR },
