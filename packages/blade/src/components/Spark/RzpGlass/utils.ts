@@ -176,8 +176,8 @@ function bestGuessBrowserZoom(): number {
 }
 
 /**
- * Preloads today's renderer's assets for a preset it still draws (`rippleWave`, `bottomWave`): its video or image and its
- * gradient maps, from the CDN. `preloadRazorSenseAssets` calls it for those presets.
+ * Preloads today's renderer's assets for the preset it still draws (`rippleWave`): its video and its
+ * gradient maps, from the CDN (`rippleWave`'s module calls it, for `preloadRazorSenseAssets`).
  */
 async function preloadLegacyAssets(
   preset: RzpGlassPreset = 'default',
