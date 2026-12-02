@@ -26,8 +26,21 @@ const ROOT_ATTRIBUTES = {
 };
 const SPREAD_ATTRIBUTE = 'styledProps';
 const ICON_COLOR = '{iconColor}';
+// the only attribute values written as JSX expressions; everything else is artwork text
+const GENERATOR_EXPRESSIONS = {
+  width: '{width}',
+  height: '{height}',
+  fill: ICON_COLOR,
+  stroke: ICON_COLOR,
+};
+const ATTRIBUTE_NAME = /^[A-Za-z][\w.:-]*$/;
 
 const transformSvgNode = (node, components = new Set()) => {
+  // text would be written into JSX as children, where braces are code; icons are paths only
+  if (node.type === 'text') {
+    throw new Error('Icon SVG contains text. Convert it to outlines in Figma.');
+  }
+
   if (node.name === 'svg') {
     node.attributes = { ...ROOT_ATTRIBUTES };
   }
@@ -63,14 +76,19 @@ const parseSvg = (svgContents) => {
   return { svgAst, importedComponents };
 };
 
-const formatAttribute = (key, value) => {
-  if (key === SPREAD_ATTRIBUTE) {
+// `escape` is svgson's attribute escaper (`&`, quotes, `<`, `>`)
+const formatAttribute = (key, value, escape, nodeName) => {
+  if (key === SPREAD_ATTRIBUTE && nodeName === 'Svg') {
     return `{...${key}}`;
   }
-  if (value.startsWith('{')) {
+  // the SVG parser accepts braces and quotes in attribute names, which would be JSX syntax here
+  if (!ATTRIBUTE_NAME.test(key)) {
+    throw new Error(`Icon SVG has an unsupported attribute name: ${key}`);
+  }
+  if (GENERATOR_EXPRESSIONS[key] === value) {
     return `${key}=${value}`;
   }
-  return `${key}="${value}"`;
+  return `${key}="${escape(value)}"`;
 };
 
 const toJsx = (svgAst) =>
