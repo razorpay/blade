@@ -146,7 +146,7 @@ type RzpGlassLightConfig = {
 // PLAYBACK CONFIG
 // ============================================
 type RzpGlassPlaybackConfig = {
-  /** Holds it still (default: false). With RazorSense 2.0's presets, on its first frame (`onLoad` comes as it shows); `zoomed` animates unless this is set */
+  /** Holds it still (default: false). With RazorSense 2.0's presets, on its first frame (`onLoad` comes as it shows; `default` paused from its mount shows that frame as its still, with no GPU memory, till it plays); `zoomed` animates unless this is set */
   paused?: boolean;
   /** Video start time in seconds (default: 0) */
   startTime?: number;
@@ -236,8 +236,8 @@ type RzpGlassProps = RzpGlassConfig & {
    * - `zoomed`: the 2.0 thinking glow in a thinking band (a box at most 320 px tall and at least twice as wide, as behind a loading
    *   message), `RazorSenseBackground`'s look in a bigger box (picked from its box as it mounts)
    * - `circleSlideUp`: `RazorSenseSuccess`'s orb alone, rising to where the screen's own success tick goes (across the middle, 45 %
-   *   down the video it covered) and handing over to it; `onLoad` comes 1 s before the hand-over, as screens bring their tick in 1 s
-   *   after it
+   *   down the video it covered) and handing over to it about 1 s after `onLoad` (its first frame), as today's circle did: its
+   *   rise plays about 2.3x as fast as `RazorSenseSuccess`'s own, so screens keep their timing
    * - `bottomWave`: `RazorSenseBottomWave`'s wave, settled under the chat input laid over the box and pulsing as it's typed in (with
    *   no input over it, it drifts in the box)
    * - `rippleWave`: Ray's Dash film from `RayLoader`, held: he charges, dashes and holds the dash in the box's middle (at his 48 px)
@@ -275,7 +275,7 @@ type RzpGlassProps = RzpGlassConfig & {
    * e.g. `gradientMap2Src="/colorama-gradient-map-green.jpg"`
    */
   gradientMap2Src?: string;
-  /** Called once it's showing (`circleSlideUp`: 1 s before the orb hands over to the screen's tick, or at once where it can't play) */
+  /** Called once it's showing, as its first frame draws (`circleSlideUp`: the orb hands over to the screen's tick about 1 s later; where it can't play, at once) */
   onLoad?: () => void;
   /** Called when it can't animate here (it shows a still instead, or for `circleSlideUp` nothing) */
   onError?: (error: Error) => void;

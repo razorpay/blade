@@ -135,8 +135,25 @@ const RazorSenseBackground = forwardRef<HTMLDivElement, RazorSenseBackgroundProp
     // for one frame (the PR review)
     const [isWaiting, setIsWaiting] = useState(false);
     const isStillOnly = useIsStillOnly();
-    const still = useStill(hasFailed || isWaiting || isStillOnly, mode, loadBackgroundStill);
-    useStillOnlyLoad(isStillOnly && Boolean(still), onLoad);
+    // paused from its mount (a login page waiting on its form): its still alone, the frame its engine would hold (its loop's start,
+    // within 1 / 255), with no engine and no GPU memory till it plays. Its engine starts as it's unpaused, and the still stays up till
+    // the engine's first frame. Paused once it has played, its engine holds the frame it's on, as before
+    const [isHeldStill, setIsHeldStill] = useState(isPaused);
+    const [isEngineOn, setIsEngineOn] = useState(!isPaused);
+    useEffect(() => {
+      if (!isPaused) setIsEngineOn(true);
+    }, [isPaused]);
+    const still = useStill(
+      hasFailed || isWaiting || isStillOnly || isHeldStill,
+      mode,
+      loadBackgroundStill,
+    );
+    // (loaded once its still shows, reduced motion or paused, as its first frame would: then not again at its engine's first frame)
+    const isLoadedByStillRef = useRef(false);
+    useStillOnlyLoad((isStillOnly || isHeldStill) && Boolean(still), () => {
+      isLoadedByStillRef.current = true;
+      onLoadRef.current?.();
+    });
 
     // the piece placed in the box (and only its part in the box drawn): again whenever the box changes size
     const place = (): void => {
@@ -168,8 +185,9 @@ const RazorSenseBackground = forwardRef<HTMLDivElement, RazorSenseBackgroundProp
     }, []);
 
     useEffect(() => {
-      // (couldn't animate: it stays on its still, a new color scheme just changes the still; reduced motion: its still)
-      if (hasFailedRef.current || isStillOnly) return undefined;
+      // (couldn't animate: it stays on its still, a new color scheme just changes the still; reduced motion, or paused since its
+      // mount: its still)
+      if (hasFailedRef.current || isStillOnly || !isEngineOn) return undefined;
       return runFreshStage({
         moduleName: 'RazorSenseBackground',
         getBox: () => partRef.current,
@@ -269,12 +287,16 @@ const RazorSenseBackground = forwardRef<HTMLDivElement, RazorSenseBackgroundProp
         onRelease: () => {
           engineRef.current = null;
         },
-        onDrawn: () => onLoadRef.current?.(),
+        onDrawn: () => {
+          setIsHeldStill(false);
+          if (isLoadedByStillRef.current) isLoadedByStillRef.current = false;
+          else onLoadRef.current?.();
+        },
         onWaiting: setIsWaiting,
       });
       // isPaused is read live (its own effect); a new color scheme or scale plays the new comp on the same engine
       // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [mode, s, ground]);
+    }, [mode, s, ground, isEngineOn]);
 
     useEffect(() => {
       stageRef.current?.setPaused(isPaused);
