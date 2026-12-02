@@ -13,6 +13,7 @@ RayChatOutput draws RAY's chat text: the words an AI assistant writes outside th
 - How each part is drawn:
   - The main title is the opening paragraph's first sentence. A dot in a decimal (`4.5`), an amount (`₹1.2L`) or an abbreviation (`U.S.`, `e.g.`, `Rs.`) doesn't end it.
   - An opening that starts in bold stays bold body text. So does RAY's "Fetching your … details" or "Fetched …" progress line, and the paragraph after it is the main title.
+  - While the opening's first word streams in, a part that could still change how it's drawn (`Fet`, which could become "Fetching", or a lone `*`) waits until it's decided, a moment later. Nothing a streaming reply has drawn restyles.
   - Every heading level is drawn as the one title style. A **bold** line on its own stays bold body text.
   - In GenUI, only the reply's first component can open with the main title.
   - Italic is drawn as plain text.
@@ -44,6 +45,8 @@ type RayChatOutputProps = {
 ## Usage Guidelines
 
 - Use it for an AI assistant's chat text in RAY-styled chats. For the user's own messages use `ChatMessage` with `senderType="self"`.
+- **Not for** general Markdown or another assistant's replies: it strips emoji, rewrites Markdown tables as aligned text and unwraps RAY's JSON wrapper. Use GenUI's `TEXT` there.
+- **In `RazorSenseChat`:** show `RazorSenseThinking` where the reply will go while the answer is worked out, then the reply in its place, drawn by `RayChatOutput`.
 - **Type** (all Blade tokens):
   - Main title and titles: TASA Orbiter 500, 20/26, `surface.text.gray.normal`.
   - Body: Inter 400, 14/24, −1.3%, `surface.text.gray.subtle`.
@@ -58,8 +61,12 @@ type RayChatOutputProps = {
 import React from 'react';
 import {
   Box,
+  ChatInput,
   ChatMessage,
   RayChatOutput,
+  RazorSenseBottomWave,
+  RazorSenseChat,
+  RazorSenseThinking,
   GenUIProvider,
   GenUISchemaRenderer,
   rayChatOutputGenUI,
@@ -78,6 +85,29 @@ export const RayAnswer = () => (
       <ChatMessage senderType="self">Are my payouts on time?</ChatMessage>
     </Box>
     <RayChatOutput>{reply}</RayChatOutput>
+  </Box>
+);
+
+// In RAY's assistant chat: the thinking label while waiting, then the reply in its place
+export const RayChat = ({ question, reply, isWaitingForAnswer }) => (
+  <Box height="100vh">
+    <RazorSenseChat>
+      <Box display="flex" flexDirection="column" height="100%" maxWidth="752px" marginX="auto">
+        <Box flex="1" overflowY="auto" display="flex" flexDirection="column" gap="spacing.7">
+          <Box alignSelf="flex-end">
+            <ChatMessage senderType="self">{question}</ChatMessage>
+          </Box>
+          {isWaitingForAnswer ? (
+            <RazorSenseThinking>Looking up your settlements…</RazorSenseThinking>
+          ) : (
+            <RayChatOutput>{reply}</RayChatOutput>
+          )}
+        </Box>
+        <RazorSenseBottomWave>
+          <ChatInput placeholder="Ask anything..." />
+        </RazorSenseBottomWave>
+      </Box>
+    </RazorSenseChat>
   </Box>
 );
 

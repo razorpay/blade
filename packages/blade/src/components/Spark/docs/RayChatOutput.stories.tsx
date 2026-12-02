@@ -3,8 +3,11 @@ import React from 'react';
 import type { ReactElement } from 'react';
 import { RayChatOutput, rayChatOutputGenUI } from '../RayChatOutput';
 import type { RayChatOutputProps } from '../RayChatOutput';
+import { RazorSenseBottomWave, RazorSenseChat, RazorSenseThinking } from '../RazorSenseChat';
 import StoryPageWrapper from '~utils/storybook/StoryPageWrapper';
 import { Box } from '~components/Box';
+import { Button } from '~components/Button';
+import { ChatInput } from '~components/ChatInput';
 import { ChatMessage } from '~components/ChatMessage';
 import { Code, Text } from '~components/Typography';
 import { GenUIProvider, GenUISchemaRenderer } from '~components/GenUI';
@@ -168,6 +171,87 @@ const GENUI_REPLY: GenUIComponent[] = [
     content: '### What next\nAsk me about any payment ID to see where it is.',
   },
 ] as GenUIComponent[];
+
+const replyWords = FIGMA_REPLY.match(/\s*\S+/g) ?? [];
+
+/**
+ * In RAY's assistant chat, `RazorSenseChat`: `RazorSenseThinking` holds the reply's place while
+ * the answer is worked out. "Answer" swaps it for the reply, which streams in word by word in its
+ * place, drawn by RayChatOutput (the thinking surges down into the bottom wave). "Ask again"
+ * brings the thinking back.
+ */
+export const InRazorSenseChat: StoryFn<typeof RayChatOutput> = () => {
+  // null while thinking; then how many words of the reply have streamed in
+  const [shownWords, setShownWords] = React.useState<number | null>(null);
+  React.useEffect(() => {
+    if (shownWords === null || shownWords >= replyWords.length) return undefined;
+    const timer = window.setTimeout(() => setShownWords(shownWords + 1), 40);
+    return () => window.clearTimeout(timer);
+  }, [shownWords]);
+
+  return (
+    <div className="sb-unstyled">
+      <Box display="flex" flexDirection="column" height="720px">
+        <Box display="flex" gap="spacing.4" paddingBottom="spacing.4">
+          <Button
+            size="small"
+            variant="secondary"
+            isDisabled={shownWords !== null}
+            onClick={() => setShownWords(1)}
+          >
+            Answer
+          </Button>
+          <Button
+            size="small"
+            variant="secondary"
+            isDisabled={shownWords === null}
+            onClick={() => setShownWords(null)}
+          >
+            Ask again
+          </Button>
+        </Box>
+        <Box flex="1" minHeight="0px">
+          <RazorSenseChat>
+            <Box
+              display="flex"
+              flexDirection="column"
+              height="100%"
+              maxWidth="752px"
+              marginX="auto"
+            >
+              <Box
+                flex="1"
+                overflowY="auto"
+                display="flex"
+                flexDirection="column"
+                gap="spacing.7"
+                paddingY="spacing.7"
+              >
+                <Box alignSelf="flex-end">
+                  <ChatMessage senderType="self">
+                    What does it really cost to invest in US stocks from India?
+                  </ChatMessage>
+                </Box>
+                {shownWords === null ? (
+                  <RazorSenseThinking>Looking up LRS and tax rules…</RazorSenseThinking>
+                ) : (
+                  <RayChatOutput>{replyWords.slice(0, shownWords).join('')}</RayChatOutput>
+                )}
+              </Box>
+              <Box paddingBottom="spacing.4">
+                <RazorSenseBottomWave>
+                  <ChatInput placeholder="Ask anything..." />
+                </RazorSenseBottomWave>
+              </Box>
+            </Box>
+          </RazorSenseChat>
+        </Box>
+      </Box>
+    </div>
+  );
+};
+InRazorSenseChat.storyName = 'In RazorSense Chat';
+InRazorSenseChat.parameters = { controls: { disable: true } };
 
 export const InGenUI: StoryFn<typeof RayChatOutput> = () => (
   <ChatColumn>

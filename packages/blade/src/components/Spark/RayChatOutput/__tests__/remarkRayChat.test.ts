@@ -1,4 +1,4 @@
-import { remarkRayChat } from '../remarkRayChat';
+import { holdUndecidedOpening, remarkRayChat } from '../remarkRayChat';
 
 /**
  * remarkRayChat runs on the Markdown tree (mdast). Jest can't load the ESM-only parser, so the
@@ -98,16 +98,16 @@ describe('remarkRayChat', () => {
       expect(leads(blocks)).toEqual([false, false, true]);
     });
 
-    it('is body text from its first letters, while its first word still streams in', () => {
-      expect(leads(run(paragraph(text('Fetch'))))).toEqual([false]);
+    it('is judged by its whole first word', () => {
       expect(leads(run(paragraph(text('Fetching'))))).toEqual([false]);
       expect(leads(run(paragraph(text('Fetching your'))))).toEqual([false]);
+      expect(leads(run(paragraph(text('Fetching… your details'))))).toEqual([false]);
     });
 
-    it('only counts a whole first word, so other replies keep their title', () => {
+    it('only counts a whole progress word, so other replies keep their title', () => {
       expect(leads(run(paragraph(text('Fees are 2% a payment.'))))).toEqual([true]);
       expect(leads(run(paragraph(text('Fetch the report from Settings.'))))).toEqual([true]);
-      expect(leads(run(paragraph(text('Fe'))))).toEqual([true]);
+      expect(leads(run(paragraph(text('Fetchingly'))))).toEqual([true]);
     });
 
     it('leaves no main title when a title follows it', () => {
@@ -199,6 +199,25 @@ describe('remarkRayChat', () => {
       ]);
     });
 
+    it('treats "No." as short for number only before a number; a bare "No." ends the sentence', () => {
+      expect(titleAndRest(text('Order No. 5 failed. Retry it.'))).toEqual([
+        'Order No. 5 failed. ',
+        'Retry it.',
+      ]);
+      expect(titleAndRest(text('Order No. #5 failed. Retry it.'))).toEqual([
+        'Order No. #5 failed. ',
+        'Retry it.',
+      ]);
+      expect(titleAndRest(text('No. Your payment failed. Retry it.'))).toEqual([
+        'No. ',
+        'Your payment failed. Retry it.',
+      ]);
+      expect(titleAndRest(text('It was paid. No. 5 failed.'))).toEqual([
+        'It was paid. ',
+        'No. 5 failed.',
+      ]);
+    });
+
     it('splits around bold, links and code, but never inside them', () => {
       expect(
         titleAndRest(text('You paid '), strong(text('₹500')), text('. Then '), strong(text('₹9'))),
@@ -225,6 +244,59 @@ describe('remarkRayChat', () => {
       const blocks = run(paragraph(text('Fetching your details\nNo orders. Try 22 Sep.')));
       expect(leads(blocks)).toEqual([false, true, false]);
       expect(gaps(blocks)).toEqual([undefined, '12', '12']);
+    });
+  });
+
+  describe('holdUndecidedOpening holds back an opening first word that could still change', () => {
+    it('holds part of a progress word, which could be a progress line or the answer', () => {
+      expect(['F', 'Fe', 'Fet', 'Fetch', 'fetchin', 'Fetche'].map(holdUndecidedOpening)).toEqual([
+        '',
+        '',
+        '',
+        '',
+        '',
+        '',
+      ]);
+    });
+
+    it('holds a lone marker, which could still open bold, a list or plain text', () => {
+      expect(['*', '_', '-', '+', '  *'].map(holdUndecidedOpening)).toEqual(['', '', '', '', '']);
+    });
+
+    it('shows the word once it is decided: whole, followed by a space or punctuation, or ruled out', () => {
+      expect(
+        ['Fetching', 'Fetched', 'Fetch ', 'Fetch,', 'Fees', 'No', 'Yes', '42', '**', '*Note'].map(
+          holdUndecidedOpening,
+        ),
+      ).toEqual([
+        'Fetching',
+        'Fetched',
+        'Fetch ',
+        'Fetch,',
+        'Fees',
+        'No',
+        'Yes',
+        '42',
+        '**',
+        '*Note',
+      ]);
+    });
+
+    it('holds the answer’s first word after progress lines, which is the opening', () => {
+      expect(holdUndecidedOpening('Fetching your details\nF')).toBe('Fetching your details\n');
+      expect(holdUndecidedOpening('Fetching your details\n\nFetched them\n*')).toBe(
+        'Fetching your details\n\nFetched them\n',
+      );
+      expect(holdUndecidedOpening('Fetching your details\nNo')).toBe('Fetching your details\nNo');
+    });
+
+    it('leaves any later line alone: only the opening decides the main title', () => {
+      expect(holdUndecidedOpening('Your payouts are on time.\n\nF')).toBe(
+        'Your payouts are on time.\n\nF',
+      );
+      expect(holdUndecidedOpening('No orders.\n*')).toBe('No orders.\n*');
+      expect(holdUndecidedOpening('Fet ')).toBe('Fet ');
+      expect(holdUndecidedOpening('')).toBe('');
     });
   });
 

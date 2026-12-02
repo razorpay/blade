@@ -4,7 +4,7 @@ import type { Components, Options } from 'react-markdown';
 import type { Element } from 'hast';
 import styled from 'styled-components';
 import { cleanRayText, TABLE_BLOCK } from './cleanRayText';
-import { remarkRayChat } from './remarkRayChat';
+import { holdUndecidedOpening, remarkRayChat } from './remarkRayChat';
 import type { RayChatOutputProps } from './types';
 import BaseBox from '~components/Box/BaseBox';
 import { MarkdownCodeBlockRenderer } from '~components/GenUI/MarkdownCodeBlock';
@@ -232,9 +232,10 @@ const _BaseRayChatOutput = (
   ref: React.Ref<BladeElementRef>,
 ): React.ReactElement => {
   const { colorScheme } = useTheme();
-  const markdown = React.useMemo(() => cleanRayText(typeof children === 'string' ? children : ''), [
-    children,
-  ]);
+  const markdown = React.useMemo(() => {
+    const text = cleanRayText(typeof children === 'string' ? children : '');
+    return hasMainTitle ? holdUndecidedOpening(text) : text;
+  }, [children, hasMainTitle]);
 
   return (
     <StyledRayChatOutput

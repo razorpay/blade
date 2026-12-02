@@ -47,6 +47,13 @@ describe('<RayChatOutput />', () => {
     expect(markdownProps().rehypePlugins).toBeUndefined();
   });
 
+  it('holds back an opening first word that could still change, until it is decided', () => {
+    renderWithTheme(<RayChatOutput>Fet</RayChatOutput>);
+    expect(markdownProps().children).toBe('');
+    renderWithTheme(<RayChatOutput>Fetching</RayChatOutput>);
+    expect(markdownProps().children).toBe('Fetching');
+  });
+
   it('draws nothing for a missing reply, as when a stream has not started', () => {
     renderWithTheme(<RayChatOutput />);
     expect(markdownProps().children).toBe('');

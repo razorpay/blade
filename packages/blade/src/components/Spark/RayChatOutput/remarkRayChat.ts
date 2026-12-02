@@ -19,7 +19,8 @@
  *     starts in bold, like a bold line on its own, stays bold body text, as Figma draws it. While
  *     that bold streams in, its `**` is still literal text, so it's judged by how it starts.
  *   - "skip it as title": RAY's progress line ("Fetching your Payments details…") isn't the
- *     answer. It's judged by its first word, so it's body text from its first letters.
+ *     answer. It's judged by its whole first word; holdUndecidedOpening holds back a part of
+ *     one ("Fet"), or a lone `*`, until title or body is decided.
  *   - "first sentence only": a long opening would be a wall of headline. The title ends where
  *     the first sentence does, and text arrives in order, so the split never restyles the title.
  *
@@ -77,32 +78,57 @@ const startsInBold = (paragraph: MarkdownNode): boolean => {
 // RAY's progress lines: "Fetching your Payments details…", "Fetched your settlements".
 const WORKING_WORDS = ['fetching', 'fetched'];
 
-/**
- * A progress line, judged by its first word. A first word still streaming in ("Fetch") counts
- * while it can still become one, so the line is body text from its first letters.
- */
+/** The letters a text starts with, lowercased: "Fetching…" → "fetching". */
+const firstWordOf = (text: string): string => (/^\s*(\p{L}*)/u.exec(text)?.[1] ?? '').toLowerCase();
+
+/** A progress line, judged by its first word (whole: holdUndecidedOpening holds back a part). */
 const isWorkingLine = (paragraph: MarkdownNode): boolean => {
-  const children = paragraph.children ?? [];
-  const first = children.find((node) => !isBlank(node));
-  if (first?.type !== 'text') return false;
-  const [, word = '', after = ''] = /^\s*(\p{L}*)([\s\S]*)$/u.exec(first.value ?? '') ?? [];
-  const lowerWord = word.toLowerCase();
-  const mayStillGrow = after === '' && first === children[children.length - 1];
-  if (mayStillGrow) {
-    return lowerWord.length >= 3 && WORKING_WORDS.some((working) => working.startsWith(lowerWord));
+  const first = (paragraph.children ?? []).find((node) => !isBlank(node));
+  return first?.type === 'text' && WORKING_WORDS.includes(firstWordOf(first.value ?? ''));
+};
+
+// A lone marker could still open bold (`**`), a list (`- `) or plain text (`-5%`, `*italic*`).
+const LONE_MARKER = /^[*_+-]$/;
+
+/**
+ * Holds back the opening's first word while it's still arriving and could still change how the
+ * opening is drawn: part of a progress word ("Fet") could be a progress line (body text) or the
+ * answer (the main title), and a lone `*`, `_`, `-` or `+` could still open bold, a list or plain
+ * text. It shows once it's decided: whole (a space or punctuation after it) or no longer either
+ * ("Fee"). So title or body is decided once and never restyles; a one-word wait isn't visible.
+ * Every other first word shows at once, so a one-word reply ("Yes") never waits for an ending.
+ */
+const holdUndecidedOpening = (markdown: string): string => {
+  const lineStart = markdown.lastIndexOf('\n') + 1;
+  const lastLine = markdown.slice(lineStart).trimStart();
+  if (!lastLine || /\s/.test(lastLine)) return markdown;
+  // It's the opening only when everything before it is progress lines.
+  const before = markdown.slice(0, lineStart).split('\n');
+  if (!before.every((line) => !line.trim() || WORKING_WORDS.includes(firstWordOf(line)))) {
+    return markdown;
   }
-  return WORKING_WORDS.includes(lowerWord);
+  const word = lastLine.toLowerCase();
+  const isPartOfProgressWord =
+    /^\p{L}+$/u.test(word) &&
+    !WORKING_WORDS.includes(word) &&
+    WORKING_WORDS.some((working) => working.startsWith(word));
+  return isPartOfProgressWord || LONE_MARKER.test(lastLine)
+    ? markdown.slice(0, lineStart)
+    : markdown;
 };
 
 /**
  * A sentence ends at . ! or ? (and any closing quote or bracket), then a space, then what can
  * start a sentence. A decimal ("4.5", "₹1.2L") has no space after its dot, and a lowercase word
  * after a dot doesn't start a sentence. A dot that ends a dotted abbreviation ("U.S.", "e.g.",
- * "i.e.") or a short form ("Rs.", "Dr.", "vs.") doesn't end one either.
+ * "i.e.") or a short form ("Rs.", "Dr.", "vs.") doesn't end one either, nor does "No." before a
+ * number ("Order No. 5 failed"); "No. Your payment failed" is an answer, so it does. (A `#` never
+ * starts a sentence here, so "No. #5" doesn't end one either.)
  */
 const SENTENCE_END = /[.!?]["'”’)\]]*\s+(?=[\p{Lu}\d₹$"'“‘(])/gu;
 const DOTTED_ABBREVIATION = /(?:^|[^\p{L}])\p{L}\.(?:\p{L}\.)+$/u;
 const SHORT_FORM = /(?:^|[^\p{L}])(?:mr|mrs|ms|dr|rs|vs|approx|pvt|ltd|inc)\.$/iu;
+const NUMBER_SIGN = /(?:^|[^\p{L}])no\.$/iu;
 
 /**
  * Ends the paragraph after its first sentence and returns the rest as a paragraph of its own, or
@@ -116,11 +142,14 @@ const splitAfterFirstSentence = (paragraph: MarkdownNode): MarkdownNode | undefi
     if (child.type !== 'text' || !child.value) continue;
     for (const match of child.value.matchAll(SENTENCE_END)) {
       const stop = match.index ?? 0;
+      const end = stop + match[0].length;
       const upToStop = child.value.slice(0, stop + 1);
       const isAbbreviation =
-        upToStop.endsWith('.') && (DOTTED_ABBREVIATION.test(upToStop) || SHORT_FORM.test(upToStop));
+        upToStop.endsWith('.') &&
+        (DOTTED_ABBREVIATION.test(upToStop) ||
+          SHORT_FORM.test(upToStop) ||
+          (NUMBER_SIGN.test(upToStop) && /\d/.test(child.value[end])));
       if (!isAbbreviation) {
-        const end = stop + match[0].length;
         paragraph.children = [
           ...children.slice(0, index),
           { ...child, value: child.value.slice(0, end) },
@@ -191,5 +220,5 @@ const remarkRayChat = ({ hasMainTitle = true }: RemarkRayChatOptions = {}) => (
   tree.children = kept;
 };
 
-export { remarkRayChat };
+export { remarkRayChat, holdUndecidedOpening };
 export type { RemarkRayChatOptions };

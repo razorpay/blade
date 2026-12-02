@@ -119,6 +119,7 @@ type RazorSenseChatProps = {
 
 - Wrap the whole chat panel in `RazorSenseChat`, with a `RazorSenseThinking` showing while waiting and the chat input wrapped in `RazorSenseBottomWave`.
 - Show the `RazorSenseThinking` when a question is sent, and swap it for the answer once the answer starts showing.
+- Draw the assistant's answers with `RayChatOutput` (RAY's chat text: its main title, titles, body and lists), in the `RazorSenseThinking`'s place.
 
 **Don't**
 
@@ -138,7 +139,7 @@ import {
   RazorSenseBottomWave,
   RazorSenseChat,
   RazorSenseThinking,
-  Text,
+  RayChatOutput,
 } from '@razorpay/blade/components';
 
 const AssistantChat = ({ messages, isWaitingForAnswer, onAsk }) => {
@@ -154,7 +155,7 @@ const AssistantChat = ({ messages, isWaitingForAnswer, onAsk }) => {
                   {message.text}
                 </ChatMessage>
               ) : (
-                <Text key={message.id}>{message.text}</Text>
+                <RayChatOutput key={message.id}>{message.text}</RayChatOutput>
               ),
             )}
             {isWaitingForAnswer ? <RazorSenseThinking>Thinking…</RazorSenseThinking> : null}

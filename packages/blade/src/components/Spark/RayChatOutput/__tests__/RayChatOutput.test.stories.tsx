@@ -203,10 +203,12 @@ const STREAMED_REPLY = [
   'Anything else?',
 ].join('\n');
 
-// Word by word, as a model streams: each chunk is a word with the whitespace before it.
-const chunksOf = (reply: string): string[] => reply.match(/\s*\S+/g) ?? [];
+// Word by word, as a model streams: each chunk is a word with the whitespace before it. A list
+// of chunks streams as given, e.g. a first word split in pieces, as a model's tokens can be.
+const chunksOf = (reply: string | string[]): string[] =>
+  typeof reply === 'string' ? reply.match(/\s*\S+/g) ?? [] : reply;
 
-const StreamingAnswer = ({ reply }: { reply: string }) => {
+const StreamingAnswer = ({ reply }: { reply: string | string[] }) => {
   const chunks = chunksOf(reply);
   const [shown, setShown] = React.useState(0);
   return (
@@ -223,10 +225,10 @@ const isMainTitle = (block?: Element) => Boolean(block?.hasAttribute('data-ray-c
 
 /**
  * Streams the story's reply chunk by chunk and watches every drawn block: its look (type, colour,
- * gap) must never change once it's drawn. Returns the changes, and whether the opening paragraph
- * was the main title on the first chunk.
+ * gap) must never change once it's drawn. Returns the changes, whether the opening paragraph was
+ * the main title on the first chunk, and how many blocks each chunk drew.
  */
-const streamReply = async (canvasElement: HTMLElement, reply: string) => {
+const streamReply = async (canvasElement: HTMLElement, reply: string | string[]) => {
   const look = (block: Element) => {
     const s = style(block);
     return [
@@ -242,6 +244,7 @@ const streamReply = async (canvasElement: HTMLElement, reply: string) => {
   const firstLooks: string[] = [];
   const changes: string[] = [];
   let wasMainTitleAtFirstChunk = false;
+  const drawnPerChunk: number[] = [];
   // Chunks arrive one after another, so each waits for the last one to be drawn.
   for (let chunk = 1; chunk <= chunksOf(reply).length; chunk++) {
     nextChunk.click();
@@ -249,6 +252,7 @@ const streamReply = async (canvasElement: HTMLElement, reply: string) => {
     await new Promise((resolve) => requestAnimationFrame(resolve));
     const blocks = blocksOf(canvasElement);
     if (chunk === 1) wasMainTitleAtFirstChunk = isMainTitle(blocks[0]);
+    drawnPerChunk.push(blocks.length);
     blocks.forEach((block, index) => {
       const now = look(block);
       firstLooks[index] = firstLooks[index] ?? now;
@@ -258,7 +262,7 @@ const streamReply = async (canvasElement: HTMLElement, reply: string) => {
       }
     });
   }
-  return { changes, wasMainTitleAtFirstChunk };
+  return { changes, wasMainTitleAtFirstChunk, drawnPerChunk };
 };
 
 const expectMainTitle = async (block: Element) => {
@@ -354,6 +358,48 @@ LongOpeningTitlesFirstSentence.play = async ({ canvasElement }) => {
   await expect(blocks[1]).toHaveTextContent(/^Brokerage is usually .* Want the full breakdown\?$/);
   await expect(style(blocks[1]).fontSize).toBe('14px');
   await expect(marginsTop(blocks)).toEqual(['0px', '12px', '24px']);
+};
+
+// A first word that could still be a progress word, split as a model's tokens can be
+const PARTIAL_PROGRESS_WORD = [
+  'F',
+  'et',
+  'ch',
+  'ing',
+  ' your',
+  ' details',
+  '\nNo',
+  ' paid',
+  ' orders.',
+];
+
+export const PartialFirstWordWaits: StoryFn = () => (
+  <StreamingAnswer reply={PARTIAL_PROGRESS_WORD} />
+);
+PartialFirstWordWaits.play = async ({ canvasElement }) => {
+  // "F", "Fet", "Fetch" could be a progress line (body) or the answer (the title): the word waits
+  // until it's decided, so it's drawn once, as body text, and the answer after it is the title.
+  const { changes, drawnPerChunk } = await streamReply(canvasElement, PARTIAL_PROGRESS_WORD);
+  await expect(changes.join('\n')).toBe('');
+  await expect(drawnPerChunk.slice(0, 4)).toEqual([0, 0, 0, 1]);
+  const blocks = blocksOf(canvasElement);
+  await expect(blocks.map(isMainTitle)).toEqual([false, true]);
+  await expectMainTitle(blocks[1]);
+};
+
+// A lone `*` could still open bold, a list or plain text
+const LONE_STAR = ['*', '*Important', ' nuance:**', ' you', ' can', ' remit', ' $250,000.'];
+
+export const LoneMarkerWaits: StoryFn = () => <StreamingAnswer reply={LONE_STAR} />;
+LoneMarkerWaits.play = async ({ canvasElement }) => {
+  // The `*` waits for what comes next, so the opening is drawn once, as bold body text.
+  const { changes, drawnPerChunk } = await streamReply(canvasElement, LONE_STAR);
+  await expect(changes.join('\n')).toBe('');
+  await expect(drawnPerChunk.slice(0, 2)).toEqual([0, 1]);
+  const [opening] = blocksOf(canvasElement);
+  await expect(opening.tagName).toBe('P');
+  await expect(isMainTitle(opening)).toBe(false);
+  await expect(style(opening).fontSize).toBe('14px');
 };
 
 export const TitleKeepsRupee: StoryFn = () => (

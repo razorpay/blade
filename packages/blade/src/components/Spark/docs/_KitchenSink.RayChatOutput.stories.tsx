@@ -3,7 +3,10 @@ import * as rayChatOutput from './RayChatOutput.stories';
 import { Box } from '~components/Box';
 import { Heading } from '~components/Typography';
 
-const allStories = [...Object.values(composeStories(rayChatOutput))];
+// In RazorSense Chat is left out: its WebGL canvas animates, so a snapshot of it isn't stable.
+const allStories = Object.values(composeStories(rayChatOutput)).filter(
+  (Story) => Story.storyName !== rayChatOutput.InRazorSenseChat.storyName,
+);
 
 export const RayChatOutput = (): JSX.Element => {
   return (

@@ -58,6 +58,15 @@ describe('rayChatOutputGenUI', () => {
     expect(second.remarkPlugins).toEqual([[remarkRayChat, { hasMainTitle: false }]]);
   });
 
+  it('holds back an undecided first word only in the TEXT that can open with the main title', () => {
+    drawWithRayText([
+      { component: 'TEXT', content: 'Fet' },
+      { component: 'TEXT', content: 'Fet' },
+    ]);
+    const [first, second] = markdownCalls() as { children?: string }[];
+    expect([first.children, second.children]).toEqual(['', 'Fet']);
+  });
+
   it('draws nothing for an empty TEXT', () => {
     const { container } = drawWithRayText([{ component: 'TEXT', content: '' }]);
     expect(container.querySelector('[data-blade-component="ray-chat-output"]')).toBeNull();
