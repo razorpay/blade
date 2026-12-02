@@ -146,7 +146,7 @@ type RzpGlassLightConfig = {
 // PLAYBACK CONFIG
 // ============================================
 type RzpGlassPlaybackConfig = {
-  /** Holds it still (default: false). With RazorSense 2.0's presets, on its first frame (`onLoad` comes as it shows); `zoomed` animates unless this is set */
+  /** Holds it still (default: false). With RazorSense 2.0's presets, on its first frame (`onLoad` comes as it shows; `default` paused from its mount shows that frame as its still, with no GPU memory, till it plays); `zoomed` animates unless this is set */
   paused?: boolean;
   /** Video start time in seconds (default: 0) */
   startTime?: number;

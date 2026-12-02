@@ -18,7 +18,7 @@ RazorSense is Razorpay's AI glass, drawn with RazorSense 2.0 (the same engine as
 
 - For `default`, `zoomed`, `bottomWave` and `circleSlideUp`, only `width`, `height`, `className`, `style`, `ref`, `paused`, `onLoad` and `onError` take effect. The props that set up the old shader and video (`startTime`, `endTime`, `zoom`, `panX`, `panY`, `edgeFeather`, the gradient maps, `backgroundColor`, the colorama, displacement, light and color-correction settings) are accepted and ignored, with no warnings. They still apply to `rippleWave`.
 - `zoomed` picks the thinking glow or the background once, from its box when it mounts. A box that changes size later doesn't switch it.
-- `paused` holds it on a still frame. `zoomed` animates unless `paused` is set.
+- `paused` holds it on a still frame. `zoomed` animates unless `paused` is set. `default` paused from when it mounts shows its still (the same frame) and draws nothing on the GPU until `paused` turns false.
 - It inherits 2.0's behaviour on every device. It steps down on a weak device, shows a still where it can't animate (calling `onError`), shows a still under reduced motion, and frees its GPU memory off screen. `circleSlideUp` with nothing to play calls `onError`, then `onLoad` at once, so a screen waiting on `onLoad` still shows its tick.
 - The component only works on **web**.
 - For new work, prefer the 2.0 components themselves: `RazorSenseBackground`, `RazorSenseThinking` / `RazorSenseChat`, `RazorSenseBottomWave` and `RazorSenseSuccess`. Their `isPaused` is RazorSense's `paused` (Blade's `is` prefix).
@@ -59,7 +59,7 @@ type RazorSenseProps = {
   gradientMapCanvas?: HTMLCanvasElement | null;
 
   // --- Playback ---
-  /** Holds it still (default: false). With RazorSense 2.0's presets, on its first frame (`onLoad` comes as it shows); `zoomed` animates unless this is set */
+  /** Holds it still (default: false). With RazorSense 2.0's presets, on its first frame (`onLoad` comes as it shows; `default` paused from its mount shows that frame as its still, with no GPU memory, till it plays); `zoomed` animates unless this is set */
   paused?: boolean;
   /** Video start time in seconds (default: 0) */
   startTime?: number;
@@ -262,7 +262,7 @@ export default PresetExamples;
 
 ### Paused Video with Independent Light Animation
 
-With RazorSense 2.0, `paused` holds the background on its first frame, and `onLoad` is called once it shows. The video and light props are accepted and ignored for this preset; they apply only to `rippleWave`.
+With RazorSense 2.0, `paused` holds the background on its first frame, and `onLoad` is called once it shows. Paused from when it mounts, the background shows that frame as its still, with no GPU memory, and starts drawing when `paused` turns false. The video and light props are accepted and ignored for this preset; they apply only to `rippleWave`.
 
 ```jsx
 import React from 'react';
