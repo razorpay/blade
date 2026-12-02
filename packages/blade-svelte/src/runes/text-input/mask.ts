@@ -3,7 +3,9 @@
  * character and anything else is a delimiter the field places itself
  * (`#### #### #### ####`, `##/##`). Ported from React's useFormattedInput,
  * quirks included: typing keeps letters and digits only, and a delimiter
- * before the first `#` shows on an empty field (`(###)` reads `(`).
+ * before the first `#` shows on an empty field (`(###)` reads `(`). One
+ * departure: a delimiter shows only once a character follows it, so
+ * `41111111` reads `4111 1111`, not `4111 1111 ` with a separator waiting.
  */
 
 /** The typed characters of a masked text: delimiters dropped. */
@@ -30,8 +32,11 @@ export function applyMask(raw: string, pattern: string): string {
       }
       result += raw[index];
       index += 1;
-    } else {
+    } else if (index === 0 || index < raw.length) {
+      // Before the first character, or between two: never trailing.
       result += slot;
+    } else {
+      break;
     }
   }
   return result;
@@ -57,6 +62,8 @@ export interface MaskEdit {
  */
 export function maskEdit(previous: string, next: string, caret: number, pattern: string): MaskEdit {
   const didDelete = next.length < previous.length;
+  // At the end of the text the caret stays at the end, wherever the mask puts it.
+  const atEnd = caret >= next.length;
   let cursor = caret;
   let raw = stripMask(next);
 
@@ -86,5 +93,5 @@ export function maskEdit(previous: string, next: string, caret: number, pattern:
     }
   }
 
-  return { value, caret: endOfSection ? null : cursor };
+  return { value, caret: endOfSection || atEnd ? null : cursor };
 }
