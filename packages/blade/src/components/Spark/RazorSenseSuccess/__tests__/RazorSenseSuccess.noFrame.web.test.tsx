@@ -243,3 +243,25 @@ describe('<RazorSenseSuccess /> as the orb alone (RazorSense circleSlideUp)', ()
     expect(onLoad).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('<RazorSenseSuccess orbSize />', () => {
+  beforeEach(() => {
+    run = null;
+  });
+
+  it('draws its orb settled at orbSize: the comp it mounts has its size from the orb’s arrival on x orbSize', () => {
+    const { successLight: tuned } = jest.requireActual('../comps');
+    renderWithTheme(<RazorSenseSuccess orbSize={0.7} />);
+    const mount = jest.fn(() => ({ player: { seek: jest.fn() }, waitsOnGpu: () => false }));
+    const { stage } = stageMock();
+    run.stageRef.current = { ...stage, mount };
+    act(() => {
+      run.start({ ...stage, mount }, { successLight: tuned, successDark: tuned });
+    });
+    const [{ doc }] = (mount.mock.calls[0] as unknown) as [{ doc: { stack: any[] } }];
+    const sizes = doc.stack.find((x) => x.id === 'cmvkmldz1').doc.K['s:sDrop:s'];
+    const tunedSizes = tuned.stack.find((x: any) => x.id === 'cmvkmldz1').doc.K['s:sDrop:s'];
+    expect(sizes[0].v).toBe(tunedSizes[0].v);
+    expect(sizes[1].v).toBeCloseTo(tunedSizes[1].v * 0.7);
+  });
+});
