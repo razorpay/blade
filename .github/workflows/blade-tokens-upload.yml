@@ -32,6 +32,7 @@ jobs:
         uses: ./.github/actions/install-dependencies
       - name: Upload Tokens
         working-directory: packages/blade
-        run: node ./scripts/uploadTokens.js '${{ env.TOKEN_DATA }}'
+        # the payload is read from the environment, never interpolated into the shell command
+        run: node ./scripts/uploadTokens.js "$TOKEN_DATA"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
