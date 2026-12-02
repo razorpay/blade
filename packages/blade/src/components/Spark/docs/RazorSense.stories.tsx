@@ -1305,6 +1305,163 @@ RzpGlassSuccessAnimation.parameters = {
   controls: { include: ['label', 'hasLabel', 'orbSize', 'showBadge'] },
 };
 
+/**
+ * `RazorSense` itself, `zoomed`, as existing screens use it: in a thinking band (at most 320 px tall and at least twice as wide) it
+ * draws RazorSense 2.0's thinking glow, centred and feathered at the band's edges. A bigger box draws the background instead.
+ */
+/** text laid over the middle of its box */
+const storyOverlayStyle: React.CSSProperties = {
+  position: 'absolute',
+  inset: 0,
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+};
+
+export const ZoomedThinkingBand: StoryFn<{ width: number; height: number }> = ({
+  width,
+  height,
+}) => {
+  const ground = useDarkGround();
+  const [isPaused, setIsPaused] = useState(false);
+  return (
+    <Box
+      margin="-32px"
+      height="100vh"
+      display="flex"
+      flexDirection="column"
+      backgroundColor={ground ?? 'surface.background.gray.intense'}
+    >
+      <Box display="flex" gap="spacing.3" alignItems="center" padding="spacing.4">
+        <Button size="small" variant="secondary" onClick={() => setIsPaused((v) => !v)}>
+          {isPaused ? 'Play' : 'Pause'}
+        </Button>
+        <Text size="small" color="surface.text.gray.muted">
+          {`<RazorSense preset="zoomed" /> in its ${width} x ${height} box`}
+        </Text>
+      </Box>
+      <Box flex="1" display="flex" alignItems="center" justifyContent="center">
+        <Box position="relative" width={`${width}px`} height={`${height}px`}>
+          <RazorSenseComponent preset="zoomed" width="100%" height="100%" paused={isPaused} />
+          <div style={storyOverlayStyle}>
+            <Text size="large" weight="semibold" color="surface.text.gray.normal">
+              Thinking...
+            </Text>
+          </div>
+        </Box>
+      </Box>
+    </Box>
+  );
+};
+ZoomedThinkingBand.storyName = 'Zoomed Thinking Band';
+ZoomedThinkingBand.args = { width: 800, height: 250 };
+ZoomedThinkingBand.argTypes = {
+  width: { control: { type: 'range', min: 400, max: 1200, step: 10 } },
+  height: {
+    control: { type: 'range', min: 120, max: 600, step: 10 },
+    description:
+      'Up to 320 px (and at most half the width) is a thinking band; past that it draws the background',
+  },
+};
+ZoomedThinkingBand.parameters = { controls: { include: ['width', 'height'] } };
+
+/** the box's own edge, so the screen's box shows */
+const screenBoxStyle = (w: number, h: number, isDark: boolean): React.CSSProperties => ({
+  position: 'relative',
+  width: `${w}px`,
+  height: `${h}px`,
+  overflow: 'hidden',
+  outline: `1px solid ${isDark ? '#2A2C2F' : '#E2E4E8'}`,
+});
+
+/** where today's `circleSlideUp` puts the screen's tick in a box (its video, 1.61:1, cover-fitted; the tick at its middle, 45 % down) */
+const circleTickIn = (w: number, h: number): [number, number] => {
+  const videoW = Math.max(w, h * 1.61);
+  return [w / 2, h / 2 - 0.05 * (videoW / 1.61)];
+};
+
+/**
+ * `RazorSense` itself, `circleSlideUp`, as existing screens use it: the screen's own 80 px tick pops in 1 s after `onLoad`, and
+ * RazorSense's orb rises to it and hands over to it, with no badge or check of its own. The boxes are the screens': GST's 500 x 800,
+ * the Superior plan modal's 420 x 360 and UPI's 950 x 500.
+ */
+export const CircleSlideUp: StoryFn<{ box: '500 x 800' | '420 x 360' | '950 x 500' }> = ({
+  box,
+}) => {
+  const ground = useDarkGround();
+  const isDark = ground !== undefined;
+  const [w, h] = box.split(' x ').map(Number);
+  const [run, setRun] = useState(0);
+  const [isLoaded, setIsLoaded] = useState(false);
+  const [x, y] = circleTickIn(w, h);
+  return (
+    <Box
+      margin="-32px"
+      height="100vh"
+      display="flex"
+      flexDirection="column"
+      backgroundColor={ground ?? 'surface.background.gray.intense'}
+    >
+      <Box display="flex" gap="spacing.3" alignItems="center" padding="spacing.4">
+        <Button
+          size="small"
+          variant="secondary"
+          onClick={() => {
+            setIsLoaded(false);
+            setRun((n) => n + 1);
+          }}
+        >
+          Replay
+        </Button>
+        <Text size="small" color="surface.text.gray.muted">
+          {`<RazorSense preset="circleSlideUp" /> in its ${w} x ${h} box; the tick is the screen's, 1 s after onLoad`}
+        </Text>
+      </Box>
+      <Box flex="1" display="flex" alignItems="center" justifyContent="center">
+        <div style={screenBoxStyle(w, h, isDark)} data-screen-box>
+          <RazorSenseComponent
+            key={`${run} ${box}`}
+            preset="circleSlideUp"
+            width="100%"
+            height="100%"
+            onLoad={() => setIsLoaded(true)}
+          />
+          <div style={{ position: 'absolute', left: x - 40, top: y - 40 }}>
+            <motion.div
+              key={`${run} ${box}`}
+              initial={{ scale: 0, opacity: 0 }}
+              animate={isLoaded ? { scale: 1, opacity: 1 } : { scale: 0, opacity: 0 }}
+              transition={{ delay: isLoaded ? 1 : 0, duration: 0.5, ease: [0.34, 1.56, 0.64, 1] }}
+            >
+              <Box
+                backgroundColor="feedback.background.positive.subtle"
+                borderRadius="max"
+                width="80px"
+                height="80px"
+                display="flex"
+                alignItems="center"
+                justifyContent="center"
+              >
+                <CheckIcon size="xlarge" color="feedback.icon.positive.intense" />
+              </Box>
+            </motion.div>
+          </div>
+        </div>
+      </Box>
+    </Box>
+  );
+};
+CircleSlideUp.storyName = 'Circle Slide Up';
+CircleSlideUp.args = { box: '500 x 800' };
+CircleSlideUp.argTypes = {
+  box: {
+    control: 'radio',
+    options: ['500 x 800', '420 x 360', '950 x 500'],
+    description: "The screen's box: GST's, the Superior plan modal's, UPI's",
+  },
+};
+CircleSlideUp.parameters = { controls: { include: ['box'] } };
+
 const motionGStyle = {
   originX: '12px',
   originY: '12px',
