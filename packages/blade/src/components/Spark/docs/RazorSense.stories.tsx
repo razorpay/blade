@@ -58,21 +58,22 @@ export default {
   },
 } as Meta<RazorSenseProps>;
 
-const RazorSenseTemplate: StoryFn<typeof RazorSenseComponent> = (args) => {
-  return (
-    <Box width="100%" height="100vh">
-      <RazorSenseComponent preset={args.preset} {...args} />
-    </Box>
-  );
-};
-
 /**
- * the 2.0 stories' ground in dark: flow 10.5's dark page (#131315), the ground the pieces' dark looks are made on. Blade's dark
+ * the stories' ground in dark (RazorSense's own, drawn with 2.0 now, and the 2.0 ones): flow 10.5's dark page (#131315), the ground the pieces' dark looks are made on. Blade's dark
  * surface.background.gray.moderate is #131415, a level off it; the canvas's own (gray.intense, #1F2123) is lighter, and the pieces'
  * near-black ground showed on it as a darker patch. Light keeps the canvas's own
  */
 const useDarkGround = (): 'surface.background.gray.moderate' | undefined =>
   useTheme().colorScheme === 'dark' ? 'surface.background.gray.moderate' : undefined;
+
+const RazorSenseTemplate: StoryFn<typeof RazorSenseComponent> = (args) => {
+  const ground = useDarkGround();
+  return (
+    <Box width="100%" height="100vh" backgroundColor={ground}>
+      <RazorSenseComponent preset={args.preset} {...args} />
+    </Box>
+  );
+};
 
 export const Default = RazorSenseTemplate.bind({});
 
@@ -133,10 +134,17 @@ DefaultV2.parameters = { controls: { disable: true } };
  * light sweep and a black specular tint. Explicit props still override it.
  */
 export const ColorSchemeAware: StoryFn<typeof RazorSenseComponent> = () => {
+  const ground = useDarkGround();
   const { colorScheme, setColorScheme } = useTheme();
 
   return (
-    <Box display="flex" flexDirection="column" height="100vh" gap="spacing.4">
+    <Box
+      display="flex"
+      flexDirection="column"
+      height="100vh"
+      gap="spacing.4"
+      backgroundColor={ground}
+    >
       <Box display="flex" alignItems="center" gap="spacing.4">
         <Button
           variant="secondary"
@@ -390,8 +398,16 @@ DefaultPausedChatBackgroundV2.parameters = {
 DefaultPausedChatBackgroundV2.storyName = 'Default Paused 2.0 (Chat Background)';
 
 export const Zoomed: StoryFn<typeof RazorSenseComponent> = () => {
+  const ground = useDarkGround();
   return (
-    <Box position="relative" display="flex" alignItems="center" height="400px" width="100%">
+    <Box
+      position="relative"
+      display="flex"
+      alignItems="center"
+      height="400px"
+      width="100%"
+      backgroundColor={ground}
+    >
       <Box
         width="800px"
         height="250px"
@@ -508,8 +524,9 @@ ZoomedV2.storyName = 'Zoomed 2.0';
 ZoomedV2.parameters = { controls: { disable: true } };
 
 const BottomWaveTemplate: StoryFn<typeof RazorSenseComponent> = () => {
+  const ground = useDarkGround();
   return (
-    <Box margin="-32px" position="relative" height="100vh">
+    <Box margin="-32px" position="relative" height="100vh" backgroundColor={ground}>
       {/* RazorSense at the bottom */}
       <Box position="absolute" bottom="-40px" left="0px" right="0px">
         <RazorSenseComponent
@@ -1284,6 +1301,7 @@ export const RazorSensePropsExplanation = RazorSensePropsTemplate.bind({});
 RazorSensePropsExplanation.storyName = 'RazorSense Props';
 
 const RzpGlassSuccessAnimationTemplate: StoryFn<typeof RazorSenseComponent> = () => {
+  const ground = useDarkGround();
   const [isLoaded, setIsLoaded] = useState(false);
   const [assetsPreloaded, setAssetsPreloaded] = useState(false);
 
@@ -1307,17 +1325,17 @@ const RzpGlassSuccessAnimationTemplate: StoryFn<typeof RazorSenseComponent> = ()
       <Box
         flex="1"
         position="relative"
-        backgroundColor="surface.background.gray.intense"
+        backgroundColor={ground ?? 'surface.background.gray.intense'}
         overflow="hidden"
         display="flex"
         alignItems="center"
         justifyContent="center"
       >
-        {/* Success UI Card */}
+        {/* Success UI Card (the page's own colour, as the main area's) */}
         <Box
           position="relative"
           zIndex={100}
-          backgroundColor="surface.background.gray.intense"
+          backgroundColor={ground ?? 'surface.background.gray.intense'}
           padding="spacing.10"
           borderRadius="large"
           display="flex"
@@ -1606,6 +1624,7 @@ const RayRotate = ({ isRunning = true }: { isRunning?: boolean }) => {
 };
 
 const RippleWaveAnimationTemplate: StoryFn<typeof RazorSenseComponent> = () => {
+  const ground = useDarkGround();
   const [assetsPreloaded, setAssetsPreloaded] = useState(false);
   const [isRayAnimationRunning, setIsRayAnimationRunning] = useState(false);
 
@@ -1636,7 +1655,7 @@ const RippleWaveAnimationTemplate: StoryFn<typeof RazorSenseComponent> = () => {
         <Box
           flex="1"
           position="relative"
-          backgroundColor="surface.background.gray.intense"
+          backgroundColor={ground ?? 'surface.background.gray.intense'}
           overflow="hidden"
           width="100%"
           height="100%"
@@ -1883,6 +1902,7 @@ const ONBOARDING_PHASE_CONFIG: Record<OnboardingPhase, PhaseConfig> = {
 };
 
 const OnboardingPlaybackControlsTemplate: StoryFn<typeof RazorSenseComponent> = () => {
+  const ground = useDarkGround();
   const [assetsPreloaded, setAssetsPreloaded] = useState(false);
   const {
     currentPhase,
@@ -1909,7 +1929,13 @@ const OnboardingPlaybackControlsTemplate: StoryFn<typeof RazorSenseComponent> = 
   }
 
   return (
-    <Box display="flex" flexDirection="column" height="100vh" margin="-40px">
+    <Box
+      display="flex"
+      flexDirection="column"
+      height="100vh"
+      margin="-40px"
+      backgroundColor={ground}
+    >
       {/* Phase Controls */}
       <Box
         padding="spacing.5"
@@ -2753,6 +2779,7 @@ const LoginPitch = (): ReactElement => (
 );
 
 const LoginPageTemplate: StoryFn<typeof RazorSenseComponent> = () => {
+  const ground = useDarkGround();
   const [assetsPreloaded, setAssetsPreloaded] = useState(false);
 
   useEffect(() => {
@@ -2780,7 +2807,7 @@ const LoginPageTemplate: StoryFn<typeof RazorSenseComponent> = () => {
       display="flex"
       height="100vh"
       margin="-32px"
-      backgroundColor="surface.background.gray.intense"
+      backgroundColor={ground ?? 'surface.background.gray.intense'}
     >
       {/* Left Panel - RazorSense Gradient */}
       <Box
