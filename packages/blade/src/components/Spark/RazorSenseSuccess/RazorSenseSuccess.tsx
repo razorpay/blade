@@ -31,6 +31,21 @@ const START_MS = 2000;
 /** where it is: playing (the orb drawn), the badge alone (it couldn't animate, or reduced motion), done (the badge with its check) */
 type Phase = 'playing' | 'badge' | 'done';
 
+/**
+ * Its props inside Blade: `RazorSense`'s `circleSlideUp` draws the orb alone with it (the screen draws its own tick, which lands where
+ * the orb ends, so Blade's badge and check would be a second one).
+ */
+type RazorSenseSuccessInternalProps = RazorSenseSuccessProps & {
+  /** the orb alone: no badge, tick or label, nothing announced; done once the orb is gone */
+  isOrbOnly?: boolean;
+  /**
+   * `onLoad` comes at this moment of the orb's rise (s on its clock), not at its first frame (`RazorSense` sets it with `isOrbOnly`): the screen's tick
+   * comes a set time after `onLoad`, so it lands as the orb gets there. Where the orb can't play (reduced motion, or it can't
+   * animate), `onLoad` comes at once (after `onError`), so a screen waiting on it still shows its tick
+   */
+  loadAt?: number;
+};
+
 const prefersReducedMotion = (): boolean =>
   typeof window !== 'undefined' &&
   Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
@@ -86,7 +101,7 @@ const putOverlay = (
  * <RazorSenseSuccess label="Payment received" onComplete={() => setIsDone(true)} />
  * ```
  */
-const RazorSenseSuccess = forwardRef<HTMLDivElement, RazorSenseSuccessProps>(
+const RazorSenseSuccessBase = forwardRef<HTMLDivElement, RazorSenseSuccessInternalProps>(
   function RazorSenseSuccess(
     {
       isPaused = false,
@@ -98,6 +113,8 @@ const RazorSenseSuccess = forwardRef<HTMLDivElement, RazorSenseSuccessProps>(
       className,
       style,
       testID,
+      isOrbOnly = false,
+      loadAt,
     },
     forwardedRef,
   ) {
@@ -124,6 +141,13 @@ const RazorSenseSuccess = forwardRef<HTMLDivElement, RazorSenseSuccessProps>(
     onLoadRef.current = onLoad;
     const onErrorRef = useRef(onError);
     onErrorRef.current = onError;
+    // (once: its first frame, or with isOrbOnly its loadAt moment, or at once where the orb can't play)
+    const isLoadedRef = useRef(false);
+    const load = (): void => {
+      if (isLoadedRef.current) return;
+      isLoadedRef.current = true;
+      onLoadRef.current?.();
+    };
     const [phase, setPhase] = useState<Phase>('playing');
     // (announced to screen readers as the badge pops in: its label, or its name)
     const [isAnnounced, setIsAnnounced] = useState(false);
@@ -171,14 +195,18 @@ const RazorSenseSuccess = forwardRef<HTMLDivElement, RazorSenseSuccessProps>(
       const inkHex = toHex(ink);
       const inkRgb = inkHex ? hexRgb(inkHex) : null;
       const m = piece.moments;
-      // (couldn't animate, or still had nothing drawn after a moment: a success doesn't wait on a GPU; the badge pops in alone)
+      // (couldn't animate, or still had nothing drawn after a moment: a success doesn't wait on a GPU; the badge pops in alone. The
+      // orb alone has no badge: it's done, and onLoad comes now, so a screen waiting on it shows its own tick)
       const toBadge = (): void => {
         freeStage();
-        toPhase('badge');
+        if (isOrbOnly) {
+          toPhase('done');
+          load();
+        } else toPhase('badge');
       };
-      // reduced motion: the badge as it ends, with its check, and nothing drawn by the GPU
+      // reduced motion: the badge as it ends, with its check, and nothing drawn by the GPU (the orb alone: nothing)
       if (prefersReducedMotion()) {
-        toPhase('badge');
+        toBadge();
         return undefined;
       }
       let hasDrawn = false;
@@ -251,6 +279,7 @@ const RazorSenseSuccess = forwardRef<HTMLDivElement, RazorSenseSuccessProps>(
             // (frames flowing again: a later hold counts from nothing, so short holds don't add up to the badge)
             heldMs = 0;
             t += dt;
+            if (loadAt !== undefined && t >= loadAt) load();
             // the orb gone: its canvas goes, and what's left is the badge with Blade's own check
             if (t >= m.gone) {
               freeStage();
@@ -260,6 +289,7 @@ const RazorSenseSuccess = forwardRef<HTMLDivElement, RazorSenseSuccessProps>(
               return;
             }
             eng.player.seek(t, t);
+            if (isOrbOnly) return;
             announce(overlayAt(piece, t, inkRgb, overlay));
             putOverlay(
               overlay,
@@ -290,7 +320,7 @@ const RazorSenseSuccess = forwardRef<HTMLDivElement, RazorSenseSuccessProps>(
         },
         onDrawn: () => {
           hasDrawn = true;
-          onLoadRef.current?.();
+          if (loadAt === undefined) load();
         },
       });
       return () => {
@@ -354,7 +384,9 @@ const RazorSenseSuccess = forwardRef<HTMLDivElement, RazorSenseSuccessProps>(
         }}
       >
         <div
-          {...makeAccessible({ role: 'img', label: accessibilityLabel })}
+          {...(isOrbOnly
+            ? makeAccessible({ hidden: true })
+            : makeAccessible({ role: 'img', label: accessibilityLabel }))}
           style={{ position: 'relative', width: `${size}px`, height: `${size}px`, flexShrink: 0 }}
         >
           {/* the orb's canvas, laid so the orb's place is the badge's middle; it rises from below, over what's there */}
@@ -371,68 +403,82 @@ const RazorSenseSuccess = forwardRef<HTMLDivElement, RazorSenseSuccessProps>(
               }}
             />
           ) : null}
-          <div
-            ref={badgeRef}
-            style={{
-              position: 'absolute',
-              inset: 0,
-              borderRadius: '50%',
-              backgroundColor: circle,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              visibility: isDone ? 'visible' : 'hidden',
-              ...(isDone ? { opacity: 1, transform: 'none' } : null),
-            }}
-          >
-            {isDone || phase === 'badge' ? (
-              <CheckIcon size="xlarge" color="feedback.icon.positive.intense" />
-            ) : null}
-          </div>
-          {phase === 'playing' ? (
-            <svg
-              ref={tickRef}
-              viewBox="0 0 100 100"
-              aria-hidden="true"
-              style={{
-                position: 'absolute',
-                left: 0,
-                top: 0,
-                overflow: 'visible',
-                pointerEvents: 'none',
-                opacity: 0,
-                transformOrigin: 'center',
-              }}
-            >
-              <path ref={pathRef} fill="none" pathLength={1} strokeDasharray="1 1" />
-            </svg>
-          ) : null}
+          {/* (the orb alone: no badge, tick or check of its own, the screen's tick is the one) */}
+          {isOrbOnly ? null : (
+            <>
+              <div
+                ref={badgeRef}
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  borderRadius: '50%',
+                  backgroundColor: circle,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  visibility: isDone ? 'visible' : 'hidden',
+                  ...(isDone ? { opacity: 1, transform: 'none' } : null),
+                }}
+              >
+                {isDone || phase === 'badge' ? (
+                  <CheckIcon size="xlarge" color="feedback.icon.positive.intense" />
+                ) : null}
+              </div>
+              {phase === 'playing' ? (
+                <svg
+                  ref={tickRef}
+                  viewBox="0 0 100 100"
+                  aria-hidden="true"
+                  style={{
+                    position: 'absolute',
+                    left: 0,
+                    top: 0,
+                    overflow: 'visible',
+                    pointerEvents: 'none',
+                    opacity: 0,
+                    transformOrigin: 'center',
+                  }}
+                >
+                  <path ref={pathRef} fill="none" pathLength={1} strokeDasharray="1 1" />
+                </svg>
+              ) : null}
+            </>
+          )}
         </div>
         {/* its label: in its place from the start (nothing moves when it comes in), shown as the badge pops in */}
-        {label ? (
-          <div
-            ref={labelRef}
-            style={{
-              textAlign: 'center',
-              opacity: isDone ? 1 : 0,
-              transform: isDone ? 'none' : 'translateY(20px)',
-            }}
-          >
-            <Heading as="span" size="large" textAlign="center">
-              {label}
-            </Heading>
-          </div>
-        ) : null}
-        {/* (said once as the badge pops in, politely: the badge itself is an image with a name, which nothing announces) */}
-        <span
-          {...makeAccessible({ liveRegion: 'polite' })}
-          style={screenReaderStyles as React.CSSProperties}
-        >
-          {isAnnounced || isDone ? label ?? accessibilityLabel : ''}
-        </span>
+        {isOrbOnly ? null : (
+          <>
+            {label ? (
+              <div
+                ref={labelRef}
+                style={{
+                  textAlign: 'center',
+                  opacity: isDone ? 1 : 0,
+                  transform: isDone ? 'none' : 'translateY(20px)',
+                }}
+              >
+                <Heading as="span" size="large" textAlign="center">
+                  {label}
+                </Heading>
+              </div>
+            ) : null}
+            {/* (said once as the badge pops in, politely: the badge itself is an image with a name, which nothing announces) */}
+            <span
+              {...makeAccessible({ liveRegion: 'polite' })}
+              style={screenReaderStyles as React.CSSProperties}
+            >
+              {isAnnounced || isDone ? label ?? accessibilityLabel : ''}
+            </span>
+          </>
+        )}
       </div>
     );
   },
 );
 
-export { RazorSenseSuccess };
+/** (its props as Blade's users see them: the internal ones are RazorSense's) */
+const RazorSenseSuccess = RazorSenseSuccessBase as React.ForwardRefExoticComponent<
+  RazorSenseSuccessProps & React.RefAttributes<HTMLDivElement>
+>;
+
+export { RazorSenseSuccess, RazorSenseSuccessBase };
