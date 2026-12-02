@@ -60,7 +60,7 @@
   "devDependencies": {
     "@babel/core": "7.21.8",
     "@babel/eslint-parser": "7.21.8",
-    "@changesets/cli": "2.24.1",
+    "@changesets/cli": "2.27.12",
     "@types/jest": "26.0.23",
     "@types/react": "18.2.24",
     "@typescript-eslint/eslint-plugin": "5.59.6",
@@ -118,7 +118,9 @@
     "@hono/node-server": "1.19.13",
     "handlebars": "4.7.9",
     "yaml": "1.10.3",
-    "trim": "0.0.3"
+    "trim": "0.0.3",
+    "tmp": "0.2.7",
+    "tar": "6.2.1"
   },
   "husky": {
     "hooks": {
@@ -137,6 +139,8 @@
     "@hono/node-server": "1.19.13",
     "handlebars": "4.7.9",
     "yaml": "1.10.3",
-    "trim": "0.0.3"
+    "trim": "0.0.3",
+    "tmp": "0.2.7",
+    "tar": "6.2.1"
   }
 }

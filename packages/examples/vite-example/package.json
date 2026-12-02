@@ -18,9 +18,9 @@
     "@types/react-dom": "^18.2.15"
   },
   "devDependencies": {
-    "@vitejs/plugin-react": "4.2.1",
+    "@vitejs/plugin-react": "4.3.4",
     "serve": "^14.2.1",
-    "vite": "4.5.5",
+    "vite": "6.4.6",
     "vite-bundle-visualizer": "^0.11.0"
   }
 }

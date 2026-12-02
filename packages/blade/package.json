@@ -280,7 +280,6 @@
     "react-pdf": "9.2.1",
     "react-refresh": "0.11.0",
     "react-router-dom": "5.3.4",
-    "react-scripts": "5.0.1",
     "react-test-renderer": "18.2.0",
     "rollup": "3.30.0",
     "rollup-plugin-dts": "5.3.1",
