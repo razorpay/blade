@@ -17,6 +17,7 @@ import {
   stillStyle,
   useIsStillOnly,
   useStill,
+  useStillFail,
   useStillOnlyLoad,
 } from '../RazorSenseEngine/useStill';
 import { backgroundPlaceDark, backgroundPlaceLight } from './place';
@@ -143,10 +144,14 @@ const RazorSenseBackground = forwardRef<HTMLDivElement, RazorSenseBackgroundProp
     useEffect(() => {
       if (!isPaused) setIsEngineOn(true);
     }, [isPaused]);
+    // (a still that's all it can show, reduced motion or paused from its mount, and can't load: its onError, once; where its engine
+    // has failed it has said so already)
+    const onStillFail = useStillFail((isStillOnly || isHeldStill) && !hasFailed, onError);
     const still = useStill(
       hasFailed || isWaiting || isStillOnly || isHeldStill,
       mode,
       loadBackgroundStill,
+      onStillFail,
     );
     // (loaded once its still shows, reduced motion or paused, as its first frame would: then not again at its engine's first frame)
     const isLoadedByStillRef = useRef(false);

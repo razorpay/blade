@@ -20,7 +20,7 @@ import { useChatStage } from './useChatStage';
 import { useStateStill } from './useStateStill';
 import { FRESH_RANGES, holdInRange } from '../RazorSenseEngine/freshRanges';
 import { loadBottomWaveStill, loadThinkingStill } from './stillLoaders';
-import { useStill, useStillOnlyLoad } from '../RazorSenseEngine/useStill';
+import { useStill, useStillFail, useStillOnlyLoad } from '../RazorSenseEngine/useStill';
 import { watchLayout } from '../RazorSenseEngine/watchLayout';
 import { useTheme } from '~components/BladeProvider';
 import { logger } from '~utils/logger';
@@ -125,8 +125,10 @@ const RazorSenseChat = forwardRef<HTMLDivElement, RazorSenseChatProps>(function 
     voiceStream,
     outcome,
   });
-  const thinkingStill = useStill(isStill, mode, loadThinkingStill);
-  const bottomWaveStill = useStill(isStill, mode, loadBottomWaveStill);
+  // (a still that's all it can show and can't load: its onError, once for both)
+  const onStillFail = useStillFail(isStillOnly, onError);
+  const thinkingStill = useStill(isStill, mode, loadThinkingStill, onStillFail);
+  const bottomWaveStill = useStill(isStill, mode, loadBottomWaveStill, onStillFail);
   useStillOnlyLoad(isStillOnly && Boolean(thinkingStill && bottomWaveStill), onLoad);
   // (listening, or an outcome: its own still in the bottom wave's place)
   const stateStill = useStateStill(
@@ -135,6 +137,7 @@ const RazorSenseChat = forwardRef<HTMLDivElement, RazorSenseChatProps>(function 
     isListening && !isOffline,
     outcome,
     !isThinking && !isOffline && !isListening,
+    isThinking,
   );
   // the strip's still fades as its cause says: offline's 1.2 s both ways (going and coming back), thinking's 0.6 s
   const stripFadeRef = useRef<{ isOffline: boolean; isThinking: boolean; seconds: number }>({

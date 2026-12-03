@@ -34,6 +34,8 @@ const OWN_PROPS: ReadonlySet<string> = new Set([
   'paused',
   'onLoad',
   'onError',
+  // (circleSlideUp's orb: not a glass setting)
+  'orbSize',
 ]);
 
 const glassOf = (props: RzpGlassProps | undefined): RzpGlassProps =>

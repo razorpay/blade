@@ -282,6 +282,12 @@ type RzpGlassProps = RzpGlassConfig & {
    * RazorSense applies it only to `rippleWave`: its other presets ignore it.
    */
   gradientMap2Src?: string;
+  /**
+   * `circleSlideUp` only (the other presets ignore it): its orb's size, as `RazorSenseSuccess`'s `orbSize` (1 its approved size,
+   * held between 0.5 and 1.5). Unset, the orb grows and shrinks with the box as today's circle does (its approved size in a 500 x 800
+   * box); set, this size in any box. Read as the orb starts.
+   */
+  orbSize?: number;
   /** Called once it's showing, as its first frame draws (`circleSlideUp`: the orb hands over to the screen's tick about 1 s later; where it can't play, at once) */
   onLoad?: () => void;
   /** Called when it can't animate here (it shows a still instead, or for `circleSlideUp` nothing) */
