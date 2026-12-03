@@ -5,8 +5,9 @@ import { RazorSenseBackground } from '../RazorSenseBackground';
 import { ThinkingGlow } from '../RazorSenseChat/ThinkingGlow';
 import { WaveInBox } from '../RazorSenseChat/WaveInBox';
 import { RazorSenseSuccessBase } from '../RazorSenseSuccess/RazorSenseSuccess';
-import { successPieceLight } from '../RazorSenseSuccess/piece';
+import { successPieceDark, successPieceLight } from '../RazorSenseSuccess/piece';
 import { useBoxSize } from '../RazorSenseEngine/useBoxSize';
+import type { FreshSuccessPiece } from '../RazorSenseEngine';
 import { useTheme } from '~components/BladeProvider';
 import { useMergeRefs } from '~utils/useMergeRefs';
 import { makeAccessible } from '~utils/makeAccessible';
@@ -32,9 +33,17 @@ const TICK_AFTER_LOAD = 1;
  * (the first key of its rise; before it the orb isn't drawn), and as fast as hands it over to the screen's tick (Blade's badge's
  * moment) 1 s after, as today's circle did. ~2.3x the success piece's own pace, which RazorSenseSuccess keeps.
  */
-const ORB_CLOCK = {
-  from: successPieceLight.y[0].t,
-  speed: (successPieceLight.moments.badge - successPieceLight.y[0].t) / TICK_AFTER_LOAD,
+const orbClockFor = (piece: FreshSuccessPiece): { from: number; speed: number } => ({
+  from: piece.y[0].t,
+  speed: (piece.moments.badge - piece.y[0].t) / TICK_AFTER_LOAD,
+});
+/**
+ * each mode's piece (its own pack: the orb drawn is the mode's, so its clock and place are read from it, the PR review), and its
+ * clock made once, so it's the same object each render
+ */
+const ORB = {
+  light: { piece: successPieceLight, clock: orbClockFor(successPieceLight) },
+  dark: { piece: successPieceDark, clock: orbClockFor(successPieceDark) },
 };
 
 /** the screen's tick in a box today's `circleSlideUp` covers (CSS px from its top-left) */
@@ -111,6 +120,7 @@ const FreshRazorSense = forwardRef<HTMLDivElement, RzpGlassProps>(function Fresh
   ref,
 ) {
   const { preset, className, onLoad, onError } = props;
+  const mode = useTheme().colorScheme === 'dark' ? 'dark' : 'light';
   // (only `paused` as the screen set it: today's `zoomed` preset is paused on a frame of its video, and still moves)
   const isPaused = Boolean(props.paused);
   const boxRef = useRef<HTMLDivElement>(null);
@@ -147,11 +157,12 @@ const FreshRazorSense = forwardRef<HTMLDivElement, RzpGlassProps>(function Fresh
     drawn = <WaveInBox w={box.w} h={box.h} isPaused={isPaused} onLoad={onLoad} onError={onError} />;
   } else if (piece === 'success' && box) {
     const [x, y] = tickIn(box.w, box.h);
-    const half = successPieceLight.badge.size / 2;
+    const orb = ORB[mode];
+    const half = orb.piece.badge.size / 2;
     drawn = (
       <RazorSenseSuccessBase
         isOrbOnly
-        clock={ORB_CLOCK}
+        clock={orb.clock}
         isPaused={isPaused}
         onLoad={onLoad}
         onError={onError}
