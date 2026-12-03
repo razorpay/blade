@@ -510,7 +510,8 @@ type ChartComponent = GenUIBaseComponent & {
    *
    * When it is not set: `left`.
    */
-  yLabelPosition?: 'left' | 'right' | 'overlap';
+  /** `outside`: @deprecated a GenUI-only alias for old nodes. It shows as `right`. */
+  yLabelPosition?: 'left' | 'right' | 'overlap' | 'outside';
 };
 
 // Table cell component types (using component pattern)

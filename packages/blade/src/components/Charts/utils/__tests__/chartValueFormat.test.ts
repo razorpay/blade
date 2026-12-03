@@ -3,6 +3,7 @@ import {
   formatChartValueFull,
   formatPercentFull,
   isWholeNumberData,
+  readDataKey,
 } from '../chartValueFormat';
 
 describe('chart value formats, en-IN', () => {
@@ -59,5 +60,26 @@ describe('chart value formats, en-IN', () => {
   it('writes a share with 1 decimal', () => {
     expect(formatPercentFull(57.4585)).toBe('57.5%');
     expect(formatPercentFull(100)).toBe('100.0%');
+  });
+});
+
+describe('a gap in the data', () => {
+  it.each([null, undefined])('writes %p as blank, not as text', (value) => {
+    expect(formatChartValueFull(value, { type: 'currency' })).toBe('');
+    expect(formatChartValueCompact(value, { type: 'count' })).toBe('');
+  });
+});
+
+describe('readDataKey', () => {
+  it('reads a key of the row, else a dot path, as recharts does', () => {
+    expect(readDataKey({ day: '1 Nov' }, 'day')).toBe('1 Nov');
+    expect(readDataKey({ meta: { date: '1 Nov' } }, 'meta.date')).toBe('1 Nov');
+    expect(readDataKey({ 'meta.date': 'flat' }, 'meta.date')).toBe('flat');
+    expect(readDataKey({ meta: null }, 'meta.date')).toBeUndefined();
+  });
+
+  it('reads nested series keys for whole-number data', () => {
+    expect(isWholeNumberData([{ metrics: { sales: 1.5 } }], ['metrics.sales'])).toBe(false);
+    expect(isWholeNumberData([{ metrics: { sales: 2 } }], ['metrics.sales'])).toBe(true);
   });
 });

@@ -10,5 +10,6 @@ export {
   formatChartValueFull,
   formatPercentFull,
   isWholeNumberData,
+  readDataKey,
 } from './chartValueFormat';
 export type { ChartValueFormat } from './chartValueFormat';

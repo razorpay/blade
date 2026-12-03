@@ -36,6 +36,8 @@ const formatPercentFull = (value: number): string =>
 
 /** The compact form, for axis ticks: ₹1.5L, 1.5K, 12.5%. A value that is not a number stays. */
 const formatChartValueCompact = (value: unknown, format: ChartValueFormat): string => {
+  // A gap in the data (null) shows as blank, not as "null".
+  if (value === null || value === undefined) return '';
   const num = toNumber(value);
   if (Number.isNaN(num)) return String(value);
   const compact: Intl.NumberFormatOptions = {
@@ -64,6 +66,8 @@ const formatChartValueCompact = (value: unknown, format: ChartValueFormat): stri
  * 2 decimals. A value that is not a number stays.
  */
 const formatChartValueFull = (value: unknown, format: ChartValueFormat): string => {
+  // A gap in the data (null) shows as blank, not as "null".
+  if (value === null || value === undefined) return '';
   const num = toNumber(value);
   if (Number.isNaN(num)) return String(value);
   if (format.type === 'currency') {
@@ -84,15 +88,35 @@ const formatChartValueFull = (value: unknown, format: ChartValueFormat): string 
  * True when each plotted value is a whole number: 0, 3, 12, not 0.75. `keys` are the plotted
  * data keys. With none, each number in the rows counts. A value that is not a number is skipped.
  */
+/**
+ * The value of a row at a `dataKey`, as recharts reads it: a key of the row, else a dot path
+ * (`meta.date`).
+ */
+const readDataKey = (row: Record<string, unknown> | undefined, key: string): unknown => {
+  if (!row) return undefined;
+  if (key in row) return row[key];
+  return key.split('.').reduce<unknown>((value, part) => {
+    if (value === null || typeof value !== 'object') return undefined;
+    return (value as Record<string, unknown>)[part];
+  }, row);
+};
+
 const isWholeNumberData = (
   rows: ReadonlyArray<Record<string, unknown>>,
   keys: ReadonlyArray<string>,
 ): boolean =>
   rows.every((row) =>
-    (keys.length > 0 ? keys : Object.keys(row)).every(
-      (key) => typeof row[key] !== 'number' || Number.isInteger(row[key]),
-    ),
+    (keys.length > 0 ? keys : Object.keys(row)).every((key) => {
+      const value = readDataKey(row, key);
+      return typeof value !== 'number' || Number.isInteger(value);
+    }),
   );
 
-export { formatChartValueCompact, formatChartValueFull, formatPercentFull, isWholeNumberData };
+export {
+  formatChartValueCompact,
+  formatChartValueFull,
+  formatPercentFull,
+  isWholeNumberData,
+  readDataKey,
+};
 export type { ChartValueFormat };
