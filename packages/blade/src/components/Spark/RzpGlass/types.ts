@@ -11,29 +11,29 @@ import type { RzpGlassPreset } from './presets';
 // COLORAMA CONFIG (Adobe AE v5 Pipeline)
 // ============================================
 type RzpGlassColoramaConfig = {
-  /** Input range min (default: 0.0) */
+  /** Input range min (default: 0.0). RazorSense applies it only to `rippleWave`: its other presets ignore it. */
   inputMin?: number;
-  /** Input range max (default: 1.0) */
+  /** Input range max (default: 1.0). RazorSense applies it only to `rippleWave`: its other presets ignore it. */
   inputMax?: number;
-  /** Gamma curve: <1 = brights, >1 = darks (default: 1.05) */
+  /** Gamma curve: <1 = brights, >1 = darks (default: 1.05). RazorSense applies it only to `rippleWave`: its other presets ignore it. */
   modifyGamma?: number;
-  /** 0 = off, >0 = number of discrete steps (default: 0.0) */
+  /** 0 = off, >0 = number of discrete steps (default: 0.0). RazorSense applies it only to `rippleWave`: its other presets ignore it. */
   posterizeLevels?: number;
-  /** Stretch/compress the index (default: 1.0) */
+  /** Stretch/compress the index (default: 1.0). RazorSense applies it only to `rippleWave`: its other presets ignore it. */
   cycleRepetitions?: number;
-  /** Static offset (default: 0.0) */
+  /** Static offset (default: 0.0). RazorSense applies it only to `rippleWave`: its other presets ignore it. */
   phaseShift?: number;
-  /** Cycling animation speed (default: 0.0) */
+  /** Cycling animation speed (default: 0.0). RazorSense applies it only to `rippleWave`: its other presets ignore it. */
   cycleSpeed?: number;
-  /** false = clamp, true = wrap/fract (default: false) */
+  /** false = clamp, true = wrap/fract (default: false). RazorSense applies it only to `rippleWave`: its other presets ignore it. */
   wrapMode?: boolean;
-  /** false = normal, true = reverse gradient (default: true) */
+  /** false = normal, true = reverse gradient (default: true). RazorSense applies it only to `rippleWave`: its other presets ignore it. */
   reverse?: boolean;
-  /** 0 = full effect, 1 = original (default: 0.0) */
+  /** 0 = full effect, 1 = original (default: 0.0). RazorSense applies it only to `rippleWave`: its other presets ignore it. */
   blendWithOriginal?: number;
-  /** Cross-fade between gradientMapSrc (0.0) and gradientMap2Src (1.0). Animates smoothly. (default: 0.0) */
+  /** Cross-fade between gradientMapSrc (0.0) and gradientMap2Src (1.0). Animates smoothly. (default: 0.0). RazorSense applies it only to `rippleWave`: its other presets ignore it. */
   gradientMapBlend?: number;
-  /** Duration of gradientMapBlend transition in seconds (default: 0.6) */
+  /** Duration of gradientMapBlend transition in seconds (default: 0.6). RazorSense applies it only to `rippleWave`: its other presets ignore it. */
   gradientMapBlendDuration?: number;
 };
 
@@ -41,13 +41,13 @@ type RzpGlassColoramaConfig = {
 // DISPLACEMENT CONFIG
 // ============================================
 type RzpGlassDisplacementConfig = {
-  /** Number of glass slits (default: 45.0) */
+  /** Number of glass slits (default: 45.0). RazorSense applies it only to `rippleWave`: its other presets ignore it. */
   numSegments?: number;
-  /** Angle of slits in radians (default: 0.15) */
+  /** Angle of slits in radians (default: 0.15). RazorSense applies it only to `rippleWave`: its other presets ignore it. */
   slitAngle?: number;
-  /** X displacement amount in pixels (default: -12.0) */
+  /** X displacement amount in pixels (default: -12.0). RazorSense applies it only to `rippleWave`: its other presets ignore it. */
   displacementX?: number;
-  /** Y displacement amount in pixels (default: 20.0) */
+  /** Y displacement amount in pixels (default: 20.0). RazorSense applies it only to `rippleWave`: its other presets ignore it. */
   displacementY?: number;
 };
 
@@ -55,9 +55,9 @@ type RzpGlassDisplacementConfig = {
 // CENTER ELEMENT CONFIG
 // ============================================
 type RzpGlassCenterElementConfig = {
-  /** Toggle center element (default: true) */
+  /** Toggle center element (default: true). RazorSense applies it only to `rippleWave`: its other presets ignore it. */
   enableCenterElement?: boolean;
-  /** Duration of one animation cycle in seconds (default: 6.0) */
+  /** Duration of one animation cycle in seconds (default: 6.0). RazorSense applies it only to `rippleWave`: its other presets ignore it. */
   centerAnimDuration?: number;
 };
 
@@ -65,15 +65,15 @@ type RzpGlassCenterElementConfig = {
 // COLOR CORRECTION CONFIG
 // ============================================
 type RzpGlassColorCorrectionConfig = {
-  /** Levels black point (default: 0.0) */
+  /** Levels black point (default: 0.0). RazorSense applies it only to `rippleWave`: its other presets ignore it. */
   ccBlackPoint?: number;
-  /** Levels white point (default: 0.9) */
+  /** Levels white point (default: 0.9). RazorSense applies it only to `rippleWave`: its other presets ignore it. */
   ccWhitePoint?: number;
-  /** Midtone gamma (default: 1.2) */
+  /** Midtone gamma (default: 1.2). RazorSense applies it only to `rippleWave`: its other presets ignore it. */
   ccMidtoneGamma?: number;
-  /** Output gamma (default: 1.2) */
+  /** Output gamma (default: 1.2). RazorSense applies it only to `rippleWave`: its other presets ignore it. */
   ccGamma?: number;
-  /** Contrast boost (default: 0.0) */
+  /** Contrast boost (default: 0.0). RazorSense applies it only to `rippleWave`: its other presets ignore it. */
   ccContrast?: number;
 };
 
@@ -86,6 +86,7 @@ type RzpGlassCanvasConfig = {
    * The canvas will fill the container while maintaining this ratio, cropping overflow.
    * Defaults to 3/2 (matching the default base video at 4500x3000).
    * Override for videos with different native aspect ratios (e.g. 16/9).
+   * RazorSense applies it only to `rippleWave`: its other presets ignore it.
    */
   aspectRatio?: number;
 };
@@ -94,13 +95,13 @@ type RzpGlassCanvasConfig = {
 // ZOOM & PAN CONFIG
 // ============================================
 type RzpGlassZoomPanConfig = {
-  /** Zoom level (1.0 = normal, 2.0 = 2x zoom) (default: 1.0) */
+  /** Zoom level (1.0 = normal, 2.0 = 2x zoom) (default: 1.0). RazorSense applies it only to `rippleWave`: its other presets ignore it. */
   zoom?: number;
-  /** Horizontal pan offset (-1 to 1) (default: 0.0) */
+  /** Horizontal pan offset (-1 to 1) (default: 0.0). RazorSense applies it only to `rippleWave`: its other presets ignore it. */
   panX?: number;
-  /** Vertical pan offset (-1 to 1) (default: 0.0) */
+  /** Vertical pan offset (-1 to 1) (default: 0.0). RazorSense applies it only to `rippleWave`: its other presets ignore it. */
   panY?: number;
-  /** Per-side edge feathering: [top, right, bottom, left] clockwise (0 = none, 1 = max) (default: [0, 0, 0, 0]) */
+  /** Per-side edge feathering: [top, right, bottom, left] clockwise (0 = none, 1 = max) (default: [0, 0, 0, 0]). RazorSense applies it only to `rippleWave`: its other presets ignore it. */
   edgeFeather?: [number, number, number, number];
 };
 
@@ -108,7 +109,7 @@ type RzpGlassZoomPanConfig = {
 // BACKGROUND COLOR CONFIG
 // ============================================
 type RzpGlassBackgroundConfig = {
-  /** Background color to blend bright areas with. RGB array [0-1, 0-1, 0-1]. When not provided, no blending occurs. */
+  /** Background color to blend bright areas with. RGB array [0-1, 0-1, 0-1]. When not provided, no blending occurs. RazorSense applies it only to `rippleWave`: its other presets ignore it. */
   backgroundColor?: [number, number, number];
 };
 
@@ -116,13 +117,13 @@ type RzpGlassBackgroundConfig = {
 // EFFECT TOGGLES
 // ============================================
 type RzpGlassEffectToggles = {
-  /** Enable displacement effect (default: true) */
+  /** Enable displacement effect (default: true). RazorSense applies it only to `rippleWave`: its other presets ignore it. */
   enableDisplacement?: boolean;
-  /** Enable colorama effect (default: true) */
+  /** Enable colorama effect (default: true). RazorSense applies it only to `rippleWave`: its other presets ignore it. */
   enableColorama?: boolean;
-  /** Enable bloom effect (default: true) */
+  /** Enable bloom effect (default: true). RazorSense applies it only to `rippleWave`: its other presets ignore it. */
   enableBloom?: boolean;
-  /** Enable light sweep effect (default: true) */
+  /** Enable light sweep effect (default: true). RazorSense applies it only to `rippleWave`: its other presets ignore it. */
   enableLightSweep?: boolean;
 };
 
@@ -130,15 +131,16 @@ type RzpGlassEffectToggles = {
 // LIGHT EFFECT CONFIG
 // ============================================
 type RzpGlassLightConfig = {
-  /** Strength of light sweep effect (default: 0.2) */
+  /** Strength of light sweep effect (default: 0.2). RazorSense applies it only to `rippleWave`: its other presets ignore it. */
   lightIntensity?: number;
   /**
    * Tint applied to the center element's specular highlight as RGB [0-1, 0-1, 0-1].
    * The highlight is white by default; use [0, 0, 0] to suppress it entirely on dark backgrounds.
    * (default: [1, 1, 1])
+   * RazorSense applies it only to `rippleWave`: its other presets ignore it.
    */
   specularTint?: [number, number, number];
-  /** Frame when light effect starts (default: 140) */
+  /** Frame when light effect starts (default: 140). RazorSense applies it only to `rippleWave`: its other presets ignore it. */
   lightStartFrame?: number;
 };
 
@@ -148,13 +150,13 @@ type RzpGlassLightConfig = {
 type RzpGlassPlaybackConfig = {
   /** Holds it still (default: false). With RazorSense 2.0's presets, on its first frame (`onLoad` comes as it shows; `default` paused from its mount shows that frame as its still, with no GPU memory, till it plays); `zoomed` animates unless this is set */
   paused?: boolean;
-  /** Video start time in seconds (default: 0) */
+  /** Video start time in seconds (default: 0). RazorSense applies it only to `rippleWave`: its other presets ignore it. */
   startTime?: number;
-  /** Video end time in seconds (default: 14) */
+  /** Video end time in seconds (default: 14). RazorSense applies it only to `rippleWave`: its other presets ignore it. */
   endTime?: number;
-  /** Animate light effect independently of video (default: true) */
+  /** Animate light effect independently of video (default: true). RazorSense applies it only to `rippleWave`: its other presets ignore it. */
   animateLightIndependently?: boolean;
-  /** Video playback rate multiplier — 1.0 = normal, 0.5 = half speed, 2.0 = double speed (default: 1.0) */
+  /** Video playback rate multiplier — 1.0 = normal, 0.5 = half speed, 2.0 = double speed (default: 1.0). RazorSense applies it only to `rippleWave`: its other presets ignore it. */
   playbackRate?: number;
 };
 
@@ -162,15 +164,15 @@ type RzpGlassPlaybackConfig = {
 // CYCLE REPETITIONS ANIMATION CONFIG
 // ============================================
 type RzpGlassCycleAnimConfig = {
-  /** Whether to animate cycle repetitions (default: true) */
+  /** Whether to animate cycle repetitions (default: true). RazorSense applies it only to `rippleWave`: its other presets ignore it. */
   animateCycleReps?: boolean;
-  /** Starting value for cycle repetitions animation (default: 1.0) */
+  /** Starting value for cycle repetitions animation (default: 1.0). RazorSense applies it only to `rippleWave`: its other presets ignore it. */
   cycleRepetitionsStart?: number;
-  /** Ending value for cycle repetitions animation (default: 1.15) */
+  /** Ending value for cycle repetitions animation (default: 1.15). RazorSense applies it only to `rippleWave`: its other presets ignore it. */
   cycleRepetitionsEnd?: number;
-  /** Frame when cycle repetitions animation starts (default: 0) */
+  /** Frame when cycle repetitions animation starts (default: 0). RazorSense applies it only to `rippleWave`: its other presets ignore it. */
   cycleRepetitionsStartFrame?: number;
-  /** Duration of cycle repetitions animation in frames (default: 140) */
+  /** Duration of cycle repetitions animation in frames (default: 140). RazorSense applies it only to `rippleWave`: its other presets ignore it. */
   cycleRepetitionsDuration?: number;
 };
 
@@ -249,30 +251,35 @@ type RzpGlassProps = RzpGlassConfig & {
   preset?: RzpGlassPreset;
   /**
    * Base CDN path for loading default assets.
+   * RazorSense applies it only to `rippleWave`: its other presets ignore it.
    */
   assetsPath?: string;
   /**
    * A canvas element generated by `generateGradientCanvas()` to use as the
    * colorama gradient map texture. When provided, hot-swaps the texture at
    * runtime without reinitializing the WebGL context.
+   * RazorSense applies it only to `rippleWave`: its other presets ignore it.
    */
   gradientMapCanvas?: HTMLCanvasElement | null;
   /**
    * URL to a static image to use as the base texture instead of the default
    * video. When provided, no video element is created.
    * e.g. `imageSrc="/bottom-frame.jpg"`
+   * RazorSense applies it only to `rippleWave`: its other presets ignore it.
    */
   imageSrc?: string;
   /**
    * URL to the gradient map image for the colorama effect.
    * Overrides the default gradient map. Changing this value re-initializes the WebGL context.
    * e.g. `gradientMapSrc="/my-gradient.jpg"`
+   * RazorSense applies it only to `rippleWave`: its other presets ignore it.
    */
   gradientMapSrc?: string;
   /**
    * URL to a second gradient map for smooth cross-fading via the `gradientMapBlend` prop.
    * Changing this value re-initializes the WebGL context.
    * e.g. `gradientMap2Src="/colorama-gradient-map-green.jpg"`
+   * RazorSense applies it only to `rippleWave`: its other presets ignore it.
    */
   gradientMap2Src?: string;
   /** Called once it's showing, as its first frame draws (`circleSlideUp`: the orb hands over to the screen's tick about 1 s later; where it can't play, at once) */
