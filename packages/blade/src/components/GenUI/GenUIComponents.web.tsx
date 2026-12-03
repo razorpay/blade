@@ -505,12 +505,12 @@ type ChartComponent = GenUIBaseComponent & {
   /**
    * Where the Y labels sit, as on the Blade chart. `left`: a column left of the plot. `right`: a
    * column right of the plot. `overlap`: inside the plot, just below each gridline. With a
-   * border, or on a bar chart, `overlap` shows as `left`. `outside` is a GenUI-only alias for old nodes: it is
-   * `right`.
+   * border, or on a bar chart, `overlap` shows as `left`.
+   *
+   * `outside` is deprecated: a GenUI-only alias for old nodes. It shows as `right`.
    *
    * When it is not set: `left`.
    */
-  /** `outside`: @deprecated a GenUI-only alias for old nodes. It shows as `right`. */
   yLabelPosition?: 'left' | 'right' | 'overlap' | 'outside';
 };
 
