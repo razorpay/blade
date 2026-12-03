@@ -896,3 +896,55 @@ describe('getVisibleXLabelIndexes', () => {
     expect(getVisibleXLabelIndexes({ ...base, widths: [40] })).toEqual([0]);
   });
 });
+
+describe('secondary X labels', () => {
+  const LONG_SECONDARY = 'Settlement batch reconciliation';
+
+  it('cuts a long secondary label of a bar chart to its band, with the full text in a title', async () => {
+    mockChartWidth = 360;
+    const data = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day, index) => ({
+      day,
+      note: LONG_SECONDARY,
+      amount: 100 + index * 10,
+    }));
+    const { container } = renderWithTheme(
+      <Box width="360px" height="300px">
+        <ChartBarWrapper data={data}>
+          <ChartXAxis dataKey="day" secondaryDataKey="note" />
+          <ChartYAxis />
+          <ChartBar dataKey="amount" name="Amount" />
+        </ChartBarWrapper>
+      </Box>,
+    );
+    await waitFor(() => expect(drawnXLabels(container).length).toBeGreaterThan(0));
+    const labels = drawnXLabels(container);
+    expect(labels).toHaveLength(6);
+    labels.forEach((label) => {
+      expect(label.lines[0]).not.toContain('…');
+      expect(label.lines[label.lines.length - 1]).toMatch(/…$/);
+      expect(label.title).toBe(`${label.lines[0]} ${LONG_SECONDARY}`);
+    });
+    // Two lines each: the label and its secondary label.
+    expectNoOverlap(labels, 2);
+  });
+
+  it('thins the labels of a line chart by the wider of the two labels', async () => {
+    mockChartWidth = 560;
+    const data = dailyData(10).map((row) => ({ ...row, note: LONG_SECONDARY }));
+    const { container } = renderWithTheme(
+      <Box width="560px" height="300px">
+        <ChartLineWrapper data={data}>
+          <ChartXAxis dataKey="day" secondaryDataKey="note" />
+          <ChartYAxis />
+          <ChartLine dataKey="amount" name="Amount" />
+        </ChartLineWrapper>
+      </Box>,
+    );
+    await waitFor(() => expect(drawnXLabels(container).length).toBeGreaterThan(0));
+    const labels = drawnXLabels(container);
+    // The short day labels alone fit 9 of 10. The long secondary labels thin them more.
+    expect(labels.length).toBeLessThan(9);
+    // Two lines each: the label and its secondary label.
+    expectNoOverlap(labels, 2);
+  });
+});
