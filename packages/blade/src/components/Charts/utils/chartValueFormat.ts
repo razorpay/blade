@@ -85,10 +85,6 @@ const formatChartValueFull = (value: unknown, format: ChartValueFormat): string 
 };
 
 /**
- * True when each plotted value is a whole number: 0, 3, 12, not 0.75. `keys` are the plotted
- * data keys. With none, each number in the rows counts. A value that is not a number is skipped.
- */
-/**
  * The value of a row at a `dataKey`, as recharts reads it: a key of the row, else a dot path
  * (`meta.date`).
  */
@@ -101,6 +97,10 @@ const readDataKey = (row: Record<string, unknown> | undefined, key: string): unk
   }, row);
 };
 
+/**
+ * True when each plotted value is a whole number: 0, 3, 12, not 0.75. `keys` are the plotted
+ * data keys. With none, each number in the rows counts. A value that is not a number is skipped.
+ */
 const isWholeNumberData = (
   rows: ReadonlyArray<Record<string, unknown>>,
   keys: ReadonlyArray<string>,
