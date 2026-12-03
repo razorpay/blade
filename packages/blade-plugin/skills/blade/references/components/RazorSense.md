@@ -12,7 +12,7 @@ RazorSense is Razorpay's AI glass, drawn with RazorSense 2.0 (the same engine as
 - `bottomWave`: `RazorSenseBottomWave`'s wave, in the box. It settles under the chat input the screen lays over the box (the one overlapping it most) and pulses as someone types in any input, textarea or editable element over it. With no input over the box, it settles in the box's middle and drifts. No new prop: the screen changes nothing.
 - `rippleWave`: Ray's Dash film from `RayLoader`, held. Ray (48 px wide, as on the dashboard) charges, dashes and holds the dash in the middle of the box for as long as it's shown, with no finish. With reduced motion it shows a still of the film and loads nothing else. It draws Ray, so don't lay a Ray mark (such as a `RazorSenseGradient` icon) over it, or he shows twice.
 
-`preloadRazorSenseAssets()` preloads the 2.0 engine for its presets, and Ray's director and Dash film for `rippleWave`.
+`preloadRazorSenseAssets()` preloads the 2.0 engine for its presets, and Ray's director and Dash film for `rippleWave`. Nothing comes from the CDN, so its `assetsPath` is accepted and ignored.
 
 ## Important Constraints
 
@@ -45,7 +45,7 @@ type RazorSenseProps = {
    * - 'circleSlideUp' — RazorSenseSuccess's orb alone, handing over to the screen's own tick
    */
   preset?: RazorSensePreset;
-  /** Base CDN path for loading default assets */
+  /** Base CDN path for loading default assets (accepted and ignored: no preset loads from the CDN) */
   assetsPath?: string;
 
   // --- Asset Customization ---

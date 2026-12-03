@@ -161,7 +161,7 @@ ColorSchemeAware.storyName = 'Color Scheme Aware';
 
 /**
  * `RazorSense` paused from its mount, as today's screens use it: it shows its still (the frame it would hold), with no GPU memory,
- * and calls `onLoad` as the still shows. `startTime`, `animateLightIndependently` and `lightStartFrame` apply only to `rippleWave`.
+ * and calls `onLoad` as the still shows. `startTime`, `animateLightIndependently` and `lightStartFrame` are accepted and ignored.
  */
 export const DefaultPaused = RazorSenseTemplate.bind({});
 DefaultPaused.args = {
@@ -498,8 +498,8 @@ const BottomWaveTemplate: StoryFn<typeof RazorSenseComponent> = () => {
 };
 /**
  * `RazorSense`'s `bottomWave` as today's screens use it: a 250 px box at the page's bottom with the chat input laid over it. It
- * draws `RazorSenseBottomWave`'s wave, settled under the input and pulsing as it's typed in. `backgroundColor` applies only to
- * `rippleWave`.
+ * draws `RazorSenseBottomWave`'s wave, settled under the input and pulsing as it's typed in. `backgroundColor` is accepted and
+ * ignored.
  */
 export const BottomWave = BottomWaveTemplate.bind({});
 
@@ -953,9 +953,9 @@ const RazorSensePropsTemplate: StoryFn<typeof RazorSenseComponent> = () => {
 
       <Text marginBottom="spacing.8" color="surface.text.gray.muted">
         RazorSense draws its &quot;default&quot;, &quot;zoomed&quot;, &quot;bottomWave&quot; and
-        &quot;circleSlideUp&quot; presets with RazorSense 2.0. For those presets only the props
-        under &quot;Every preset&quot; take effect. The others are accepted and ignored, with no
-        warnings, and still apply to &quot;rippleWave&quot;, which is drawn as before.
+        &quot;circleSlideUp&quot; presets with RazorSense 2.0, and &quot;rippleWave&quot; with
+        Ray&apos;s Dash film from RayLoader. Only the props under &quot;Every preset&quot; take
+        effect. The others are accepted and ignored, with no warnings.
       </Text>
 
       <Box marginBottom="spacing.8">
@@ -1018,7 +1018,7 @@ const RazorSensePropsTemplate: StoryFn<typeof RazorSenseComponent> = () => {
 
       <Box marginBottom="spacing.8">
         <Heading size="medium" marginBottom="spacing.4">
-          Playback Control (rippleWave only)
+          Playback Control (accepted and ignored)
         </Heading>
         <List>
           <ListItem>
@@ -1048,7 +1048,7 @@ const RazorSensePropsTemplate: StoryFn<typeof RazorSenseComponent> = () => {
 
       <Box marginBottom="spacing.8">
         <Heading size="medium" marginBottom="spacing.4">
-          Effect Toggles (rippleWave only)
+          Effect Toggles (accepted and ignored)
         </Heading>
         <List>
           <ListItem>
@@ -1086,7 +1086,7 @@ const RazorSensePropsTemplate: StoryFn<typeof RazorSenseComponent> = () => {
 
       <Box marginBottom="spacing.8">
         <Heading size="medium" marginBottom="spacing.4">
-          Zoom & Pan (rippleWave only)
+          Zoom & Pan (accepted and ignored)
         </Heading>
         <List>
           <ListItem>
@@ -1116,7 +1116,7 @@ const RazorSensePropsTemplate: StoryFn<typeof RazorSenseComponent> = () => {
 
       <Box marginBottom="spacing.8">
         <Heading size="medium" marginBottom="spacing.4">
-          Colorama Config (rippleWave only)
+          Colorama Config (accepted and ignored)
         </Heading>
         <List>
           <ListItem>
@@ -1147,7 +1147,7 @@ const RazorSensePropsTemplate: StoryFn<typeof RazorSenseComponent> = () => {
 
       <Box marginBottom="spacing.8">
         <Heading size="medium" marginBottom="spacing.4">
-          Displacement Config (rippleWave only)
+          Displacement Config (accepted and ignored)
         </Heading>
         <List>
           <ListItem>
@@ -1177,7 +1177,7 @@ const RazorSensePropsTemplate: StoryFn<typeof RazorSenseComponent> = () => {
 
       <Box marginBottom="spacing.8">
         <Heading size="medium" marginBottom="spacing.4">
-          Asset Customization (rippleWave only)
+          Asset Customization (accepted and ignored)
         </Heading>
         <List>
           <ListItem>
@@ -1212,7 +1212,7 @@ const RazorSensePropsTemplate: StoryFn<typeof RazorSenseComponent> = () => {
 
       <Box marginBottom="spacing.8">
         <Heading size="medium" marginBottom="spacing.4">
-          Light & Color Correction (rippleWave only)
+          Light & Color Correction (accepted and ignored)
         </Heading>
         <List>
           <ListItem>
@@ -1473,7 +1473,7 @@ const RzpGlassSuccessAnimationTemplate: StoryFn<typeof RazorSenseComponent> = ()
 
 /**
  * `RazorSense`'s `circleSlideUp` as today's success screen uses it: RazorSense 2.0's orb rises to the screen's own tick, which pops
- * in 1 s after `onLoad`, and hands over to it, with no badge or check of its own. `edgeFeather` applies only to `rippleWave`.
+ * in 1 s after `onLoad`, and hands over to it, with no badge or check of its own. `edgeFeather` is accepted and ignored.
  */
 export const RzpGlassSuccessAnimation = RzpGlassSuccessAnimationTemplate.bind({});
 
@@ -2099,8 +2099,8 @@ const OnboardingPlaybackControlsTemplate: StoryFn<typeof RazorSenseComponent> = 
       >
         <Text size="small" color="surface.text.gray.muted">
           These phases set startTime, endTime, playbackRate, zoom, panX, panY and edgeFeather, which
-          now apply only to &quot;rippleWave&quot;. Here, with &quot;default&quot;, they change
-          nothing but paused. For a looping loader, use RazorSenseLoader (the Loader story).
+          RazorSense accepts and ignores, so they change nothing but paused. For a looping loader,
+          use RazorSenseLoader (the Loader story).
         </Text>
       </Box>
 
@@ -2728,8 +2728,9 @@ const TweakpanePlaygroundTemplate: StoryFn<typeof RazorSenseComponent> = () => {
         borderRadius="medium"
       >
         <Text size="small" color="surface.text.gray.muted">
-          The gradient editor and the shader controls now apply only to &quot;rippleWave&quot;. The
-          other presets draw with RazorSense 2.0 and take only Preset and Paused from here.
+          The gradient editor and the shader controls are accepted and ignored. Every preset draws
+          with RazorSense 2.0 (&quot;rippleWave&quot; with Ray&apos;s Dash film) and takes only
+          Preset and Paused from here.
         </Text>
       </Box>
 
@@ -2937,8 +2938,8 @@ const LoginPitch = (): ReactElement => (
 
 /**
  * Today's login page as it uses `RazorSense`: `preset="default"` paused in its left panel. Paused from its mount, it shows its
- * still, with no GPU memory. `slitAngle`, `numSegments`, `startTime`, `zoom` and the other shader props apply only to
- * `rippleWave`.
+ * still, with no GPU memory. `slitAngle`, `numSegments`, `startTime`, `zoom` and the other shader props are accepted and
+ * ignored.
  */
 export const LoginPage: StoryFn<typeof RazorSenseComponent> = () => {
   const [assetsPreloaded, setAssetsPreloaded] = useState(false);
