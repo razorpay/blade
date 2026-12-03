@@ -4,7 +4,7 @@ import { ChartXAxis, ChartYAxis, ChartCartesianGrid, ChartTooltip } from '..';
 import { ChartLineWrapper, ChartLine } from '../../LineChart';
 import { ChartAreaWrapper, ChartArea } from '../../AreaChart';
 import { ChartBarWrapper, ChartBar } from '../../BarChart';
-import type { ChartYLabelPlacement } from '../types';
+import type { ChartYLabelPosition } from '../types';
 import renderWithTheme from '~utils/testing/renderWithTheme.web';
 import { Box } from '~components/Box/Box';
 
@@ -30,14 +30,14 @@ jest.mock('recharts', () => {
 const renderChart = (
   kind: 'line' | 'area' | 'bar' | 'vertical-bar',
   showBorder?: boolean,
-  yLabelPlacement?: ChartYLabelPlacement,
+  yLabelPosition?: ChartYLabelPosition,
 ): ReturnType<typeof renderWithTheme> => {
   // The wrappers read their direct children, and the children of a fragment. The border sits on
-  // the grid, the label placement on the Y axis.
+  // the grid, the label position on the Y axis.
   const axes = [
     <ChartCartesianGrid key="grid" showBorder={showBorder} />,
     <ChartXAxis key="x" dataKey="month" />,
-    <ChartYAxis key="y" labelPlacement={yLabelPlacement} />,
+    <ChartYAxis key="y" labelPosition={yLabelPosition} />,
   ];
   if (kind === 'line') {
     return renderWithTheme(
@@ -66,12 +66,7 @@ const renderChart = (
           ? [
               <ChartCartesianGrid key="grid" showBorder={showBorder} />,
               <ChartXAxis key="x" type="number" />,
-              <ChartYAxis
-                key="y"
-                type="category"
-                dataKey="month"
-                labelPlacement={yLabelPlacement}
-              />,
+              <ChartYAxis key="y" type="category" dataKey="month" labelPosition={yLabelPosition} />,
             ]
           : axes}
         <ChartBar dataKey="sales" />

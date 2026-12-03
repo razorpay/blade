@@ -1,6 +1,6 @@
 import React from 'react';
 import styled from 'styled-components';
-import type { ChartResolvedYLabelPlacement } from './types';
+import type { ChartResolvedYLabelPosition } from './types';
 
 /** Set on the lowest Y label of a `right` chart when it meets an X label. It then hides. */
 const Y_LABEL_COLLIDES_ATTR = 'data-blade-y-label-collides';
@@ -8,23 +8,23 @@ const Y_LABEL_COLLIDES_ATTR = 'data-blade-y-label-collides';
 const Y_TICK_LABEL = '.recharts-yAxis-tick-labels .recharts-cartesian-axis-tick-value';
 
 const StyledChartSurface = styled.div<{
-  $yLabelPlacement: ChartResolvedYLabelPlacement;
-}>(({ $yLabelPlacement }) => ({
+  $yLabelPosition: ChartResolvedYLabelPosition;
+}>(({ $yLabelPosition }) => ({
   width: '100%',
   height: '100%',
   // The plot runs to the edges of the chart: no margin. A point, an active dot, the border or the
   // top Y label on the edge is not cut.
   '.recharts-surface': { overflow: 'visible' },
   // A label column: tabular digits, so the numbers line up towards the axis.
-  ...($yLabelPlacement === 'left' || $yLabelPlacement === 'right'
+  ...($yLabelPosition === 'left' || $yLabelPosition === 'right'
     ? { [Y_TICK_LABEL]: { fontVariantNumeric: 'tabular-nums' } }
     : {}),
   // `right`: the lowest label sits on the base gridline. It hides only when it meets an X label.
-  ...($yLabelPlacement === 'right'
+  ...($yLabelPosition === 'right'
     ? { [`.recharts-yAxis-tick-labels > g[${Y_LABEL_COLLIDES_ATTR}]`]: { visibility: 'hidden' } }
     : {}),
   // `overlap`: the bottom Y label would sit under the base of the plot, on the X labels. Not drawn.
-  ...($yLabelPlacement === 'overlap'
+  ...($yLabelPosition === 'overlap'
     ? { '.recharts-yAxis-tick-labels > g:first-of-type': { display: 'none' } }
     : {}),
 }));
@@ -81,15 +81,15 @@ const useLowestYLabelCollision = (
 
 type ChartSurfaceProps = {
   showBorder: boolean;
-  yLabelPlacement: ChartResolvedYLabelPlacement;
+  yLabelPosition: ChartResolvedYLabelPosition;
   children: React.ReactNode;
 };
 
 /** The element around a chart's recharts container. It holds the CSS that the display props need. */
 const ChartSurface = React.forwardRef<HTMLDivElement, ChartSurfaceProps>(
-  ({ showBorder, yLabelPlacement, children }, ref) => {
+  ({ showBorder, yLabelPosition, children }, ref) => {
     const innerRef = React.useRef<HTMLDivElement>(null);
-    useLowestYLabelCollision(innerRef, yLabelPlacement === 'right');
+    useLowestYLabelCollision(innerRef, yLabelPosition === 'right');
     const setRefs = React.useCallback(
       (node: HTMLDivElement | null) => {
         (innerRef as React.MutableRefObject<HTMLDivElement | null>).current = node;
@@ -101,9 +101,9 @@ const ChartSurface = React.forwardRef<HTMLDivElement, ChartSurfaceProps>(
     return (
       <StyledChartSurface
         ref={setRefs}
-        $yLabelPlacement={yLabelPlacement}
+        $yLabelPosition={yLabelPosition}
         data-blade-chart-border={showBorder ? 'true' : undefined}
-        data-blade-chart-y-labels={yLabelPlacement}
+        data-blade-chart-y-labels={yLabelPosition}
       >
         {children}
       </StyledChartSurface>

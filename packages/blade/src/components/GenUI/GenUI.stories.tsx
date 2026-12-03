@@ -1189,7 +1189,7 @@ const narrowChartCases = [
       title: 'No border, labels overlap',
       xAxis: 'date',
       showBorder: false,
-      yLabelPlacement: 'overlap',
+      yLabelPosition: 'overlap',
       data: dailyCollected(14),
       valueFormatter: { type: 'currency', currency: 'INR' },
     },
@@ -1202,7 +1202,7 @@ const narrowChartCases = [
       title: 'No border, labels right',
       xAxis: 'date',
       showBorder: false,
-      yLabelPlacement: 'right',
+      yLabelPosition: 'right',
       data: dailyCollected(14),
       valueFormatter: { type: 'currency', currency: 'INR' },
     },
@@ -1215,7 +1215,7 @@ const narrowChartWidths = ['360px', '800px'] as const;
  * A GenUI CHART sizes itself from the box it renders in: height from width, date labels thinned to fit, lakh and crore ticks for
  * INR, full values in the tooltip (₹1,23,450.00), no legend for one series, and one line for a
  * finished chart with no rows. In a box of 640px or less it has no border, unless the node sets
- * `showBorder`. A node can set `yLabelPlacement`. A pie of more than 4 slices, or in a box
+ * `showBorder`. A node can set `yLabelPosition`. A pie of more than 4 slices, or in a box
  * under 300px, is a list of bars. Each column is a box of a different width.
  */
 const ChartInNarrowBoxesTemplate = (): JSX.Element => {

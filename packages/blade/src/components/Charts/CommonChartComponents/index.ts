@@ -7,7 +7,7 @@ export type {
   ChartReferenceLineProps,
   ChartReferenceBandProps,
   ChartLabelContentProps,
-  ChartYLabelPlacement,
+  ChartYLabelPosition,
   ChartGridlineWidth,
   ChartLegendPlacement,
   ChartDonutLegendPlacement,
