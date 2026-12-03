@@ -1115,8 +1115,12 @@ const RenderChartComponent = memo(
     // the answer streams, the same node shows the skeleton, as before.
     // A chart type cut short by the stream ("ba" for "bar") is not known yet: the skeleton shows.
     const isKnownChartType = Boolean(chartType && CHART_TYPES.includes(chartType));
+    // Once the stream is over, a type GenUI does not draw ("scatter") is finished: it shows the
+    // empty text, not a skeleton that never ends.
+    const isUnknownChartType = !isAnimating && Boolean(chartType) && !isKnownChartType;
     const isEmpty =
-      !isAnimating && isKnownChartType && Boolean(xAxis && Array.isArray(data)) && !hasPlot;
+      isUnknownChartType ||
+      (!isAnimating && isKnownChartType && Boolean(xAxis && Array.isArray(data)) && !hasPlot);
     const isLoading =
       !isEmpty && (!isKnownChartType || !xAxis || !valueFormatter?.type || !hasPlot);
 
