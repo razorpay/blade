@@ -762,7 +762,7 @@ const ChartAreaWrapper: React.FC<ChartAreaWrapperProps & TestID & DataAnalyticsA
       createActivePointBuilder({
         data,
         children,
-        valueFormat,
+        // No `valueFormat`: it works on web only, so the readout matches the native tooltip.
         series: visibleAreas.map((area) => {
           const mappingEntry = dataColorMapping[area.dataKey];
           // The same shade as the area's stroke: a custom colour reports its highest shade.

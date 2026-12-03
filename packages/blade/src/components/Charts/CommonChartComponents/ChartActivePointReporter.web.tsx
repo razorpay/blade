@@ -3,6 +3,7 @@ import { useActiveTooltipDataPoints, useIsTooltipActive } from 'recharts';
 import type { ChartActivePoint, ChartColorToken, DataColorMapping } from './types';
 import type { ActivePointSeries } from './activePoint';
 import { createActivePointBuilder, useActivePointChange } from './activePoint';
+import { getDisplayChildren } from './chartDisplayOptions';
 import { useCommonChartComponentsContext } from './CommonChartComponentsContext';
 import { getChartColor } from './CommonChartComponents.web';
 import { getComponentId } from '~utils/isValidAllowedChildren';
@@ -31,7 +32,8 @@ const getActivePointSeries = ({
   seriesColorTokens?: Record<string, ChartColorToken>;
   theme: Theme;
 }): ActivePointSeries[] =>
-  React.Children.toArray(children)
+  // Series inside a fragment count, as for the display props.
+  getDisplayChildren(children)
     .filter(
       (child): child is React.ReactElement<{ dataKey?: unknown; name?: unknown }> =>
         React.isValidElement(child) && getComponentId(child) === seriesComponentId,

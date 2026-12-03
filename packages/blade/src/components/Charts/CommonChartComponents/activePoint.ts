@@ -3,7 +3,7 @@ import { formatChartValueFull } from '../utils/chartValueFormat';
 import type { ChartValueFormat } from '../utils/chartValueFormat';
 import type { ChartActivePoint, ChartActivePointItem, ChartColorToken } from './types';
 import { componentId } from './tokens';
-import { getComponentId } from '~utils/isValidAllowedChildren';
+import { findChildProps } from './chartDisplayOptions';
 
 type ChartRow = Record<string, unknown>;
 
@@ -20,13 +20,12 @@ type ActivePointSeries = {
 const toText = (value: unknown): string | undefined =>
   typeof value === 'string' || typeof value === 'number' ? String(value) : undefined;
 
-/** The props of the first direct child, arrays flattened, with this Blade component id. */
-const getChildProps = <T>(children: React.ReactNode, id: string): T | undefined => {
-  const child = React.Children.toArray(children).find(
-    (node) => React.isValidElement(node) && getComponentId(node) === id,
-  );
-  return React.isValidElement(child) ? (child.props as T) : undefined;
-};
+/**
+ * The props of the first child with this Blade component id. Arrays are flattened, and children
+ * inside a fragment count, as for the display props.
+ */
+const getChildProps = <T>(children: React.ReactNode, id: string): T | undefined =>
+  findChildProps<T>(children, id);
 
 type TooltipFormatters = {
   formatter?: (...args: never[]) => unknown;
@@ -45,7 +44,7 @@ type TooltipPayloadEntry = {
 
 /**
  * Builds the active point of a chart, with the same text as the chart. A value takes the
- * ChartTooltip `formatter`, else the wrapper `valueFormat`, else its raw text. A label takes the
+ * ChartTooltip `formatter`, else the wrapper `valueFormat` (web only), else its raw text. A label takes the
  * ChartTooltip `labelFormatter`, else the label axis `tickFormatter`, else its raw text.
  *
  * The formatters get the arguments ChartTooltip gives them: `formatter(value, name, entry, i,

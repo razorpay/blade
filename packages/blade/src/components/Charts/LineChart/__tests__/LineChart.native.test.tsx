@@ -511,7 +511,8 @@ describe('<ChartLineWrapper /> (native)', () => {
       name: 'Sales',
       value: mockData[point.index].sales,
     });
-    expect(point.items[0].formattedValue).toMatch(/^₹/);
+    // `valueFormat` works on web only: the readout shows the raw value, as the native tooltip does.
+    expect(point.items[0].formattedValue).toBe(String(mockData[point.index].sales));
     fireEvent(surface, 'touchStart', at);
     fireEvent(surface, 'touchEnd', at);
     expect(onActivePointChange).toHaveBeenLastCalledWith(null);

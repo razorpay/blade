@@ -1329,7 +1329,7 @@ const ChartLineWrapper: React.FC<ChartLineWrapperProps & TestID & DataAnalyticsA
       createActivePointBuilder({
         data,
         children,
-        valueFormat,
+        // No `valueFormat`: it works on web only, so the readout matches the native tooltip.
         series: visibleLines.map((line) => ({
           dataKey: line.dataKey,
           name: line.name ?? line.dataKey,

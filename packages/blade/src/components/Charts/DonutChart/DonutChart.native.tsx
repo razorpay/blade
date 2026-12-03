@@ -448,7 +448,7 @@ const ChartDonutWrapper = ({
       return createActivePointBuilder({
         data: donutData,
         children,
-        valueFormat,
+        // No `valueFormat`: it works on web only, so the readout matches the native tooltip.
         getLabel: () => name,
         series: [{ dataKey: String(dataKey), name, color: activeSlice?.fill ?? '', colorToken }],
       })(index);

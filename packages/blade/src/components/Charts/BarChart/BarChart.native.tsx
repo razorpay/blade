@@ -405,7 +405,7 @@ const ChartBarWrapper: React.FC<ChartBarWrapperProps & TestID & DataAnalyticsAtt
       createActivePointBuilder({
         data,
         children,
-        valueFormat,
+        // No `valueFormat`: it works on web only, so the readout matches the native tooltip.
         labelAxisId:
           layout === 'vertical' ? commonComponentId.chartYAxis : commonComponentId.chartXAxis,
         series: visibleBars.map((bar) => {

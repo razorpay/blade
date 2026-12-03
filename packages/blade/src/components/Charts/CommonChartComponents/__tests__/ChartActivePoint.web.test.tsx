@@ -97,6 +97,22 @@ describe('createActivePointBuilder', () => {
     expect(point?.items[0].formattedValue).toBe('412.3K');
   });
 
+  it('reads the tooltip and the label axis inside a fragment', () => {
+    const build = createActivePointBuilder({
+      data,
+      children: [
+        <React.Fragment key="f">
+          <ChartXAxis dataKey="day" tickFormatter={(value) => `Day ${value}`} />
+          <ChartTooltip formatter={(value: unknown) => [`${Number(value) / 1000}K`, 'ignored']} />
+        </React.Fragment>,
+      ],
+      series,
+    });
+    const point = build(0);
+    expect(point?.formattedLabel).toBe('Day 1 Nov');
+    expect(point?.items[0].formattedValue).toBe('412.3K');
+  });
+
   it('takes the axis tickFormatter when the tooltip has no labelFormatter', () => {
     const build = createActivePointBuilder({
       data,
@@ -301,6 +317,29 @@ describe('onActivePointChange on the chart wrappers', () => {
     expect(point.items[0].formattedValue).toMatch(/^₹/);
     expect(point.items[0].color).toMatch(/^(hsl|#|rgb)/);
     expect(point.items[0].colorToken).toMatch(/^data\.background\./);
+  });
+
+  it('reports the series of a line chart that sit inside a fragment', async () => {
+    const onChange = jest.fn();
+    const { container } = renderWithTheme(
+      <Box width="800px" height="400px">
+        <ChartLineWrapper data={data} onActivePointChange={onChange}>
+          <>
+            <ChartXAxis dataKey="day" />
+            <ChartYAxis />
+          </>
+          <>
+            <ChartLine dataKey="upi" name="UPI" />
+            <ChartLine dataKey="cards" name="Cards" />
+          </>
+        </ChartLineWrapper>
+      </Box>,
+    );
+    await pressArrow(container);
+    await waitFor(() => expect(onChange).toHaveBeenCalled());
+    const point = onChange.mock.calls[onChange.mock.calls.length - 1][0] as ChartActivePoint;
+    expect(point.label).toBe(data[point.index].day);
+    expect(point.items.map((item) => item.name)).toEqual(['UPI', 'Cards']);
   });
 
   it.each(['area', 'bar'] as const)('reports the active point of a %s chart', async (kind) => {
