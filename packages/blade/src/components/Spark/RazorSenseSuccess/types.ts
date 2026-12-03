@@ -21,16 +21,16 @@ type RazorSenseSuccessProps = {
    */
   showBadge?: boolean;
   /**
-   * Called once the orb's white tick has landed (about 2.2 seconds in), as Blade's badge is about to pop in: a screen bringing in
-   * its own badge (`showBadge={false}`) starts it here. Where the orb doesn't play (reduced motion, or it can't animate), called at
-   * once.
+   * Called once the orb's white tick has landed (about 2.2 seconds in, at `speed` 1), as Blade's badge is about to pop in: a screen
+   * bringing in its own badge (`showBadge={false}`) starts it here. Where the orb doesn't play (reduced motion, or it can't animate),
+   * called at once.
    */
   onSettle?: () => void;
   /**
-   * Called once it has played out (about 5 seconds: the orb rises, Blade's success badge pops in where it is, its tick turns into
-   * the badge's check and its label comes in). The badge and label stay. With `showBadge={false}`, once the orb has gone (about
-   * 3.4 seconds), and at once where the orb doesn't play. It plays once per mount: mount it again, with a new `key`, to play it
-   * again.
+   * Called once it has played out (about 5 seconds at `speed` 1: the orb rises, Blade's success badge pops in where it is, its tick
+   * turns into the badge's check and its label comes in). The badge and label stay. With `showBadge={false}`, once the orb has gone
+   * (about 3.4 seconds), and at once where the orb doesn't play. It plays once per mount: mount it again, with a new `key`, to play
+   * it again.
    */
   onComplete?: () => void;
   /**
@@ -40,6 +40,13 @@ type RazorSenseSuccessProps = {
    * @default 1
    */
   orbSize?: number;
+  /**
+   * How fast the whole piece plays, x its tuned pace: the orb's rise, its tick, Blade's badge and its label, and with them
+   * `onSettle` and `onComplete` (at 2, each comes in half the time). The dashboard's all-clear card plays it at 1.725. Held between
+   * 0.5 and 2. Read as it starts playing. With reduced motion nothing plays, so it doesn't apply.
+   * @default 1
+   */
+  speed?: number;
   /**
    * Called once its orb is showing: its first frame drawn on the GPU. Not called when it can't animate or with reduced motion:
    * then the badge shows alone (with `showBadge={false}`, nothing shows).
