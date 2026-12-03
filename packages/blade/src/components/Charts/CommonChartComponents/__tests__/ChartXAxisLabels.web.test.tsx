@@ -948,3 +948,23 @@ describe('secondary X labels', () => {
     expectNoOverlap(labels, 2);
   });
 });
+
+describe('a nested X dataKey', () => {
+  it('reads `meta.date` as recharts does, so the labels show', async () => {
+    mockChartWidth = 800;
+    const data = dailyData(6).map(({ day, amount }) => ({ meta: { day }, amount }));
+    const { container } = renderWithTheme(
+      <Box width="800px" height="300px">
+        <ChartLineWrapper data={data}>
+          <ChartXAxis dataKey="meta.day" />
+          <ChartYAxis />
+          <ChartLine dataKey="amount" name="Amount" />
+        </ChartLineWrapper>
+      </Box>,
+    );
+    await waitFor(() => expect(drawnXLabels(container).length).toBeGreaterThan(0));
+    expect(drawnXLabels(container).map((label) => label.text)).toEqual(
+      data.map((row) => row.meta.day),
+    );
+  });
+});

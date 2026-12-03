@@ -18,6 +18,7 @@ import {
   getHighestColorInRange,
   isSequentialColor,
   isWholeNumberData,
+  readDataKey,
   sanitizeString,
   totalChartColors,
 } from '../utils';
@@ -463,7 +464,8 @@ const useXLabelLayout = ({
     };
     const measure = (text: string): number => measureTextWidth(text, font);
     const texts = chartData.map((row, index) => {
-      const value = row[dataKey] as string;
+      // A nested `dataKey` (`meta.date`) reads as recharts reads it.
+      const value = readDataKey(row, String(dataKey)) as string;
       return tickFormatter ? tickFormatter(value, index) : String(value ?? '');
     });
     const secondaryWidths = chartData.map((_, index) => {
@@ -1394,11 +1396,14 @@ const ChartLegendBody: React.FC<ChartLegendProps & LegendGroupPosition> = ({
     yGridlines = true,
     isVerticalBar = false,
   } = useCommonChartComponentsContext();
-  // Donut: `left` and `right` put the legend in a column beside the ring.
-  const sidePlacement =
-    legendPlacement === 'left' || legendPlacement === 'right' ? legendPlacement : undefined;
-  const isTop = legendPlacement === 'top' && props.layout !== 'vertical';
   const isDonut = chartName === 'donut';
+  // Donut: `left` and `right` put the legend in a column beside the ring. Other charts show the
+  // legend at the bottom: the wrapper already resolves it, and this guard keeps it so.
+  const sidePlacement =
+    isDonut && (legendPlacement === 'left' || legendPlacement === 'right')
+      ? legendPlacement
+      : undefined;
+  const isTop = legendPlacement === 'top' && props.layout !== 'vertical';
   // `placement` wins over recharts' `verticalAlign`, and a donut `left` or `right` over `align`.
   const hasOwnPlacement = placement !== undefined;
   useWarnOverriddenRechartsProps(

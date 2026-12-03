@@ -69,6 +69,8 @@ const useLowestYLabelCollision = (
       subtree: true,
       childList: true,
       characterData: true,
+      // recharts moves a tick by its attributes on a resize: watch those.
+      attributes: true,
       attributeFilter: ['x', 'y', 'transform', 'width', 'height'],
     });
     schedule();
