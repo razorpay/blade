@@ -292,6 +292,9 @@ const useChatStage = ({
         // stage that's cut at rest is: RazorSenseBottomWave's own is laid by its CSS top, never moved, and a 0px top put its still
         // down under the chat input, out of sight: the PR review)
         if (stageRef.current && restTopRef.current) placeStage(stageRef.current, 0);
+        // (an outcome playing on it is over with it: RazorSenseBottomWave's stage, grown to the outcome's reach, goes back to its own,
+        // so its still isn't laid on one up to ~2.6x too tall. The PR review)
+        onOutcomeRef.current?.(false);
       },
       onDrawn: () => onLoadRef.current?.(),
       onWaiting: setIsWaiting,

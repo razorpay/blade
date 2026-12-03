@@ -100,19 +100,30 @@ const leaveObserver = (turn: Turn): void => {
   if (byBox.get(turn.box) === turn) byBox.delete(turn.box);
 };
 
+/**
+ * an urgent turn on screen, started now whatever is in line. With nothing else starting it takes the start's place, so the line
+ * waits for its first frame as for any: not the next in line made alongside it in the same moment, two engines compiling together
+ * (the PR review). Behind one already starting, it starts all the same: it doesn't wait in line
+ */
+const startUrgent = (turn: Turn): void => {
+  urgent.splice(urgent.indexOf(turn), 1);
+  leaveObserver(turn);
+  if (!starting) starting = turn;
+  makeAndStart(
+    turn,
+    () => !turn.isDone,
+    (drawn) => {
+      turn.isDone = true;
+      if (starting !== turn) return;
+      startedAt = performance.now();
+      hasDrawn = drawn;
+      frame = requestAnimationFrame(check);
+    },
+  );
+};
+
 const pump = (): void => {
-  // urgent turns on screen start now, whatever is in line
-  for (const turn of urgent.filter((t) => t.isOnScreen)) {
-    urgent.splice(urgent.indexOf(turn), 1);
-    leaveObserver(turn);
-    makeAndStart(
-      turn,
-      () => !turn.isDone,
-      () => {
-        turn.isDone = true;
-      },
-    );
-  }
+  urgent.filter((t) => t.isOnScreen).forEach(startUrgent);
   if (starting) return;
   const next = waiting.find((turn) => turn.isOnScreen);
   if (!next) return;
