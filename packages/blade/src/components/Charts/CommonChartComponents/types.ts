@@ -216,7 +216,8 @@ type ChartWrapperDisplayProps = {
    * write their ticks compact (₹1.5L, 1.5K, 12.5%) and ChartTooltip writes values in full
    * (₹1,23,450.00, 1,23,450, 12.5%), unless they get their own `tickFormatter` or `formatter`.
    * `currency` is INR only. With `count` and whole-number data, the value axis has whole ticks
-   * only, unless it sets its own `allowDecimals`. Web only: the native charts ignore it.
+   * only, unless it sets its own `allowDecimals`. Web only: the native charts, their tooltip and
+   * their `onActivePointChange` readout ignore it.
    */
   valueFormat?: ChartValueFormat;
 };
@@ -354,6 +355,66 @@ type RangeMap = Record<
   }
 >;
 
+/** One series at the active point of a chart. */
+type ChartActivePointItem = {
+  dataKey: string;
+  name: string;
+  value: number | string | undefined;
+  /**
+   * The value as the chart writes it: the tooltip `formatter`, else `valueFormat` (web only),
+   * else the raw value. Text only: a `formatter` that returns a React node is not mirrored, and
+   * the value falls back to the next source. `''` for a series with no value, kept with
+   * ChartTooltip `filterNull={false}`.
+   */
+  formattedValue: string;
+  /**
+   * The series colour, as a resolved CSS colour. `''` when the chart cannot resolve it. On a bar
+   * chart, the fill shade of the bar.
+   */
+  color: string;
+  /**
+   * The series colour, as the chart colour token that ChartLine, ChartBar and ChartDonutCell take.
+   * On a bar chart, the fill shade of the bar. Undefined when the series has no token.
+   */
+  colorToken?: ChartColorToken;
+};
+
+/** The point a pointer, a tap or the arrow keys make active. */
+type ChartActivePoint = {
+  /** The index of the data row. On a donut, the index of the slice. */
+  index: number;
+  /** The raw label: the X value (Y on a horizontal bar chart), or the slice name. */
+  label: string;
+  /**
+   * The label as the chart writes it: the tooltip `labelFormatter`, else the axis `tickFormatter`.
+   * Text only: a formatter that returns a React node is not mirrored.
+   */
+  formattedLabel: string;
+  items: ChartActivePointItem[];
+};
+
+/**
+ * The hover readout prop of the line, area, bar and donut wrappers. Funnel and sankey do not take
+ * it.
+ */
+type ChartActivePointProps = {
+  /**
+   * Called when the active point changes: a pointer moves to another point, a tap sets one, or
+   * the arrow keys move to one. Called with null when the pointer leaves. Not on every move.
+   * Use it to show the value in your own UI, for example a headline.
+   *
+   * The text follows the ChartTooltip `formatter` and `labelFormatter`, with the arguments the
+   * web (recharts) tooltip gives them: `formatter(value, name, entry, index, payload)` and
+   * `labelFormatter(label, payload)`. Native uses the same arguments, which can differ from what
+   * the native tooltip passes. A custom ChartTooltip `content` is not mirrored. A series with no value at
+   * the point is left out, unless ChartTooltip has `filterNull={false}`. Only text from a formatter
+   * is mirrored: a React node falls back to `valueFormat` or the raw value. On native, the readout
+   * ignores `valueFormat`, as the native tooltip does. The chart sends the point again when the
+   * same point reads differently, and null on unmount.
+   */
+  onActivePointChange?: (point: ChartActivePoint | null) => void;
+};
+
 // State type - contains only the state values
 type CommonChartComponentsStateType = {
   dataColorMapping?: DataColorMapping;
@@ -466,6 +527,9 @@ type CommonChartComponentsContextType = CommonChartComponentsStateType &
 type ChartLabelContentProps = RechartsLabelProps;
 
 export type {
+  ChartActivePoint,
+  ChartActivePointItem,
+  ChartActivePointProps,
   CommonChartComponentsContextType,
   CommonChartComponentsStateType,
   CommonChartComponentsDispatchType,

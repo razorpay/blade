@@ -253,5 +253,7 @@ export {
   useWarnWebOnlyChartProps,
   useWarnOverriddenRechartsProps,
   countChildrenOf,
+  getDisplayChildren,
+  findChildProps,
 };
 export type { ChartDisplayOptions, ChartChildDisplayProps };
