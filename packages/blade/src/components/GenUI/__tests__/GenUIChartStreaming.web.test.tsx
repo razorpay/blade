@@ -218,6 +218,20 @@ describe('<GenUI /> CHART while the answer streams', () => {
     },
   );
 
+  it('shows "No data to show" for a finished node with no data field', () => {
+    const node = {
+      component: 'CHART',
+      chartType: 'line',
+      xAxis: 'date',
+      valueFormatter: { type: 'count' },
+    };
+    const { rerender, queryByTestId } = render(renderNode(node, true));
+    expect(queryByTestId('genui-chart-skeleton')).not.toBeNull();
+    rerender(renderNode(node, false));
+    expect(queryByTestId('genui-chart-skeleton')).toBeNull();
+    expect(queryByTestId('genui-chart-empty')).not.toBeNull();
+  });
+
   it('shows "No data to show" for a chart type it does not draw, once the stream ends', () => {
     const node = {
       component: 'CHART',
