@@ -137,6 +137,7 @@ const RazorSenseChat = forwardRef<HTMLDivElement, RazorSenseChatProps>(function 
     isListening && !isOffline,
     outcome,
     !isThinking && !isOffline && !isListening,
+    isThinking,
   );
   // the strip's still fades as its cause says: offline's 1.2 s both ways (going and coming back), thinking's 0.6 s
   const stripFadeRef = useRef<{ isOffline: boolean; isThinking: boolean; seconds: number }>({
