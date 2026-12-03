@@ -143,18 +143,28 @@ class ChatStates {
     this.frameVoice(dt, now, driver, anchors, isListening && !isOffline);
   }
 
-  /** reduced motion: where it is now, settled (offline dropped, the voice look up and silent, an outcome's moment), then drawn */
+  /**
+   * reduced motion: where it is now, settled (offline dropped, the voice look up and silent, an outcome's moment), then drawn. As
+   * frame() has it, an outcome shows once the strip is at rest, online and the voice look down; until then it waits, and shows on
+   * the redraw that finds it can (every state change, the answer settling and the chunk coming in each redraw)
+   */
   public settle(driver: ChatDriver, anchors: ChatAnchors): void {
     if (this.isDead) return;
     const now = performance.now();
     const { isOffline, isListening, outcome } = this.inputs;
     driver.setDrop(isOffline ? this.dropBy(anchors) : 0, now, true);
+    // (the voice look down first when it's no longer wanted, so an outcome waiting for it shows on this redraw)
+    if (this.voiceComp && !(isListening && !isOffline && driver.isAtRest())) this.unloadVoice();
     if (outcome !== this.memory.played) {
-      this.memory.played = outcome;
       window.clearTimeout(this.stillTimer);
       // (the one shown goes at once, so another set in its place shows its own moment)
       driver.endOutcome();
-      if (outcome && this.outcomeModule && driver.isAtRest() && !isOffline) {
+      if (!outcome) {
+        this.memory.played = undefined;
+      } else if (!this.outcomeModule) {
+        this.prefetchOutcome();
+      } else if (driver.isAtRest() && !isOffline && !this.voiceComp) {
+        this.memory.played = outcome;
         this.startOutcome(driver, outcome, anchors);
         driver.holdOutcome(OUTCOME_STILL_AT);
         // (its moment for the piece's length, then the strip at rest)
@@ -162,21 +172,15 @@ class ChatStates {
           driver.endOutcome();
           this.redraw?.();
         }, (this.splice ? this.splice.t1 - this.splice.t0 : 3.7) * 1000);
-      } else if (outcome && !this.outcomeModule) {
-        this.memory.played = undefined;
-        this.prefetchOutcome();
       }
     }
+    // (an outcome shown: the strip isn't at rest, so the voice look waits for its moment to end)
     const want = isListening && !isOffline && driver.isAtRest();
     if (want && this.voice && !this.voiceComp) this.loadVoice(driver, anchors);
     if (want && !this.voice) this.importVoice();
-    if (this.voice && this.voiceComp) {
-      if (want) {
-        this.voice.motion.u = 1;
-        this.voice.frame(0, now / 1000, true, 0, null);
-      } else {
-        this.unloadVoice();
-      }
+    if (want && this.voice && this.voiceComp) {
+      this.voice.motion.u = 1;
+      this.voice.frame(0, now / 1000, true, 0, null);
     }
   }
 
