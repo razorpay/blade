@@ -128,21 +128,14 @@ Loader.storyName = 'Loader';
 Loader.parameters = { controls: { disable: true } };
 
 /**
- * RazorSense follows Blade's color scheme, with no dark-mode prop: in `dark`, every piece draws its own dark comp (and its dark
- * still, when it can't animate). Here `RazorSenseChatBackground` behind a chat input.
+ * RazorSense follows Blade's color scheme, with no dark-mode prop: in `dark`, every preset draws its own dark look (and its dark
+ * still, when it can't animate). Here `preset="default"`, as today's screens use it.
  */
-export const ColorSchemeAware: StoryFn<typeof RazorSenseChatBackground> = () => {
-  const ground = useDarkGround();
+export const ColorSchemeAware: StoryFn<typeof RazorSenseComponent> = () => {
   const { colorScheme, setColorScheme } = useTheme();
 
   return (
-    <Box
-      display="flex"
-      flexDirection="column"
-      height="100vh"
-      gap="spacing.4"
-      backgroundColor={ground}
-    >
+    <Box display="flex" flexDirection="column" height="100vh" gap="spacing.4">
       <Box display="flex" alignItems="center" gap="spacing.4">
         <Button
           variant="secondary"
@@ -158,18 +151,25 @@ export const ColorSchemeAware: StoryFn<typeof RazorSenseChatBackground> = () => 
           </Text>
         </Text>
       </Box>
-      <Box flex="1" display="flex" alignItems="center" justifyContent="center">
-        <Box width="100%" maxWidth="840px">
-          <RazorSenseChatBackground>
-            <ChatInput placeholder="Ask anything..." />
-          </RazorSenseChatBackground>
-        </Box>
+      <Box flex="1" position="relative">
+        <RazorSenseComponent width="100%" height="100%" preset="default" />
       </Box>
     </Box>
   );
 };
 ColorSchemeAware.storyName = 'Color Scheme Aware';
-ColorSchemeAware.parameters = { controls: { disable: true } };
+
+/**
+ * `RazorSense` paused from its mount, as today's screens use it: it shows its still (the frame it would hold), with no GPU memory,
+ * and calls `onLoad` as the still shows. `startTime`, `animateLightIndependently` and `lightStartFrame` apply only to `rippleWave`.
+ */
+export const DefaultPaused = RazorSenseTemplate.bind({});
+DefaultPaused.args = {
+  paused: true,
+  startTime: 8,
+  animateLightIndependently: true,
+  lightStartFrame: 0,
+};
 
 /**
  * RazorSense's big piece for a page's background, `RazorSenseBackground` (what `RazorSense`'s `default` draws), as the login page
@@ -178,7 +178,7 @@ ColorSchemeAware.parameters = { controls: { disable: true } };
  * what falls outside it (only that part is drawn). Light and dark are their own tunings: switch them in the bar. It starts
  * paused (`isPaused`, on its first frame): Play runs it.
  */
-export const DefaultPaused: StoryFn<{ scale: number }> = ({ scale }) => {
+export const Background: StoryFn<{ scale: number }> = ({ scale }) => {
   const ground = useDarkGround();
   const { colorScheme, setColorScheme } = useTheme();
   const [isPaused, setIsPaused] = useState(true);
@@ -208,17 +208,17 @@ export const DefaultPaused: StoryFn<{ scale: number }> = ({ scale }) => {
     </Box>
   );
 };
-DefaultPaused.storyName = 'Default Paused';
+Background.storyName = 'Background';
 // (shown smaller than the login page has it: at 1, on Storybook's canvas, it reads too big; Scale takes it back up to 1 and past)
-DefaultPaused.args = { scale: 0.8 };
-DefaultPaused.argTypes = {
+Background.args = { scale: 0.8 };
+Background.argTypes = {
   scale: {
     control: { type: 'range', min: 0.75, max: 1.25, step: 0.05 },
     description:
       'The piece bigger or smaller, round the middle of its box (1: as the login page has it)',
   },
 };
-DefaultPaused.parameters = { controls: { include: ['scale'] } };
+Background.parameters = { controls: { include: ['scale'] } };
 
 /** the controls the pieces' stories share: the box the effect fits (the chat input sits centred in it), the effect's scale, and where it sits */
 type EffectControls = { width: number; height: number; scale: number; x: number; y: number };
@@ -346,12 +346,49 @@ ChatBackground.parameters = {
 ChatBackground.storyName = 'Chat Background';
 
 /**
+ * `RazorSense`'s `zoomed` as today's screens use it: in an 800 x 250 box behind a loading message, a thinking band, it draws
+ * RazorSense 2.0's thinking glow.
+ */
+export const Zoomed: StoryFn<typeof RazorSenseComponent> = () => {
+  return (
+    <Box position="relative" display="flex" alignItems="center" height="400px" width="100%">
+      <Box
+        width="800px"
+        height="250px"
+        position="absolute"
+        top="40px"
+        left="0px"
+        right="0px"
+        bottom="0px"
+        margin="auto"
+        zIndex={0}
+      >
+        <RazorSenseComponent preset="zoomed" width="100%" height="100%" />
+      </Box>
+      <Box marginLeft="200px" position="relative" zIndex={1} maxWidth="500px">
+        <ChatMessage
+          senderType="other"
+          leading={<RayIcon size="xlarge" color="surface.icon.onSea.onSubtle" />}
+          isLoading={true}
+          loadingText={['Thinking...', 'Processing your request...']}
+        >
+          <Text color="surface.text.gray.normal" size="medium">
+            Your KYC has been verified successfully. All documents are in order and your identity
+            has been confirmed.
+          </Text>
+        </ChatMessage>
+      </Box>
+    </Box>
+  );
+};
+
+/**
  * RazorSense thinking behind a loading `ChatMessage` (`isLoading` with its `loadingText`), inside a `RazorSenseChat` (what
  * `RazorSense`'s `zoomed` draws in a thinking band). Nothing else changes on the message: inside the chat its loading text shows as
  * RazorSense's thinking label and the chat thinks behind it. "Finish loading" sets `isLoading` to false: the answer shows and the thinking surges down into the
  * `RazorSenseBottomWave` under the chat input. "Load again" brings it back up.
  */
-export const Zoomed: StoryFn<typeof RazorSenseChat> = () => {
+export const Chat: StoryFn<typeof RazorSenseChat> = () => {
   const [isLoading, setIsLoading] = useState(true);
   return (
     <Box
@@ -427,8 +464,44 @@ export const Zoomed: StoryFn<typeof RazorSenseChat> = () => {
     </Box>
   );
 };
-Zoomed.storyName = 'Zoomed';
-Zoomed.parameters = { controls: { disable: true } };
+Chat.storyName = 'Chat';
+Chat.parameters = { controls: { disable: true } };
+
+const BottomWaveTemplate: StoryFn<typeof RazorSenseComponent> = () => {
+  return (
+    <Box margin="-32px" position="relative" height="100vh">
+      {/* RazorSense at the bottom */}
+      <Box position="absolute" bottom="-40px" left="0px" right="0px">
+        <RazorSenseComponent
+          width="100%"
+          height="250px"
+          preset="bottomWave"
+          backgroundColor={[1, 1, 1]}
+        />
+      </Box>
+      {/* ChatInput in the middle, offset 8px from bottom */}
+      <Box
+        position="absolute"
+        bottom="24px"
+        left="0px"
+        right="0px"
+        display="flex"
+        justifyContent="center"
+        paddingX="spacing.4"
+      >
+        <Box width="100%" maxWidth="600px">
+          <ChatInput placeholder="Ask anything..." />
+        </Box>
+      </Box>
+    </Box>
+  );
+};
+/**
+ * `RazorSense`'s `bottomWave` as today's screens use it: a 250 px box at the page's bottom with the chat input laid over it. It
+ * draws `RazorSenseBottomWave`'s wave, settled under the input and pulsing as it's typed in. `backgroundColor` applies only to
+ * `rippleWave`.
+ */
+export const BottomWave = BottomWaveTemplate.bind({});
 
 /**
  * RazorSense's bottom wave, `RazorSenseBottomWave` (what `RazorSense`'s `bottomWave` draws): wrap the chat input (here a one-line one, as a chat has under its answers)
@@ -438,7 +511,7 @@ Zoomed.parameters = { controls: { disable: true } };
  * by then): its green or red splash plays once and ends at its rest. "Go offline" drops it below the page (`isOffline`). The
  * buttons only set those props. The controls size the box it settles under, scale it and move it.
  */
-export const BottomWave: StoryFn<EffectControls> = ({ width, height, scale, x, y }) => {
+export const BottomWaveComponent: StoryFn<EffectControls> = ({ width, height, scale, x, y }) => {
   const ground = useDarkGround();
   const [outcome, setOutcome] = useState<'success' | 'error' | undefined>();
   const [isOffline, setIsOffline] = useState(false);
@@ -503,17 +576,19 @@ export const BottomWave: StoryFn<EffectControls> = ({ width, height, scale, x, y
     </Box>
   );
 };
-BottomWave.args = { width: 760, height: 0, scale: 1, x: 0, y: 0 };
-BottomWave.argTypes = effectArgTypes({ min: 280, max: 1260 });
-BottomWave.parameters = { controls: { include: ['width', 'height', 'scale', 'x', 'y'] } };
-BottomWave.storyName = 'Bottom Wave';
+BottomWaveComponent.args = { width: 760, height: 0, scale: 1, x: 0, y: 0 };
+BottomWaveComponent.argTypes = effectArgTypes({ min: 280, max: 1260 });
+BottomWaveComponent.parameters = {
+  controls: { include: ['width', 'height', 'scale', 'x', 'y'] },
+};
+BottomWaveComponent.storyName = 'Bottom Wave Component';
 
 /**
  * RazorSense's bottom surge, `RazorSenseChat`: thinking loops on the `RazorSenseThinking` label while it's shown.
  * "Finish thinking" swaps it for the answer: the thinking surges down into the `RazorSenseBottomWave` under the chat input and
  * settles there. "Think again" shows it again: the wave rises back up to the label (the surge, backwards) and thinks on. "Go
  * offline" drops the wave below the chat (`isOffline`); back online, it rises back. (An answer's success or error plays on the
- * wave after it has settled: `outcome`, in Bottom Wave.)
+ * wave after it has settled: `outcome`, in Bottom Wave Component.)
  */
 export const BottomSurge: StoryFn<typeof RazorSenseChat> = () => {
   const [isThinking, setIsThinking] = useState(true);
@@ -876,47 +951,76 @@ const RazorSensePropsTemplate: StoryFn<typeof RazorSenseComponent> = () => {
         RazorSense Props
       </Heading>
 
+      <Text marginBottom="spacing.8" color="surface.text.gray.muted">
+        RazorSense draws its &quot;default&quot;, &quot;zoomed&quot;, &quot;bottomWave&quot; and
+        &quot;circleSlideUp&quot; presets with RazorSense 2.0. For those presets only the props
+        under &quot;Every preset&quot; take effect. The others are accepted and ignored, with no
+        warnings, and still apply to &quot;rippleWave&quot;, which is drawn as before.
+      </Text>
+
       <Box marginBottom="spacing.8">
         <Heading size="medium" marginBottom="spacing.4">
-          Basic Props
+          Every preset
         </Heading>
         <List>
           <ListItem>
             <ListItemText>
-              <Text weight="semibold">width</Text> - CSS width of the canvas (default:
-              &quot;100%&quot;)
+              <Text weight="semibold">width</Text> - CSS width (default: &quot;100%&quot;)
             </ListItemText>
           </ListItem>
           <ListItem>
             <ListItemText>
-              <Text weight="semibold">height</Text> - CSS height of the canvas (default:
-              &quot;100%&quot;)
+              <Text weight="semibold">height</Text> - CSS height (default: &quot;100%&quot;)
             </ListItemText>
           </ListItem>
           <ListItem>
             <ListItemText>
-              <Text weight="semibold">preset</Text> - Named preset: &quot;default&quot;,
-              &quot;zoomed&quot;, &quot;bottomWave&quot;, &quot;rippleWave&quot;,
-              &quot;circleSlideUp&quot;
+              <Text weight="semibold">preset</Text> - What it draws. &quot;default&quot; (or no
+              preset): RazorSenseBackground&apos;s look, filling the box. &quot;zoomed&quot;: the
+              2.0 thinking glow in a thinking band (at most 320 px tall and at least twice as wide),
+              RazorSenseBackground&apos;s look in a bigger box. &quot;bottomWave&quot;:
+              RazorSenseBottomWave&apos;s wave, settled under the chat input laid over the box.
+              &quot;circleSlideUp&quot;: RazorSenseSuccess&apos;s orb alone, handing over to the
+              screen&apos;s own tick about 1 s after onLoad. &quot;rippleWave&quot;: drawn as
+              before.
+            </ListItemText>
+          </ListItem>
+          <ListItem>
+            <ListItemText>
+              <Text weight="semibold">paused</Text> - Holds it on a still frame (default: false). It
+              holds its first frame and calls onLoad as it shows. &quot;default&quot; paused from
+              its mount shows that frame as a still, with no GPU memory, until it plays.
+            </ListItemText>
+          </ListItem>
+          <ListItem>
+            <ListItemText>
+              <Text weight="semibold">onLoad</Text> - Called once it&apos;s showing, as its first
+              frame draws (where it can&apos;t play, at once)
+            </ListItemText>
+          </ListItem>
+          <ListItem>
+            <ListItemText>
+              <Text weight="semibold">onError</Text> - Called when it can&apos;t animate here (it
+              shows a still instead, or for &quot;circleSlideUp&quot; nothing); receives an Error
+            </ListItemText>
+          </ListItem>
+          <ListItem>
+            <ListItemText>
+              <Text weight="semibold">className, style</Text> - On its box
             </ListItemText>
           </ListItem>
         </List>
         <Text size="small" color="surface.text.gray.muted" marginTop="spacing.3">
-          Note: The canvas automatically resizes when the container changes size (via
-          ResizeObserver). It is always centered within the container, with overflow hidden.
+          Note: It resizes with its box, and steps down on a weak device, shows a still under
+          reduced motion or where it can&apos;t animate, and frees its GPU memory off screen.
         </Text>
       </Box>
 
       <Box marginBottom="spacing.8">
         <Heading size="medium" marginBottom="spacing.4">
-          Playback Control
+          Playback Control (rippleWave only)
         </Heading>
         <List>
-          <ListItem>
-            <ListItemText>
-              <Text weight="semibold">paused</Text> - Whether video is paused (default: false)
-            </ListItemText>
-          </ListItem>
           <ListItem>
             <ListItemText>
               <Text weight="semibold">startTime</Text> - Video start time in seconds (default: 0)
@@ -944,7 +1048,7 @@ const RazorSensePropsTemplate: StoryFn<typeof RazorSenseComponent> = () => {
 
       <Box marginBottom="spacing.8">
         <Heading size="medium" marginBottom="spacing.4">
-          Effect Toggles
+          Effect Toggles (rippleWave only)
         </Heading>
         <List>
           <ListItem>
@@ -982,7 +1086,7 @@ const RazorSensePropsTemplate: StoryFn<typeof RazorSenseComponent> = () => {
 
       <Box marginBottom="spacing.8">
         <Heading size="medium" marginBottom="spacing.4">
-          Zoom & Pan
+          Zoom & Pan (rippleWave only)
         </Heading>
         <List>
           <ListItem>
@@ -1012,7 +1116,7 @@ const RazorSensePropsTemplate: StoryFn<typeof RazorSenseComponent> = () => {
 
       <Box marginBottom="spacing.8">
         <Heading size="medium" marginBottom="spacing.4">
-          Colorama Config
+          Colorama Config (rippleWave only)
         </Heading>
         <List>
           <ListItem>
@@ -1043,7 +1147,7 @@ const RazorSensePropsTemplate: StoryFn<typeof RazorSenseComponent> = () => {
 
       <Box marginBottom="spacing.8">
         <Heading size="medium" marginBottom="spacing.4">
-          Displacement Config
+          Displacement Config (rippleWave only)
         </Heading>
         <List>
           <ListItem>
@@ -1073,15 +1177,9 @@ const RazorSensePropsTemplate: StoryFn<typeof RazorSenseComponent> = () => {
 
       <Box marginBottom="spacing.8">
         <Heading size="medium" marginBottom="spacing.4">
-          Asset Customization
+          Asset Customization (rippleWave only)
         </Heading>
         <List>
-          <ListItem>
-            <ListItemText>
-              <Text weight="semibold">videoSrc</Text> - URL to video source (mutually exclusive with
-              imageSrc)
-            </ListItemText>
-          </ListItem>
           <ListItem>
             <ListItemText>
               <Text weight="semibold">imageSrc</Text> - URL to static image (replaces video)
@@ -1100,11 +1198,6 @@ const RazorSensePropsTemplate: StoryFn<typeof RazorSenseComponent> = () => {
           </ListItem>
           <ListItem>
             <ListItemText>
-              <Text weight="semibold">centerGradientMapSrc</Text> - URL to center gradient map
-            </ListItemText>
-          </ListItem>
-          <ListItem>
-            <ListItemText>
               <Text weight="semibold">gradientMapCanvas</Text> - Canvas element for runtime gradient
               hot-swap
             </ListItemText>
@@ -1119,7 +1212,7 @@ const RazorSensePropsTemplate: StoryFn<typeof RazorSenseComponent> = () => {
 
       <Box marginBottom="spacing.8">
         <Heading size="medium" marginBottom="spacing.4">
-          Light & Color Correction
+          Light & Color Correction (rippleWave only)
         </Heading>
         <List>
           <ListItem>
@@ -1150,30 +1243,239 @@ const RazorSensePropsTemplate: StoryFn<typeof RazorSenseComponent> = () => {
           </ListItem>
         </List>
       </Box>
-
-      <Box marginBottom="spacing.8">
-        <Heading size="medium" marginBottom="spacing.4">
-          Callbacks
-        </Heading>
-        <List>
-          <ListItem>
-            <ListItemText>
-              <Text weight="semibold">onLoad</Text> - Called when assets are loaded
-            </ListItemText>
-          </ListItem>
-          <ListItem>
-            <ListItemText>
-              <Text weight="semibold">onError</Text> - Called on error (receives Error object)
-            </ListItemText>
-          </ListItem>
-        </List>
-      </Box>
     </Box>
   );
 };
 
 export const RazorSensePropsExplanation = RazorSensePropsTemplate.bind({});
 RazorSensePropsExplanation.storyName = 'RazorSense Props';
+
+const RzpGlassSuccessAnimationTemplate: StoryFn<typeof RazorSenseComponent> = () => {
+  const [isLoaded, setIsLoaded] = useState(false);
+  const [assetsPreloaded, setAssetsPreloaded] = useState(false);
+
+  useEffect(() => {
+    preloadRazorSenseAssets('circleSlideUp')
+      .then(() => {
+        setAssetsPreloaded(true);
+      })
+      .catch((error) => {
+        console.error('Failed to preload assets:', error);
+      });
+  }, []);
+
+  if (!assetsPreloaded) {
+    return <div>Loading...</div>;
+  }
+
+  return (
+    <Box display="flex" flexDirection="column" height="100vh">
+      {/* Main area: shader display */}
+      <Box
+        flex="1"
+        position="relative"
+        backgroundColor="surface.background.gray.intense"
+        overflow="hidden"
+        display="flex"
+        alignItems="center"
+        justifyContent="center"
+      >
+        {/* Success UI Card */}
+        <Box
+          position="relative"
+          zIndex={100}
+          backgroundColor="surface.background.gray.intense"
+          padding="spacing.10"
+          borderRadius="large"
+          display="flex"
+          flexDirection="column"
+          alignItems="center"
+          gap="spacing.6"
+          maxWidth="500px"
+          width="90%"
+        >
+          {/* Success Icon with RzpGlass animation */}
+          <Box position="relative" width="80px" height="80px">
+            <motion.div
+              initial={{
+                opacity: 0,
+              }}
+              animate={{
+                opacity: isLoaded ? 0 : 1,
+              }}
+              transition={{
+                delay: isLoaded ? 0.5 : 0,
+                duration: isLoaded ? 1.5 : 0.3,
+                ease: 'easeOut',
+              }}
+              style={{
+                position: 'absolute',
+                top: '50%',
+                left: '50%',
+                transform: 'translate(-50%, -45%)',
+              }}
+            >
+              <RazorSenseComponent
+                width="500px"
+                height="800px"
+                preset="circleSlideUp"
+                edgeFeather={[0, 0, 0.2, 0]}
+                onLoad={() => setIsLoaded(true)}
+              />
+            </motion.div>
+
+            {/* Success Icon */}
+            <motion.div
+              initial={{
+                scale: 0,
+                opacity: 0,
+              }}
+              animate={{
+                scale: isLoaded ? 1 : 0,
+                opacity: isLoaded ? 1 : 0,
+              }}
+              transition={{
+                delay: 1,
+                duration: 0.5,
+                ease: [0.34, 1.56, 0.64, 1],
+              }}
+              style={{
+                position: 'relative',
+                zIndex: 1,
+              }}
+            >
+              <Box
+                backgroundColor="feedback.background.positive.subtle"
+                borderRadius="max"
+                width="80px"
+                height="80px"
+                display="flex"
+                alignItems="center"
+                justifyContent="center"
+              >
+                <CheckIcon size="xlarge" color="feedback.icon.positive.intense" />
+              </Box>
+            </motion.div>
+          </Box>
+
+          <motion.div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '24px',
+              width: '100%',
+            }}
+            initial="hidden"
+            animate={isLoaded ? 'visible' : 'hidden'}
+            variants={{
+              visible: {
+                transition: {
+                  delayChildren: 1.3,
+                  staggerChildren: 0.1,
+                },
+              },
+            }}
+          >
+            {/* Heading */}
+            <motion.div
+              variants={{
+                hidden: {
+                  opacity: 0,
+                  y: 20,
+                },
+                visible: {
+                  opacity: 1,
+                  y: 0,
+                },
+              }}
+              transition={{
+                duration: 0.5,
+                ease: 'easeOut',
+              }}
+            >
+              <Heading size="large" textAlign="center">
+                You&apos;re officially in!
+              </Heading>
+            </motion.div>
+
+            {/* Description Text */}
+            <motion.div
+              variants={{
+                hidden: {
+                  opacity: 0,
+                  y: 20,
+                },
+                visible: {
+                  opacity: 1,
+                  y: 0,
+                },
+              }}
+              transition={{
+                duration: 0.5,
+                ease: 'easeOut',
+              }}
+            >
+              <Text size="medium" textAlign="center" color="surface.text.gray.muted">
+                Now relax while the formal checks happen. We&apos;re sending a little cheer your way
+                in the meantime.
+              </Text>
+            </motion.div>
+
+            {/* CTA Button */}
+            <motion.div
+              variants={{
+                hidden: {
+                  opacity: 0,
+                  y: 20,
+                },
+                visible: {
+                  opacity: 1,
+                  y: 0,
+                },
+              }}
+              transition={{
+                duration: 0.5,
+                ease: 'easeOut',
+              }}
+            >
+              <Button variant="primary" size="large" isFullWidth>
+                Lets! Get Started
+              </Button>
+            </motion.div>
+
+            {/* Countdown Text */}
+            <motion.div
+              variants={{
+                hidden: {
+                  opacity: 0,
+                  y: 20,
+                },
+                visible: {
+                  opacity: 1,
+                  y: 0,
+                },
+              }}
+              transition={{
+                duration: 0.5,
+                ease: 'easeOut',
+              }}
+            >
+              <Text size="small" textAlign="center" color="surface.text.gray.muted">
+                Redirecting to your Razorpay home in 15 seconds
+              </Text>
+            </motion.div>
+          </motion.div>
+        </Box>
+      </Box>
+    </Box>
+  );
+};
+
+/**
+ * `RazorSense`'s `circleSlideUp` as today's success screen uses it: RazorSense 2.0's orb rises to the screen's own tick, which pops
+ * in 1 s after `onLoad`, and hands over to it, with no badge or check of its own. `edgeFeather` applies only to `rippleWave`.
+ */
+export const RzpGlassSuccessAnimation = RzpGlassSuccessAnimationTemplate.bind({});
 
 /**
  * RazorSense's success moment, `RazorSenseSuccess` (its orb is what `RazorSense`'s `circleSlideUp` draws), as the RazorSense system made it: a glass orb rises into place with a white
@@ -1183,7 +1485,7 @@ RazorSensePropsExplanation.storyName = 'RazorSense Props';
  * the bar. With Show Badge off it has no badge of its own: the orb and its tick go, and the screen brings its own badge in at
  * `onSettle` (here, one the orb's size, as a card has it).
  */
-export const RzpGlassSuccessAnimation: StoryFn<{
+export const Success: StoryFn<{
   label: string;
   hasLabel: boolean;
   orbSize: number;
@@ -1280,14 +1582,14 @@ export const RzpGlassSuccessAnimation: StoryFn<{
     </Box>
   );
 };
-RzpGlassSuccessAnimation.storyName = 'Rzp Glass Success Animation';
-RzpGlassSuccessAnimation.args = {
+Success.storyName = 'Success';
+Success.args = {
   label: 'Payment received',
   hasLabel: true,
   orbSize: 1,
   showBadge: true,
 };
-RzpGlassSuccessAnimation.argTypes = {
+Success.argTypes = {
   label: { control: 'text', description: 'The text under the badge (`label`)' },
   hasLabel: { control: 'boolean', description: 'With a label, or the badge alone' },
   orbSize: {
@@ -1301,7 +1603,7 @@ RzpGlassSuccessAnimation.argTypes = {
       "Ends on Blade's badge (`showBadge`). Off: no badge, check or label of its own; the orb and its tick go, and the screen's own badge comes in at `onSettle` (the dashboard's all-clear card: off, with orbSize 0.7)",
   },
 };
-RzpGlassSuccessAnimation.parameters = {
+Success.parameters = {
   controls: { include: ['label', 'hasLabel', 'orbSize', 'showBadge'] },
 };
 
@@ -1837,6 +2139,17 @@ const OnboardingPlaybackControlsTemplate: StoryFn<typeof RazorSenseComponent> = 
         </Box>
         <Text size="medium" color="surface.text.gray.muted" marginLeft="auto">
           {phases.find((p) => p.key === currentPhase)?.description}
+        </Text>
+      </Box>
+      <Box
+        paddingX="spacing.5"
+        paddingBottom="spacing.4"
+        backgroundColor="surface.background.gray.moderate"
+      >
+        <Text size="small" color="surface.text.gray.muted">
+          These phases set startTime, endTime, playbackRate, zoom, panX, panY and edgeFeather, which
+          now apply only to &quot;rippleWave&quot;. Here, with &quot;default&quot;, they change
+          nothing but paused. For a looping loader, use RazorSenseLoader (the Loader story).
         </Text>
       </Box>
 
@@ -2452,6 +2765,23 @@ const TweakpanePlaygroundTemplate: StoryFn<typeof RazorSenseComponent> = () => {
         width="300px"
       />
 
+      {/* What still takes effect */}
+      <Box
+        position="fixed"
+        bottom="16px"
+        left="392px"
+        zIndex={1000}
+        maxWidth="480px"
+        padding="spacing.4"
+        backgroundColor="surface.background.gray.moderate"
+        borderRadius="medium"
+      >
+        <Text size="small" color="surface.text.gray.muted">
+          The gradient editor and the shader controls now apply only to &quot;rippleWave&quot;. The
+          other presets draw with RazorSense 2.0 and take only Preset and Paused from here.
+        </Text>
+      </Box>
+
       {/* Loading State */}
       {!paneLoaded && (
         <Box
@@ -2655,10 +2985,84 @@ const LoginPitch = (): ReactElement => (
 );
 
 /**
+ * Today's login page as it uses `RazorSense`: `preset="default"` paused in its left panel. Paused from its mount, it shows its
+ * still, with no GPU memory. `slitAngle`, `numSegments`, `startTime`, `zoom` and the other shader props apply only to
+ * `rippleWave`.
+ */
+export const LoginPage: StoryFn<typeof RazorSenseComponent> = () => {
+  const [assetsPreloaded, setAssetsPreloaded] = useState(false);
+
+  useEffect(() => {
+    preloadRazorSenseAssets('default')
+      .then(() => setAssetsPreloaded(true))
+      .catch(console.error);
+  }, []);
+
+  if (!assetsPreloaded) {
+    return (
+      <Box
+        display="flex"
+        alignItems="center"
+        justifyContent="center"
+        height="100vh"
+        backgroundColor="surface.background.gray.intense"
+      >
+        <Text>Loading...</Text>
+      </Box>
+    );
+  }
+
+  return (
+    <Box
+      display="flex"
+      height="100vh"
+      margin="-32px"
+      backgroundColor="surface.background.gray.intense"
+    >
+      {/* Left Panel - RazorSense Gradient */}
+      <Box
+        flex="1"
+        position="relative"
+        overflow="hidden"
+        display={{ base: 'none', m: 'flex' }}
+        flexDirection="column"
+        justifyContent="flex-end"
+        padding="spacing.10"
+      >
+        {/* RazorSense Background */}
+        <Box position="absolute" top="0px" left="0px" right="0px" bottom="0px" zIndex={0}>
+          <RazorSenseComponent
+            slitAngle={20 * (Math.PI / 180)}
+            numSegments={20}
+            startTime={8}
+            animateLightIndependently={true}
+            lightStartFrame={0}
+            paused={true}
+            width="100%"
+            height="100%"
+            preset="default"
+            zoom={3}
+            panX={0.0}
+            panY={0.0}
+          />
+        </Box>
+
+        {/* Content overlay */}
+        <LoginPitch />
+      </Box>
+
+      {/* Right Panel - Login Form */}
+      <LoginForm />
+    </Box>
+  );
+};
+LoginPage.storyName = 'Login Page';
+
+/**
  * Today's login page with RazorSense's big piece behind it (`RazorSenseBackground`), as the login mirror has it: the piece laid
  * on the whole page (its box), placed and scaled as the login page places it for that size, and the form's panel over it. Light and dark are their own tunings: switch them in the bar.
  */
-export const LoginPage: StoryFn<typeof RazorSenseBackground> = () => {
+export const BackgroundLoginPage: StoryFn<typeof RazorSenseBackground> = () => {
   const ground = useDarkGround();
   const { colorScheme, setColorScheme } = useTheme();
   return (
@@ -2700,5 +3104,5 @@ export const LoginPage: StoryFn<typeof RazorSenseBackground> = () => {
     </Box>
   );
 };
-LoginPage.storyName = 'Login Page';
-LoginPage.parameters = { controls: { disable: true } };
+BackgroundLoginPage.storyName = 'Background Login Page';
+BackgroundLoginPage.parameters = { controls: { disable: true } };
