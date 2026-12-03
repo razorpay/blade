@@ -172,6 +172,23 @@ const hasGenUIValueFormat = (valueFormatter: ChartValueFormatter = {}): boolean 
 };
 
 /**
+ * A currency other than INR, as `formatNumber` writes it. A code `Intl` does not know ("US" while
+ * the answer streams, or "XYZ") throws a RangeError: the number shows as it is, so the chart
+ * still draws.
+ */
+const formatOtherCurrency = (
+  num: number,
+  currency: string | undefined,
+  intlOptions: NonNullable<Parameters<typeof formatNumber>[1]>['intlOptions'],
+): string => {
+  try {
+    return formatNumber(num, { currency: currency as 'INR', intlOptions });
+  } catch {
+    return String(num);
+  }
+};
+
+/**
  * A compact Y tick, when GenUI writes the ticks itself. The Blade format, with the suffix after
  * it. Another currency than INR: compact, in the format `formatNumber` gives that currency.
  * `string`: the number as it is.
@@ -193,9 +210,9 @@ const formatChartTick = (
   if (bladeFormat) return withSuffix(formatChartValueCompact(num, bladeFormat));
   if (type === 'currency') {
     return withSuffix(
-      formatNumber(num, {
-        currency: valueFormatter.currency as 'INR',
-        intlOptions: { notation: 'compact', maximumFractionDigits: 1 },
+      formatOtherCurrency(num, valueFormatter.currency, {
+        notation: 'compact',
+        maximumFractionDigits: 1,
       }),
     );
   }
@@ -258,10 +275,7 @@ const formatChartValue = (
     const code = currency ? currency : 'INR';
     if (code === 'INR') return withSuffix(formatChartValueFull(num, { type: 'currency' }));
     return withSuffix(
-      formatNumber(num, {
-        currency: code as 'INR',
-        intlOptions: { minimumFractionDigits: 2, maximumFractionDigits: 2 },
-      }),
+      formatOtherCurrency(num, code, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
     );
   }
   if (type === 'string') return withSuffix(String(num));
