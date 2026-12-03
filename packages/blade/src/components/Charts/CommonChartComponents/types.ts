@@ -305,6 +305,10 @@ type ChartCartesianGridProps = Omit<
    * ignore it.
    *
    * `horizontal={false}` hides the horizontal gridlines, as in recharts.
+   *
+   * To turn the default border off: `<ChartCartesianGrid showBorder={false} />`. That grid also
+   * draws gridlines. For no border and no gridlines:
+   * `<ChartCartesianGrid showBorder={false} horizontal={false} />`.
    * @default true for a chart with an axis, else false
    */
   showBorder?: boolean;

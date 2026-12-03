@@ -358,7 +358,8 @@ type ChartCartesianGridProps = Omit<RechartsCartesianGridProps, 'strokeDasharray
    * `lineWidth`. With no border, the bottom gridline is the baseline. When not set: on for a chart
    * with a ChartXAxis or ChartYAxis, off for a chart with no axis or only hidden axes, and off
    * with `overlap` Y labels.
-   * `horizontal={false}` hides the gridlines, as in recharts.
+   * `horizontal={false}` hides the gridlines, as in recharts. No border and no gridlines:
+   * `<ChartCartesianGrid showBorder={false} horizontal={false} />`.
    * @default true for a chart with an axis, else false
    */
   showBorder?: boolean;

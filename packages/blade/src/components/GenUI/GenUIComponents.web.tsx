@@ -491,8 +491,8 @@ type ChartComponent = GenUIBaseComponent & {
     suffix?: string;
   };
   /**
-   * Shows a border around the plot of a bar, line or area chart: a line on the left, the right
-   * and the bottom. With a border, the Y labels sit in a column left of the plot.
+   * Shows a border around the plot of a bar, line or area chart: a line on each of the 4 sides.
+   * With a border, the Y labels sit in a column left of the plot.
    *
    * When it is not set: no border in a box of 640px or less, a border above.
    */

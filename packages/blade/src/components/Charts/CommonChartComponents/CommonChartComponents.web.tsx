@@ -53,7 +53,7 @@ import {
   X_LABEL_ASCENT_EM,
   componentId,
 } from './tokens';
-import { calculateTextWidth, measureTextWidth, truncateToWidth } from './utils';
+import { calculateTextWidth, measureTextWidth, truncateToFit, truncateToWidth } from './utils';
 import {
   getAppIntervalXLabelLayout,
   getBarXLabelLayout,
@@ -184,6 +184,7 @@ const CustomXAxisTick = ({
   tickFormatter,
   chartRight,
   wrappedLabel,
+  secondaryMaxWidth,
 }: {
   x: number;
   y: number;
@@ -197,6 +198,8 @@ const CustomXAxisTick = ({
   chartRight?: number;
   /** The lines of a bar label that wraps. */
   wrappedLabel?: WrappedXLabel;
+  /** The widest the secondary label can be. A wider one is cut with an ellipsis. */
+  secondaryMaxWidth?: number;
 }): JSX.Element => {
   const fontSize = theme.typography.fonts.size[75];
 
@@ -240,12 +243,27 @@ const CustomXAxisTick = ({
     letterSpacing: theme.typography.letterSpacings[100],
   } as const;
 
-  // Secondary label from pre-computed map
+  // Secondary label from pre-computed map. It is cut to its slot, as the primary label is.
   const secondaryValue = secondaryLabelMap?.[payload.index];
+  const secondaryFull = secondaryValue === undefined ? undefined : String(secondaryValue);
+  const secondaryText =
+    secondaryFull !== undefined && secondaryMaxWidth !== undefined
+      ? truncateToFit(secondaryFull, Math.max(secondaryMaxWidth, 0), (part) =>
+          measureTextWidth(part, {
+            size: fontSize,
+            weight: theme.typography.fonts.weight.regular,
+            family: theme.typography.fonts.family.text,
+          }),
+        )
+      : secondaryFull;
+  const isSecondaryCut = secondaryText !== secondaryFull;
+  const isAnyCut = Boolean(wrappedLabel?.isCut) || isSecondaryCut;
 
   return (
     <g transform={`translate(${x},${y})`}>
-      {wrappedLabel?.isCut ? <title>{displayValue}</title> : null}
+      {isAnyCut ? (
+        <title>{isSecondaryCut ? `${displayValue} ${secondaryFull}` : displayValue}</title>
+      ) : null}
       {lines.map((line, lineIndex) => (
         <React.Fragment key={lineIndex}>
           {xLabelText({
@@ -256,10 +274,11 @@ const CustomXAxisTick = ({
           })}
         </React.Fragment>
       ))}
-      {secondaryValue !== undefined
+      {secondaryText !== undefined
         ? xLabelText({
             ...textStyleProps,
-            text: String(secondaryValue),
+            text: secondaryText,
+            textAnchor: getAnchor(secondaryText),
             // One line under the primary label, with X_AXIS_LABEL_GAP between them.
             yOffset: (lines.length - 1) * lineHeight + X_AXIS_TICK_LINE_HEIGHT + X_AXIS_LABEL_GAP,
           })
@@ -292,7 +311,11 @@ const useRenderOnFontLoad = (isActive: boolean): number => {
 };
 
 const ChartXAxisBody: React.FC<
-  ChartXAxisProps & { thinning?: XLabelThinning; wrappedLabels?: WrappedXLabel[] }
+  ChartXAxisProps & {
+    thinning?: XLabelThinning;
+    wrappedLabels?: WrappedXLabel[];
+    secondaryMaxWidth?: number;
+  }
 > = ({
   interval: intervalProp,
   tickLine = false,
@@ -302,6 +325,7 @@ const ChartXAxisBody: React.FC<
   tickFormatter: tickFormatterProp,
   thinning,
   wrappedLabels,
+  secondaryMaxWidth,
   ...props
 }) => {
   const { theme } = useTheme();
@@ -373,6 +397,7 @@ const ChartXAxisBody: React.FC<
             tickFormatter={tickFormatter}
             chartRight={chartRight}
             wrappedLabel={wrappedLabels?.[tickProps.payload.index]}
+            secondaryMaxWidth={secondaryMaxWidth}
           />
         );
       }}
@@ -417,15 +442,19 @@ const useXLabelLayout = ({
   interval,
 }: Pick<ChartXAxisProps, 'dataKey' | 'tickFormatter' | 'padding' | 'interval'>): XLabelThinning & {
   wrappedLabels?: WrappedXLabel[];
+  secondaryMaxWidth?: number;
 } => {
   const { theme } = useTheme();
-  const { chartName, chartData } = useCommonChartComponentsContext();
+  const { chartName, chartData, secondaryLabelMap } = useCommonChartComponentsContext();
   const plotArea = usePlotArea();
   const plotX = plotArea?.x ?? 0;
   const plotWidth = plotArea?.width;
   const chartWidth = useChartWidth();
   const fontLoads = useRenderOnFontLoad(true);
-  return React.useMemo((): XLabelThinning & { wrappedLabels?: WrappedXLabel[] } => {
+  return React.useMemo((): XLabelThinning & {
+    wrappedLabels?: WrappedXLabel[];
+    secondaryMaxWidth?: number;
+  } => {
     if (!plotWidth || !chartWidth || !chartData || !dataKey) return {};
     const font = {
       size: theme.typography.fonts.size[75],
@@ -437,6 +466,14 @@ const useXLabelLayout = ({
       const value = row[dataKey] as string;
       return tickFormatter ? tickFormatter(value, index) : String(value ?? '');
     });
+    const secondaryWidths = chartData.map((_, index) => {
+      const secondary = secondaryLabelMap?.[index];
+      return secondary === undefined ? 0 : measure(String(secondary));
+    });
+    // The space one label has: `step` slots, less the gap to the next label.
+    const slotCount = chartName === 'bar' ? texts.length : Math.max(texts.length - 1, 1);
+    const getSecondaryMaxWidth = (step: number): number | undefined =>
+      secondaryLabelMap ? (plotWidth / slotCount) * step - theme.spacing[3] : undefined;
     const paddingSides = typeof padding === 'object' ? padding : undefined;
     const layout = {
       plotWidth,
@@ -457,7 +494,11 @@ const useXLabelLayout = ({
         isBand: chartName === 'bar',
         isEdgeAnchored,
       });
-      return { wrappedLabels };
+      return {
+        wrappedLabels,
+        secondaryMaxWidth:
+          typeof interval === 'number' ? getSecondaryMaxWidth(interval + 1) : undefined,
+      };
     }
     if (chartName === 'bar') {
       const { visibleLabelIndexes, wrappedLabels } = getBarXLabelLayout({
@@ -465,11 +506,25 @@ const useXLabelLayout = ({
         texts,
         measure,
       });
-      return { visibleLabelIndexes: new Set(visibleLabelIndexes), wrappedLabels };
+      // The secondary label takes the space of the visible labels' step.
+      const step = visibleLabelIndexes
+        .slice(1)
+        .reduce(
+          (smallest, index, i) => Math.min(smallest, index - visibleLabelIndexes[i]),
+          visibleLabelIndexes.length > 1 ? Infinity : texts.length,
+        );
+      return {
+        visibleLabelIndexes: new Set(visibleLabelIndexes),
+        wrappedLabels,
+        secondaryMaxWidth: getSecondaryMaxWidth(Number.isFinite(step) ? step : 1),
+      };
     }
     const visibleLabelIndexes = getVisibleXLabelIndexes({
       ...layout,
-      widths: texts.map((text) => (text.trim() ? measure(text) : 0)),
+      // A label with a secondary label takes the width of the wider of the two.
+      widths: texts.map((text, index) =>
+        text.trim() ? Math.max(measure(text), secondaryWidths[index]) : 0,
+      ),
       isBand: false,
       isEdgeAnchored,
     });
@@ -486,6 +541,7 @@ const useXLabelLayout = ({
     padding,
     interval,
     chartName,
+    secondaryLabelMap,
     theme,
     fontLoads,
   ]);
@@ -493,16 +549,27 @@ const useXLabelLayout = ({
 
 /** The X axis of a chart that thins its labels. */
 const ChartXAxisWithThinning: React.FC<ChartXAxisProps> = (props) => {
-  const { visibleLabelIndexes, wrappedLabels } = useXLabelLayout(props);
+  const { visibleLabelIndexes, wrappedLabels, secondaryMaxWidth } = useXLabelLayout(props);
   return (
-    <ChartXAxisBody {...props} thinning={{ visibleLabelIndexes }} wrappedLabels={wrappedLabels} />
+    <ChartXAxisBody
+      {...props}
+      thinning={{ visibleLabelIndexes }}
+      wrappedLabels={wrappedLabels}
+      secondaryMaxWidth={secondaryMaxWidth}
+    />
   );
 };
 
 /** The X axis of a chart with the app's own `interval`: no thinning. Labels that meet wrap. */
 const ChartXAxisWithAppInterval: React.FC<ChartXAxisProps> = (props) => {
-  const { wrappedLabels } = useXLabelLayout(props);
-  return <ChartXAxisBody {...props} wrappedLabels={wrappedLabels} />;
+  const { wrappedLabels, secondaryMaxWidth } = useXLabelLayout(props);
+  return (
+    <ChartXAxisBody
+      {...props}
+      wrappedLabels={wrappedLabels}
+      secondaryMaxWidth={secondaryMaxWidth}
+    />
+  );
 };
 
 /** recharts' default tick count on a number axis. The fitted count is never more. */
