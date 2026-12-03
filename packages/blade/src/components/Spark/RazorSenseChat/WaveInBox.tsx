@@ -5,7 +5,7 @@ import { BOTTOM_WAVE_REACH, WAVE_PIXELS, bottomWaveFrame, inputAnchor, rectIn } 
 import { loadBottomWaveStill } from './stillLoaders';
 import { findInputOver, watchTypingOver } from './typingOver';
 import { useChatStage } from './useChatStage';
-import { useStill, useStillOnlyLoad } from '../RazorSenseEngine/useStill';
+import { useStill, useStillFail, useStillOnlyLoad } from '../RazorSenseEngine/useStill';
 import { useTheme } from '~components/BladeProvider';
 
 /**
@@ -82,7 +82,9 @@ const WaveInBox = ({ w, h, isPaused, onLoad, onError }: WaveInBoxProps): React.R
     });
   }, [keystroke]);
 
-  const still = useStill(isStill, mode, loadBottomWaveStill);
+  // (a still that's all it can show and can't load: its onError, once)
+  const onStillFail = useStillFail(isStillOnly, onError);
+  const still = useStill(isStill, mode, loadBottomWaveStill, onStillFail);
   useStillOnlyLoad(isStillOnly && Boolean(still), onLoad);
   const [left, top] = still ? bottomWaveFrame(inputAnchor(inputRect(), 1), 1) : [0, 0];
 

@@ -19,7 +19,7 @@ import { mixColors } from './mixColors';
 import { FRESH_RANGES, holdInRange } from '../RazorSenseEngine/freshRanges';
 import { placeSpill, watchSpill } from '../RazorSenseEngine/spillClip';
 import { loadThinkingStill } from './stillLoaders';
-import { stillStyle, useStill, useStillOnlyLoad } from '../RazorSenseEngine/useStill';
+import { stillStyle, useStill, useStillFail, useStillOnlyLoad } from '../RazorSenseEngine/useStill';
 import { useTheme } from '~components/BladeProvider';
 import { RollingText } from '~components/RollingText';
 import { makeLetterSpacing } from '~utils/makeLetterSpacing';
@@ -169,7 +169,9 @@ const RazorSenseThinking = forwardRef<HTMLDivElement, RazorSenseThinkingProps>(
       onLoad,
       onError,
     });
-    const still = useStill(!chat && isStill, mode, loadThinkingStill);
+    // (a still that's all it can show and can't load: its onError, once)
+    const onStillFail = useStillFail(isStillOnly, onError);
+    const still = useStill(!chat && isStill, mode, loadThinkingStill, onStillFail);
     useStillOnlyLoad(isStillOnly && Boolean(still), onLoad);
     // (in a chat, the chat's pause: its own doesn't apply there)
     const isLabelPaused = chat ? chat.isPaused : isPaused;
