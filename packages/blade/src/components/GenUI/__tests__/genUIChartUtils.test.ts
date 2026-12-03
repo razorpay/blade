@@ -217,3 +217,19 @@ describe('genUIChartUtils', () => {
     });
   });
 });
+
+describe('a currency code Intl does not know', () => {
+  // "US" is "USD" cut short by the stream: Intl throws a RangeError for it.
+  it('shows the number as it is for a code cut short, with no error', () => {
+    const formatter = { type: 'currency' as const, currency: 'US' };
+    expect(formatChartTick(1500, formatter)).toBe('1500');
+    expect(formatChartValue(1500, formatter)).toBe('1500');
+  });
+
+  // A well-formed code that is not a currency: Intl writes the code, with no error.
+  it('writes a well-formed unknown code as Intl does', () => {
+    const formatter = { type: 'currency' as const, currency: 'XYZ' };
+    expect(() => formatChartTick(1500, formatter)).not.toThrow();
+    expect(() => formatChartValue(1500, formatter)).not.toThrow();
+  });
+});
