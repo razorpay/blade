@@ -159,8 +159,9 @@ type ChartYAxisProps = Omit<RechartsYAxisProps, 'tick' | 'label' | 'dataKey' | '
   labelPosition?: ChartYLabelPosition;
   /**
    * Hides the Y labels, as recharts' `hide`. The chart keeps no label column, so the plot takes
-   * the full width. The gridlines, the border and the tooltip stay. It works with each
-   * `labelPosition`. Web only: the native charts ignore it.
+   * the full width. The gridlines and the tooltip stay. A chart with no other shown axis has no
+   * border by default. It works with each `labelPosition`. Web only: the native charts ignore
+   * it.
    * @default false
    * @example
    * <ChartYAxis hide />

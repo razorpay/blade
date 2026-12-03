@@ -1125,7 +1125,8 @@ const RenderChartComponent = memo(
     const isUnknownChartType = !isAnimating && Boolean(chartType) && !isKnownChartType;
     const isEmpty =
       isUnknownChartType ||
-      (!isAnimating && isKnownChartType && Boolean(xAxis && Array.isArray(data)) && !hasPlot);
+      // A finished node with no `data` at all is empty too, not loading.
+      (!isAnimating && isKnownChartType && Boolean(xAxis) && !hasPlot);
     const isLoading =
       !isEmpty && (!isKnownChartType || !xAxis || !valueFormatter?.type || !hasPlot);
 
