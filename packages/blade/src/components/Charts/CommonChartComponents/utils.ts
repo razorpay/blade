@@ -82,4 +82,54 @@ const calculateTextWidth = (
   return { width: finalWidth, displayText: truncatedText };
 };
 
-export { calculateTextWidth };
+let measureContext: CanvasRenderingContext2D | null | undefined;
+
+/**
+ * The width of a text in px, in the given CSS font. It uses one shared canvas. With no canvas, it
+ * estimates 0.55 of the font size for each character.
+ */
+const measureTextWidth = (
+  text: string,
+  font: { size: number; weight: number | string; family: string },
+): number => {
+  if (measureContext === undefined) {
+    measureContext =
+      typeof document === 'undefined' ? null : document.createElement('canvas').getContext('2d');
+  }
+  if (!measureContext) return text.length * font.size * 0.55;
+  measureContext.font = `${font.weight} ${font.size}px ${font.family}`;
+  return measureContext.measureText(text).width;
+};
+
+/**
+ * Cuts a text to `maxWidth`, with an ellipsis. `measure` gives the width of a text in px.
+ */
+const truncateToFit = (
+  text: string,
+  maxWidth: number,
+  measure: (part: string) => number,
+): string => {
+  if (measure(text) <= maxWidth) return text;
+  const cut = (end: number): string => `${text.slice(0, end).trimEnd()}…`;
+  // The cut text only grows as `end` grows, so a binary search finds the longest cut that fits
+  // in log2(n) measures, not n. With no fit, it keeps one character, as before.
+  let low = 1;
+  let high = text.length;
+  while (low < high) {
+    const mid = Math.ceil((low + high) / 2);
+    if (measure(cut(mid)) <= maxWidth) low = mid;
+    else high = mid - 1;
+  }
+  return cut(low);
+};
+
+/**
+ * Cuts a name to `maxWidth`, with an ellipsis. The width is measured in `font`.
+ */
+const truncateToWidth = (
+  text: string,
+  maxWidth: number,
+  font: { size: number; weight: number | string; family: string },
+): string => truncateToFit(text, maxWidth, (part) => measureTextWidth(part, font));
+
+export { calculateTextWidth, measureTextWidth, truncateToFit, truncateToWidth };

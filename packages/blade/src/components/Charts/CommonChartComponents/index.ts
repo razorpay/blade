@@ -7,6 +7,13 @@ export type {
   ChartReferenceLineProps,
   ChartReferenceBandProps,
   ChartLabelContentProps,
+  ChartYLabelPlacement,
+  ChartGridlineWidth,
+  ChartLegendPlacement,
+  ChartDonutLegendPlacement,
+  ChartLegendGap,
+  ChartWrapperDisplayProps,
+  ChartValueFormat,
   DataColorMapping,
   SecondaryLabelMap,
 } from './types';

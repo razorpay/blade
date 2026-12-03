@@ -5,6 +5,7 @@ import {
   Cell as RechartsCell,
   ResponsiveContainer as RechartsResponsiveContainer,
   Label,
+  usePlotArea,
 } from 'recharts';
 import {
   useChartsColorTheme,
@@ -17,7 +18,12 @@ import {
   CommonChartComponentsContext,
   useCommonChartComponentsContext,
 } from '../CommonChartComponents';
-import type { DataColorMapping } from '../CommonChartComponents/types';
+import type { ChartDonutLegendPlacement, DataColorMapping } from '../CommonChartComponents/types';
+import {
+  countChildrenOf,
+  readChildDisplayProps,
+  resolveChartDisplayOptions,
+} from '../CommonChartComponents/chartDisplayOptions';
 import type {
   ChartDonutWrapperProps,
   ChartDonutCellProps,
@@ -26,7 +32,6 @@ import type {
 } from './types';
 import {
   RADIUS_MAPPING,
-  BASE_CONTAINER_SIZE,
   START_AND_END_ANGLES,
   componentId,
   LABEL_DISTANCE_FROM_CENTER,
@@ -40,29 +45,7 @@ import { useTheme } from '~components/BladeProvider';
 import BaseBox from '~components/Box/BaseBox';
 import { assignWithoutSideEffects } from '~utils/assignWithoutSideEffects';
 import { getComponentId } from '~utils/isValidAllowedChildren';
-
-// Context to share container dimensions for responsive radius calculation
-type DonutContainerContextType = {
-  containerWidth: number;
-  containerHeight: number;
-};
-
-const DonutContainerContext = React.createContext<DonutContainerContextType>({
-  containerWidth: 0,
-  containerHeight: 0,
-});
-
-// Helper to calculate scaled radius based on container size
-const getScaledRadius = (
-  baseRadius: number,
-  containerSize: number,
-  baseContainerSize: number,
-): number => {
-  if (containerSize <= 0) return baseRadius;
-  // Scale the radius proportionally, but cap it at the base value
-  const scaleFactor = Math.min(containerSize / baseContainerSize, 1);
-  return Math.round(baseRadius * scaleFactor);
-};
+import { getDonutOuterRadius } from './donutLayout';
 
 // Cell component
 const _Cell: React.FC<ChartDonutCellProps> = ({ ...rest }) => {
@@ -78,11 +61,16 @@ const getTranslate = (
   legendAlignment: 'left' | 'right',
   legendWidth: number,
   legendHeight: number,
+  legendPlacement: ChartDonutLegendPlacement = 'bottom',
 ): string => {
   if (legendLayout === 'vertical') {
     return `translate(calc(-50% + ${
       legendAlignment === 'right' ? -legendWidth / 2 : legendWidth / 2
     }px) ,  calc(-50%))`;
+  }
+  // The centre content moves away from the legend, by half its height.
+  if (legendPlacement === 'top') {
+    return `translate(-50%, calc(-50% + ${legendHeight / 2}px))`;
   }
   return `translate(-50%, calc(-50% - ${legendHeight / 2}px))`;
 };
@@ -105,9 +93,19 @@ const ChartDonutWrapper: React.FC<ChartDonutWrapperProps & TestID & DataAnalytic
   children,
   content,
   testID,
+  valueFormat,
   ...restProps
 }) => {
   const { theme } = useTheme();
+  // `placement` and `gap` sit on the ChartLegend child.
+  const { legendPlacement, legendGap } = resolveChartDisplayOptions(
+    readChildDisplayProps(children),
+    { isDonut: true },
+  );
+  // `left` and `right` put the legend in a column beside the ring.
+  const isSideLegend = legendPlacement === 'left' || legendPlacement === 'right';
+  // A ChartLegend child shows the legend. With none, the legend takes no room.
+  const hasLegend = countChildrenOf(children, commonChartComponentId.chartLegend) > 0;
   // State to track which data keys are currently selected (visible)
   const [selectedDataKeys, setSelectedDataKeys] = useState<string[] | undefined>(undefined);
 
@@ -128,7 +126,6 @@ const ChartDonutWrapper: React.FC<ChartDonutWrapperProps & TestID & DataAnalytic
   });
   const [legendHeight, setLegendHeight] = useState(0);
   const [legendWidth, setLegendWidth] = useState(0);
-  const [containerDimensions, setContainerDimensions] = useState({ width: 0, height: 0 });
   const chartRef = useRef<HTMLDivElement>(null);
   const isValuePresentInContent = content && typeof content === 'object' && 'value' in content;
   const isLabelPresentInContent = content && typeof content === 'object' && 'label' in content;
@@ -148,22 +145,12 @@ const ChartDonutWrapper: React.FC<ChartDonutWrapperProps & TestID & DataAnalytic
       });
     });
 
-    // ResizeObserver to track container dimensions for responsive radius
-    const resizeObserver = new ResizeObserver((entries) => {
-      for (const entry of entries) {
-        const { width, height } = entry.contentRect;
-        setContainerDimensions({ width, height });
-      }
-    });
-
     if (chartRef.current) {
       mutationObserver.observe(chartRef.current, { childList: true, subtree: true });
-      resizeObserver.observe(chartRef.current);
     }
 
     return () => {
       mutationObserver.disconnect();
-      resizeObserver.disconnect();
     };
   }, []);
 
@@ -250,92 +237,106 @@ const ChartDonutWrapper: React.FC<ChartDonutWrapperProps & TestID & DataAnalytic
 
   return (
     <CommonChartComponentsContext.Provider
-      value={{ chartName: 'donut', dataColorMapping, selectedDataKeys, setSelectedDataKeys }}
+      value={{
+        chartName: 'donut',
+        dataColorMapping,
+        selectedDataKeys,
+        setSelectedDataKeys,
+        valueFormat,
+        legendPlacement,
+        legendGap,
+        donutRadius: pieChartRadius,
+      }}
     >
-      <DonutContainerContext.Provider
-        value={{
-          containerWidth: containerDimensions.width,
-          containerHeight: containerDimensions.height,
-        }}
+      <BaseBox
+        ref={chartRef}
+        {...metaAttribute({ name: 'donut-chart', testID })}
+        {...makeAnalyticsAttribute(restProps)}
+        width="100%"
+        height="100%"
+        {...restProps}
+        position={isValidElement(content) ? 'relative' : undefined}
       >
-        <BaseBox
-          ref={chartRef}
-          {...metaAttribute({ name: 'donut-chart', testID })}
-          {...makeAnalyticsAttribute(restProps)}
-          width="100%"
-          height="100%"
-          {...restProps}
-          position={isValidElement(content) ? 'relative' : undefined}
-        >
-          <RechartsResponsiveContainer width="100%" height="100%">
-            <RechartsPieChart>
-              {children}
-              {isLabelPresentInContent && (
-                <Label
-                  position="center"
-                  fill={theme.colors.surface.text.gray.muted}
-                  fontSize={
-                    theme.typography.fonts.size[
-                      LABEL_FONT_STYLES[pieChartRadius].fontSize
-                        .label as keyof typeof theme.typography.fonts.size
-                    ]
-                  }
-                  fontFamily={theme.typography.fonts.family.text}
-                  fontWeight={theme.typography.fonts.weight.medium}
-                  letterSpacing={theme.typography.letterSpacings[100]}
-                  dy={
-                    isValuePresentInContent
-                      ? LABEL_DISTANCE_FROM_CENTER[pieChartRadius].withText
-                      : LABEL_DISTANCE_FROM_CENTER[pieChartRadius].normal
-                  }
-                >
-                  {content?.label}
-                </Label>
-              )}
-              {isValuePresentInContent && (
-                <Label
-                  position="center"
-                  fill={theme.colors.surface.text.gray.normal}
-                  fontSize={
-                    theme.typography.fonts.size[
-                      LABEL_FONT_STYLES[pieChartRadius].fontSize
-                        .text as keyof typeof theme.typography.fonts.size
-                    ]
-                  }
-                  fontFamily={theme.typography.fonts.family.heading}
-                  fontWeight={theme.typography.fonts.weight.bold}
-                  letterSpacing={theme.typography.letterSpacings[100]}
-                  dy={
-                    isLabelPresentInContent
-                      ? LABEL_DISTANCE_FROM_CENTER[pieChartRadius].withLabel
-                      : LABEL_DISTANCE_FROM_CENTER[pieChartRadius].normal
-                  }
-                >
-                  {content?.value}
-                </Label>
-              )}
-            </RechartsPieChart>
-          </RechartsResponsiveContainer>
+        <RechartsResponsiveContainer width="100%" height="100%">
+          <RechartsPieChart>
+            {children}
+            {isLabelPresentInContent && (
+              <Label
+                position="center"
+                fill={theme.colors.surface.text.gray.muted}
+                fontSize={
+                  theme.typography.fonts.size[
+                    LABEL_FONT_STYLES[pieChartRadius].fontSize
+                      .label as keyof typeof theme.typography.fonts.size
+                  ]
+                }
+                fontFamily={theme.typography.fonts.family.text}
+                fontWeight={theme.typography.fonts.weight.medium}
+                letterSpacing={theme.typography.letterSpacings[100]}
+                dy={
+                  isValuePresentInContent
+                    ? LABEL_DISTANCE_FROM_CENTER[pieChartRadius].withText
+                    : LABEL_DISTANCE_FROM_CENTER[pieChartRadius].normal
+                }
+              >
+                {content?.label}
+              </Label>
+            )}
+            {isValuePresentInContent && (
+              <Label
+                position="center"
+                fill={theme.colors.surface.text.gray.normal}
+                fontSize={
+                  theme.typography.fonts.size[
+                    LABEL_FONT_STYLES[pieChartRadius].fontSize
+                      .text as keyof typeof theme.typography.fonts.size
+                  ]
+                }
+                fontFamily={theme.typography.fonts.family.heading}
+                fontWeight={theme.typography.fonts.weight.bold}
+                letterSpacing={theme.typography.letterSpacings[100]}
+                dy={
+                  isLabelPresentInContent
+                    ? LABEL_DISTANCE_FROM_CENTER[pieChartRadius].withLabel
+                    : LABEL_DISTANCE_FROM_CENTER[pieChartRadius].normal
+                }
+              >
+                {content?.value}
+              </Label>
+            )}
+          </RechartsPieChart>
+        </RechartsResponsiveContainer>
 
-          {isValidElement(content) && (
-            <BaseBox
-              position="absolute"
-              top="50%"
-              left="50%"
-              transform={getTranslate(legendLayout, legendAlignment, legendWidth, legendHeight)}
-              zIndex={10}
-              textAlign="center"
-            >
-              {content}
-            </BaseBox>
-          )}
-        </BaseBox>
-      </DonutContainerContext.Provider>
+        {isValidElement(content) && (
+          <BaseBox
+            position="absolute"
+            top="50%"
+            left="50%"
+            transform={getTranslate(
+              isSideLegend ? 'vertical' : legendLayout,
+              isSideLegend ? legendPlacement : legendAlignment,
+              // A chart with no legend takes no room. The last measure stays in state.
+              hasLegend ? legendWidth : 0,
+              hasLegend ? legendHeight : 0,
+              legendPlacement,
+            )}
+            zIndex={10}
+            textAlign="center"
+          >
+            {content}
+          </BaseBox>
+        )}
+      </BaseBox>
     </CommonChartComponentsContext.Provider>
   );
 };
 
-const _ChartDonut: React.FC<ChartDonutProps> = ({
+/**
+ * The body of ChartDonut. `fittedOuterRadius`: the outer radius that fits the plot area. The inner
+ * radius keeps the ratio of the `radius` size.
+ */
+const ChartDonutBody: React.FC<ChartDonutProps & { fittedOuterRadius: number }> = ({
+  fittedOuterRadius,
   cx = '50%',
   cy = '50%',
   radius = 'medium',
@@ -348,8 +349,6 @@ const _ChartDonut: React.FC<ChartDonutProps> = ({
   ...rest
 }) => {
   const baseRadiusConfig = RADIUS_MAPPING[radius];
-  const baseContainerSize = BASE_CONTAINER_SIZE[radius];
-  const { containerWidth, containerHeight } = React.useContext(DonutContainerContext);
   const themeColors = useChartsColorTheme({
     colorTheme,
     chartName: 'donut',
@@ -378,17 +377,10 @@ const _ChartDonut: React.FC<ChartDonutProps> = ({
     return { filteredData, filteredToOriginalIndexMap };
   }, [data, nameKey, selectedDataKeys]);
 
-  // Calculate responsive radius based on container size
-  const containerSize = Math.min(containerWidth, containerHeight);
-  const scaledOuterRadius = getScaledRadius(
-    baseRadiusConfig.outerRadius,
-    containerSize,
-    baseContainerSize,
-  );
-  const scaledInnerRadius = getScaledRadius(
-    baseRadiusConfig.innerRadius,
-    containerSize,
-    baseContainerSize,
+  // The radius that fits the plot area. The inner radius keeps the ratio of the `radius` size.
+  const scaledOuterRadius = fittedOuterRadius;
+  const scaledInnerRadius = Math.round(
+    (fittedOuterRadius * baseRadiusConfig.innerRadius) / baseRadiusConfig.outerRadius,
   );
   // Stroke inner radius is slightly smaller than outer for the border effect
   const scaledStrokeInnerRadius = scaledOuterRadius - 0.75;
@@ -589,6 +581,26 @@ const _ChartDonut: React.FC<ChartDonutProps> = ({
         {modifiedExternalDonutChildren}
       </RechartsPie>
     </>
+  );
+};
+
+// usePlotArea gives a new object on each store change. The memo renders the body again only when
+// the radius or a prop changes. Else each render updates the store again, with no end.
+const ChartDonutBodyMemo = React.memo(ChartDonutBody);
+
+/**
+ * The ring fits the plot area, the box less the legend. The outer radius is half the shorter side
+ * of the plot, less `DONUT_EDGE`, and at most the `radius` size. The ring sits in the centre of the
+ * plot, so no part is cut at any box size. Until recharts measures the plot, no ring is drawn.
+ */
+const _ChartDonut: React.FC<ChartDonutProps> = (props) => {
+  const plotArea = usePlotArea();
+  if (!plotArea) return null;
+  return (
+    <ChartDonutBodyMemo
+      {...props}
+      fittedOuterRadius={getDonutOuterRadius(plotArea, props.radius)}
+    />
   );
 };
 

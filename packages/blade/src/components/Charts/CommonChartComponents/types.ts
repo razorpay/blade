@@ -8,6 +8,7 @@ import type {
 } from 'recharts';
 import type { Props as RechartsLabelProps } from 'recharts/types/component/Label';
 import type { ComponentProps } from 'react';
+import type { ChartValueFormat } from '../utils/chartValueFormat';
 import type {
   DataColorCategories,
   DataCategoricalEmphasis,
@@ -81,8 +82,13 @@ type ChartXAxisProps = Omit<RechartsXAxisProps, 'tick' | 'label' | 'dataKey' | '
    */
   secondaryDataKey?: string;
   /**
-   * The interval of the x-axis.
-   * @default: 0
+   * Which X labels show: 0 shows each label, 1 shows every 2nd label, and so on. When it is set,
+   * the chart shows the labels it picks and does not thin them. When two of them meet, each
+   * label goes on up to 2 lines, with an ellipsis only when a line still does not fit. When it
+   * is not set, no two labels overlap. A line or area chart thins its labels. A bar chart shows each label on one
+   * line when all fit. Else it puts each label on up to 2 lines, and ends a second line that is
+   * still too wide with an ellipsis. The full name shows in the tooltip. Only when a bar is
+   * narrower than about 4 characters does a bar chart thin its labels.
    * @example
    * // Data: [{ date: 'Jan', year: '2024' }, { date: 'Feb', year: '2024' }]
    * <ChartXAxis dataKey="date" interval={1} />
@@ -99,7 +105,9 @@ type ChartXAxisProps = Omit<RechartsXAxisProps, 'tick' | 'label' | 'dataKey' | '
    *
    * @param value - The raw tick value from the data
    * @param index - The index of the tick
-   * @returns The formatted string to display
+   * @returns The formatted string to display. An empty string hides the label. With no
+   * `interval`, the chart thins the labels by their formatted width, and never shows a label
+   * that this function leaves empty.
    *
    * @example
    * // Format timestamp to readable date
@@ -126,9 +134,89 @@ type ChartYAxisProps = Omit<RechartsYAxisProps, 'tick' | 'label' | 'dataKey' | '
    * The data key of the y-axis.
    */
   dataKey?: string;
+  /**
+   * Where the Y labels sit. Web only: the native charts ignore it.
+   * - `left`: a column left of the plot. The column is as wide as the widest label plus
+   *   `spacing.3`, with no fixed gutter. The widest label starts at the left edge of the chart.
+   *   Labels align towards the axis, with tabular digits.
+   * - `right`: a column right of the plot, as `left` but mirrored. Each label is centred on its
+   *   gridline. The gridlines end `spacing.3` before the column. The bottom label hides when it
+   *   meets an X label.
+   * - `overlap`: inside the plot, from its left edge, just below each gridline, with a halo in the
+   *   surface colour. The bottom label is not drawn. The chart then has no border by default.
+   *   With `showBorder` set to true on `ChartCartesianGrid`, it shows as `left`.
+   *
+   * A bar chart with `layout="vertical"` always takes `left`: its category names sit in a column
+   * as wide as the widest name plus `spacing.3`.
+   *
+   * `labelPlacement` sets recharts' `orientation` and `mirror`. When `labelPlacement` is set, it
+   * wins over `orientation` and `mirror` on the same axis, and a development warning shows. When
+   * it is not set, `orientation` and `mirror` apply as in recharts.
+   * @default 'left'
+   */
+  labelPlacement?: ChartYLabelPlacement;
+  /**
+   * Hides the Y labels, as recharts' `hide`. The chart keeps no label column, so the plot takes
+   * the full width. The gridlines, the border and the tooltip stay. It works with each
+   * `labelPlacement`. Web only: the native charts ignore it.
+   * @default false
+   * @example
+   * <ChartYAxis hide />
+   */
+  hide?: boolean;
 };
 
 type Layout = 'horizontal' | 'vertical';
+
+/**
+ * Where the Y labels sit.
+ * - `left`: in a column left of the plot, as wide as the widest label plus a gap.
+ * - `right`: in a column right of the plot, as wide as the widest label plus a gap. Each label is
+ *   centred on its gridline.
+ * - `overlap`: inside the plot, from its left edge, just below their gridline, with a halo.
+ */
+type ChartYLabelPlacement = 'left' | 'right' | 'overlap';
+
+/** The Y label placement after the wrapper resolves it: `overlap` with a border is `left`. */
+type ChartResolvedYLabelPlacement = ChartYLabelPlacement;
+
+/** The stroke style of a ChartLine. The legend draws the line swatch in it. */
+type ChartLineStrokeStyle = 'solid' | 'dashed' | 'dotted';
+
+/** The stroke width of the gridlines. `thin` is `border.width.thin`, `thinner` is `border.width.thinner`. */
+type ChartGridlineWidth = 'thin' | 'thinner';
+
+/** Where the legend sits. */
+type ChartLegendPlacement = 'top' | 'bottom';
+
+/** Where the donut legend sits. `left` and `right` put it beside the ring, in a column. */
+type ChartDonutLegendPlacement = ChartLegendPlacement | 'left' | 'right';
+
+/** The gap between the legend and the chart: a Blade spacing token from `spacing.3` to `spacing.8`. */
+type ChartLegendGap =
+  | 'spacing.3'
+  | 'spacing.4'
+  | 'spacing.5'
+  | 'spacing.6'
+  | 'spacing.7'
+  | 'spacing.8';
+
+/**
+ * The wrapper props of ChartLineWrapper, ChartAreaWrapper and ChartBarWrapper that are not part of
+ * a child. The display options sit on the children: `ChartCartesianGrid`
+ * (`horizontal`, `lineWidth`, `showBorder`), `ChartYAxis` (`labelPlacement`) and `ChartLegend`
+ * (`placement`, `gap`). Web only: the native charts ignore them.
+ */
+type ChartWrapperDisplayProps = {
+  /**
+   * The value format of the chart, in en-IN. ChartYAxis, and ChartXAxis with `type="number"`,
+   * write their ticks compact (₹1.5L, 1.5K, 12.5%) and ChartTooltip writes values in full
+   * (₹1,23,450.00, 1,23,450, 12.5%), unless they get their own `tickFormatter` or `formatter`.
+   * `currency` is INR only. With `count` and whole-number data, the value axis has whole ticks
+   * only, unless it sets its own `allowDecimals`. Web only: the native charts ignore it.
+   */
+  valueFormat?: ChartValueFormat;
+};
 type Align = 'left' | 'right';
 type ChartName = 'bar' | 'donut' | 'line' | 'area' | 'sankey' | 'funnel';
 type DataColorMapping = Record<
@@ -143,6 +231,28 @@ type ChartTooltipProps = ComponentProps<typeof RechartsTooltip>;
 type ChartLegendProps = ComponentProps<typeof RechartsLegend> & {
   layout?: Layout;
   align?: Align;
+  /**
+   * Where the legend sits. Web only: the native charts ignore it.
+   * - `top`: above the chart, left-aligned. On a donut, centred over the ring.
+   * - `bottom`: below the chart, centred.
+   * - `left` and `right`: donut only. The legend sits beside the ring, in a column. The ring and
+   *   the legend are one group, centred in the box. On a line, area or bar chart, they show as
+   *   `bottom`, and a development warning shows.
+   *
+   * A legend with `layout="vertical"` stays at the side.
+   *
+   * `placement` sets recharts' `verticalAlign`. When `placement` is set, it wins over
+   * `verticalAlign`, and a development warning shows when both are set. When it is not set,
+   * `verticalAlign` applies as in recharts. On a donut, `left` and `right` also win over `align`.
+   * @default 'bottom'
+   */
+  placement?: ChartLegendPlacement | ChartDonutLegendPlacement;
+  /**
+   * The gap between the legend and the nearest chart element. On a donut, the gap between the
+   * ring and the legend. Web only: the native charts ignore it.
+   * @default 'spacing.5'
+   */
+  gap?: ChartLegendGap;
   /**
    * Array of dataKeys that are currently selected.
    * When provided, the component is in controlled mode.
@@ -169,7 +279,35 @@ type ChartLegendProps = ComponentProps<typeof RechartsLegend> & {
 type ChartCartesianGridProps = Omit<
   RechartsCartesianGridProps,
   'strokeDasharray' | 'verticalFill' | 'horizontalFill'
->;
+> & {
+  /**
+   * The stroke width of the gridlines and of the border (`showBorder`): `thin`
+   * (`border.width.thin`, 1px) or `thinner` (`border.width.thinner`, 0.5px). Web only: the native
+   * charts ignore it.
+   *
+   * `lineWidth` sets recharts' `strokeWidth`. When `lineWidth` is set, it wins over `strokeWidth`,
+   * and a development warning shows when both are set. When it is not set, `strokeWidth` applies,
+   * else `thinner`.
+   * @default 'thinner'
+   */
+  lineWidth?: ChartGridlineWidth;
+  /**
+   * Shows a border around the plot: one line on each of the 4 sides. Each line is drawn once, in
+   * the colour and the `lineWidth` of the gridlines: the gridlines at the top and at the base of
+   * the plot are not drawn. With no border, the bottom gridline is the baseline. There are no axis
+   * lines.
+   *
+   * When it is not set, a chart with a ChartXAxis or a ChartYAxis has a border, and a chart with
+   * no axis (a sparkline, or axes with `hide`) has none. With `labelPlacement="overlap"` on
+   * ChartYAxis and no `showBorder`, the chart has no border and the labels stay inside the plot.
+   * `showBorder` set to true puts `overlap` labels in a `left` column. Web only: the native charts
+   * ignore it.
+   *
+   * `horizontal={false}` hides the horizontal gridlines, as in recharts.
+   * @default true for a chart with an axis, else false
+   */
+  showBorder?: boolean;
+};
 
 type ChartsCategoricalColorToken = `data.background.categorical.${DataColorCategories}.${keyof DataCategoricalEmphasis}`;
 type ChartSequentialColorToken = `data.background.sequential.${Exclude<
@@ -223,6 +361,10 @@ type CommonChartComponentsStateType = {
    */
   dataLength?: number;
   /**
+   * The data rows of the chart. ChartXAxis measures its labels from them.
+   */
+  chartData?: ReadonlyArray<Record<string, unknown>>;
+  /**
    * Legend info for each reference band present in the chart (one per line with a range, plus any
    * standalone band), so the legend can render a swatch per band.
    */
@@ -231,6 +373,53 @@ type CommonChartComponentsStateType = {
    * Map of line dataKey -> range keys, so the tooltip can show each series' industry range.
    */
   rangeMap?: RangeMap;
+  /**
+   * The resolved border, from `showBorder` on ChartCartesianGrid, else on when an axis shows. The
+   * wrapper draws it, and ChartCartesianGrid leaves out its base gridline.
+   */
+  showBorder?: boolean;
+  /**
+   * True when ChartCartesianGrid sets `showBorder`. ChartYAxis then shows `overlap` as `left`.
+   */
+  isBorderSet?: boolean;
+  /**
+   * True for a bar chart with `layout="vertical"`: its Y axis holds category names.
+   */
+  isVerticalBar?: boolean;
+  /**
+   * The resolved Y label placement, from `labelPlacement` on ChartYAxis. The surface and the
+   * legend read it.
+   */
+  yLabelPlacement?: ChartResolvedYLabelPlacement;
+  /**
+   * False when ChartCartesianGrid has `horizontal={false}`. The legend gap reads it.
+   */
+  yGridlines?: boolean;
+  /**
+   * The resolved gridline width, from `lineWidth` on ChartCartesianGrid, else `thinner`.
+   * ChartCartesianGrid and the border read it.
+   */
+  gridlineWidth?: ChartGridlineWidth;
+  /**
+   * The legend placement, from `placement` on ChartLegend. ChartLegend reads it.
+   */
+  legendPlacement?: ChartDonutLegendPlacement;
+  /**
+   * The resolved legend gap token, from `gap` on ChartLegend. ChartLegend reads it.
+   */
+  legendGap?: ChartLegendGap;
+  /**
+   * The `radius` size of the ChartDonut. The donut legend reads it to sit next to the ring.
+   */
+  donutRadius?: 'small' | 'medium' | 'large';
+  /**
+   * The stroke style of each ChartLine, by dataKey. The legend of a line chart reads it.
+   */
+  lineStrokeStyles?: Record<string, ChartLineStrokeStyle>;
+  /**
+   * The value format of the chart wrapper. ChartYAxis and ChartTooltip read it.
+   */
+  valueFormat?: ChartValueFormat;
 };
 
 // Dispatch type - contains only the updater functions
@@ -285,6 +474,15 @@ export type {
   ChartLabelContentProps,
   Layout,
   Align,
+  ChartYLabelPlacement,
+  ChartResolvedYLabelPlacement,
+  ChartGridlineWidth,
+  ChartLegendPlacement,
+  ChartDonutLegendPlacement,
+  ChartLegendGap,
+  ChartLineStrokeStyle,
+  ChartWrapperDisplayProps,
+  ChartValueFormat,
   DataColorMapping,
   ChartColorToken,
   SecondaryLabelMap,
