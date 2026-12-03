@@ -28,7 +28,7 @@ const stills = (container: HTMLElement): string[] =>
   Array.from(container.querySelectorAll('img')).map((img) => img.getAttribute('src') ?? '');
 
 describe('<RazorSense /> drawn with RazorSense 2.0', () => {
-  it('lays its box out as before: width, height, className, style and ref', () => {
+  it('lays its box out as before: width, height, className, style and ref', async () => {
     sizeBox(1512, 862);
     const ref = React.createRef<HTMLDivElement>();
     const { container } = renderWithTheme(
@@ -41,6 +41,8 @@ describe('<RazorSense /> drawn with RazorSense 2.0', () => {
     expect(root.style.height).toBe('50vh');
     expect(root.style.zIndex).toBe('2');
     expect(root.getAttribute('aria-hidden')).toBe('true');
+    // (its still comes in after it mounts, jsdom having no WebGL2: waited for, so its update lands inside the test, wrapped in act)
+    await waitFor(() => expect(stills(container)).toEqual(['still:background']));
   });
 
   it('default: RazorSenseBackground in its box, with no video or images from the CDN', async () => {

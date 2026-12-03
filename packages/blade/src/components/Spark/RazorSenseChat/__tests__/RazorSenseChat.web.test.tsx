@@ -11,6 +11,14 @@ import { BladeProvider } from '~components/BladeProvider';
 /** how often rolling texts change (RollingText's default) */
 const ROLL_MS = bladeTheme.motion.delay.xlong;
 
+/**
+ * jsdom has no WebGL2: each component goes to its still after it mounts. Waited for, all `n` on the page, so those updates land
+ * inside the test, wrapped in act
+ */
+const stillsShown = async (n: number): Promise<void> => {
+  await waitFor(() => expect(document.body.querySelectorAll('img')).toHaveLength(n));
+};
+
 // jsdom has no WebGL2: every component goes to its still and says so through onError, which is what these check, with the root
 // element's ref, className and style
 describe('RazorSense 2.0 components', () => {
@@ -59,9 +67,10 @@ describe('RazorSense 2.0 components', () => {
     // the loader, the chat background and the chat (its thinking and wave draw through it)
     await waitFor(() => expect(onError).toHaveBeenCalledTimes(3));
     expect(onError.mock.calls[0][0]).toBeInstanceOf(Error);
+    await stillsShown(4);
   });
 
-  it('pause the thinking label’s shimmer with isPaused (in a chat, the chat’s)', () => {
+  it('pause the thinking label’s shimmer with isPaused (in a chat, the chat’s)', async () => {
     const { getByText, unmount } = renderWithTheme(
       <>
         <RazorSenseThinking isPaused>Paused</RazorSenseThinking>
@@ -79,6 +88,7 @@ describe('RazorSense 2.0 components', () => {
       </RazorSenseChat>,
     );
     expect(playState(getInChat('In a paused chat'))).toBe('paused');
+    await stillsShown(2);
   });
 
   it('think while a RazorSenseThinking is shown, and surge to the bottom wave once it goes', async () => {
@@ -152,7 +162,7 @@ describe('RazorSense 2.0 components', () => {
     );
   });
 
-  it('show JSX children as one label, and roll only through texts', () => {
+  it('show JSX children as one label, and roll only through texts', async () => {
     const count = 3;
     const { getByText, unmount } = renderWithTheme(
       <RazorSenseThinking>Searching {count} settlements…</RazorSenseThinking>,
@@ -163,15 +173,18 @@ describe('RazorSense 2.0 components', () => {
       <RazorSenseThinking texts={['Thinking...', 'Processing your request...']} />,
     );
     expect(getRolling('Thinking...')).toBeInTheDocument();
+    await stillsShown(1);
   });
 
-  it('join an array given as children into one label, as documented (rolling is texts)', () => {
+  it('join an array given as children into one label, as documented (rolling is texts)', async () => {
     // (an array child and interpolated JSX text are the same to TypeScript and React, so children can't be typed to refuse one
     // and keep the other: its doc says an array is joined)
-    const { getByText } = renderWithTheme(
+    const { getByText, container } = renderWithTheme(
       <RazorSenseThinking>{['Searching…', 'Reading…']}</RazorSenseThinking>,
     );
     expect(getByText('Searching…Reading…')).toBeInTheDocument();
+    // (its still comes in after it mounts, jsdom having no WebGL2: waited for, so the update lands inside the test)
+    await waitFor(() => expect(container.querySelector('img')).not.toBeNull());
   });
 
   it('keep thinking while any of several thinking labels is still shown', async () => {
@@ -217,7 +230,7 @@ describe('RazorSense 2.0 components', () => {
     expect(container.querySelector('[data-blade-component="razorsense-thinking"]')).toBeNull();
   });
 
-  it('give the thinking label to screen readers as a polite status', () => {
+  it('give the thinking label to screen readers as a polite status', async () => {
     const { getByRole } = renderWithTheme(
       <RazorSenseThinking texts={['Thinking...', 'Searching...']} />,
     );
@@ -226,6 +239,7 @@ describe('RazorSense 2.0 components', () => {
     expect(status).toHaveAttribute('aria-live', 'polite');
     // (only what's new is read as it rolls)
     expect(status).toHaveAttribute('aria-atomic', 'false');
+    await stillsShown(1);
   });
 
   it("draw RazorSenseChatBackground's still in round a chat input narrower than its comp, as the animation is", async () => {
@@ -255,7 +269,7 @@ describe('RazorSense 2.0 components', () => {
     expect(await stillTransform(1000)).toBe('');
   });
 
-  it('hold rolling texts on the one shown while paused, and roll on from it after', () => {
+  it('hold rolling texts on the one shown while paused, and roll on from it after', async () => {
     jest.useFakeTimers();
     const texts = ['Thinking...', 'Searching...', 'Writing...'];
     const shown = (getText: (text: string) => HTMLElement | null): string[] =>
@@ -298,9 +312,10 @@ describe('RazorSense 2.0 components', () => {
     });
     expect(shown(queryByText)).toEqual(['Writing...']);
     jest.useRealTimers();
+    await stillsShown(1);
   });
 
-  it('warn when a part inside RazorSenseChat is given props the chat takes over', () => {
+  it('warn when a part inside RazorSenseChat is given props the chat takes over', async () => {
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
     renderWithTheme(
       <RazorSenseChat>
@@ -323,6 +338,7 @@ describe('RazorSense 2.0 components', () => {
     expect(warn.mock.calls.map(([message]) => String(message)).join()).not.toContain(
       'Inside RazorSenseChat',
     );
+    await stillsShown(3);
     warn.mockRestore();
   });
 
@@ -353,6 +369,7 @@ describe('RazorSense 2.0 components', () => {
     await waitFor(() => expect(onError).toHaveBeenCalled());
     expect(onErrorInChat).not.toHaveBeenCalled();
     expect(warn.mock.calls.map(([text]) => String(text))).not.toContain(message);
+    await stillsShown(3);
     warn.mockRestore();
   });
 });

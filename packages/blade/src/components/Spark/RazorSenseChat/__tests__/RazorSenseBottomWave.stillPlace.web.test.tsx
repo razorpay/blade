@@ -32,7 +32,7 @@ describe('<RazorSenseBottomWave /> on its still', () => {
     expect(stage?.style.top).toBe('calc(100% - 150px)');
   });
 
-  it('inside a RazorSenseChat: the chat draws it, with no stage of its own', () => {
+  it('inside a RazorSenseChat: the chat draws it, with no stage of its own', async () => {
     const { container } = renderWithTheme(
       <RazorSenseChat>
         <RazorSenseBottomWave>
@@ -41,5 +41,7 @@ describe('<RazorSenseBottomWave /> on its still', () => {
       </RazorSenseChat>,
     );
     expect(stageOf(container)).toBeNull();
+    // (the chat goes to its still: waited for, so its updates land inside the test, wrapped in act)
+    await waitFor(() => expect(container.querySelectorAll('img')).toHaveLength(2));
   });
 });

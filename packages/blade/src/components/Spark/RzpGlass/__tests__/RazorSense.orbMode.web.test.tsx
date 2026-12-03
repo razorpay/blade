@@ -61,3 +61,33 @@ describe('<RazorSense preset="circleSlideUp" />: its orb’s clock and place fro
     expect(again).toBe(first);
   });
 });
+
+describe('<RazorSense preset="circleSlideUp" />: its orb grows and shrinks with its box, as today’s circle does', () => {
+  const orbInBox = (w: number, h: number): any => {
+    jest.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(w);
+    jest.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(h);
+    return orbIn('light');
+  };
+
+  it('at its tuned size in the box it was reviewed in (GST’s 500 x 800)', () => {
+    expect(orbInBox(500, 800).orbSize).toBe(1);
+  });
+
+  it('as today’s video is cover-fitted: smaller in UPI’s 950 x 500, bigger in a 1512 x 862 page', () => {
+    // (the video's width over 500 x 800's 1288: 950 / 1288, 1512 / 1288)
+    expect(orbInBox(950, 500).orbSize).toBeCloseTo(950 / 1288, 5);
+    expect(orbInBox(1512, 862).orbSize).toBeCloseTo(1512 / 1288, 5);
+  });
+
+  it('held to orbSize’s range: the Superior plan modal’s 420 x 360 (0.45) at its smallest, a huge box at its biggest', () => {
+    expect(orbInBox(420, 360).orbSize).toBe(0.5);
+    expect(orbInBox(3000, 2000).orbSize).toBe(1.5);
+  });
+
+  it('its place on the tick doesn’t move with its size (its box stays the badge’s 80 px)', () => {
+    // (the tick in 950 x 500: across its middle, 45 % down the 950 px wide video, an 80 px badge's top-left)
+    const orb = orbInBox(950, 500);
+    expect(orb.style.left).toBe('435px');
+    expect(parseFloat(orb.style.top)).toBeCloseTo(500 / 2 - 0.05 * (950 / 1.61) - 40, 5);
+  });
+});
