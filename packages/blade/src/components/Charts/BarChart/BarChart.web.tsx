@@ -301,8 +301,10 @@ const ChartBarWrapper: React.FC<ChartBarWrapperProps & TestID & DataAnalyticsAtt
   // The display options sit on the children: ChartCartesianGrid, ChartYAxis and ChartLegend. A
   // vertical bar chart has its categories on the Y axis, so it keeps a `left` column for its
   // category names.
+  // Bars would hide `overlap` labels, so a bar chart shows them as `left`.
   const display = resolveChartDisplayOptions(readChildDisplayProps(children), {
     isVerticalBar: layout === 'vertical',
+    isBar: true,
   });
   const [activeIndex, setActiveIndex] = useState<number | undefined>(undefined);
 

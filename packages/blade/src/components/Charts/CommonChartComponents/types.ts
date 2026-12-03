@@ -146,8 +146,10 @@ type ChartYAxisProps = Omit<RechartsYAxisProps, 'tick' | 'label' | 'dataKey' | '
    *   surface colour. The bottom label is not drawn. The chart then has no border by default.
    *   With `showBorder` set to true on `ChartCartesianGrid`, it shows as `left`.
    *
-   * A bar chart with `layout="vertical"` always takes `left`: its category names sit in a column
-   * as wide as the widest name plus `spacing.3`.
+   * A bar chart shows `overlap` as `left`: the bars start at the left edge of the plot and would
+   * hide the labels. So `overlap` is for line and area charts. A bar chart with
+   * `layout="vertical"` always takes `left`: its category names sit in a column as wide as the
+   * widest name plus `spacing.3`.
    *
    * `labelPosition` sets recharts' `orientation` and `mirror`. When `labelPosition` is set, it
    * wins over `orientation` and `mirror` on the same axis, and a development warning shows. When
@@ -177,7 +179,7 @@ type Layout = 'horizontal' | 'vertical';
  */
 type ChartYLabelPosition = 'left' | 'right' | 'overlap';
 
-/** The Y label position after the wrapper resolves it: `overlap` with a border is `left`. */
+/** The Y label position after the wrapper resolves it: `overlap` with a border, or on a bar chart, is `left`. */
 type ChartResolvedYLabelPosition = ChartYLabelPosition;
 
 /** The stroke style of a ChartLine. The legend draws the line swatch in it. */
