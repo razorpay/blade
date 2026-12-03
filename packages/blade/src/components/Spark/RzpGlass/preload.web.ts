@@ -19,7 +19,7 @@ const loadComps: Record<Exclude<RzpGlassPreset, 'rippleWave'>, () => Promise<unk
  * rest the background's. `rippleWave`, still drawn as before, loads its video and gradient maps from Blade's CDN.
  *
  * @param preset - The preset to preload for
- * @param assetsPath - Kept for compatibility: nothing is loaded from it any more
+ * @param assetsPath - `rippleWave`'s CDN path, as before (the 2.0 presets load nothing from it)
  * @param colorScheme - The color scheme, for `rippleWave`'s dark gradient maps (it can't read Blade's own outside React: pass
  * `useTheme()`'s)
  * @returns A promise that resolves once it's loaded
@@ -33,12 +33,12 @@ const loadComps: Record<Exclude<RzpGlassPreset, 'rippleWave'>, () => Promise<unk
  */
 const preloadRazorSenseAssets = async (
   preset: RzpGlassPreset = 'default',
-  _assetsPath?: string,
+  assetsPath?: string,
   colorScheme: 'light' | 'dark' = 'light',
 ): Promise<void> => {
   if (preset === 'rippleWave') {
     const { preloadRippleWave } = await import('./rippleWave');
-    await preloadRippleWave(colorScheme);
+    await preloadRippleWave(colorScheme, assetsPath);
     return;
   }
   await Promise.all([loadFreshEngine(), loadComps[preset]()]);

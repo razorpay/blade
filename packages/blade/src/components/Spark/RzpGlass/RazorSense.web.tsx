@@ -106,6 +106,7 @@ const RippleWaveBox = forwardRef<HTMLDivElement, RzpGlassProps>(function RippleW
         <RippleWave
           isPaused={Boolean(props.paused)}
           colorScheme={mode}
+          glassProps={props}
           onLoad={props.onLoad}
           onError={(error) => onErrorRef.current?.(toError(error))}
         />
