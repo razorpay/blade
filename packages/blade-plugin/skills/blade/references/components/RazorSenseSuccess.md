@@ -10,7 +10,7 @@ RazorSenseSuccess is RazorSense's success moment, as the RazorSense system made 
 
 - Web only: the orb draws with WebGL2. On React Native it throws.
 - Light and dark follow `BladeProvider`'s color scheme; there is no color scheme prop. Each is its own tuning.
-- In the layout it's the badge (80 x 80 px), and its label under it when it has one (24 px below, Blade's large heading, centred). The orb rises from below the badge, over what's there, and goes: leave it room, and don't clip its parent tightly.
+- In the layout it's the badge (80 x 80 px), and its label under it when it has one (20 px below, `spacing.6`, Blade's large heading, centred). The orb rises from below the badge, over what's there, and goes: leave it room, and don't clip its parent tightly.
 - `label` is any text; without it, the badge alone. It's in its place from the start (nothing moves when it shows) and comes in 0.3 s after the badge starts to pop, fading in and rising 20 px over 0.5 s, never before the orb has become the badge.
 - It plays once per mount, about 5 seconds, and calls `onComplete` at the end. Mount it again (a new `key`) to play it again.
 - `orbSize` sets the orb's size once it has risen into place, as a factor of its tuned size; light and dark are each tuned their own. The orb still rises in as big as tuned, then settles to this size, and the white tick on it scales with it. The badge and its check stay Blade's 80 px. A card uses 0.7. It's held between 0.5 and 1.5, and it's read as it starts playing.

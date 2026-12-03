@@ -420,7 +420,10 @@ class FreshStage {
    */
   public mount(exp: FreshExport, switches: FreshSwitches = ALL_ON): FreshEngine | null {
     if (this.engine && !this.isDestroyed && this.engine.load?.(exp)) {
-      // (what the last comp's component set on it goes: its new one sets its own)
+      // (what the last comp's component set on it goes: its new one sets its own. Its look too: load keeps the player's look hook,
+      // so a voice look up, or morphing out, as the colour scheme or scale changed stayed on the new comp, its new states not
+      // knowing it was there: the strip frozen mid-morph, or gone till it listened again. The PR review)
+      this.engine.player.look(null);
       this.driver = null;
       if (this.settleId) cancelAnimationFrame(this.settleId);
       this.settleId = 0;
