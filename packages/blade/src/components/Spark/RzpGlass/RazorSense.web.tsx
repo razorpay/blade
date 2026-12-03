@@ -7,6 +7,7 @@ import { WaveInBox } from '../RazorSenseChat/WaveInBox';
 import { RazorSenseSuccessBase } from '../RazorSenseSuccess/RazorSenseSuccess';
 import { successPieceDark, successPieceLight } from '../RazorSenseSuccess/piece';
 import { useBoxSize } from '../RazorSenseEngine/useBoxSize';
+import { FRESH_RANGES } from '../RazorSenseEngine/freshRanges';
 import type { FreshSuccessPiece } from '../RazorSenseEngine';
 import { useTheme } from '~components/BladeProvider';
 import { useMergeRefs } from '~utils/useMergeRefs';
@@ -46,12 +47,32 @@ const ORB = {
   dark: { piece: successPieceDark, clock: orbClockFor(successPieceDark) },
 };
 
+/** how wide today's `circleSlideUp` video is in a box, cover-fitted to it (CSS px) */
+const videoWidthIn = (w: number, h: number): number => Math.max(w, h * TICK_IN_VIDEO.aspect);
+
 /** the screen's tick in a box today's `circleSlideUp` covers (CSS px from its top-left) */
 const tickIn = (w: number, h: number): [number, number] => {
-  const videoW = Math.max(w, h * TICK_IN_VIDEO.aspect);
+  const videoW = videoWidthIn(w, h);
   const videoH = videoW / TICK_IN_VIDEO.aspect;
   return [w / 2 + (TICK_IN_VIDEO.x - 0.5) * videoW, h / 2 + (TICK_IN_VIDEO.y - 0.5) * videoH];
 };
+
+/**
+ * the box the orb's size was reviewed in: the GST screen's and the Rzp Glass Success Animation story's, 500 x 800 (its video 1288 px
+ * wide). There it's drawn at its tuned size
+ */
+const ORB_REVIEWED_VIDEO_W = videoWidthIn(500, 800);
+/**
+ * the orb's size in a box (`orbSize`), as today's circle grows and shrinks with its box: today's is part of the video cover-fitted
+ * to it, so its size goes with the video's width (measured: at 420 x 360 it's 0.45 of its size at 500 x 800, as the video is). The
+ * PR review: the orb was drawn at one size in every box. Held to `orbSize`'s range: the smallest screens' (the Superior plan
+ * modal's 420 x 360, 0.45) at its smallest
+ */
+const orbSizeIn = (w: number, h: number): number =>
+  Math.min(
+    FRESH_RANGES.orbSize.max,
+    Math.max(FRESH_RANGES.orbSize.min, videoWidthIn(w, h) / ORB_REVIEWED_VIDEO_W),
+  );
 
 type Piece = 'background' | 'thinking' | 'success' | 'wave';
 
@@ -164,6 +185,8 @@ const FreshRazorSense = forwardRef<HTMLDivElement, RzpGlassProps>(function Fresh
       <RazorSenseSuccessBase
         isOrbOnly
         clock={orb.clock}
+        // (grown or shrunk with its box, as today's circle is; read as it starts, so a box resized mid-way doesn't restart it)
+        orbSize={orbSizeIn(box.w, box.h)}
         isPaused={isPaused}
         onLoad={onLoad}
         onError={onError}
@@ -206,4 +229,4 @@ const RazorSense = forwardRef<HTMLDivElement, RzpGlassProps>(function RazorSense
   );
 });
 
-export { RazorSense, tickIn, pieceFor };
+export { RazorSense, tickIn, orbSizeIn, pieceFor };

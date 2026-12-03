@@ -239,7 +239,8 @@ type RzpGlassProps = RzpGlassConfig & {
    *   message), `RazorSenseBackground`'s look in a bigger box (picked from its box as it mounts)
    * - `circleSlideUp`: `RazorSenseSuccess`'s orb alone, rising to where the screen's own success tick goes (across the middle, 45 %
    *   down the video it covered) and handing over to it about 1 s after `onLoad` (its first frame), as today's circle did: its
-   *   rise plays about 2.3x as fast as `RazorSenseSuccess`'s own, so screens keep their timing
+   *   rise plays about 2.3x as fast as `RazorSenseSuccess`'s own, so screens keep their timing. Its size goes with its box, as
+   *   today's circle's did with the video cover-fitted to it: its tuned size in a 500 x 800 box, from 0.5x to 1.5x of it elsewhere
    * - `bottomWave`: `RazorSenseBottomWave`'s wave, settled under the chat input laid over the box and pulsing as it's typed in (with
    *   no input over it, it drifts in the box)
    * - `rippleWave`: ray pulse video, ripple effect (drawn as before for now)
