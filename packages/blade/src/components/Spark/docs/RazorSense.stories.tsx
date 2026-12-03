@@ -1764,43 +1764,6 @@ CircleSlideUp.argTypes = {
 };
 CircleSlideUp.parameters = { controls: { include: ['box'] } };
 
-const motionGStyle = {
-  originX: '12px',
-  originY: '12px',
-} as React.CSSProperties;
-
-const RayRotate = ({ isRunning = true }: { isRunning?: boolean }) => {
-  return (
-    <motion.g
-      animate={isRunning ? 'start' : 'end'}
-      variants={{
-        start: {
-          rotate: [0, 90],
-          transition: {
-            duration: 0.7,
-            delay: 0.4,
-            repeatDelay: 1.1,
-            repeat: Infinity,
-            repeatType: 'loop',
-            ease: 'easeInOut',
-          },
-        },
-        end: {
-          rotate: 90,
-          transition: { type: 'spring', stiffness: 300, damping: 40 },
-        },
-      }}
-      initial="start"
-      style={motionGStyle}
-    >
-      <path
-        d="M3 3H7.5H9.74999L12 12L14.25 3H16.5H21V7.5V9.75L12 12L21 14.25V16.5V21H16.5H14.25L12 12L9.74999 21H7.5H3V16.5V14.25L12 12L3 9.75V7.5V3Z"
-        fill="white"
-      />
-    </motion.g>
-  );
-};
-
 const RippleWaveAnimationTemplate: StoryFn<typeof RazorSenseComponent> = () => {
   // (Ray's Dash film, held: it draws Ray, so no spinning Ray mark over it, as the screens that use it had)
   const ground = useDarkGround();
