@@ -44,6 +44,31 @@ describe('startQueue: an urgent turn', () => {
     expect(started).toEqual(['piece 0', 'success']);
   });
 
+  it('with nothing else starting, it holds the line till its first frame: no second engine made alongside it', () => {
+    const { waitForTurn } = load();
+    const started: string[] = [];
+    let isSuccessDrawn = false;
+    waitForTurn(
+      document.createElement('div'),
+      () => {
+        started.push('success');
+        return () => isSuccessDrawn;
+      },
+      undefined,
+      true,
+    );
+    waitForTurn(document.createElement('div'), () => {
+      started.push('piece');
+      return () => false;
+    });
+    jest.advanceTimersByTime(100);
+    expect(started).toEqual(['success']);
+    // its first frame: the next in line goes
+    isSuccessDrawn = true;
+    jest.advanceTimersByTime(100);
+    expect(started).toEqual(['success', 'piece']);
+  });
+
   it('makes its engine a step at a time all the same, and starts nothing once its component has gone', () => {
     const { waitForTurn } = load();
     const go = jest.fn(() => () => true);
