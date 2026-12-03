@@ -39,6 +39,7 @@ import type {
   ChartsCategoricalColorToken,
   ChartSequentialColorToken,
 } from '../CommonChartComponents/types';
+import { useWarnWebOnlyChartProps } from '../CommonChartComponents/chartDisplayOptions';
 import { componentIds } from './componentIds';
 import type { ChartAreaProps, ChartAreaWrapperProps } from './types';
 import { useTheme } from '~components/BladeProvider';
@@ -651,9 +652,15 @@ const ChartAreaWrapper: React.FC<ChartAreaWrapperProps & TestID & DataAnalyticsA
   colorTheme = 'categorical',
   data = [],
   testID,
+  valueFormat,
   ...restProps
 }) => {
   const { theme, colorScheme } = useTheme();
+  // `valueFormat` and the display props of the children work on web only.
+  useWarnWebOnlyChartProps(
+    { hasValueFormat: valueFormat !== undefined, children },
+    'ChartAreaWrapper',
+  );
   const isDarkMode = colorScheme === 'dark';
   const [size, setSize] = useState<{ width: number; height: number }>({ width: 0, height: 0 });
   const [activeIndex, setActiveIndex] = useState<number | undefined>(undefined);

@@ -3,10 +3,9 @@
 /* eslint-disable @typescript-eslint/prefer-nullish-coalescing */
 /* eslint-disable react/no-unused-prop-types */
 /* eslint-disable @typescript-eslint/explicit-function-return-type */
-import React, { memo, useMemo, useState } from 'react';
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import dayjs from 'dayjs';
-import { formatNumber } from '@razorpay/i18nify-js';
 import ReactMarkdown from 'react-markdown';
 import styled, { createGlobalStyle } from 'styled-components';
 import type { GenUIAction, GenUIBaseComponent, GenUIComponentRegistry } from './types';
@@ -14,7 +13,33 @@ import { useGenUIAction, useGenUIAnimation } from './GenUIContext';
 import { ComponentRenderer } from './GenUISchemaRenderer';
 import { createRehypeAnimate } from './rehypeAnimate';
 import { genUISpacingContract, getGenUIComponentTopSpacing } from './GenUISpacing';
+import {
+  TINY_CHART_HEIGHT,
+  formatChartTick,
+  formatChartValue,
+  formatDateTick,
+  formatShare,
+  getBarListRows,
+  getBladeValueFormat,
+  getChartHeight,
+  getDateStep,
+  getDonutHeight,
+  getDonutRadius,
+  getXLabelStep,
+  hasGenUIValueFormat,
+  isDateAxis,
+  normalizeValueFormatType,
+  resolveShowBorder,
+  resolveYLabelPosition,
+  shouldShowBarList,
+} from './genUIChartUtils';
+import type {
+  ChartValueFormatter,
+  GenUIValueFormatType,
+  GenUIValueFormatTypeAlias,
+} from './genUIChartUtils';
 import { Box } from '~components/Box';
+import type { BoxRefType } from '~components/Box/BaseBox/types';
 import { Heading, Text } from '~components/Typography';
 import { Skeleton } from '~components/Skeleton';
 import {
@@ -444,12 +469,49 @@ type ChartComponent = GenUIBaseComponent & {
   title?: string;
   xAxis?: string;
   data?: Array<Record<string, string | number>>;
+  /**
+   * @deprecated Not read. A CHART always needs `valueFormatter`, so `unit` was never shown, on
+   * master too. Use `valueFormatter.suffix`.
+   */
   unit?: string;
+  /**
+   * How the values read. `type` takes Blade's `valueFormat` names:
+   * - `currency`: an amount, in `currency` (default INR). ₹1.5L on the ticks, ₹1,23,450.00 in
+   *   the tooltip. Blade formats INR. GenUI formats another currency itself.
+   * - `count`: a number. 1.5K on the ticks, 1,23,450 in the tooltip.
+   * - `percent`: a value already in percent. 12.5%.
+   * - `string`: the number as it is.
+   *
+   * The older names still work: `number` is `count`, and `percentage` is `percent`.
+   * `suffix` is added after each value.
+   */
   valueFormatter?: {
-    type: 'currency' | 'percentage' | 'number' | 'string';
+    type: GenUIValueFormatType | GenUIValueFormatTypeAlias;
     currency?: string;
     suffix?: string;
   };
+  /**
+   * Shows a border around the plot of a bar, line or area chart: a line on each of the 4 sides.
+   * With a border, the Y labels sit in a column left of the plot.
+   *
+   * When it is not set: no border in a box of 640px or less, a border above.
+   */
+  showBorder?: boolean;
+  /**
+   * Shows or hides the legend. When it is not set: a legend for 2 or more series (or pie
+   * slices), none for one. The CHART adds a Blade `ChartLegend` when the legend shows.
+   */
+  showLegend?: boolean;
+  /**
+   * Where the Y labels sit, as on the Blade chart. `left`: a column left of the plot. `right`: a
+   * column right of the plot. `overlap`: inside the plot, just below each gridline. With a
+   * border, or on a bar chart, `overlap` shows as `left`.
+   *
+   * `outside` is deprecated: a GenUI-only alias for old nodes. It shows as `right`.
+   *
+   * When it is not set: `left`.
+   */
+  yLabelPosition?: 'left' | 'right' | 'overlap' | 'outside';
 };
 
 // Table cell component types (using component pattern)
@@ -689,7 +751,14 @@ const ChartSkeletonLoader = ({
   chartHeight?: string;
 }) => {
   return (
-    <Box width="100%" display="flex" flexDirection="column" gap="spacing.3" marginY="spacing.3">
+    <Box
+      width="100%"
+      display="flex"
+      flexDirection="column"
+      gap="spacing.3"
+      marginY="spacing.3"
+      testID="genui-chart-skeleton"
+    >
       {title && !isTiny ? (
         <Skeleton width="200px" height="24px" borderRadius="medium" marginBottom="spacing.3" />
       ) : null}
@@ -875,130 +944,315 @@ const RenderTextComponent = memo(({ content }: TextComponent) => {
   );
 });
 
+/**
+ * The width of a chart's own box, from a ResizeObserver. 0 until measured (and in a test DOM
+ * without layout), which keeps the chart at its size before this hook: 350px, every label.
+ *
+ * A callback ref: the skeleton, the empty state and the chart each render their own box, so the
+ * observer moves to the box that is there now and lets go of the old one.
+ */
+const useChartBoxWidth = (): [(node: BoxRefType | null) => void, number] => {
+  const [width, setWidth] = useState(0);
+  const observerRef = useRef<ResizeObserver | null>(null);
+  const boxRef = useCallback((node: BoxRefType | null) => {
+    observerRef.current?.disconnect();
+    observerRef.current = null;
+    const element = (node as unknown) as HTMLElement | null;
+    if (!element) return;
+    const initial = element.getBoundingClientRect().width;
+    if (initial > 0) setWidth(Math.round(initial));
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver((entries) => {
+      const next = entries[0]?.contentRect.width ?? 0;
+      if (next > 0) setWidth(Math.round(next));
+    });
+    observer.observe(element);
+    observerRef.current = observer;
+  }, []);
+  useEffect(() => () => observerRef.current?.disconnect(), []);
+  return [boxRef, width];
+};
+
+/** One muted line in place of the plot, for a finished CHART with no rows to draw. */
+const GENUI_CHART_EMPTY_TEXT = 'No data to show';
+/** The label of the first row of the bar list. */
+const GENUI_CHART_TOTAL_LABEL = 'Total';
+
+/**
+ * The bar of a bar list row, in Blade's first chart colour, categorical blue: the Total bar
+ * strong, each row bar subtle. Box takes no data colour, so this is a styled div.
+ */
+const ChartBarListFill = styled.div<{ $share: number; $isTotal: boolean }>(
+  ({ theme, $share, $isTotal }) => ({
+    width: `${$share}%`,
+    height: '100%',
+    borderRadius: 'inherit',
+    backgroundColor: $isTotal
+      ? theme.colors.data.background.categorical.blue.strong
+      : theme.colors.data.background.categorical.blue.subtle,
+  }),
+);
+
+const ChartBarListRow = ({
+  label,
+  value,
+  share,
+  isTotal = false,
+}: {
+  label: string;
+  value: string;
+  share: number;
+  isTotal?: boolean;
+}) => (
+  <Box display="flex" flexDirection="column" gap="spacing.2">
+    <Box display="flex" flexDirection="row" justifyContent="space-between" gap="spacing.5">
+      <Text
+        size="small"
+        weight={isTotal ? 'semibold' : 'regular'}
+        color={isTotal ? 'surface.text.gray.normal' : 'surface.text.gray.subtle'}
+      >
+        {label}
+      </Text>
+      <Text size="small" weight={isTotal ? 'semibold' : 'medium'} color="surface.text.gray.normal">
+        {value}
+      </Text>
+    </Box>
+    <Box
+      width="100%"
+      height="6px"
+      borderRadius="max"
+      overflow="hidden"
+      backgroundColor="surface.background.gray.moderate"
+    >
+      <ChartBarListFill $share={share} $isTotal={isTotal} data-genui-bar-share={share} />
+    </Box>
+  </Box>
+);
+
+/**
+ * A pie as a list of bars: a Total row on top at 100%, then one row a slice, in order. Each bar
+ * is the slice's share of the total. Each row shows the full value and the share, as
+ * "₹5,20,000.00 · 57.5%". A `percent` chart shows the value only, as it is a share already.
+ */
+const ChartBarList = ({
+  rows,
+  nameKey,
+  valueKey,
+  valueFormatter,
+}: {
+  rows: Array<Record<string, string | number>>;
+  nameKey: string;
+  valueKey: string;
+  valueFormatter: ChartValueFormatter;
+}) => {
+  const list = getBarListRows(rows, nameKey, valueKey);
+  const showShare = normalizeValueFormatType(valueFormatter.type) !== 'percent';
+  return (
+    <Box display="flex" flexDirection="column" gap="spacing.4" testID="genui-chart-bar-list">
+      <ChartBarListRow
+        label={GENUI_CHART_TOTAL_LABEL}
+        value={formatChartValue(list.total, valueFormatter)}
+        share={100}
+        isTotal
+      />
+      {list.rows.map((row, index) => (
+        <ChartBarListRow
+          // Rows keep the order of the data and never move.
+          key={index}
+          label={row.label}
+          value={
+            showShare
+              ? `${formatChartValue(row.value, valueFormatter)} · ${formatShare(row.share)}`
+              : formatChartValue(row.value, valueFormatter)
+          }
+          share={row.share}
+        />
+      ))}
+    </Box>
+  );
+};
+
+/**
+ * The GenUI CHART: it fits the box it renders in.
+ */
+const CHART_TYPES: string[] = ['bar', 'line', 'area', 'pie'];
+
 const RenderChartComponent = memo(
   ({
     chartType,
     title,
     xAxis,
     data,
-    unit = '',
     variant = 'full',
     valueFormatter,
+    showBorder: showBorderProp,
+    showLegend: showLegendProp,
+    yLabelPosition: yLabelPositionProp,
   }: ChartComponent) => {
+    const { isAnimating } = useGenUIAnimation();
+    const [boxRef, boxWidth] = useChartBoxWidth();
     const isTiny = variant === 'tiny';
-    const chartHeight = isTiny ? '100px' : '350px';
-    const minHeight = isTiny ? '100px' : '350px';
-    const isLoading =
-      !chartType || !xAxis || !data || data.length === 0 || !valueFormatter || !valueFormatter.type;
+    // A tiny chart has no grid and no axes, so no border.
+    const showBorder = isTiny ? false : resolveShowBorder(showBorderProp, boxWidth);
+    // With a border, the Y labels sit in a left column, as before.
+    // `overlap` with a border shows as `left`: the wrapper resolves it.
+    const yLabelPosition = resolveYLabelPosition(yLabelPositionProp);
+    const heightPx = isTiny ? TINY_CHART_HEIGHT : getChartHeight(boxWidth);
+    const chartHeight: `${number}px` = `${heightPx}px`;
+    const minHeight = chartHeight;
 
-    // Handle incomplete data during streaming
-    if (isLoading) {
-      return <ChartSkeletonLoader title={title} isTiny={isTiny} chartHeight={chartHeight} />;
-    }
-
-    // Filter out empty objects and incomplete data from streaming
-    const validData = data.filter((item) => {
+    // Rows to plot: the x value is set, and at least one other key is a number.
+    const validData = (Array.isArray(data) ? data : []).filter((item) => {
       if (!item || Object.keys(item).length === 0) return false;
-
-      // Check if xAxis key exists and has a valid value
-      if (!item[xAxis] || item[xAxis] === '') return false;
-
-      // Check if at least one numeric value exists
-      const hasNumericValue = Object.keys(item).some(
+      if (!xAxis || !item[xAxis] || item[xAxis] === '') return false;
+      return Object.keys(item).some(
         (key) => key !== xAxis && typeof item[key] === 'number' && !isNaN(Number(item[key])),
       );
-
-      return hasNumericValue;
     });
-
-    if (validData.length === 0) {
-      return <ChartSkeletonLoader title={title} isTiny={isTiny} chartHeight={chartHeight} />;
-    }
-
     // Auto-detect all numeric keys except xAxis for plotting
     const firstItem = validData[0];
-    const keysToPlot = Object.keys(firstItem).filter(
-      (key) => key !== xAxis && typeof firstItem[key] === 'number',
-    );
+    const keysToPlot = firstItem
+      ? Object.keys(firstItem).filter((key) => key !== xAxis && typeof firstItem[key] === 'number')
+      : [];
+    const hasPlot = validData.length > 0 && keysToPlot.length > 0;
 
-    if (keysToPlot.length === 0) {
-      return <ChartSkeletonLoader title={title} isTiny={isTiny} chartHeight={chartHeight} />;
+    // The stream is over and the node is whole, but it has nothing to draw: say so once. While
+    // the answer streams, the same node shows the skeleton, as before.
+    // A chart type cut short by the stream ("ba" for "bar") is not known yet: the skeleton shows.
+    const isKnownChartType = Boolean(chartType && CHART_TYPES.includes(chartType));
+    // Once the stream is over, a type GenUI does not draw ("scatter") is finished: it shows the
+    // empty text, not a skeleton that never ends.
+    const isUnknownChartType = !isAnimating && Boolean(chartType) && !isKnownChartType;
+    const isEmpty =
+      isUnknownChartType ||
+      // A finished node with no `data` at all is empty too, not loading.
+      (!isAnimating && isKnownChartType && Boolean(xAxis) && !hasPlot);
+    const isLoading =
+      !isEmpty && (!isKnownChartType || !xAxis || !valueFormatter?.type || !hasPlot);
+
+    let content: React.ReactNode = null;
+    if (isEmpty) {
+      content = (
+        <Box width="100%" display="flex" flexDirection="column" gap="spacing.3" marginY="spacing.3">
+          {title && !isTiny ? (
+            <Text size="large" weight="regular" color="surface.text.gray.subtle">
+              {title}
+            </Text>
+          ) : null}
+          <Text size="small" color="surface.text.gray.muted" testID="genui-chart-empty">
+            {GENUI_CHART_EMPTY_TEXT}
+          </Text>
+        </Box>
+      );
+    } else if (isLoading) {
+      content = <ChartSkeletonLoader title={title} isTiny={isTiny} chartHeight={chartHeight} />;
+    }
+    if (content || !xAxis || !chartType || !valueFormatter) {
+      // A box of its own, so the width is measured before the chart draws.
+      return (
+        <Box ref={boxRef} width="100%">
+          {content}
+        </Box>
+      );
     }
 
-    const tickFormatter = (value: number | string) => {
-      const numValue = typeof value === 'string' ? parseFloat(value) : value;
+    // A pie with more than 4 slices, or in a box under 300px, is a list of bars.
+    if (chartType === 'pie' && !isTiny && shouldShowBarList(validData.length, boxWidth)) {
+      return (
+        <ErrorBoundary FallbackComponent={ComponentErrorFallback}>
+          <Box
+            ref={boxRef}
+            width="100%"
+            display="flex"
+            flexDirection="column"
+            gap="spacing.3"
+            marginY="spacing.3"
+          >
+            {title ? (
+              <Text
+                size="large"
+                weight="regular"
+                color="surface.text.gray.subtle"
+                marginBottom="spacing.3"
+              >
+                {title}
+              </Text>
+            ) : null}
+            <ChartBarList
+              rows={validData}
+              nameKey={xAxis}
+              valueKey={keysToPlot[0]}
+              valueFormatter={valueFormatter}
+            />
+          </Box>
+        </ErrorBoundary>
+      );
+    }
 
-      if (isNaN(numValue)) {
-        return value.toString();
-      }
+    // INR amounts, counts and percents: the Blade `valueFormat` on the wrapper writes the ticks
+    // and the tooltip, and gives a count chart of whole numbers whole ticks. GenUI writes them
+    // itself only for `string`, another currency and a `suffix`.
+    const valueFormat = getBladeValueFormat(valueFormatter);
+    const hasOwnFormat = hasGenUIValueFormat(valueFormatter);
 
-      // Use valueFormatter if provided, otherwise fall back to unit
-      if (valueFormatter) {
-        const { type, currency: formatterCurrency, suffix: formatterSuffix } = valueFormatter;
-
-        const buildPrefixSuffixString = (v: string) => {
-          return `${v}${formatterSuffix ?? ''}`;
-        };
-
-        try {
-          switch (type) {
-            case 'currency': {
-              const formatted = formatNumber(numValue, {
-                currency: (formatterCurrency || 'INR') as 'INR',
-                intlOptions: {
-                  notation: 'compact',
-                  maximumFractionDigits: 1,
-                },
-              });
-              return buildPrefixSuffixString(formatted);
+    // X labels: a date axis is labelled on a calendar step that fits the width, as "1 Oct", and
+    // thinned once. A category axis gets no interval: ChartXAxis shows the labels that fit. The
+    // chart keeps the end labels inside it.
+    const xValues = validData.map((row) => String(row[xAxis]));
+    const isDate = isDateAxis(xValues);
+    const dateStep = getDateStep(xValues);
+    const labelStep = isDate ? getXLabelStep(validData.length, boxWidth, dateStep) : 1;
+    const xAxisNode = !isTiny ? (
+      <ChartXAxis
+        dataKey={xAxis}
+        interval={isDate ? labelStep - 1 : undefined}
+        tickFormatter={isDate ? (value: string) => formatDateTick(value, dateStep) : undefined}
+      />
+    ) : null;
+    // The chart sets the width of the axis: a column as wide as its ticks, or no width for
+    // `overlap` ticks inside the plot.
+    const yAxisNode = !isTiny ? (
+      <ChartYAxis
+        {...(hasOwnFormat
+          ? { tickFormatter: (value: number | string) => formatChartTick(value, valueFormatter) }
+          : {})}
+        labelPosition={yLabelPosition}
+      />
+    ) : null;
+    // The border sits on the grid. `overlap` with a border shows as `left`: the chart resolves it.
+    const gridNode = !isTiny ? <ChartCartesianGrid showBorder={showBorder} /> : null;
+    // The legend: the node's showLegend wins. When it is not set, a legend for 2 or more series
+    // (or pie slices), none for one. A tiny chart has none.
+    const seriesCount = chartType === 'pie' ? validData.length : keysToPlot.length;
+    const showLegend = isTiny
+      ? false
+      : typeof showLegendProp === 'boolean'
+      ? showLegendProp
+      : seriesCount > 1;
+    const legendNode = showLegend ? <ChartLegend /> : null;
+    // Tooltips show the full value, ₹1,23,450.00. The ticks stay compact, ₹1.2L. A date heading
+    // reads as the X labels do, "4 Oct", not "2026-10-04".
+    const tooltipNode = !isTiny ? (
+      <ChartTooltip
+        {...(hasOwnFormat
+          ? {
+              formatter: (value: unknown) =>
+                formatChartValue(value as number | string, valueFormatter),
             }
-
-            case 'percentage': {
-              const formatted = formatNumber(numValue / 100, {
-                intlOptions: {
-                  style: 'percent',
-                  minimumFractionDigits: 0,
-                  maximumFractionDigits: 2,
-                },
-              });
-              if (formatterSuffix === '%') {
-                return formatted;
-              } else {
-                return buildPrefixSuffixString(formatted);
-              }
-            }
-
-            case 'number': {
-              const numberFormatted = formatNumber(numValue, {
-                intlOptions: {
-                  minimumFractionDigits: 0,
-                  maximumFractionDigits: 2,
-                },
-              });
-              return buildPrefixSuffixString(numberFormatted);
-            }
-
-            case 'string': {
-              return buildPrefixSuffixString(numValue.toString());
-            }
-
-            default:
-              return numValue.toString();
-          }
-        } catch (error) {
-          console.error('[GenUI Chart]: Error formatting value:', error);
-          return numValue.toString();
+          : {})}
+        labelFormatter={
+          isDate ? (label: unknown) => formatDateTick(String(label), dateStep) : undefined
         }
-      }
-
-      // Fallback to legacy unit formatting
-      return `${numValue.toString()}${unit}`;
-    };
+      />
+    ) : null;
+    const plotHeight: `${number}px` =
+      chartType === 'pie' && !isTiny ? `${getDonutHeight(boxWidth)}px` : chartHeight;
 
     // TODO: Refactor into smaller components
     return (
       <ErrorBoundary FallbackComponent={ComponentErrorFallback}>
         <Box
+          ref={boxRef}
           width="100%"
           display="flex"
           flexDirection="column"
@@ -1016,22 +1270,23 @@ const RenderChartComponent = memo(
               {title}
             </Text>
           ) : null}
-          <Box width="100%" height={chartHeight} minHeight={minHeight}>
+          <Box width="100%" height={plotHeight} minHeight={plotHeight}>
             {chartType === 'bar' ? (
               <ChartBarWrapper
                 width="100%"
                 height={chartHeight}
                 data={validData}
                 colorTheme="categorical"
+                valueFormat={valueFormat}
               >
-                {!isTiny ? <ChartCartesianGrid /> : null}
-                {!isTiny ? <ChartXAxis dataKey={xAxis} /> : null}
-                {!isTiny ? <ChartYAxis tickFormatter={tickFormatter} /> : null}
+                {gridNode}
+                {xAxisNode}
+                {yAxisNode}
                 {keysToPlot.map((key) => (
                   <ChartBar key={key} dataKey={key} name={key} />
                 ))}
-                {!isTiny ? <ChartLegend /> : null}
-                {!isTiny ? <ChartTooltip /> : null}
+                {tooltipNode}
+                {legendNode}
               </ChartBarWrapper>
             ) : chartType === 'line' ? (
               <ChartLineWrapper
@@ -1040,15 +1295,16 @@ const RenderChartComponent = memo(
                 minHeight={minHeight}
                 data={validData}
                 colorTheme="categorical"
+                valueFormat={valueFormat}
               >
-                {!isTiny ? <ChartCartesianGrid /> : null}
-                {!isTiny ? <ChartXAxis dataKey={xAxis} /> : null}
-                {!isTiny ? <ChartYAxis tickFormatter={tickFormatter} /> : null}
+                {gridNode}
+                {xAxisNode}
+                {yAxisNode}
                 {keysToPlot.map((key) => (
                   <ChartLine key={key} dataKey={key} name={key} />
                 ))}
-                {!isTiny ? <ChartLegend /> : null}
-                {!isTiny ? <ChartTooltip /> : null}
+                {tooltipNode}
+                {legendNode}
               </ChartLineWrapper>
             ) : chartType === 'area' ? (
               <ChartAreaWrapper
@@ -1057,27 +1313,33 @@ const RenderChartComponent = memo(
                 minHeight={minHeight}
                 data={validData}
                 colorTheme="categorical"
+                valueFormat={valueFormat}
               >
-                {!isTiny ? <ChartCartesianGrid /> : null}
-                {!isTiny ? <ChartXAxis dataKey={xAxis} /> : null}
-                {!isTiny ? <ChartYAxis tickFormatter={tickFormatter} /> : null}
+                {gridNode}
+                {xAxisNode}
+                {yAxisNode}
                 {keysToPlot.map((key) => (
                   <ChartArea key={key} dataKey={key} name={key} type="monotone" />
                 ))}
-                {!isTiny ? <ChartLegend /> : null}
-                {!isTiny ? <ChartTooltip /> : null}
+                {tooltipNode}
+                {legendNode}
               </ChartAreaWrapper>
             ) : chartType === 'pie' ? (
-              <ChartDonutWrapper width="100%" height={chartHeight} minHeight={minHeight}>
+              <ChartDonutWrapper
+                width="100%"
+                height={plotHeight}
+                minHeight={plotHeight}
+                valueFormat={valueFormat}
+              >
                 <ChartDonut
                   dataKey={keysToPlot[0]}
                   nameKey={xAxis}
                   data={validData}
-                  radius="medium"
+                  radius={getDonutRadius(boxWidth)}
                   type="circle"
                 />
-                {!isTiny ? <ChartLegend /> : null}
-                {!isTiny ? <ChartTooltip /> : null}
+                {tooltipNode}
+                {legendNode}
               </ChartDonutWrapper>
             ) : null}
           </Box>
@@ -1092,6 +1354,9 @@ const RenderChartComponent = memo(
       prevProps.title === nextProps.title &&
       prevProps.xAxis === nextProps.xAxis &&
       prevProps.variant === nextProps.variant &&
+      prevProps.showBorder === nextProps.showBorder &&
+      prevProps.showLegend === nextProps.showLegend &&
+      prevProps.yLabelPosition === nextProps.yLabelPosition &&
       prevProps.data?.length === nextProps.data?.length &&
       JSON.stringify(prevProps.data?.[prevProps.data.length - 1]) ===
         JSON.stringify(nextProps.data?.[nextProps.data.length - 1]) &&
