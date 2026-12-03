@@ -11,7 +11,7 @@ RazorSenseThinking is RazorSense thinking in a chat: its blue thinking label, wi
 - Inside a `RazorSenseChat`, its `scale`, `isPaused`, `onLoad` and `onError` are ignored (the chat's apply, and it warns in development); each says so in its own doc.
 - Web only: it draws with WebGL2. On React Native it throws.
 - Light and dark follow `BladeProvider`'s color scheme; there is no color scheme prop.
-- Its `children` is the label text (default "Thinking…"). Put it where the assistant's reply will go; the glow plays from just before the label and out across the row, past its box (without growing the page).
+- Its `children` is the label text (default "Thinking…"), shown as one label: an array passed as its child is joined, not rolled. To roll from one label to the next, pass `texts`. Put it where the assistant's reply will go; the glow plays from just before the label and out across the row, past its box (without growing the page).
 - On its own, it always thinks; there's no state prop. In a chat, the chat thinks while it's shown and draws its glow; when it goes, the thinking surges down to the chat input.
 - Inside `RazorSenseChat` its own `scale`, `isPaused`, `onLoad` and `onError` don't apply: set them on `RazorSenseChat`. In development it warns when they're set there.
 - When it can't animate (no WebGL2, a GPU that only draws on the CPU such as a remote desktop or a VM, its engine failing to load, or frames under 20 a second for 3 seconds even at its lowest step) it shows a still frame of itself instead and calls `onError`. The page keeps its frame rate. Too slow counts for the whole page: once one RazorSense 2.0 animation is too slow, every one on the page shows its still, including ones mounted later, until the page reloads. Each still is its own small module, downloaded only then.
@@ -29,7 +29,8 @@ type RazorSenseThinkingProps = {
   /**
    * What it's doing, shown as flow 9's thinking label: blue, with a shimmer running through it (held still with reduced motion,
    * and paused with `isPaused`). Text only (the shimmer paints the text itself), as Button's children: `Searching {count}
-   * settlements…` is fine.
+   * settlements…` is fine. Its pieces are joined into one label, an array included (`{['Searching…', 'Reading…']}` shows
+   * "Searching…Reading…"): to roll from one label to the next, pass `texts`.
    * @default 'Thinking…'
    */
   children?: string | number | (string | number)[];

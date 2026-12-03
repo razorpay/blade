@@ -288,8 +288,10 @@ const useChatStage = ({
         stillRef.current = null;
         stopFollowRef.current?.();
         stopFollowRef.current = null;
-        // (its still, if it goes to one, is placed on the whole stage)
-        if (stageRef.current) placeStage(stageRef.current, 0);
+        // (its still, if it goes to one, is placed on the whole stage: RazorSenseChat's, cut at rest to the strip, whole again. Only a
+        // stage that's cut at rest is: RazorSenseBottomWave's own is laid by its CSS top, never moved, and a 0px top put its still
+        // down under the chat input, out of sight: the PR review)
+        if (stageRef.current && restTopRef.current) placeStage(stageRef.current, 0);
       },
       onDrawn: () => onLoadRef.current?.(),
       onWaiting: setIsWaiting,

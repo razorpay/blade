@@ -165,6 +165,15 @@ describe('RazorSense 2.0 components', () => {
     expect(getRolling('Thinking...')).toBeInTheDocument();
   });
 
+  it('join an array given as children into one label, as documented (rolling is texts)', () => {
+    // (an array child and interpolated JSX text are the same to TypeScript and React, so children can't be typed to refuse one
+    // and keep the other: its doc says an array is joined)
+    const { getByText } = renderWithTheme(
+      <RazorSenseThinking>{['Searching…', 'Reading…']}</RazorSenseThinking>,
+    );
+    expect(getByText('Searching…Reading…')).toBeInTheDocument();
+  });
+
   it('keep thinking while any of several thinking labels is still shown', async () => {
     const Chat = (): React.ReactElement => {
       const [shown, setShown] = React.useState({ label: true, message: true });
