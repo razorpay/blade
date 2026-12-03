@@ -469,6 +469,10 @@ type ChartComponent = GenUIBaseComponent & {
   title?: string;
   xAxis?: string;
   data?: Array<Record<string, string | number>>;
+  /**
+   * @deprecated Not read. A CHART always needs `valueFormatter`, so `unit` was never shown, on
+   * master too. Use `valueFormatter.suffix`.
+   */
   unit?: string;
   /**
    * How the values read. `type` takes Blade's `valueFormat` names:

@@ -153,14 +153,14 @@ const buildBarBandPath = (
  */
 const getPlotClipRect = (
   surface: Element,
-): { left: number; right: number; bottom: number } | null => {
+): { left: number; right: number; top: number; bottom: number } | null => {
   const rect = surface.querySelector('defs clipPath rect');
   const x = Number(rect?.getAttribute('x'));
   const y = Number(rect?.getAttribute('y'));
   const width = Number(rect?.getAttribute('width'));
   const height = Number(rect?.getAttribute('height'));
   if (![x, y, width, height].every(Number.isFinite)) return null;
-  return { left: x, right: x + width, bottom: y + height };
+  return { left: x, right: x + width, top: y, bottom: y + height };
 };
 
 /**
@@ -200,13 +200,19 @@ const getCategoryColumn = (
     : getPlotClipRect(surface)?.bottom ?? NaN;
   if (!bounds || !Number.isFinite(baseline)) return null;
 
-  // Plot top, in descending order of reliability: the topmost grid line, else the y-axis line's own
-  // start. Falling back to 0 would run the column from the SVG origin rather than the plot top,
-  // overshooting into the margin on any chart without a <ChartCartesianGrid>.
+  // Plot top: the top of recharts' clip rect. With the border, the gridline at the top of the plot
+  // is not drawn, so the topmost gridline can sit one step lower. Without a clip rect: the topmost
+  // gridline, else the start of a Y axis line an app turned on. Falling back to 0 would run the
+  // column from the SVG origin rather than the plot top.
+  const clipTop = getPlotClipRect(surface)?.top;
   const yAxisLine = surface.querySelector('.recharts-yAxis .recharts-cartesian-axis-line');
   const yAxisTop = Number(yAxisLine?.getAttribute('y1'));
-  const top =
-    gridLines.length > 0 ? Math.min(...gridLines) : Number.isFinite(yAxisTop) ? yAxisTop : 0;
+  const getTop = (): number => {
+    if (clipTop !== undefined && Number.isFinite(clipTop)) return clipTop;
+    if (gridLines.length > 0) return Math.min(...gridLines);
+    return Number.isFinite(yAxisTop) ? yAxisTop : 0;
+  };
+  const top = getTop();
 
   // Width comes from the number of data rows, not from `centres.length` — those agree only while
   // every row renders exactly one bar for this series, which is the assumption being removed here.
@@ -578,5 +584,5 @@ const useBarReferenceBand = ({
   return { hasReferenceBand, renderReferenceBands, referenceBandLegendInfos };
 };
 
-export { useBarReferenceBand, buildBarBandPath, getBarCentres };
+export { useBarReferenceBand, buildBarBandPath, getBarCentres, getCategoryColumn };
 export type { UseBarReferenceBandArgs, UseBarReferenceBandResult, BandSource, BandGeometry };
