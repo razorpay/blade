@@ -1,7 +1,7 @@
 const backend = process.env.SLASH_BACKEND || 'agent-platform';
 
 // Agent-platform path
-const apBaseUrl = 'https://slash-internal.razorpay.com';
+const apBaseUrl = 'https://slash.razorpay.com';
 const apEndpoint = `${apBaseUrl}/v2/runs`;
 const apApiKey = process.env.SLASH_CI_API_KEY;
 

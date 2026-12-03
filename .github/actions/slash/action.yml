@@ -547,11 +547,11 @@ runs:
         IDEM_KEY="${GITHUB_REPOSITORY}/${GITHUB_RUN_ID}/${GITHUB_RUN_ATTEMPT}/${GITHUB_JOB}/${AGENT_NAME}"
 
         echo "::add-mask::$API_KEY"
-        echo "Dispatching to agent-platform (slash-internal.razorpay.com/v2/runs)..."
+        echo "Dispatching to agent-platform (slash.razorpay.com/v2/runs)..."
 
         HTTP_CODE=$(curl -s -o "$RUNNER_TEMP/ap-response.json" -w '%{http_code}' \
           --max-time 30 --connect-timeout 10 \
-          -X POST "https://slash-internal.razorpay.com/v2/runs" \
+          -X POST "https://slash.razorpay.com/v2/runs" \
           -H "Content-Type: application/json" \
           -H "Authorization: Bearer $API_KEY" \
           -H "Idempotency-Key: $IDEM_KEY" \
@@ -581,7 +581,7 @@ runs:
         echo "✓ Dispatched to agent-platform: run_id=$RUN_ID"
 
         # ── Poll for completion ──
-        POLL_URL="https://slash-internal.razorpay.com/v2/runs/$RUN_ID"
+        POLL_URL="https://slash.razorpay.com/v2/runs/$RUN_ID"
         TIMEOUT_SECS=$(( ${POLL_TIMEOUT:-90} * 60 ))
         INTERVAL="${POLL_INTERVAL:-15}"
         STARTED=$(date +%s)
