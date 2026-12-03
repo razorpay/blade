@@ -24,7 +24,7 @@ const stillOf = (container: HTMLElement): HTMLImageElement => {
 };
 
 describe('<RazorSenseBackground /> (jsdom has no WebGL2: its still)', () => {
-  it('is decorative, fills its box and forwards ref, className, style and testID', () => {
+  it('is decorative, fills its box and forwards ref, className, style and testID', async () => {
     const ref = React.createRef<HTMLDivElement>();
     const { container } = renderWithTheme(
       <RazorSenseBackground ref={ref} className="page-bg" style={{ zIndex: 0 }} testID="bg" />,
@@ -39,6 +39,8 @@ describe('<RazorSenseBackground /> (jsdom has no WebGL2: its still)', () => {
     expect(root?.style.zIndex).toBe('0');
     expect(root?.style.width).toBe('100%');
     expect(root?.style.overflow).toBe('hidden');
+    // (its still comes in after it mounts, jsdom having no WebGL2: waited for, so the update lands inside the test, wrapped in act)
+    await waitFor(() => expect(stillOf(container)).not.toBeNull());
   });
 
   it('can’t animate here: says why, and shows its still placed as the piece is (scaled and turned with it)', async () => {
