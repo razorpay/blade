@@ -10,7 +10,7 @@
  */
 import dayjs from 'dayjs';
 import { formatNumber } from '@razorpay/i18nify-js';
-import type { ChartValueFormat, ChartYLabelPlacement } from '~components/Charts';
+import type { ChartValueFormat, ChartYLabelPosition } from '~components/Charts';
 import {
   formatChartValueCompact,
   formatChartValueFull,
@@ -231,15 +231,15 @@ const resolveShowBorder = (showBorder: unknown, width: number): boolean =>
   typeof showBorder === 'boolean' ? showBorder : getDefaultShowBorder(width);
 
 /**
- * The node's `yLabelPlacement` when it is a known value, else `left`. `outside` is a GenUI-only
- * alias for old nodes: a model can still send it, and it is `right`. Blade's `labelPlacement`
+ * The node's `yLabelPosition` when it is a known value, else `left`. `outside` is a GenUI-only
+ * alias for old nodes: a model can still send it, and it is `right`. Blade's `labelPosition`
  * has no `outside`.
  */
-const resolveYLabelPlacement = (yLabelPlacement: unknown): ChartYLabelPlacement => {
-  if (yLabelPlacement === 'left' || yLabelPlacement === 'right' || yLabelPlacement === 'overlap') {
-    return yLabelPlacement;
+const resolveYLabelPosition = (yLabelPosition: unknown): ChartYLabelPosition => {
+  if (yLabelPosition === 'left' || yLabelPosition === 'right' || yLabelPosition === 'overlap') {
+    return yLabelPosition;
   }
-  return yLabelPlacement === 'outside' ? 'right' : 'left';
+  return yLabelPosition === 'outside' ? 'right' : 'left';
 };
 
 /** A pie is a bar list above 4 slices, or in a box under 300px. Unmeasured (0) counts as wide. */
@@ -326,7 +326,7 @@ export {
   getBarListRows,
   getDefaultShowBorder,
   resolveShowBorder,
-  resolveYLabelPlacement,
+  resolveYLabelPosition,
   shouldShowBarList,
   CHART_ASPECT_RATIO,
   DONUT_MIN_HEIGHT,

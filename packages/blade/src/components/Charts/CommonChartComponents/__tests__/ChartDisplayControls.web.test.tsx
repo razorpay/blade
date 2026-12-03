@@ -37,7 +37,7 @@ type Kind = 'line' | 'area' | 'bar';
 /**
  * The display options of a test chart. `valueFormat` sits on the wrapper. The others sit on the
  * children: `showBorder`, `gridlineWidth` (`lineWidth`) and `yGridlines` (`horizontal`) on
- * ChartCartesianGrid, `yLabelPlacement` (`labelPlacement`) on ChartYAxis, `legendPlacement`
+ * ChartCartesianGrid, `yLabelPosition` (`labelPosition`) on ChartYAxis, `legendPlacement`
  * (`placement`) and `legendGap` (`gap`) on ChartLegend.
  */
 type DisplayInput = ChartWrapperDisplayProps & ChartChildDisplayProps;
@@ -55,14 +55,14 @@ const gridProps = ({
 
 const renderChart = (
   kind: Kind,
-  { valueFormat, yLabelPlacement, legendPlacement, legendGap, ...gridDisplay }: DisplayInput = {},
+  { valueFormat, yLabelPosition, legendPlacement, legendGap, ...gridDisplay }: DisplayInput = {},
   { strokeStyle = 'solid' }: { strokeStyle?: 'solid' | 'dashed' | 'dotted' } = {},
 ): HTMLElement => {
   // The wrappers read their direct children, and the children of a fragment.
   const common = [
     <ChartCartesianGrid key="grid" {...gridProps(gridDisplay)} />,
     <ChartXAxis key="x" dataKey="month" />,
-    <ChartYAxis key="y" labelPlacement={yLabelPlacement} />,
+    <ChartYAxis key="y" labelPosition={yLabelPosition} />,
     <ChartLegend key="legend" placement={legendPlacement} gap={legendGap} />,
   ];
   const display = { valueFormat };
@@ -154,7 +154,7 @@ describe('resolveChartDisplayOptions', () => {
       showBorder: false,
       isBorderSet: false,
       isVerticalBar: false,
-      yLabelPlacement: 'left',
+      yLabelPosition: 'left',
       yGridlines: true,
       gridlineWidth: 'thinner',
       legendPlacement: undefined,
@@ -164,9 +164,9 @@ describe('resolveChartDisplayOptions', () => {
 
   it('keeps an explicit prop', () => {
     expect(
-      resolve({ showBorder: true, gridlineWidth: 'thin', yLabelPlacement: 'right' }),
-    ).toMatchObject({ showBorder: true, gridlineWidth: 'thin', yLabelPlacement: 'right' });
-    expect(resolve({ yLabelPlacement: 'overlap' }).yLabelPlacement).toBe('overlap');
+      resolve({ showBorder: true, gridlineWidth: 'thin', yLabelPosition: 'right' }),
+    ).toMatchObject({ showBorder: true, gridlineWidth: 'thin', yLabelPosition: 'right' });
+    expect(resolve({ yLabelPosition: 'overlap' }).yLabelPosition).toBe('overlap');
   });
 
   it('has a border by default with an axis, and an explicit showBorder wins', () => {
@@ -176,23 +176,23 @@ describe('resolveChartDisplayOptions', () => {
   });
 
   it('shows overlap as left with a set border only', () => {
-    expect(resolve({ hasAxis: true, showBorder: true, yLabelPlacement: 'overlap' })).toMatchObject({
+    expect(resolve({ hasAxis: true, showBorder: true, yLabelPosition: 'overlap' })).toMatchObject({
       showBorder: true,
-      yLabelPlacement: 'left',
+      yLabelPosition: 'left',
     });
     // With the default border, overlap wins and the border turns off.
-    expect(resolve({ hasAxis: true, yLabelPlacement: 'overlap' })).toMatchObject({
+    expect(resolve({ hasAxis: true, yLabelPosition: 'overlap' })).toMatchObject({
       showBorder: false,
-      yLabelPlacement: 'overlap',
+      yLabelPosition: 'overlap',
     });
-    expect(resolve({ showBorder: false, yLabelPlacement: 'overlap' }).yLabelPlacement).toBe(
+    expect(resolve({ showBorder: false, yLabelPosition: 'overlap' }).yLabelPosition).toBe(
       'overlap',
     );
   });
 
   it('keeps right with or without a border', () => {
-    expect(resolve({ yLabelPlacement: 'right' }).yLabelPlacement).toBe('right');
-    expect(resolve({ showBorder: true, yLabelPlacement: 'right' }).yLabelPlacement).toBe('right');
+    expect(resolve({ yLabelPosition: 'right' }).yLabelPosition).toBe('right');
+    expect(resolve({ showBorder: true, yLabelPosition: 'right' }).yLabelPosition).toBe('right');
   });
 
   it('takes a left or right legend on a donut only', () => {
@@ -202,15 +202,15 @@ describe('resolveChartDisplayOptions', () => {
   });
 
   it('keeps a left column on a vertical bar chart, and takes its border', () => {
-    expect(resolve({ yLabelPlacement: 'right' }, { isVerticalBar: true })).toMatchObject({
-      yLabelPlacement: 'left',
+    expect(resolve({ yLabelPosition: 'right' }, { isVerticalBar: true })).toMatchObject({
+      yLabelPosition: 'left',
       isVerticalBar: true,
       showBorder: false,
     });
     expect(
-      resolve({ hasAxis: true, yLabelPlacement: 'overlap' }, { isVerticalBar: true }).showBorder,
+      resolve({ hasAxis: true, yLabelPosition: 'overlap' }, { isVerticalBar: true }).showBorder,
     ).toBe(true);
-    expect(resolve({ yLabelPlacement: 'overlap' }, { isVerticalBar: true }).yLabelPlacement).toBe(
+    expect(resolve({ yLabelPosition: 'overlap' }, { isVerticalBar: true }).yLabelPosition).toBe(
       'left',
     );
     expect(resolve({ showBorder: true }, { isVerticalBar: true }).showBorder).toBe(true);
@@ -312,13 +312,13 @@ describe.each(['line', 'area', 'bar'] as const)('display controls on a %s chart'
   });
 
   it('puts the Y labels in a left column with overlap and a border', async () => {
-    const container = renderChart(kind, { showBorder: true, yLabelPlacement: 'overlap' });
+    const container = renderChart(kind, { showBorder: true, yLabelPosition: 'overlap' });
     await ready(container);
     expect(surface(container)?.getAttribute('data-blade-chart-y-labels')).toBe('left');
   });
 
-  it('puts the Y labels in a column left of the plot with yLabelPlacement left', async () => {
-    const container = renderChart(kind, { yLabelPlacement: 'left' });
+  it('puts the Y labels in a column left of the plot with yLabelPosition left', async () => {
+    const container = renderChart(kind, { yLabelPosition: 'left' });
     await ready(container);
 
     expect(surface(container)?.getAttribute('data-blade-chart-y-labels')).toBe('left');
@@ -333,8 +333,8 @@ describe.each(['line', 'area', 'bar'] as const)('display controls on a %s chart'
     );
   });
 
-  it('puts the Y labels in a column right of the plot with yLabelPlacement right', async () => {
-    const container = renderChart(kind, { yLabelPlacement: 'right' });
+  it('puts the Y labels in a column right of the plot with yLabelPosition right', async () => {
+    const container = renderChart(kind, { yLabelPosition: 'right' });
     await ready(container);
 
     expect(surface(container)?.getAttribute('data-blade-chart-y-labels')).toBe('right');
@@ -356,7 +356,7 @@ describe.each(['line', 'area', 'bar'] as const)('display controls on a %s chart'
   });
 
   it('puts the Y labels inside the plot, with a halo and no border, with overlap', async () => {
-    const container = renderChart(kind, { yLabelPlacement: 'overlap' });
+    const container = renderChart(kind, { yLabelPosition: 'overlap' });
     await ready(container);
 
     expect(surface(container)?.getAttribute('data-blade-chart-y-labels')).toBe('overlap');
@@ -400,19 +400,19 @@ describe.each(['line', 'area', 'bar'] as const)('display controls on a %s chart'
     // spacing.5, plus the part of the top Y label above the top gridline: ceil(0.615 x 12px).
     [{ legendPlacement: 'top' as const }, 'paddingBottom', '24px'],
     [
-      { legendPlacement: 'top' as const, yLabelPlacement: 'right' as const },
+      { legendPlacement: 'top' as const, yLabelPosition: 'right' as const },
       'paddingBottom',
       '24px',
     ],
     // overlap: the top gridline is nearest.
     [
-      { legendPlacement: 'top' as const, yLabelPlacement: 'overlap' as const },
+      { legendPlacement: 'top' as const, yLabelPosition: 'overlap' as const },
       'paddingBottom',
       '16px',
     ],
     // overlap with no gridlines: the top label is nearest, about 5px under the top of the plot.
     [
-      { legendPlacement: 'top' as const, yLabelPlacement: 'overlap' as const, yGridlines: false },
+      { legendPlacement: 'top' as const, yLabelPosition: 'overlap' as const, yGridlines: false },
       'paddingBottom',
       '12px',
     ],
@@ -574,14 +574,14 @@ describe('a Blade prop and the recharts prop it sets', () => {
     gridLines(container).forEach((line) => expect(line.getAttribute('stroke-width')).toBe('3'));
   });
 
-  it('takes labelPlacement over orientation on ChartYAxis, and warns', async () => {
+  it('takes labelPosition over orientation on ChartYAxis, and warns', async () => {
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
     const container = renderWithTheme(
       <Box width="800px" height="400px">
         <ChartLineWrapper data={data}>
           <ChartCartesianGrid />
           <ChartXAxis dataKey="month" />
-          <ChartYAxis labelPlacement="right" orientation="left" />
+          <ChartYAxis labelPosition="right" orientation="left" />
           <ChartLine dataKey="online" />
         </ChartLineWrapper>
       </Box>,
@@ -590,7 +590,7 @@ describe('a Blade prop and the recharts prop it sets', () => {
     expect(surface(container)?.getAttribute('data-blade-chart-y-labels')).toBe('right');
     yTicks(container).forEach((tick) => expect(tick.getAttribute('text-anchor')).toBe('start'));
     expect(warn).toHaveBeenCalledWith(
-      expect.stringContaining('labelPlacement and orientation are both set. labelPlacement wins'),
+      expect.stringContaining('labelPosition and orientation are both set. labelPosition wins'),
     );
     warn.mockRestore();
   });
@@ -623,7 +623,7 @@ describe('display props inside a fragment', () => {
             <ChartCartesianGrid lineWidth="thin" />
             <>
               <ChartXAxis dataKey="month" />
-              <ChartYAxis labelPlacement="right" />
+              <ChartYAxis labelPosition="right" />
             </>
           </>
           <ChartBar dataKey="online" />
@@ -729,7 +729,7 @@ describe('horizontal bar chart (layout vertical)', () => {
   ];
   const renderHorizontalBar = ({
     valueFormat,
-    yLabelPlacement,
+    yLabelPosition,
     ...gridDisplay
   }: DisplayInput = {}): HTMLElement =>
     renderWithTheme(
@@ -739,7 +739,7 @@ describe('horizontal bar chart (layout vertical)', () => {
             <ChartCartesianGrid {...gridProps(gridDisplay)} />
           )}
           <ChartXAxis type="number" />
-          <ChartYAxis type="category" dataKey="method" labelPlacement={yLabelPlacement} />
+          <ChartYAxis type="category" dataKey="method" labelPosition={yLabelPosition} />
           <ChartLegend />
           <ChartBar dataKey="amount" name="Online" />
         </ChartBarWrapper>
@@ -751,8 +751,8 @@ describe('horizontal bar chart (layout vertical)', () => {
   it.each([
     {},
     { showBorder: true },
-    { yLabelPlacement: 'right' as const },
-    { yLabelPlacement: 'overlap' as const },
+    { yLabelPosition: 'right' as const },
+    { yLabelPosition: 'overlap' as const },
   ])('puts the category names in a tight left column with %p', async (display) => {
     const container = renderHorizontalBar(display);
     await ready(container);

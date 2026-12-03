@@ -149,16 +149,16 @@ type ChartYAxisProps = Omit<RechartsYAxisProps, 'tick' | 'label' | 'dataKey' | '
    * A bar chart with `layout="vertical"` always takes `left`: its category names sit in a column
    * as wide as the widest name plus `spacing.3`.
    *
-   * `labelPlacement` sets recharts' `orientation` and `mirror`. When `labelPlacement` is set, it
+   * `labelPosition` sets recharts' `orientation` and `mirror`. When `labelPosition` is set, it
    * wins over `orientation` and `mirror` on the same axis, and a development warning shows. When
    * it is not set, `orientation` and `mirror` apply as in recharts.
    * @default 'left'
    */
-  labelPlacement?: ChartYLabelPlacement;
+  labelPosition?: ChartYLabelPosition;
   /**
    * Hides the Y labels, as recharts' `hide`. The chart keeps no label column, so the plot takes
    * the full width. The gridlines, the border and the tooltip stay. It works with each
-   * `labelPlacement`. Web only: the native charts ignore it.
+   * `labelPosition`. Web only: the native charts ignore it.
    * @default false
    * @example
    * <ChartYAxis hide />
@@ -175,10 +175,10 @@ type Layout = 'horizontal' | 'vertical';
  *   centred on its gridline.
  * - `overlap`: inside the plot, from its left edge, just below their gridline, with a halo.
  */
-type ChartYLabelPlacement = 'left' | 'right' | 'overlap';
+type ChartYLabelPosition = 'left' | 'right' | 'overlap';
 
-/** The Y label placement after the wrapper resolves it: `overlap` with a border is `left`. */
-type ChartResolvedYLabelPlacement = ChartYLabelPlacement;
+/** The Y label position after the wrapper resolves it: `overlap` with a border is `left`. */
+type ChartResolvedYLabelPosition = ChartYLabelPosition;
 
 /** The stroke style of a ChartLine. The legend draws the line swatch in it. */
 type ChartLineStrokeStyle = 'solid' | 'dashed' | 'dotted';
@@ -204,7 +204,7 @@ type ChartLegendGap =
 /**
  * The wrapper props of ChartLineWrapper, ChartAreaWrapper and ChartBarWrapper that are not part of
  * a child. The display options sit on the children: `ChartCartesianGrid`
- * (`horizontal`, `lineWidth`, `showBorder`), `ChartYAxis` (`labelPlacement`) and `ChartLegend`
+ * (`horizontal`, `lineWidth`, `showBorder`), `ChartYAxis` (`labelPosition`) and `ChartLegend`
  * (`placement`, `gap`). Web only: the native charts ignore them.
  */
 type ChartWrapperDisplayProps = {
@@ -298,7 +298,7 @@ type ChartCartesianGridProps = Omit<
    * lines.
    *
    * When it is not set, a chart with a ChartXAxis or a ChartYAxis has a border, and a chart with
-   * no axis (a sparkline, or axes with `hide`) has none. With `labelPlacement="overlap"` on
+   * no axis (a sparkline, or axes with `hide`) has none. With `labelPosition="overlap"` on
    * ChartYAxis and no `showBorder`, the chart has no border and the labels stay inside the plot.
    * `showBorder` set to true puts `overlap` labels in a `left` column. Web only: the native charts
    * ignore it.
@@ -440,10 +440,10 @@ type CommonChartComponentsStateType = {
    */
   isVerticalBar?: boolean;
   /**
-   * The resolved Y label placement, from `labelPlacement` on ChartYAxis. The surface and the
+   * The resolved Y label position, from `labelPosition` on ChartYAxis. The surface and the
    * legend read it.
    */
-  yLabelPlacement?: ChartResolvedYLabelPlacement;
+  yLabelPosition?: ChartResolvedYLabelPosition;
   /**
    * False when ChartCartesianGrid has `horizontal={false}`. The legend gap reads it.
    */
@@ -530,8 +530,8 @@ export type {
   ChartLabelContentProps,
   Layout,
   Align,
-  ChartYLabelPlacement,
-  ChartResolvedYLabelPlacement,
+  ChartYLabelPosition,
+  ChartResolvedYLabelPosition,
   ChartGridlineWidth,
   ChartLegendPlacement,
   ChartDonutLegendPlacement,

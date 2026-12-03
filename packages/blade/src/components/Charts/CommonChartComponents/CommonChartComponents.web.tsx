@@ -63,7 +63,7 @@ import {
 import type { WrappedXLabel } from './xAxisLabels';
 import { getDonutLegendPosition } from '../DonutChart/donutLayout';
 import { useCommonChartComponentsContext } from './CommonChartComponentsContext';
-import { resolveYLabelPlacement, useWarnOverriddenRechartsProps } from './chartDisplayOptions';
+import { resolveYLabelPosition, useWarnOverriddenRechartsProps } from './chartDisplayOptions';
 import getIn from '~utils/lodashButBetter/get';
 import { Heading, Text } from '~components/Typography';
 import { Box } from '~components/Box';
@@ -672,38 +672,38 @@ const ChartPlotBorder = (): JSX.Element | null => {
   );
 };
 
-const _ChartYAxis: React.FC<ChartYAxisProps> = ({ labelPlacement, ...props }) => {
+const _ChartYAxis: React.FC<ChartYAxisProps> = ({ labelPosition, ...props }) => {
   const { theme } = useTheme();
   const {
-    yLabelPlacement: chartYLabelPlacement = 'left',
+    yLabelPosition: chartYLabelPosition = 'left',
     isBorderSet = false,
     isVerticalBar = false,
     valueFormat,
   } = useCommonChartComponentsContext();
   const countWholeTicks = useCountWholeTicks();
-  // The axis' own `labelPlacement`, else the one the wrapper read from the first ChartYAxis.
-  const yLabelPlacement =
-    labelPlacement !== undefined
-      ? resolveYLabelPlacement(labelPlacement, { isBorderSet, isVerticalBar })
-      : chartYLabelPlacement;
-  // `labelPlacement` wins over recharts' `orientation` and `mirror`. Unset, they apply as before.
-  const hasOwnPlacement = labelPlacement !== undefined;
+  // The axis' own `labelPosition`, else the one the wrapper read from the first ChartYAxis.
+  const yLabelPosition =
+    labelPosition !== undefined
+      ? resolveYLabelPosition(labelPosition, { isBorderSet, isVerticalBar })
+      : chartYLabelPosition;
+  // `labelPosition` wins over recharts' `orientation` and `mirror`. Unset, they apply as before.
+  const hasOwnPlacement = labelPosition !== undefined;
   useWarnOverriddenRechartsProps(
     [
       {
-        bladeProp: 'labelPlacement',
+        bladeProp: 'labelPosition',
         rechartsProp: 'orientation',
         isBothSet: hasOwnPlacement && props.orientation !== undefined,
       },
       {
-        bladeProp: 'labelPlacement',
+        bladeProp: 'labelPosition',
         rechartsProp: 'mirror',
         isBothSet: hasOwnPlacement && props.mirror !== undefined,
       },
     ],
     'ChartYAxis',
   );
-  const isOverlap = yLabelPlacement === 'overlap';
+  const isOverlap = yLabelPosition === 'overlap';
   const isLabelColumn = !isOverlap;
   const tickFontSize = theme.typography.fonts.size[75];
   useRenderOnFontLoad(isLabelColumn);
@@ -747,7 +747,7 @@ const _ChartYAxis: React.FC<ChartYAxisProps> = ({ labelPlacement, ...props }) =>
       // with `layout="vertical"` gets the same column for its category names.
       {...(isLabelColumn
         ? {
-            orientation: yLabelPlacement === 'right' ? ('right' as const) : ('left' as const),
+            orientation: yLabelPosition === 'right' ? ('right' as const) : ('left' as const),
             width: 'auto' as const,
             interval: 0,
             tickSize: 0,
@@ -764,8 +764,8 @@ const _ChartYAxis: React.FC<ChartYAxisProps> = ({ labelPlacement, ...props }) =>
       {...props}
       {...(hasOwnPlacement
         ? {
-            orientation: yLabelPlacement === 'right' ? ('right' as const) : ('left' as const),
-            mirror: yLabelPlacement === 'overlap',
+            orientation: yLabelPosition === 'right' ? ('right' as const) : ('left' as const),
+            mirror: yLabelPosition === 'overlap',
           }
         : {})}
       tick={{
@@ -1325,7 +1325,7 @@ const ChartLegendBody: React.FC<ChartLegendProps & LegendGroupPosition> = ({
     legendPlacement,
     legendGap: legendGapToken = 'spacing.5',
     chartName,
-    yLabelPlacement,
+    yLabelPosition,
     yGridlines = true,
     isVerticalBar = false,
   } = useCommonChartComponentsContext();
@@ -1368,12 +1368,12 @@ const ChartLegendBody: React.FC<ChartLegendProps & LegendGroupPosition> = ({
     if (!isTop || isDonut) return gap;
     const fontSize = theme.typography.fonts.size[75];
     // On top, the top gridline is the nearest element, unless a Y label is nearer.
-    if ((yLabelPlacement === 'left' || yLabelPlacement === 'right') && !isVerticalBar) {
+    if ((yLabelPosition === 'left' || yLabelPosition === 'right') && !isVerticalBar) {
       // A label in a column is centred on the top gridline. Its box starts one ascent above its
       // baseline, which sits half a cap height under the gridline.
       return gap + Math.ceil((X_LABEL_ASCENT_EM - Y_LABEL_HALF_CAP_EM) * fontSize);
     }
-    if (yLabelPlacement === 'overlap' && !yGridlines) {
+    if (yLabelPosition === 'overlap' && !yGridlines) {
       // No gridline: the top label is the nearest element. Its cap top sits spacing.3 under the
       // top of the plot, and its box starts one ascent less the cap height above that.
       return Math.max(

@@ -261,7 +261,7 @@ const ChartLineWrapper: React.FC<ChartLineWrapperProps & TestID & DataAnalyticsA
   const {
     showBorder,
     hasAxis,
-    yLabelPlacement,
+    yLabelPosition,
     yGridlines,
     gridlineWidth,
     legendPlacement,
@@ -272,13 +272,13 @@ const ChartLineWrapper: React.FC<ChartLineWrapperProps & TestID & DataAnalyticsA
       resolveChartDisplayOptions({
         showBorder,
         hasAxis,
-        yLabelPlacement,
+        yLabelPosition,
         yGridlines,
         gridlineWidth,
         legendPlacement,
         legendGap,
       }),
-    [showBorder, hasAxis, yLabelPlacement, yGridlines, gridlineWidth, legendPlacement, legendGap],
+    [showBorder, hasAxis, yLabelPosition, yGridlines, gridlineWidth, legendPlacement, legendGap],
   );
   const themeColors = useChartsColorTheme({
     colorTheme,
@@ -599,7 +599,7 @@ const ChartLineWrapper: React.FC<ChartLineWrapperProps & TestID & DataAnalyticsA
           <ChartSurface
             ref={containerRef}
             showBorder={display.showBorder}
-            yLabelPlacement={display.yLabelPlacement}
+            yLabelPosition={display.yLabelPosition}
           >
             <RechartsResponsiveContainer width="100%" height="100%">
               <RechartsLineChart

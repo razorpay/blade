@@ -147,10 +147,10 @@ describe('<GenUI /> CHART in a narrow box', () => {
 
     it.each(['left', 'overlap'])(
       'gives the X axis no padding with %s Y labels: Blade keeps the end labels inside',
-      (yLabelPlacement) => {
+      (yLabelPosition) => {
         renderAtWidth(
           360,
-          chart({ chartType: 'bar', yLabelPlacement, data: daily(30, ['Collected']) }),
+          chart({ chartType: 'bar', yLabelPosition, data: daily(30, ['Collected']) }),
         );
 
         expect(lastProps('ChartXAxis')).not.toHaveProperty('padding');
@@ -366,7 +366,7 @@ describe('<GenUI /> CHART in a narrow box', () => {
     it('gives a chart with a border a left Y label column', () => {
       renderAtWidth(800, chart({ chartType: 'line', data: daily(7, ['Collected']) }));
 
-      expect(lastProps('ChartYAxis').labelPlacement).toBe('left');
+      expect(lastProps('ChartYAxis').labelPosition).toBe('left');
     });
 
     it('leaves the Y axis width to the chart, with and without a border', () => {
@@ -400,30 +400,30 @@ describe('<GenUI /> CHART in a narrow box', () => {
       expect(lastProps('ChartCartesianGrid').showBorder).toBe(true);
     });
 
-    it('gives ChartYAxis labelPlacement left by default, and the node value', () => {
+    it('gives ChartYAxis labelPosition left by default, and the node value', () => {
       renderAtWidth(360, chart({ chartType: 'line', data: daily(7, ['Collected']) }));
-      expect(lastProps('ChartYAxis').labelPlacement).toBe('left');
-      expect(lastProps('ChartLineWrapper')).not.toHaveProperty('yLabelPlacement');
+      expect(lastProps('ChartYAxis').labelPosition).toBe('left');
+      expect(lastProps('ChartLineWrapper')).not.toHaveProperty('yLabelPosition');
 
       (['left', 'right', 'overlap'] as const).forEach((placement) => {
         renderAtWidth(
           360,
-          chart({ chartType: 'bar', yLabelPlacement: placement, data: daily(7, ['Collected']) }),
+          chart({ chartType: 'bar', yLabelPosition: placement, data: daily(7, ['Collected']) }),
         );
-        expect(lastProps('ChartYAxis').labelPlacement).toBe(placement);
+        expect(lastProps('ChartYAxis').labelPosition).toBe(placement);
       });
 
       // An old `outside` from a model is `right`. An unknown value is `left`.
       renderAtWidth(
         360,
-        chart({ chartType: 'bar', yLabelPlacement: 'outside', data: daily(7, ['Collected']) }),
+        chart({ chartType: 'bar', yLabelPosition: 'outside', data: daily(7, ['Collected']) }),
       );
-      expect(lastProps('ChartYAxis').labelPlacement).toBe('right');
+      expect(lastProps('ChartYAxis').labelPosition).toBe('right');
       renderAtWidth(
         360,
-        chart({ chartType: 'line', yLabelPlacement: 'middle', data: daily(7, ['Collected']) }),
+        chart({ chartType: 'line', yLabelPosition: 'middle', data: daily(7, ['Collected']) }),
       );
-      expect(lastProps('ChartYAxis').labelPlacement).toBe('left');
+      expect(lastProps('ChartYAxis').labelPosition).toBe('left');
     });
 
     it('draws no border on a tiny chart, which has no axes', () => {

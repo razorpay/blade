@@ -298,7 +298,7 @@ type ChartYAxisProps = Omit<RechartsYAxisProps, 'tick' | 'label' | 'dataKey' | '
    * when both are set.
    * @default 'left'
    */
-  labelPlacement?: 'left' | 'right' | 'overlap';
+  labelPosition?: 'left' | 'right' | 'overlap';
 };
 
 type Layout = 'horizontal' | 'vertical';
@@ -550,7 +550,7 @@ const SuccessRateByMethod = () => {
 
 ### BarChart with Display Options
 
-The display options sit on the children: the border and the gridline width on `ChartCartesianGrid`, the Y label placement on `ChartYAxis`, the legend placement and gap on `ChartLegend`. `valueFormat` stays on the wrapper. A `ChartLegend` child shows the legend. With none, the chart has no legend. A bar chart with `layout="vertical"` always keeps its category names in a `left` column.
+The display options sit on the children: the border and the gridline width on `ChartCartesianGrid`, the Y label position on `ChartYAxis`, the legend placement and gap on `ChartLegend`. `valueFormat` stays on the wrapper. A `ChartLegend` child shows the legend. With none, the chart has no legend. A bar chart with `layout="vertical"` always keeps its category names in a `left` column.
 
 ```tsx
 import React from 'react';
@@ -578,7 +578,7 @@ function BarChartDisplayOptions() {
       <ChartBarWrapper data={data} valueFormat={{ type: 'count' }}>
         <ChartCartesianGrid showBorder />
         <ChartXAxis dataKey="month" />
-        <ChartYAxis labelPlacement="left" />
+        <ChartYAxis labelPosition="left" />
         <ChartTooltip />
         <ChartLegend placement="bottom" gap="spacing.4" />
         <ChartBar dataKey="payments" name="Payments" />

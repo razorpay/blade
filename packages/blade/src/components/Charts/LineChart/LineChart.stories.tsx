@@ -1443,41 +1443,41 @@ LineChartWithSequentialColors.parameters = {
  * `showBorder` on the ChartCartesianGrid of a chart. With it, a line on the left,
  * the right and the bottom of the plot, in the colour and the width of the gridlines. With none,
  * only the gridlines show. The Y labels sit in a `left` column by default, as wide as the widest
- * label plus spacing.3. `labelPlacement` on ChartYAxis moves them: `overlap`, inside the plot just
+ * label plus spacing.3. `labelPosition` on ChartYAxis moves them: `overlap`, inside the plot just
  * below each gridline, or `right`, in a column right of the plot. The bar and area charts take the
  * same child props.
  */
 export const LineChartWithAxisStyles: StoryFn<typeof ChartLine> = () => {
   const variants: ReadonlyArray<{
     showBorder: boolean;
-    yLabelPlacement?: 'overlap' | 'right';
+    yLabelPosition?: 'overlap' | 'right';
   }> = [
     { showBorder: true },
     { showBorder: false },
-    { showBorder: false, yLabelPlacement: 'overlap' },
-    { showBorder: false, yLabelPlacement: 'right' },
+    { showBorder: false, yLabelPosition: 'overlap' },
+    { showBorder: false, yLabelPosition: 'right' },
   ];
   return (
     <ChartsWrapper>
       <Box display="flex" flexWrap="wrap" gap="spacing.8">
-        {variants.map(({ showBorder, yLabelPlacement }) => (
+        {variants.map(({ showBorder, yLabelPosition }) => (
           <Box
-            key={`${showBorder}-${yLabelPlacement ?? 'left'}`}
+            key={`${showBorder}-${yLabelPosition ?? 'left'}`}
             width="320px"
             display="flex"
             flexDirection="column"
             gap="spacing.3"
           >
             <Heading size="small">
-              {yLabelPlacement
-                ? `showBorder={${showBorder}} labelPlacement="${yLabelPlacement}"`
+              {yLabelPosition
+                ? `showBorder={${showBorder}} labelPosition="${yLabelPosition}"`
                 : `showBorder={${showBorder}}`}
             </Heading>
             <Box width="100%" height="220px">
               <ChartLineWrapper data={chartData}>
                 <ChartCartesianGrid showBorder={showBorder} />
                 <ChartXAxis dataKey="month" />
-                <ChartYAxis labelPlacement={yLabelPlacement} />
+                <ChartYAxis labelPosition={yLabelPosition} />
                 <ChartTooltip />
                 <ChartLine dataKey="teamA" name="Team A" />
               </ChartLineWrapper>

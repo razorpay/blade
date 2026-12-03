@@ -261,13 +261,13 @@ describe('axis polish', () => {
   const plotHeight = (container: HTMLElement): number =>
     Number(container.querySelector('clipPath rect')?.getAttribute('height'));
 
-  const render = (showBorder: boolean, label?: string, yLabelPlacement?: 'overlap'): HTMLElement =>
+  const render = (showBorder: boolean, label?: string, yLabelPosition?: 'overlap'): HTMLElement =>
     renderWithTheme(
       <Box width="800px" height="400px">
         <ChartLineWrapper data={monthly}>
           <ChartCartesianGrid showBorder={showBorder} />
           <ChartXAxis dataKey="month" label={label} />
-          <ChartYAxis labelPlacement={yLabelPlacement} />
+          <ChartYAxis labelPosition={yLabelPosition} />
           <ChartLine dataKey="amount" />
         </ChartLineWrapper>
       </Box>,
@@ -361,14 +361,14 @@ describe('gridlines', () => {
   });
 });
 
-describe('labelPlacement="right"', () => {
+describe('labelPosition="right"', () => {
   const render = (): HTMLElement =>
     renderWithTheme(
       <Box width="800px" height="400px">
         <ChartLineWrapper data={monthly}>
           <ChartCartesianGrid />
           <ChartXAxis dataKey="month" />
-          <ChartYAxis labelPlacement="right" />
+          <ChartYAxis labelPosition="right" />
           <ChartLine dataKey="amount" />
         </ChartLineWrapper>
       </Box>,

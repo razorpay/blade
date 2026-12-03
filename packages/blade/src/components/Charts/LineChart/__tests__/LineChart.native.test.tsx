@@ -525,14 +525,14 @@ describe('<ChartLineWrapper /> web-only props (native)', () => {
     const { toJSON } = renderWithTheme(
       <ChartLineWrapper data={mockData} valueFormat={{ type: 'count' }}>
         <ChartCartesianGrid showBorder lineWidth="thin" />
-        <ChartYAxis labelPlacement="overlap" />
+        <ChartYAxis labelPosition="overlap" />
         <ChartLegend placement="top" gap="spacing.7" />
         <ChartLine dataKey="sales" />
       </ChartLineWrapper>,
     );
     expect(warn).toHaveBeenCalledWith(
       expect.stringContaining(
-        'valueFormat, ChartCartesianGrid lineWidth, ChartCartesianGrid showBorder, ChartYAxis labelPlacement, ChartLegend placement, ChartLegend gap works on web only',
+        'valueFormat, ChartCartesianGrid lineWidth, ChartCartesianGrid showBorder, ChartYAxis labelPosition, ChartLegend placement, ChartLegend gap works on web only',
       ),
     );
     // The native chart draws as with none of them.

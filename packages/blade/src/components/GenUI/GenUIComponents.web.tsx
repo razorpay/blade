@@ -30,7 +30,7 @@ import {
   isDateAxis,
   normalizeValueFormatType,
   resolveShowBorder,
-  resolveYLabelPlacement,
+  resolveYLabelPosition,
   shouldShowBarList,
 } from './genUIChartUtils';
 import type {
@@ -510,7 +510,7 @@ type ChartComponent = GenUIBaseComponent & {
    *
    * When it is not set: `left`.
    */
-  yLabelPlacement?: 'left' | 'right' | 'overlap';
+  yLabelPosition?: 'left' | 'right' | 'overlap';
 };
 
 // Table cell component types (using component pattern)
@@ -1086,7 +1086,7 @@ const RenderChartComponent = memo(
     valueFormatter,
     showBorder: showBorderProp,
     showLegend: showLegendProp,
-    yLabelPlacement: yLabelPlacementProp,
+    yLabelPosition: yLabelPositionProp,
   }: ChartComponent) => {
     const { isAnimating } = useGenUIAnimation();
     const [boxRef, boxWidth] = useChartBoxWidth();
@@ -1095,7 +1095,7 @@ const RenderChartComponent = memo(
     const showBorder = isTiny ? false : resolveShowBorder(showBorderProp, boxWidth);
     // With a border, the Y labels sit in a left column, as before.
     // `overlap` with a border shows as `left`: the wrapper resolves it.
-    const yLabelPlacement = resolveYLabelPlacement(yLabelPlacementProp);
+    const yLabelPosition = resolveYLabelPosition(yLabelPositionProp);
     const heightPx = isTiny ? TINY_CHART_HEIGHT : getChartHeight(boxWidth);
     const chartHeight = `${heightPx}px` as '350px';
     const minHeight = chartHeight;
@@ -1214,7 +1214,7 @@ const RenderChartComponent = memo(
         {...(hasOwnFormat
           ? { tickFormatter: (value: number | string) => formatChartTick(value, valueFormatter) }
           : {})}
-        labelPlacement={yLabelPlacement}
+        labelPosition={yLabelPosition}
       />
     ) : null;
     // The border sits on the grid. `overlap` with a border shows as `left`: the chart resolves it.
@@ -1354,7 +1354,7 @@ const RenderChartComponent = memo(
       prevProps.variant === nextProps.variant &&
       prevProps.showBorder === nextProps.showBorder &&
       prevProps.showLegend === nextProps.showLegend &&
-      prevProps.yLabelPlacement === nextProps.yLabelPlacement &&
+      prevProps.yLabelPosition === nextProps.yLabelPosition &&
       prevProps.data?.length === nextProps.data?.length &&
       JSON.stringify(prevProps.data?.[prevProps.data.length - 1]) ===
         JSON.stringify(nextProps.data?.[nextProps.data.length - 1]) &&

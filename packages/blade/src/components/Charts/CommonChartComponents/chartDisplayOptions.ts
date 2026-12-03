@@ -5,9 +5,9 @@ import type {
   ChartGridlineWidth,
   ChartLegendGap,
   ChartLegendProps,
-  ChartResolvedYLabelPlacement,
+  ChartResolvedYLabelPosition,
   ChartYAxisProps,
-  ChartYLabelPlacement,
+  ChartYLabelPosition,
 } from './types';
 import { componentId } from './tokens';
 import { logger } from '~utils/logger';
@@ -19,7 +19,7 @@ type ChartDisplayOptions = {
   isBorderSet: boolean;
   /** True for a bar chart with `layout="vertical"`: its Y axis holds category names. */
   isVerticalBar: boolean;
-  yLabelPlacement: ChartResolvedYLabelPlacement;
+  yLabelPosition: ChartResolvedYLabelPosition;
   yGridlines: boolean;
   gridlineWidth: ChartGridlineWidth;
   legendPlacement?: ChartDonutLegendPlacement;
@@ -29,7 +29,7 @@ type ChartDisplayOptions = {
 
 /**
  * The display options as the children of a chart wrapper set them: `ChartCartesianGrid`
- * (`horizontal`, `lineWidth`, `showBorder`), the first `ChartYAxis` (`labelPlacement`) and
+ * (`horizontal`, `lineWidth`, `showBorder`), the first `ChartYAxis` (`labelPosition`) and
  * `ChartLegend` (`placement`, `gap`).
  */
 type ChartChildDisplayProps = {
@@ -39,7 +39,7 @@ type ChartChildDisplayProps = {
   /** False when ChartCartesianGrid has `horizontal={false}`. */
   yGridlines?: boolean;
   gridlineWidth?: ChartGridlineWidth;
-  yLabelPlacement?: ChartYLabelPlacement;
+  yLabelPosition?: ChartYLabelPosition;
   legendPlacement?: ChartDonutLegendPlacement;
   legendGap?: ChartLegendGap;
 };
@@ -93,7 +93,7 @@ const readChildDisplayProps = (children: React.ReactNode): ChartChildDisplayProp
     hasAxis: hasShownAxis(children),
     yGridlines: grid?.horizontal === false ? false : undefined,
     gridlineWidth: grid?.lineWidth,
-    yLabelPlacement: yAxis?.labelPlacement,
+    yLabelPosition: yAxis?.labelPosition,
     legendPlacement: legend?.placement,
     legendGap: legend?.gap,
   };
@@ -105,16 +105,16 @@ const readChildDisplayProps = (children: React.ReactNode): ChartChildDisplayProp
  * the chart has no border. A bar chart with its categories on the Y axis always takes `left`, so
  * its category names sit in a column next to their bars.
  */
-const resolveYLabelPlacement = (
-  yLabelPlacement: ChartYLabelPlacement | undefined,
+const resolveYLabelPosition = (
+  yLabelPosition: ChartYLabelPosition | undefined,
   {
     isBorderSet = false,
     isVerticalBar = false,
   }: { isBorderSet?: boolean; isVerticalBar?: boolean },
-): ChartResolvedYLabelPlacement => {
+): ChartResolvedYLabelPosition => {
   if (isVerticalBar) return 'left';
-  if (yLabelPlacement === 'overlap' && isBorderSet) return 'left';
-  return yLabelPlacement ?? 'left';
+  if (yLabelPosition === 'overlap' && isBorderSet) return 'left';
+  return yLabelPosition ?? 'left';
 };
 
 /**
@@ -130,7 +130,7 @@ const resolveChartDisplayOptions = (
   {
     showBorder,
     hasAxis = false,
-    yLabelPlacement,
+    yLabelPosition,
     yGridlines,
     gridlineWidth,
     legendPlacement,
@@ -140,16 +140,16 @@ const resolveChartDisplayOptions = (
 ): ChartDisplayOptions => {
   const isSidePlacement = legendPlacement === 'left' || legendPlacement === 'right';
   const isBorderSet = showBorder === true;
-  const resolvedYLabelPlacement = resolveYLabelPlacement(yLabelPlacement, {
+  const resolvedYLabelPosition = resolveYLabelPosition(yLabelPosition, {
     isBorderSet,
     isVerticalBar,
   });
 
   return {
-    showBorder: showBorder ?? (hasAxis && resolvedYLabelPlacement !== 'overlap'),
+    showBorder: showBorder ?? (hasAxis && resolvedYLabelPosition !== 'overlap'),
     isBorderSet,
     isVerticalBar,
-    yLabelPlacement: resolvedYLabelPlacement,
+    yLabelPosition: resolvedYLabelPosition,
     yGridlines: yGridlines ?? true,
     gridlineWidth: gridlineWidth ?? 'thinner',
     legendPlacement: isSidePlacement && !isDonut ? undefined : legendPlacement,
@@ -168,7 +168,7 @@ const DISPLAY_CHILD_PROPS: ReadonlyArray<{
     name: 'ChartCartesianGrid',
     props: ['lineWidth', 'showBorder'],
   },
-  { id: componentId.chartYAxis, name: 'ChartYAxis', props: ['labelPlacement'] },
+  { id: componentId.chartYAxis, name: 'ChartYAxis', props: ['labelPosition'] },
   { id: componentId.chartLegend, name: 'ChartLegend', props: ['placement', 'gap'] },
 ];
 
@@ -233,7 +233,7 @@ const useWarnOverriddenRechartsProps = (
 
 export {
   resolveChartDisplayOptions,
-  resolveYLabelPlacement,
+  resolveYLabelPosition,
   readChildDisplayProps,
   useWarnWebOnlyChartProps,
   useWarnOverriddenRechartsProps,

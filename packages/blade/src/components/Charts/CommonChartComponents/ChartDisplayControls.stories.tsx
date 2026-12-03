@@ -49,7 +49,7 @@ type OnOff = Unset | 'on' | 'off';
 /** Each control is named for the component and the prop it sets. */
 type ChartDisplayControlsArgs = {
   gridShowBorder: OnOff;
-  yAxisLabelPlacement: Unset | 'left' | 'right' | 'overlap';
+  yAxisLabelPosition: Unset | 'left' | 'right' | 'overlap';
   yAxisHide: 'on' | 'off';
   gridHorizontal: OnOff;
   gridLineWidth: Unset | 'thin' | 'thinner';
@@ -133,7 +133,7 @@ const ChartDisplayControlsTemplate: StoryFn<ChartDisplayControlsArgs> = (args) =
     <ChartXAxis key="x" dataKey="month" />,
     <ChartYAxis
       key="y"
-      labelPlacement={unset(args.yAxisLabelPlacement)}
+      labelPosition={unset(args.yAxisLabelPosition)}
       hide={args.yAxisHide === 'on'}
     />,
     <ChartTooltip key="tooltip" />,
@@ -193,17 +193,17 @@ const ChartDisplayControlsTemplate: StoryFn<ChartDisplayControlsArgs> = (args) =
  *
  * - The wrapper takes `valueFormat`.
  * - ChartCartesianGrid takes `showBorder`, `lineWidth` and recharts' `horizontal`.
- * - ChartYAxis takes `labelPlacement` and recharts' `hide`.
+ * - ChartYAxis takes `labelPosition` and recharts' `hide`.
  * - ChartLegend takes `placement` and `gap`. With no ChartLegend, the chart has no legend.
  * - The horizontal bar chart (`layout="vertical"`) keeps a `left` column for its category names.
- *   `labelPlacement` does not apply to it.
+ *   `labelPosition` does not apply to it.
  * - The donut takes the legend props only.
  */
 export const ChartDisplayControls = ChartDisplayControlsTemplate.bind({});
 ChartDisplayControls.storyName = 'Chart Display Controls';
 ChartDisplayControls.args = {
   gridShowBorder: 'default',
-  yAxisLabelPlacement: 'default',
+  yAxisLabelPosition: 'default',
   yAxisHide: 'off',
   gridHorizontal: 'default',
   gridLineWidth: 'default',
@@ -228,12 +228,12 @@ export default {
       description:
         '`showBorder` on ChartCartesianGrid: a line on each of the 4 sides of the plot, in the gridline colour and width. Default: on for a chart with an axis, off with overlap Y labels. With overlap, on shows the Y labels as left.',
     },
-    yAxisLabelPlacement: {
-      name: 'ChartYAxis labelPlacement',
+    yAxisLabelPosition: {
+      name: 'ChartYAxis labelPosition',
       control: 'inline-radio',
       options: ['default', 'left', 'right', 'overlap'],
       description:
-        '`labelPlacement` on ChartYAxis. Default: left. overlap with showBorder on shows as left. overlap with the default border turns the border off.',
+        '`labelPosition` on ChartYAxis. Default: left. overlap with showBorder on shows as left. overlap with the default border turns the border off.',
     },
     yAxisHide: {
       name: 'ChartYAxis hide',

@@ -27,13 +27,13 @@ const data = [
 
 const renderChart = (
   kind: 'line' | 'area' | 'bar',
-  labelPlacement: 'left' | 'right' | 'overlap',
+  labelPosition: 'left' | 'right' | 'overlap',
 ): HTMLElement => {
   // The wrappers read their direct children, and the children of a fragment.
   const children = [
     <ChartCartesianGrid key="grid" />,
     <ChartXAxis key="x" dataKey="month" />,
-    <ChartYAxis key="y" hide labelPlacement={labelPlacement} />,
+    <ChartYAxis key="y" hide labelPosition={labelPosition} />,
     <ChartTooltip key="tooltip" />,
   ];
   const Wrapper = { line: ChartLineWrapper, area: ChartAreaWrapper, bar: ChartBarWrapper }[kind];
@@ -53,9 +53,9 @@ const gridLines = (container: HTMLElement): Element[] =>
 
 describe.each(['line', 'area', 'bar'] as const)('ChartYAxis hide on a %s chart', (kind) => {
   it.each(['left', 'right', 'overlap'] as const)(
-    'shows no Y labels and no label column with labelPlacement %s',
-    async (labelPlacement) => {
-      const container = renderChart(kind, labelPlacement);
+    'shows no Y labels and no label column with labelPosition %s',
+    async (labelPosition) => {
+      const container = renderChart(kind, labelPosition);
       await waitFor(() => expect(gridLines(container).length).toBeGreaterThan(0));
 
       expect(container.querySelector('.recharts-yAxis')).toBeNull();

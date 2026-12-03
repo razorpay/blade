@@ -422,7 +422,7 @@ const ChartAreaWrapper: React.FC<ChartAreaWrapperProps & TestID & DataAnalyticsA
         <ChartSurface
           ref={containerRef}
           showBorder={display.showBorder}
-          yLabelPlacement={display.yLabelPlacement}
+          yLabelPosition={display.yLabelPosition}
         >
           <ResponsiveContainer>
             <RechartsAreaChart data={data} margin={CHART_MARGIN}>

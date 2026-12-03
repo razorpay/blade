@@ -568,7 +568,7 @@ const ChartBarWrapper: React.FC<ChartBarWrapperProps & TestID & DataAnalyticsAtt
         {...restProps}
       >
         <BarChartContext.Provider value={barChartContextValue}>
-          <ChartSurface showBorder={display.showBorder} yLabelPlacement={display.yLabelPlacement}>
+          <ChartSurface showBorder={display.showBorder} yLabelPosition={display.yLabelPosition}>
             {responsiveContainer}
           </ChartSurface>
         </BarChartContext.Provider>

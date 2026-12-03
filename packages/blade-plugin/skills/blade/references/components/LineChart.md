@@ -299,7 +299,7 @@ type ChartYAxisProps = Omit<RechartsYAxisProps, 'tick' | 'label' | 'dataKey' | '
    * when both are set.
    * @default 'left'
    */
-  labelPlacement?: 'left' | 'right' | 'overlap';
+  labelPosition?: 'left' | 'right' | 'overlap';
 };
 
 type Layout = 'horizontal' | 'vertical';
@@ -497,7 +497,7 @@ export default LineChartWithReferenceBand;
 
 ### Line Chart with Display Options
 
-The display options sit on the children: the border and the gridline width on `ChartCartesianGrid`, the Y label placement on `ChartYAxis`, the legend placement and gap on `ChartLegend`. `valueFormat` stays on the wrapper. A `ChartLegend` child shows the legend. With none, the chart has no legend.
+The display options sit on the children: the border and the gridline width on `ChartCartesianGrid`, the Y label position on `ChartYAxis`, the legend placement and gap on `ChartLegend`. `valueFormat` stays on the wrapper. A `ChartLegend` child shows the legend. With none, the chart has no legend.
 
 ```tsx
 import React from 'react';
@@ -529,7 +529,7 @@ function LineChartDisplayOptions() {
       >
         <ChartCartesianGrid showBorder lineWidth="thin" />
         <ChartXAxis dataKey="month" />
-        <ChartYAxis labelPlacement="right" />
+        <ChartYAxis labelPosition="right" />
         <ChartTooltip />
         <ChartLegend placement="top" gap="spacing.6" />
         <ChartLine dataKey="online" name="Online" />
