@@ -165,13 +165,15 @@ describe('RazorSense 2.0 components', () => {
     expect(getRolling('Thinking...')).toBeInTheDocument();
   });
 
-  it('join an array given as children into one label, as documented (rolling is texts)', () => {
+  it('join an array given as children into one label, as documented (rolling is texts)', async () => {
     // (an array child and interpolated JSX text are the same to TypeScript and React, so children can't be typed to refuse one
     // and keep the other: its doc says an array is joined)
-    const { getByText } = renderWithTheme(
+    const { getByText, container } = renderWithTheme(
       <RazorSenseThinking>{['Searching…', 'Reading…']}</RazorSenseThinking>,
     );
     expect(getByText('Searching…Reading…')).toBeInTheDocument();
+    // (its still comes in after it mounts, jsdom having no WebGL2: waited for, so the update lands inside the test)
+    await waitFor(() => expect(container.querySelector('img')).not.toBeNull());
   });
 
   it('keep thinking while any of several thinking labels is still shown', async () => {
