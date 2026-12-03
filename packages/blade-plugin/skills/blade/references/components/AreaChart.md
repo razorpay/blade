@@ -53,8 +53,9 @@ type ChartActivePointItem = {
   name: string;
   value: number | string | undefined;
   /**
-   * The value as the chart writes it: the tooltip `formatter`, else `valueFormat`, else raw. `''`
-   * for a series with no value, kept with `filterNull={false}`.
+   * The value as the chart writes it: the tooltip `formatter`, else `valueFormat` (web only), else
+   * raw. Text only: a `formatter` that returns a React node is not mirrored. `''` for a series
+   * with no value, kept with `filterNull={false}`.
    */
   formattedValue: string;
   /** The CSS colour of the series. */
