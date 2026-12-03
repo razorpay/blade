@@ -110,10 +110,12 @@ const resolveYLabelPosition = (
   {
     isBorderSet = false,
     isVerticalBar = false,
-  }: { isBorderSet?: boolean; isVerticalBar?: boolean },
+    isBar = false,
+  }: { isBorderSet?: boolean; isVerticalBar?: boolean; isBar?: boolean },
 ): ChartResolvedYLabelPosition => {
   if (isVerticalBar) return 'left';
-  if (yLabelPosition === 'overlap' && isBorderSet) return 'left';
+  // Bars start at the left edge of the plot, so they would hide `overlap` labels.
+  if (yLabelPosition === 'overlap' && (isBorderSet || isBar)) return 'left';
   return yLabelPosition ?? 'left';
 };
 
@@ -124,6 +126,7 @@ const resolveYLabelPosition = (
  * the chart has no border.
  *
  * `isVerticalBar`: a bar chart with its categories on the Y axis always takes `left`.
+ * `isBar`: a bar chart shows `overlap` as `left`. The bars would hide labels inside the plot.
  * `isDonut`: only a donut takes a `left` or `right` legend. Other charts show it at the bottom.
  */
 const resolveChartDisplayOptions = (
@@ -136,13 +139,18 @@ const resolveChartDisplayOptions = (
     legendPlacement,
     legendGap,
   }: ChartChildDisplayProps,
-  { isVerticalBar = false, isDonut = false }: { isVerticalBar?: boolean; isDonut?: boolean } = {},
+  {
+    isVerticalBar = false,
+    isBar = false,
+    isDonut = false,
+  }: { isVerticalBar?: boolean; isBar?: boolean; isDonut?: boolean } = {},
 ): ChartDisplayOptions => {
   const isSidePlacement = legendPlacement === 'left' || legendPlacement === 'right';
   const isBorderSet = showBorder === true;
   const resolvedYLabelPosition = resolveYLabelPosition(yLabelPosition, {
     isBorderSet,
     isVerticalBar,
+    isBar,
   });
 
   return {

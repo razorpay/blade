@@ -122,7 +122,13 @@ describe('showBorder on ChartCartesianGrid', () => {
     },
   );
 
-  it.each(['line', 'area', 'bar'] as const)(
+  it('shows overlap as a left column on a bar chart: the bars would hide the labels', async () => {
+    const { container } = renderChart('bar', false, 'overlap');
+    await waitFor(() => expect(yTicks(container).length).toBeGreaterThan(0));
+    expect(yTicks(container)[0].getAttribute('text-anchor')).toBe('end');
+  });
+
+  it.each(['line', 'area'] as const)(
     'puts the Y ticks inside the plot on a %s chart with overlap and no border',
     async (kind) => {
       const { container } = renderChart(kind, false, 'overlap');

@@ -204,7 +204,8 @@ type ChartYAxisProps = Omit<RechartsYAxisProps, 'tick' | 'label' | 'dataKey' | '
   dataKey?: string;
   /**
    * Where the Y labels sit: a column `left` or `right` of the plot, or `overlap` inside the plot.
-   * `overlap` with `showBorder` set to true on `ChartCartesianGrid` shows as `left`. With no
+   * `overlap` with `showBorder` set to true on `ChartCartesianGrid`, or on a bar chart, shows as
+   * `left`. With no
    * `showBorder`, `overlap` stays and the chart has no border. A bar chart with
    * `layout="vertical"` always takes `left`.
    * When set, it wins over recharts' `orientation` and `mirror`, and a development warning shows

@@ -746,12 +746,17 @@ const _ChartYAxis: React.FC<ChartYAxisProps> = ({ labelPosition, ...props }) => 
     isBorderSet = false,
     isVerticalBar = false,
     valueFormat,
+    chartName,
   } = useCommonChartComponentsContext();
   const countWholeTicks = useCountWholeTicks();
   // The axis' own `labelPosition`, else the one the wrapper read from the first ChartYAxis.
   const yLabelPosition =
     labelPosition !== undefined
-      ? resolveYLabelPosition(labelPosition, { isBorderSet, isVerticalBar })
+      ? resolveYLabelPosition(labelPosition, {
+          isBorderSet,
+          isVerticalBar,
+          isBar: chartName === 'bar',
+        })
       : chartYLabelPosition;
   // `labelPosition` wins over recharts' `orientation` and `mirror`. Unset, they apply as before.
   const hasOwnPlacement = labelPosition !== undefined;

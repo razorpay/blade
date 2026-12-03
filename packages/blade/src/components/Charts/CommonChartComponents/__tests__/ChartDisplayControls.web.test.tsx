@@ -146,7 +146,7 @@ const hasRule = (element: Element | null, declaration: string, selector: string)
 describe('resolveChartDisplayOptions', () => {
   const resolve = (
     props: ChartChildDisplayProps,
-    options?: { isVerticalBar?: boolean; isDonut?: boolean },
+    options?: { isVerticalBar?: boolean; isBar?: boolean; isDonut?: boolean },
   ): ReturnType<typeof resolveChartDisplayOptions> => resolveChartDisplayOptions(props, options);
 
   it('has no border with no axis, left labels and thinner gridlines with no props', () => {
@@ -199,6 +199,17 @@ describe('resolveChartDisplayOptions', () => {
     expect(resolve({ legendPlacement: 'left' }).legendPlacement).toBeUndefined();
     expect(resolve({ legendPlacement: 'top' }).legendPlacement).toBe('top');
     expect(resolve({ legendPlacement: 'right' }, { isDonut: true }).legendPlacement).toBe('right');
+  });
+
+  it('shows overlap as left on a bar chart, with the default border', () => {
+    expect(resolve({ hasAxis: true, yLabelPosition: 'overlap' }, { isBar: true })).toMatchObject({
+      yLabelPosition: 'left',
+      showBorder: true,
+    });
+    // `right` stays: a column right of the plot does not meet the bars.
+    expect(resolve({ yLabelPosition: 'right' }, { isBar: true }).yLabelPosition).toBe('right');
+    // Line and area charts keep overlap.
+    expect(resolve({ hasAxis: true, yLabelPosition: 'overlap' }).yLabelPosition).toBe('overlap');
   });
 
   it('keeps a left column on a vertical bar chart, and takes its border', () => {
@@ -359,6 +370,12 @@ describe.each(['line', 'area', 'bar'] as const)('display controls on a %s chart'
     const container = renderChart(kind, { yLabelPosition: 'overlap' });
     await ready(container);
 
+    if (kind === 'bar') {
+      // A bar chart shows overlap as left: the bars would hide labels inside the plot.
+      expect(surface(container)?.getAttribute('data-blade-chart-y-labels')).toBe('left');
+      expect(container.querySelector('[data-blade-chart-plot-border]')).not.toBeNull();
+      return;
+    }
     expect(surface(container)?.getAttribute('data-blade-chart-y-labels')).toBe('overlap');
     // The default border turns off: overlap wins.
     expect(container.querySelector('[data-blade-chart-plot-border]')).toBeNull();
@@ -423,7 +440,12 @@ describe.each(['line', 'area', 'bar'] as const)('display controls on a %s chart'
     async (display, side, gap) => {
       const container = renderChart(kind, display);
       await ready(container);
-      expect(legendWrapper(container)?.style[side as 'paddingTop' | 'paddingBottom']).toBe(gap);
+      // A bar chart shows overlap as left, so its legend keeps the left-column gap.
+      const isBarOverlap = kind === 'bar' && 'yLabelPosition' in display;
+      const expected = isBarOverlap && display.yLabelPosition === 'overlap' ? '24px' : gap;
+      expect(legendWrapper(container)?.style[side as 'paddingTop' | 'paddingBottom']).toBe(
+        expected,
+      );
     },
   );
 });
