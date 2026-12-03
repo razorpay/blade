@@ -113,6 +113,18 @@ describe('createActivePointBuilder', () => {
     expect(point?.items[0].formattedValue).toBe('412.3K');
   });
 
+  it('reads a nested label and series key, as recharts does', () => {
+    const nested = data.map(({ day, upi }) => ({ meta: { day }, totals: { upi } }));
+    const build = createActivePointBuilder({
+      data: nested,
+      children: [<ChartXAxis key="x" dataKey="meta.day" />],
+      series: [{ ...series[0], dataKey: 'totals.upi' }],
+    });
+    const point = build(1);
+    expect(point?.label).toBe('2 Nov');
+    expect(point?.items[0].value).toBe(468900);
+  });
+
   it('takes the axis tickFormatter when the tooltip has no labelFormatter', () => {
     const build = createActivePointBuilder({
       data,

@@ -1,5 +1,5 @@
 import React from 'react';
-import { formatChartValueFull } from '../utils/chartValueFormat';
+import { formatChartValueFull, readDataKey } from '../utils/chartValueFormat';
 import type { ChartValueFormat } from '../utils/chartValueFormat';
 import type { ChartActivePoint, ChartActivePointItem, ChartColorToken } from './types';
 import { componentId } from './tokens';
@@ -121,14 +121,17 @@ const createActivePointBuilder = ({
     if (!row) return null;
     const getRawLabel = (): unknown => {
       if (getLabel) return getLabel(row, index);
-      return key ? row[key] : index;
+      // A nested key (`meta.date`) reads as recharts reads it.
+      return key ? readDataKey(row, key) : index;
     };
     const label = getRawLabel();
-    const shown = series.filter((item) => !shouldFilterNull || !isMissing(row[item.dataKey]));
+    const shown = series.filter(
+      (item) => !shouldFilterNull || !isMissing(readDataKey(row, item.dataKey)),
+    );
     const payload: TooltipPayloadEntry[] = shown.map((item) => ({
       dataKey: item.dataKey,
       name: item.name,
-      value: row[item.dataKey],
+      value: readDataKey(row, item.dataKey),
       color: item.color,
       payload: row,
     }));
@@ -138,7 +141,7 @@ const createActivePointBuilder = ({
       toText(label) ??
       '';
     const items: ChartActivePointItem[] = shown.map((item, entryIndex) => {
-      const value = row[item.dataKey];
+      const value = readDataKey(row, item.dataKey);
       return {
         dataKey: item.dataKey,
         name: item.name,
