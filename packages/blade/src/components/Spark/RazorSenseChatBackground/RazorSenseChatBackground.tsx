@@ -10,6 +10,7 @@ import {
   stillStyle,
   useIsStillOnly,
   useStill,
+  useStillFail,
   useStillOnlyLoad,
 } from '../RazorSenseEngine/useStill';
 import { RazorSenseChatContext } from '../RazorSenseChat/chatContext';
@@ -142,10 +143,13 @@ const RazorSenseChatBackground = forwardRef<HTMLDivElement, RazorSenseChatBackgr
     // reduced motion: its still, with no GPU context (it drew one still frame on one); in a chat, nothing
     const isStillOnly = useIsStillOnly() && !isInChat;
     const isStillShown = isStill || isWaiting || isStillOnly;
+    // (a still that's all it can show and can't load: its onError, once)
+    const onStillFail = useStillFail(isStillOnly, onError);
     const still = useStill(
       isStillShown,
       mode,
       isStillOnly ? loadChatBackgroundReducedStill : loadChatBackgroundStill,
+      onStillFail,
     );
     const voiceStill = useStill(isStillShown && isListening && !isOffline, mode, loadVoiceStill);
     useStillOnlyLoad(isStillOnly && Boolean(still), onLoad);

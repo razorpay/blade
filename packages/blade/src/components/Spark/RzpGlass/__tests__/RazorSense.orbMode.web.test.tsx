@@ -27,10 +27,10 @@ beforeEach(() => {
 });
 afterEach(() => jest.restoreAllMocks());
 
-const orbIn = (colorScheme: 'light' | 'dark'): any => {
+const orbIn = (colorScheme: 'light' | 'dark', orbSize?: number): any => {
   render(
     <BladeProvider themeTokens={bladeTheme} colorScheme={colorScheme}>
-      <RazorSense preset="circleSlideUp" />
+      <RazorSense preset="circleSlideUp" orbSize={orbSize} />
     </BladeProvider>,
   );
   return mockOrbs[mockOrbs.length - 1];
@@ -89,5 +89,32 @@ describe('<RazorSense preset="circleSlideUp" />: its orb grows and shrinks with 
     const orb = orbInBox(950, 500);
     expect(orb.style.left).toBe('435px');
     expect(parseFloat(orb.style.top)).toBeCloseTo(500 / 2 - 0.05 * (950 / 1.61) - 40, 5);
+  });
+});
+
+describe('<RazorSense preset="circleSlideUp" orbSize />: the screen sets the orb’s size itself', () => {
+  const orbInBox = (w: number, h: number, orbSize?: number): any => {
+    jest.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(w);
+    jest.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(h);
+    return orbIn('light', orbSize);
+  };
+
+  it('given, it’s the orb’s size in any box, in place of the box’s', () => {
+    // (the Superior plan modal's 420 x 360 would size it 0.5 on its own)
+    expect(orbInBox(420, 360, 1.2).orbSize).toBe(1.2);
+    expect(orbInBox(1512, 862, 0.7).orbSize).toBe(0.7);
+  });
+
+  it('unset, the orb grows and shrinks with its box', () => {
+    expect(orbInBox(420, 360).orbSize).toBe(0.5);
+    expect(orbInBox(500, 800, undefined).orbSize).toBe(1);
+  });
+
+  it('held between 0.5 and 1.5, as RazorSenseSuccess’s orbSize is, with a warning in development', () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    expect(orbInBox(500, 800, 3).orbSize).toBe(1.5);
+    expect(warn.mock.calls.map(([message]) => String(message)).join()).toContain(
+      'orbSize 3 is outside 0.5 to 1.5',
+    );
   });
 });

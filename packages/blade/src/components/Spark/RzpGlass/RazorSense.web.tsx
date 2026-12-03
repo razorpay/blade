@@ -7,7 +7,7 @@ import { WaveInBox } from '../RazorSenseChat/WaveInBox';
 import { RazorSenseSuccessBase } from '../RazorSenseSuccess/RazorSenseSuccess';
 import { successPieceDark, successPieceLight } from '../RazorSenseSuccess/piece';
 import { useBoxSize } from '../RazorSenseEngine/useBoxSize';
-import { FRESH_RANGES } from '../RazorSenseEngine/freshRanges';
+import { FRESH_RANGES, holdInRange } from '../RazorSenseEngine/freshRanges';
 import type { FreshSuccessPiece } from '../RazorSenseEngine';
 import { useTheme } from '~components/BladeProvider';
 import { useMergeRefs } from '~utils/useMergeRefs';
@@ -185,8 +185,13 @@ const FreshRazorSense = forwardRef<HTMLDivElement, RzpGlassProps>(function Fresh
       <RazorSenseSuccessBase
         isOrbOnly
         clock={orb.clock}
-        // (grown or shrunk with its box, as today's circle is; read as it starts, so a box resized mid-way doesn't restart it)
-        orbSize={orbSizeIn(box.w, box.h)}
+        // (the screen's own size, or grown and shrunk with its box as today's circle is; read as it starts, so a box resized
+        // mid-way doesn't restart it)
+        orbSize={
+          props.orbSize === undefined
+            ? orbSizeIn(box.w, box.h)
+            : holdInRange(props.orbSize, FRESH_RANGES.orbSize, 'RazorSense', 'orbSize')
+        }
         isPaused={isPaused}
         onLoad={onLoad}
         onError={onError}

@@ -9,6 +9,7 @@ import {
   stillStyle,
   useIsStillOnly,
   useStill,
+  useStillFail,
   useStillOnlyLoad,
 } from '../RazorSenseEngine/useStill';
 import { useTheme } from '~components/BladeProvider';
@@ -99,10 +100,13 @@ const RazorSenseLoader = forwardRef<HTMLDivElement, RazorSenseLoaderProps>(
     const [isWaiting, setIsWaiting] = useState(false);
     // reduced motion: its still while loading, with no GPU context (it drew the glyph on one); then straight to the plain background
     const isStillOnly = useIsStillOnly();
+    // (a still that's all it can show and can't load: its onError, once)
+    const onStillFail = useStillFail(isStillOnly, onError);
     const still = useStill(
       (hasFailed || isWaiting || isStillOnly) && !isDone,
       mode,
       isStillOnly ? loadLoaderReducedStill : loadLoaderStill,
+      onStillFail,
     );
     useStillOnlyLoad(isStillOnly && Boolean(still), onLoad);
     // where its clock is (read by the safety net below)
