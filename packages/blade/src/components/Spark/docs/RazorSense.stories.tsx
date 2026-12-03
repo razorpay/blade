@@ -1009,6 +1009,13 @@ const RazorSensePropsTemplate: StoryFn<typeof RazorSenseComponent> = () => {
               <Text weight="semibold">className, style</Text> - On its box
             </ListItemText>
           </ListItem>
+          <ListItem>
+            <ListItemText>
+              <Text weight="semibold">orbSize</Text> - &quot;circleSlideUp&quot; only: its
+              orb&apos;s size, as RazorSenseSuccess&apos;s (1 its approved size, 0.5 to 1.5). Unset,
+              it grows and shrinks with its box as today&apos;s circle does
+            </ListItemText>
+          </ListItem>
         </List>
         <Text size="small" color="surface.text.gray.muted" marginTop="spacing.3">
           Note: It resizes with its box, and steps down on a weak device, shows a still under
@@ -1490,7 +1497,8 @@ export const Success: StoryFn<{
   hasLabel: boolean;
   orbSize: number;
   showBadge: boolean;
-}> = ({ label, hasLabel, orbSize, showBadge }) => {
+  speed: number;
+}> = ({ label, hasLabel, orbSize, showBadge, speed }) => {
   const { colorScheme, setColorScheme } = useTheme();
   const [run, setRun] = useState(0);
   const [isComplete, setIsComplete] = useState(false);
@@ -1533,11 +1541,12 @@ export const Success: StoryFn<{
       <Box flex="1" display="flex" alignItems="center" justifyContent="center" overflow="hidden">
         <Box position="relative">
           <RazorSenseSuccess
-            // (orbSize and showBadge are read as it starts playing: a new one plays it again)
-            key={`${run} ${orbSize} ${showBadge}`}
+            // (orbSize, showBadge and speed are read as it starts playing: a new one plays it again)
+            key={`${run} ${orbSize} ${showBadge} ${speed}`}
             label={hasLabel ? label : undefined}
             orbSize={orbSize}
             showBadge={showBadge}
+            speed={speed}
             onSettle={() => setIsSettled(true)}
             onComplete={() => setIsComplete(true)}
           />
@@ -1588,6 +1597,7 @@ Success.args = {
   hasLabel: true,
   orbSize: 1,
   showBadge: true,
+  speed: 1,
 };
 Success.argTypes = {
   label: { control: 'text', description: 'The text under the badge (`label`)' },
@@ -1602,9 +1612,14 @@ Success.argTypes = {
     description:
       "Ends on Blade's badge (`showBadge`). Off: no badge, check or label of its own; the orb and its tick go, and the screen's own badge comes in at `onSettle` (the dashboard's all-clear card: off, with orbSize 0.7)",
   },
+  speed: {
+    control: { type: 'range', min: 0.5, max: 2, step: 0.025 },
+    description:
+      'How fast the whole piece plays, x its tuned pace (`speed`), onSettle and onComplete with it (the dashboard’s all-clear card: 1.725)',
+  },
 };
 Success.parameters = {
-  controls: { include: ['label', 'hasLabel', 'orbSize', 'showBadge'] },
+  controls: { include: ['label', 'hasLabel', 'orbSize', 'showBadge', 'speed'] },
 };
 
 /**
@@ -1687,9 +1702,11 @@ const circleTickIn = (w: number, h: number): [number, number] => {
  * RazorSense's orb rises to it and hands over to it, with no badge or check of its own. The boxes are the screens': GST's 500 x 800,
  * the Superior plan modal's 420 x 360 and UPI's 950 x 500.
  */
-export const CircleSlideUp: StoryFn<{ box: '500 x 800' | '420 x 360' | '950 x 500' }> = ({
-  box,
-}) => {
+export const CircleSlideUp: StoryFn<{
+  box: '500 x 800' | '420 x 360' | '950 x 500';
+  isOrbSizeFromBox: boolean;
+  orbSize: number;
+}> = ({ box, isOrbSizeFromBox, orbSize }) => {
   const ground = useDarkGround();
   const isDark = ground !== undefined;
   const [w, h] = box.split(' x ').map(Number);
@@ -1716,16 +1733,20 @@ export const CircleSlideUp: StoryFn<{ box: '500 x 800' | '420 x 360' | '950 x 50
           Replay
         </Button>
         <Text size="small" color="surface.text.gray.muted">
-          {`<RazorSense preset="circleSlideUp" /> in its ${w} x ${h} box; the tick is the screen's, 1 s after onLoad`}
+          {`<RazorSense preset="circleSlideUp"${
+            isOrbSizeFromBox ? '' : ` orbSize={${orbSize}}`
+          } /> in its ${w} x ${h} box; the tick is the screen's, 1 s after onLoad`}
         </Text>
       </Box>
       <Box flex="1" display="flex" alignItems="center" justifyContent="center">
         <div style={screenBoxStyle(w, h, isDark)} data-screen-box>
           <RazorSenseComponent
-            key={`${run} ${box}`}
+            // (its orb's size is read as it starts: a new one plays it again)
+            key={`${run} ${box} ${isOrbSizeFromBox} ${orbSize}`}
             preset="circleSlideUp"
             width="100%"
             height="100%"
+            orbSize={isOrbSizeFromBox ? undefined : orbSize}
             onLoad={() => setIsLoaded(true)}
           />
           <div style={{ position: 'absolute', left: x - 40, top: y - 40 }}>
@@ -1754,15 +1775,26 @@ export const CircleSlideUp: StoryFn<{ box: '500 x 800' | '420 x 360' | '950 x 50
   );
 };
 CircleSlideUp.storyName = 'Circle Slide Up';
-CircleSlideUp.args = { box: '500 x 800' };
+CircleSlideUp.args = { box: '500 x 800', isOrbSizeFromBox: true, orbSize: 1 };
 CircleSlideUp.argTypes = {
   box: {
     control: 'radio',
     options: ['500 x 800', '420 x 360', '950 x 500'],
     description: "The screen's box: GST's, the Superior plan modal's, UPI's",
   },
+  isOrbSizeFromBox: {
+    control: 'boolean',
+    description:
+      "The orb's size from its box, as today's circle grows and shrinks with it (`orbSize` unset). Off: the size below",
+  },
+  orbSize: {
+    control: { type: 'range', min: 0.5, max: 1.5, step: 0.05 },
+    description:
+      "The orb's size when the screen sets it (`orbSize`, as RazorSenseSuccess's: 1 its approved size), in place of the box's",
+    if: { arg: 'isOrbSizeFromBox', truthy: false },
+  },
 };
-CircleSlideUp.parameters = { controls: { include: ['box'] } };
+CircleSlideUp.parameters = { controls: { include: ['box', 'isOrbSizeFromBox', 'orbSize'] } };
 
 const RippleWaveAnimationTemplate: StoryFn<typeof RazorSenseComponent> = () => {
   // (Ray's Dash film, held: it draws Ray, so no spinning Ray mark over it, as the screens that use it had)

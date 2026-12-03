@@ -122,6 +122,7 @@ const RazorSenseSuccessBase = forwardRef<HTMLDivElement, RazorSenseSuccessIntern
       style,
       testID,
       orbSize = 1,
+      speed = 1,
       showBadge = true,
       onSettle,
       isOrbOnly = false,
@@ -133,6 +134,8 @@ const RazorSenseSuccessBase = forwardRef<HTMLDivElement, RazorSenseSuccessIntern
     const mode = colorScheme === 'dark' ? 'dark' : 'light';
     // (its orb's settled size: the white tick over it with it; the doc's keys at it as it starts)
     const orbScale = holdInRange(orbSize, FRESH_RANGES.orbSize, 'RazorSenseSuccess', 'orbSize');
+    // (how fast the whole piece plays, read as it starts: its clock, the badge's after it, and the wait for onComplete)
+    const pace = holdInRange(speed, FRESH_RANGES.speed, 'RazorSenseSuccess', 'speed');
     const piece: FreshSuccessPiece = pieceWithOrbSize(
       mode === 'dark' ? successPieceDark : successPieceLight,
       orbScale,
@@ -288,10 +291,12 @@ const RazorSenseSuccessBase = forwardRef<HTMLDivElement, RazorSenseSuccessIntern
         // (its comp asks for a clear canvas: its engine is made ahead, a step at a time)
         engineAlpha: true,
         start: (stage, comps) => {
+          // (RazorSense's orb alone is sized whole, its rise too, as today's circle is with its box: the PR review. On a card it
+          // rises in as big as tuned and settles to its size)
           const doc = withOrbSize(
             mode === 'dark' ? comps.successDark : comps.successLight,
             orbScale,
-            piece.moments.top ?? piece.moments.tick,
+            isOrbOnly ? 0 : piece.moments.top ?? piece.moments.tick,
           );
           const engine = stage.mount({
             doc,
@@ -301,7 +306,7 @@ const RazorSenseSuccessBase = forwardRef<HTMLDivElement, RazorSenseSuccessIntern
           // (no badge: its white tick follows the orb out, by the orb's own keys)
           const tickOnly = hasWhiteTick && isBadgeless ? tickOnlyFor(piece, orbFadeOf(doc)) : null;
           let t = clock?.from ?? 0;
-          const speed = clock?.speed ?? 1;
+          const rate = (clock?.speed ?? 1) * pace;
           let heldMs = 0;
           stage.setDriver((eng, dt) => {
             // its clock holds till its first frame is on screen, and while its GPU holds its frames back (a Direct3D copy of its shader
@@ -317,7 +322,7 @@ const RazorSenseSuccessBase = forwardRef<HTMLDivElement, RazorSenseSuccessIntern
             }
             // (frames flowing again: a later hold counts from nothing, so short holds don't add up to the badge)
             heldMs = 0;
-            t += dt * speed;
+            t += dt * rate;
             // its tick landed on the orb: a screen with its own badge brings it in now
             if (t >= m.land) settle();
             // the orb gone: its canvas goes, and what's left is the badge with Blade's own check (no badge: nothing, and it's complete)
@@ -325,7 +330,7 @@ const RazorSenseSuccessBase = forwardRef<HTMLDivElement, RazorSenseSuccessIntern
               freeStage();
               phaseRef.current = 'done';
               setPhase('done');
-              completeIn(isBadgeless ? 0 : Math.max(0, m.end - t) * 1000);
+              completeIn(isBadgeless ? 0 : (Math.max(0, m.end - t) * 1000) / rate);
               return;
             }
             eng.player.seek(t, t);
@@ -400,11 +405,11 @@ const RazorSenseSuccessBase = forwardRef<HTMLDivElement, RazorSenseSuccessIntern
       // (till its label is in too)
       const until = Math.max(piece.moments.badgeEnd, piece.moments.badge + LABEL_AFTER + LABEL_DUR);
       const step = (now: number): void => {
-        const t = piece.moments.badge + (now - t0) / 1000;
+        const t = piece.moments.badge + ((now - t0) / 1000) * pace;
         if (t >= until) {
           phaseRef.current = 'done';
           setPhase('done');
-          completeIn(Math.max(0, piece.moments.end - until) * 1000);
+          completeIn((Math.max(0, piece.moments.end - until) * 1000) / pace);
           return;
         }
         announce(overlayAt(alone, t, null, overlay));

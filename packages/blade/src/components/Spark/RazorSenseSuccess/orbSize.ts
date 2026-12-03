@@ -14,7 +14,8 @@ type Layer = {
 
 /**
  * The orb's comp with its settled size x `orbSize`: its size and blur keys from its arrival (`top`, s) on, so it still rises in as
- * big as tuned and settles to the new size (as the cards page plays it). The same document at 1.
+ * big as tuned and settles to the new size (as the cards page plays it). `top` 0 sizes it whole, its rise too (RazorSense's orb
+ * alone, sized with its box as today's circle is). The same document at 1.
  */
 /** the orb's comp's keys in the document */
 const orbKeysOf = (doc: FreshDoc): Record<string, Key[] | undefined> | undefined =>
