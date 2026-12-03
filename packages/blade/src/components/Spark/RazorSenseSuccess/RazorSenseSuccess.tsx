@@ -13,6 +13,7 @@ import type { SuccessOverlay } from './successOverlay';
 import { successPieceDark, successPieceLight } from './piece';
 import { orbFadeOf, pieceWithOrbSize, withOrbSize } from './orbSize';
 import { FRESH_RANGES, holdInRange } from '../RazorSenseEngine/freshRanges';
+import { prefersReducedMotion } from '../RazorSenseEngine/FreshStage';
 import { runFreshStage, toHex } from '../RazorSenseEngine';
 import type { FreshStage, FreshSuccessPiece } from '../RazorSenseEngine';
 import { useTheme } from '~components/BladeProvider';
@@ -56,10 +57,6 @@ type RazorSenseSuccessInternalProps = RazorSenseSuccessProps & {
    */
   clock?: { from: number; speed: number };
 };
-
-const prefersReducedMotion = (): boolean =>
-  typeof window !== 'undefined' &&
-  Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 
 /** what's drawn over the orb, put on its elements (CSS px from the badge's middle) */
 const putOverlay = (

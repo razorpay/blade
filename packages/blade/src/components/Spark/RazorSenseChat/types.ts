@@ -33,7 +33,8 @@ type RazorSenseThinkingProps = {
   /**
    * What it's doing, shown as flow 9's thinking label: blue, with a shimmer running through it (held still with reduced motion,
    * and paused with `isPaused`). Text only (the shimmer paints the text itself), as Button's children: `Searching {count}
-   * settlements…` is fine.
+   * settlements…` is fine. Its pieces are joined into one label, an array included (`{['Searching…', 'Reading…']}` shows
+   * "Searching…Reading…"): to roll from one label to the next, pass `texts`.
    * @default 'Thinking…'
    */
   children?: StringChildrenType;
