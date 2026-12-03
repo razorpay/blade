@@ -32,12 +32,12 @@ const loadComps: Record<Exclude<RzpGlassPreset, 'rippleWave'>, () => Promise<unk
  */
 const preloadRazorSenseAssets = async (
   preset: RzpGlassPreset = 'default',
-  _assetsPath?: string,
+  assetsPath?: string,
   colorScheme: 'light' | 'dark' = 'light',
 ): Promise<void> => {
   if (preset === 'rippleWave') {
     const { preloadRippleWave } = await import('./rippleWave');
-    await preloadRippleWave(colorScheme);
+    await preloadRippleWave(colorScheme, assetsPath);
     return;
   }
   await Promise.all([loadFreshEngine(), loadComps[preset]()]);

@@ -9,6 +9,7 @@ import {
 import type { Stills } from '../RayLoader/RayStill';
 import { canDraw } from '../Ray/canDraw';
 import type { FilmModule } from '../Ray/engineTypes';
+import type { RzpGlassProps } from './types';
 
 /**
  * `RazorSense`'s `rippleWave`, in a module of its own (the wrapper imports it only for that preset): Ray's Dash film from
@@ -24,6 +25,12 @@ type RippleWaveProps = {
   onLoad?: () => void;
   /** he can't animate here (no canvas, or his director or film didn't load): his still stays */
   onError?: (error?: unknown) => void;
+  /**
+   * the props the screen gave `RazorSense`: accepted and ignored. Today's shader and video ones (`startTime`, `zoom`, the gradient
+   * maps, `assetsPath`...) set up the renderer `rippleWave` drew with before it drew Ray, so they have nothing to set
+   */
+  // eslint-disable-next-line react/no-unused-prop-types -- accepted and ignored: RazorSense's seam passes it for every renderer
+  glassProps?: RzpGlassProps;
 };
 
 // his width: the dashboard's Ray (the screens that use rippleWave are full-page loaders)
@@ -144,9 +151,13 @@ const RippleWave = ({
 
 /**
  * What `preloadRazorSenseAssets('rippleWave')` loads, so he starts as soon as it mounts: his director, the engine and his film
- * (with reduced motion, only its still). It draws light and dark from the same film, so the color scheme picks nothing.
+ * (with reduced motion, only its still). It draws light and dark from the same film, so the color scheme picks nothing, and
+ * nothing comes from the CDN, so `assetsPath` is accepted and ignored.
  */
-const preloadRippleWave = async (_colorScheme: 'light' | 'dark' = 'light'): Promise<void> => {
+const preloadRippleWave = async (
+  _colorScheme: 'light' | 'dark' = 'light',
+  _assetsPath?: string,
+): Promise<void> => {
   if (prefersReducedMotion()) {
     await loadReducedStills();
     return;
