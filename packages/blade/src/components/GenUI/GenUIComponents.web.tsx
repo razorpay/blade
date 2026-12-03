@@ -1098,7 +1098,7 @@ const RenderChartComponent = memo(
     // `overlap` with a border shows as `left`: the wrapper resolves it.
     const yLabelPosition = resolveYLabelPosition(yLabelPositionProp);
     const heightPx = isTiny ? TINY_CHART_HEIGHT : getChartHeight(boxWidth);
-    const chartHeight = `${heightPx}px` as '350px';
+    const chartHeight: `${number}px` = `${heightPx}px`;
     const minHeight = chartHeight;
 
     // Rows to plot: the x value is set, and at least one other key is a number.
@@ -1245,7 +1245,7 @@ const RenderChartComponent = memo(
         }
       />
     ) : null;
-    const plotHeight =
+    const plotHeight: `${number}px` =
       chartType === 'pie' && !isTiny ? `${getDonutHeight(boxWidth)}px` : chartHeight;
 
     // TODO: Refactor into smaller components
@@ -1270,7 +1270,7 @@ const RenderChartComponent = memo(
               {title}
             </Text>
           ) : null}
-          <Box width="100%" height={plotHeight as '350px'} minHeight={plotHeight as '350px'}>
+          <Box width="100%" height={plotHeight} minHeight={plotHeight}>
             {chartType === 'bar' ? (
               <ChartBarWrapper
                 width="100%"
@@ -1327,8 +1327,8 @@ const RenderChartComponent = memo(
             ) : chartType === 'pie' ? (
               <ChartDonutWrapper
                 width="100%"
-                height={plotHeight as '350px'}
-                minHeight={plotHeight as '350px'}
+                height={plotHeight}
+                minHeight={plotHeight}
                 valueFormat={valueFormat}
               >
                 <ChartDonut
