@@ -10,7 +10,7 @@ feat(blade): `RazorSense` now renders with RazorSense 2.0. Its props, presets an
 - `bottomWave`: `RazorSenseBottomWave`'s wave. It settles under the chat input laid over the box and pulses as someone types in it. With no input over the box, it drifts in the box.
 - `rippleWave`: rendered as before for now. It moves to `RayLoader`'s look in #4137.
 
-Props with no meaning in 2.0 (`startTime`, `endTime`, `zoom`, `panX`, `panY`, the gradient maps, `backgroundColor` and the shader settings) are accepted and ignored. `paused` still holds it still, and `onLoad` and `onError` still fire. For the 2.0 presets, `RazorSense` no longer loads a video or images from the CDN, and `preloadRazorSenseAssets` preloads the 2.0 engine instead.
+For `default`, `zoomed`, `bottomWave` and `circleSlideUp`, the props that set up today's shader and video (`startTime`, `endTime`, `zoom`, `panX`, `panY`, `edgeFeather`, the gradient maps and `gradientMapBlend`, `backgroundColor` and the shader settings) are accepted and ignored, with no warning: a screen that sets them to change the look (an `edgeFeather`, or a `gradientMapBlend` on focus) no longer sees that change. They still apply to `rippleWave`. `paused` still holds it still, and `onLoad` and `onError` still fire. For the 2.0 presets, `RazorSense` no longer loads a video or images from the CDN, and `preloadRazorSenseAssets` preloads the 2.0 engine instead.
 
 Also adds RazorSense 2.0 as components of their own:
 
