@@ -19,6 +19,8 @@ type ChartDisplayOptions = {
   isBorderSet: boolean;
   /** True for a bar chart with `layout="vertical"`: its Y axis holds category names. */
   isVerticalBar: boolean;
+  /** True when a ChartYAxis child shows its labels: it has no `hide`. */
+  hasYLabels: boolean;
   yLabelPosition: ChartResolvedYLabelPosition;
   yGridlines: boolean;
   gridlineWidth: ChartGridlineWidth;
@@ -36,6 +38,8 @@ type ChartChildDisplayProps = {
   showBorder?: boolean;
   /** True when a ChartXAxis or a ChartYAxis child shows: it has no `hide`. */
   hasAxis?: boolean;
+  /** True when a ChartYAxis child shows: it has no `hide`. */
+  hasYLabels?: boolean;
   /** False when ChartCartesianGrid has `horizontal={false}`. */
   yGridlines?: boolean;
   gridlineWidth?: ChartGridlineWidth;
@@ -91,6 +95,7 @@ const readChildDisplayProps = (children: React.ReactNode): ChartChildDisplayProp
   return {
     showBorder: grid?.showBorder,
     hasAxis: hasShownAxis(children),
+    hasYLabels: yAxis !== undefined && !yAxis.hide,
     yGridlines: grid?.horizontal === false ? false : undefined,
     gridlineWidth: grid?.lineWidth,
     yLabelPosition: yAxis?.labelPosition,
@@ -133,6 +138,7 @@ const resolveChartDisplayOptions = (
   {
     showBorder,
     hasAxis = false,
+    hasYLabels = false,
     yLabelPosition,
     yGridlines,
     gridlineWidth,
@@ -157,6 +163,7 @@ const resolveChartDisplayOptions = (
     showBorder: showBorder ?? (hasAxis && resolvedYLabelPosition !== 'overlap'),
     isBorderSet,
     isVerticalBar,
+    hasYLabels,
     yLabelPosition: resolvedYLabelPosition,
     yGridlines: yGridlines ?? true,
     gridlineWidth: gridlineWidth ?? 'thinner',

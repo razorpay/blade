@@ -1,6 +1,6 @@
 import React from 'react';
 import { fireEvent, waitFor } from '@testing-library/react';
-import { ChartXAxis, ChartYAxis, ChartCartesianGrid, ChartTooltip } from '..';
+import { ChartXAxis, ChartYAxis, ChartCartesianGrid, ChartTooltip, ChartLegend } from '..';
 import { ChartLineWrapper, ChartLine } from '../../LineChart';
 import { ChartAreaWrapper, ChartArea } from '../../AreaChart';
 import { ChartBarWrapper, ChartBar } from '../../BarChart';
@@ -95,5 +95,24 @@ describe.each(['line', 'area', 'bar'] as const)('ChartYAxis hide on a %s chart',
       }),
     );
     expect(container.querySelector('.recharts-tooltip-wrapper')?.textContent).toContain('Feb');
+  });
+});
+
+describe('a top legend over a chart with a hidden Y axis', () => {
+  it('keeps spacing.5 to the top gridline, with no room for Y labels that are not drawn', async () => {
+    const { container } = renderWithTheme(
+      <Box width="800px" height="400px">
+        <ChartLineWrapper data={data}>
+          <ChartCartesianGrid />
+          <ChartXAxis dataKey="month" />
+          <ChartYAxis hide />
+          <ChartLegend placement="top" />
+          <ChartLine dataKey="online" name="Online" />
+        </ChartLineWrapper>
+      </Box>,
+    );
+    await waitFor(() => expect(gridLines(container).length).toBeGreaterThan(0));
+    const legend = container.querySelector<HTMLElement>('.recharts-legend-wrapper');
+    expect(legend?.style.paddingBottom).toBe('16px');
   });
 });
