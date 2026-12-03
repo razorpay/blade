@@ -154,6 +154,7 @@ describe('resolveChartDisplayOptions', () => {
       showBorder: false,
       isBorderSet: false,
       isVerticalBar: false,
+      hasYLabels: false,
       yLabelPosition: 'left',
       yGridlines: true,
       gridlineWidth: 'thinner',

@@ -1395,6 +1395,7 @@ const ChartLegendBody: React.FC<ChartLegendProps & LegendGroupPosition> = ({
     yLabelPosition,
     yGridlines = true,
     isVerticalBar = false,
+    hasYLabels = true,
   } = useCommonChartComponentsContext();
   const isDonut = chartName === 'donut';
   // Donut: `left` and `right` put the legend in a column beside the ring. Other charts show the
@@ -1438,7 +1439,8 @@ const ChartLegendBody: React.FC<ChartLegendProps & LegendGroupPosition> = ({
     if (!isTop || isDonut) return gap;
     const fontSize = theme.typography.fonts.size[75];
     // On top, the top gridline is the nearest element, unless a Y label is nearer.
-    if ((yLabelPosition === 'left' || yLabelPosition === 'right') && !isVerticalBar) {
+    // A hidden Y axis draws no label column, so no label sits above the top gridline.
+    if ((yLabelPosition === 'left' || yLabelPosition === 'right') && !isVerticalBar && hasYLabels) {
       // A label in a column is centred on the top gridline. Its box starts one ascent above its
       // baseline, which sits half a cap height under the gridline.
       return gap + Math.ceil((X_LABEL_ASCENT_EM - Y_LABEL_HALF_CAP_EM) * fontSize);

@@ -259,6 +259,7 @@ const ChartLineWrapper: React.FC<ChartLineWrapperProps & TestID & DataAnalyticsA
   const {
     showBorder,
     hasAxis,
+    hasYLabels,
     yLabelPosition,
     yGridlines,
     gridlineWidth,
@@ -270,13 +271,23 @@ const ChartLineWrapper: React.FC<ChartLineWrapperProps & TestID & DataAnalyticsA
       resolveChartDisplayOptions({
         showBorder,
         hasAxis,
+        hasYLabels,
         yLabelPosition,
         yGridlines,
         gridlineWidth,
         legendPlacement,
         legendGap,
       }),
-    [showBorder, hasAxis, yLabelPosition, yGridlines, gridlineWidth, legendPlacement, legendGap],
+    [
+      showBorder,
+      hasAxis,
+      hasYLabels,
+      yLabelPosition,
+      yGridlines,
+      gridlineWidth,
+      legendPlacement,
+      legendGap,
+    ],
   );
   const themeColors = useChartsColorTheme({
     colorTheme,

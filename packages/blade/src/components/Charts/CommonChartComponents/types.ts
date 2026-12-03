@@ -393,6 +393,8 @@ type CommonChartComponentsStateType = {
    * True for a bar chart with `layout="vertical"`: its Y axis holds category names.
    */
   isVerticalBar?: boolean;
+  /** True when a ChartYAxis child shows its labels. The legend gap reads it. */
+  hasYLabels?: boolean;
   /**
    * The resolved Y label position, from `labelPosition` on ChartYAxis. The surface and the
    * legend read it.
