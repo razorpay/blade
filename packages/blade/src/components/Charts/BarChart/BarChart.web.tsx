@@ -13,7 +13,11 @@ import type {
   SecondaryLabelMap,
   ChartXAxisProps,
 } from '../CommonChartComponents';
-import type { RangeMap, ChartReferenceBandProps } from '../CommonChartComponents/types';
+import type {
+  RangeMap,
+  ChartReferenceBandProps,
+  ChartColorToken,
+} from '../CommonChartComponents/types';
 import {
   CHART_MARGIN,
   componentId as commonComponentIds,
@@ -44,6 +48,7 @@ import type { DataAnalyticsAttribute, TestID } from '~utils/types';
 import { metaAttribute } from '~utils/metaAttribute';
 import { useTheme } from '~components/BladeProvider';
 import { ChartSurface } from '../CommonChartComponents/ChartSurface';
+import { ChartActivePointReporter } from '../CommonChartComponents/ChartActivePointReporter.web';
 import { ChartPlotBorder } from '../CommonChartComponents/CommonChartComponents.web';
 import BaseBox from '~components/Box/BaseBox';
 import { assignWithoutSideEffects } from '~utils/assignWithoutSideEffects';
@@ -57,6 +62,16 @@ export type RechartsShapeProps = {
   fill: string;
   index: number;
 };
+
+/**
+ * The colour token a bar is filled with: its own `color`, else the theme colour at its place. The
+ * active point reports this fill, not the darker line on top of the bar.
+ */
+const getBarFillColorToken = (
+  color: ChartBarProps['color'],
+  themeColors: ReadonlyArray<ChartColorToken>,
+  index: number,
+): ChartColorToken => color ?? themeColors[index];
 
 // Bar component - resolves Blade color tokens to actual colors
 const _ChartBar: React.FC<ChartBarProps> = React.memo(
@@ -96,11 +111,12 @@ const _ChartBar: React.FC<ChartBarProps> = React.memo(
       chartName: 'bar',
       chartDataIndicators: totalBars,
     });
-    const fill = getIn(theme.colors, color ?? defaultColorArray[_index]);
+    const fillToken = getBarFillColorToken(color, defaultColorArray, _index);
+    const fill = getIn(theme.colors, fillToken);
     const strokeFill = getIn(
       theme.colors,
       getHighestColorInRange({
-        colorToken: color ?? defaultColorArray[_index],
+        colorToken: fillToken,
         followIntensityMapping: Boolean(color),
       }),
     );
@@ -294,6 +310,7 @@ const ChartBarWrapper: React.FC<ChartBarWrapperProps & TestID & DataAnalyticsAtt
   colorTheme = 'categorical',
   layout = 'horizontal',
   valueFormat,
+  onActivePointChange,
   testID,
   data = [],
   ...restProps
@@ -382,6 +399,25 @@ const ChartBarWrapper: React.FC<ChartBarWrapperProps & TestID & DataAnalyticsAtt
       secondaryDataKey,
     };
   }, [children, themeColors, selectedDataKeys]);
+
+  // The fill colour token of each bar series, as ChartBar picks it, for the active point.
+  const barFillColors = useChartsColorTheme({
+    colorTheme,
+    chartName: 'bar',
+    chartDataIndicators: totalBars,
+  });
+  const barFillColorTokens = useMemo(() => {
+    const tokens: Record<string, ChartColorToken> = {};
+    if (!onActivePointChange) return tokens;
+    let barIndex = 0;
+    React.Children.forEach(children, (child) => {
+      if (React.isValidElement(child) && getComponentId(child) === componentIds.chartBar) {
+        const { color, dataKey } = child.props as ChartBarProps;
+        tokens[String(dataKey)] = getBarFillColorToken(color, barFillColors, barIndex++);
+      }
+    });
+    return tokens;
+  }, [children, barFillColors, onActivePointChange]);
 
   // Build secondary label map internally from ChartXAxis's secondaryDataKey prop
   const secondaryLabelMap = React.useMemo<SecondaryLabelMap | undefined>(() => {
@@ -490,6 +526,19 @@ const ChartBarWrapper: React.FC<ChartBarWrapperProps & TestID & DataAnalyticsAtt
         {hasReferenceBand ? <RechartsCustomized component={renderReferenceBands} /> : null}
         {barChartModifiedChildrens}
         {display.showBorder ? <ChartPlotBorder /> : null}
+        {onActivePointChange ? (
+          <ChartActivePointReporter
+            data={data}
+            children={children}
+            seriesComponentId={componentIds.chartBar}
+            chartName="bar"
+            seriesColorTokens={barFillColorTokens}
+            labelAxisId={
+              layout === 'vertical' ? commonComponentIds.chartYAxis : commonComponentIds.chartXAxis
+            }
+            onActivePointChange={onActivePointChange}
+          />
+        ) : null}
       </RechartsBarChart>
     </RechartsResponsiveContainer>
   );

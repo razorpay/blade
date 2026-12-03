@@ -1,5 +1,8 @@
 import React from 'react';
+import { Pressable } from 'react-native';
+import { fireEvent } from '@testing-library/react-native';
 import {
+  ChartTooltip,
   ChartBar,
   ChartBarWrapper,
   ChartXAxis,
@@ -52,5 +55,29 @@ describe('<ChartBarWrapper /> (native)', () => {
       </ChartBarWrapper>,
     );
     expect(toJSON()).toMatchSnapshot();
+  });
+
+  it('reports the fill shade of each bar with onActivePointChange', () => {
+    const onActivePointChange = jest.fn();
+    const fill = 'data.background.categorical.green.moderate' as const;
+    const { UNSAFE_getByType: getByType } = renderWithTheme(
+      <ChartBarWrapper data={sampleData} onActivePointChange={onActivePointChange}>
+        <ChartXAxis dataKey="month" />
+        <ChartYAxis />
+        <ChartTooltip />
+        <ChartBar dataKey="revenue" name="Revenue" color={fill} />
+        <ChartBar dataKey="refunds" name="Refunds" />
+      </ChartBarWrapper>,
+    );
+    const surface = getByType(Pressable);
+    fireEvent(surface, 'layout', {
+      nativeEvent: { layout: { x: 0, y: 0, width: 400, height: 300 } },
+    });
+    fireEvent.press(surface, { nativeEvent: { locationX: 200, locationY: 100 } });
+    expect(onActivePointChange).toHaveBeenCalled();
+    const point = onActivePointChange.mock.calls[0][0];
+    expect(point.items[0].colorToken).toBe(fill);
+    // The second bar takes the theme colour at its place: the faint shade a bar is filled with.
+    expect(point.items[1].colorToken).toMatch(/^data\.background\.categorical\.\w+\.faint$/);
   });
 });
