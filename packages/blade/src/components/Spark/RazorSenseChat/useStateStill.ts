@@ -23,7 +23,8 @@ const OUTCOME_STILL_MS = 3710;
  * The bottom wave's still for the PR's states, where it can't animate: an outcome's for its piece's length, else the voice bottom's
  * while it listens; null otherwise (the bottom wave's own still shows). As the animated strip does, an outcome waits till the strip
  * can show it (`canShowOutcome`: thinking done, online, the voice look down), plays once each time it's set (a new one plays for its
- * own full length), and cleared, the strip is back at rest at once.
+ * own full length), and cleared, the strip is back at rest at once. In a chat (`isThinking`), as the animated strip's memory is, a
+ * new question forgets the one shown: the same outcome left set for the next answer shows again, once each answer.
  */
 const useStateStill = (
   isStill: boolean,
@@ -31,15 +32,23 @@ const useStateStill = (
   isListening: boolean,
   outcome?: Outcome,
   canShowOutcome = true,
+  isThinking = false,
 ): string | null => {
   const [shown, setShown] = useState<Outcome | null>(null);
-  // the outcome last shown (one shows once each time it's set)
+  // the outcome last shown (one shows once each time it's set, and once each answer)
   const shownRef = useRef<Outcome | undefined>(undefined);
   useEffect(() => {
     if (isStill && outcome) return;
     shownRef.current = undefined;
     setShown(null);
   }, [isStill, outcome]);
+  // a new question: the one shown is forgotten (and goes at once, as a new question ends the animated strip's), so the same outcome
+  // left set for the next answer shows again (the PR review: in the still it showed only for the first answer)
+  useEffect(() => {
+    if (!isThinking) return;
+    shownRef.current = undefined;
+    setShown(null);
+  }, [isThinking]);
   useEffect(() => {
     if (!isStill || !outcome || !canShowOutcome || shownRef.current === outcome) return;
     shownRef.current = outcome;

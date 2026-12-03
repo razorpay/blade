@@ -4,7 +4,7 @@ import { THINKING_REACH, thinkingFrame } from './placement';
 import { loadThinkingStill } from './stillLoaders';
 import { useChatStage } from './useChatStage';
 import { FRESH_RANGES } from '../RazorSenseEngine/freshRanges';
-import { useStill, useStillOnlyLoad } from '../RazorSenseEngine/useStill';
+import { useStill, useStillFail, useStillOnlyLoad } from '../RazorSenseEngine/useStill';
 import { useTheme } from '~components/BladeProvider';
 import clamp from '~utils/lodashButBetter/clamp';
 
@@ -64,7 +64,9 @@ const ThinkingGlow = ({
     onError,
     layoutKey: `${w} ${h}`,
   });
-  const still = useStill(isStill, mode, loadThinkingStill);
+  // (a still that's all it can show and can't load: its onError, once)
+  const onStillFail = useStillFail(isStillOnly, onError);
+  const still = useStill(isStill, mode, loadThinkingStill, onStillFail);
   useStillOnlyLoad(isStillOnly && Boolean(still), onLoad);
   const [left, top] = thinkingFrame(slot, scale);
 
