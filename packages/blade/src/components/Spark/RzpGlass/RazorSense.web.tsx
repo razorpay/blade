@@ -104,7 +104,7 @@ const boxStyle = (
 const toError = (error: unknown): Error =>
   error instanceof Error ? error : new Error(String(error));
 
-/** `rippleWave`: its own module, loaded only for it (#4137 swaps that module for `RayLoader`'s look) */
+/** `rippleWave`: its own module, loaded only for it (Ray's Dash film from `RayLoader`, held: rippleWave.web.tsx) */
 const RippleWaveBox = forwardRef<HTMLDivElement, RzpGlassProps>(function RippleWaveBox(props, ref) {
   const mode = useTheme().colorScheme === 'dark' ? 'dark' : 'light';
   const [RippleWave, setRippleWave] = useState<typeof RippleWaveComponent | null>(null);
@@ -225,7 +225,7 @@ const FreshRazorSense = forwardRef<HTMLDivElement, RzpGlassProps>(function Fresh
  * - `bottomWave`: the 2.0 bottom wave, settled under the chat input laid over the box, pulsing as it's typed in.
  * - `circleSlideUp`: `RazorSenseSuccess`'s orb alone, rising to where the screen's tick goes and timed to it (no badge or check of
  *   its own: the screen's tick is the one).
- * - `rippleWave`: drawn as before, for now.
+ * - `rippleWave`: Ray's Dash film from `RayLoader`, held: he charges, dashes and holds the dash in the box's middle, with no finish.
  *
  * `paused` holds it on a still frame; `onLoad` and `onError` are called as before. The props that set up today's shader and video
  * (`zoom`, `panX`, `startTime`, the gradient maps, `backgroundColor`...) have nothing to set in 2.0: they're accepted and left alone.

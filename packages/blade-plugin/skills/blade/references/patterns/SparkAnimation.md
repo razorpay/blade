@@ -5,7 +5,7 @@
 The Spark Animation pattern combines RazorSense (WebGL glass refraction) and RazorSenseGradient (animated gradient mask) to create rich, animated visual treatments for success states, loading screens, and branded moments. RazorSense provides the full-screen or contained background animation while RazorSenseGradient renders a fluid gradient clipped to an SVG icon/logo shape on top. Assets should always be preloaded before mounting to avoid visible loading artifacts.
 
 For detailed props and individual usage, refer to the component docs:
-- **RazorSense** — WebGL background animation with presets (`default`, `zoomed`, `bottomWave`, `rippleWave`, `circleSlideUp`)
+- **RazorSense** — WebGL background animation with presets (`default`, `zoomed`, `bottomWave`, `rippleWave`, `circleSlideUp`). `rippleWave` draws Ray dashing (RayLoader's film), so it takes no icon overlay
 - **RazorSenseGradient** — Animated gradient clipped to SVG mask shapes (children must use `fill="white"`)
 
 ## Components Used
@@ -20,9 +20,9 @@ For detailed props and individual usage, refer to the component docs:
 
 ## Example
 
-### Ripple Wave with Animated Gradient Icon
+### Background with Animated Gradient Icon
 
-A full-screen ripple wave background with an animated RazorSenseGradient icon centered on top — useful for branded loading or transition states.
+A full-screen RazorSense background with an animated RazorSenseGradient icon centered on top — useful for branded loading or transition states. (For a full-page loader with Ray, use `rippleWave` on its own: it draws Ray, so an icon over it shows him twice.)
 
 ```tsx
 import React, { useState, useEffect } from 'react';
@@ -34,11 +34,11 @@ import {
   Box,
 } from '@razorpay/blade/components';
 
-const RippleWaveScreen = () => {
+const BrandedLoadingScreen = () => {
   const [assetsPreloaded, setAssetsPreloaded] = useState(false);
 
   useEffect(() => {
-    preloadRazorSenseAssets('rippleWave')
+    preloadRazorSenseAssets('default')
       .then(() => setAssetsPreloaded(true))
       .catch(console.error);
   }, []);
@@ -47,9 +47,9 @@ const RippleWaveScreen = () => {
 
   return (
     <Box position="relative" width="100%" height="100vh" backgroundColor="surface.background.gray.intense">
-      {/* Layer 1: Full-screen ripple wave background */}
+      {/* Layer 1: Full-screen background */}
       <Box position="absolute" top="0px" left="0px" right="0px" bottom="0px">
-        <RazorSense width="100%" height="100%" preset="rippleWave" />
+        <RazorSense width="100%" height="100%" preset="default" />
       </Box>
 
       {/* Layer 2: Centered animated gradient icon */}
@@ -86,11 +86,11 @@ const RippleWaveScreen = () => {
   );
 };
 
-export default RippleWaveScreen;
+export default BrandedLoadingScreen;
 ```
 
 This pattern showcases:
 - Preloading assets with `preloadRazorSenseAssets()` before mounting to avoid frame skipping
 - Layering RazorSense as a background with RazorSenseGradient as a foreground icon overlay
-- Different presets for different contexts: `circleSlideUp` for success, `rippleWave` for loading/transitions, `bottomWave` for decorative strips
+- Different presets for different contexts: `circleSlideUp` for success, `rippleWave` for a full-page loader (Ray, no overlay), `bottomWave` for decorative strips
 - SVG children in RazorSenseGradient with `fill="white"` and framer-motion animation

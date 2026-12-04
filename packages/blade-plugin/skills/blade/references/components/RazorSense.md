@@ -10,13 +10,13 @@ RazorSense is Razorpay's AI glass, drawn with RazorSense 2.0 (the same engine as
 - `zoomed`: the 2.0 thinking glow when the box is a thinking band (at most 320 px tall and at least twice as wide as tall, such as an 800 x 250 box behind a loading message). In a bigger box it draws `RazorSenseBackground`'s look.
 - `circleSlideUp`: `RazorSenseSuccess`'s orb on its own, with no badge or check. It rises to where the screen's success tick goes (across the middle, 45% down the video it used to cover) and hands over to it. `onLoad` comes at its first frame, as today, and the orb hands over about 1 s later, as today's circle did (its rise plays about 2.3x as fast as `RazorSenseSuccess`'s own), so screens keep their timing. Its size goes with its box, as today's circle's did with the video cover-fitted to the box: its tuned size in a 500 x 800 box, smaller in a smaller box and bigger in a bigger one (0.5x to 1.5x). A screen can set the orb's size itself with `orbSize` (as `RazorSenseSuccess`'s: 1 is its approved size, held between 0.4 and 1.5); the other presets ignore it.
 - `bottomWave`: `RazorSenseBottomWave`'s wave, in the box. It settles under the chat input the screen lays over the box (the one overlapping it most) and pulses as someone types in any input, textarea or editable element over it. With no input over the box, it settles in the box's middle and drifts. No new prop: the screen changes nothing.
-- `rippleWave`: drawn as before, with today's glass shader and its CDN video. It moves to `RayLoader`'s look in #4137.
+- `rippleWave`: Ray's Dash film from `RayLoader`, held. Ray (48 px wide, as on the dashboard) charges, dashes and holds the dash in the middle of the box for as long as it's shown, with no finish. With reduced motion it shows a still of the film and loads nothing else. It draws Ray, so don't lay a Ray mark (such as a `RazorSenseGradient` icon) over it, or he shows twice.
 
-`preloadRazorSenseAssets()` preloads the 2.0 engine for its presets, or the CDN assets for `rippleWave`.
+`preloadRazorSenseAssets()` preloads the 2.0 engine for its presets, and Ray's director and Dash film for `rippleWave`. Nothing comes from the CDN, so its `assetsPath` is accepted and ignored.
 
 ## Important Constraints
 
-- For `default`, `zoomed`, `bottomWave` and `circleSlideUp`, only `width`, `height`, `className`, `style`, `ref`, `paused`, `onLoad` and `onError` take effect, and `orbSize` for `circleSlideUp`. The props that set up the old shader and video (`startTime`, `endTime`, `zoom`, `panX`, `panY`, `edgeFeather`, the gradient maps, `backgroundColor`, the colorama, displacement, light and color-correction settings) are accepted and ignored, with no warnings. They still apply to `rippleWave`.
+- For every preset, only `width`, `height`, `className`, `style`, `ref`, `paused`, `onLoad` and `onError` take effect, and `orbSize` for `circleSlideUp`. The props that set up the old shader and video (`startTime`, `endTime`, `zoom`, `panX`, `panY`, `edgeFeather`, the gradient maps, `backgroundColor`, the colorama, displacement, light and color-correction settings) are accepted and ignored, with no warnings.
 - `zoomed` picks the thinking glow or the background once, from its box when it mounts. A box that changes size later doesn't switch it.
 - `paused` holds it on a still frame. `zoomed` animates unless `paused` is set. `default` paused from when it mounts shows its still (the same frame) and draws nothing on the GPU until `paused` turns false.
 - It inherits 2.0's behaviour on every device. It steps down on a weak device, shows a still where it can't animate (calling `onError`), shows a still under reduced motion, and frees its GPU memory off screen. `circleSlideUp` where it can't animate calls `onError`, then `onLoad` at once, so a screen waiting on `onLoad` still shows its tick. Under reduced motion it calls `onLoad` at once with no `onError`: reduced motion is the reader's setting, not a failure, and no RazorSense calls `onError` for it.
@@ -41,11 +41,11 @@ type RazorSenseProps = {
    * - 'default'       — RazorSenseBackground's look (same as not passing a preset)
    * - 'zoomed'        — the 2.0 thinking glow in a thinking band (≤ 320 px tall, ≥ 2x as wide); RazorSenseBackground's look in a bigger box
    * - 'bottomWave'    — RazorSenseBottomWave's wave, under the chat input laid over the box, pulsing as it's typed in
-   * - 'rippleWave'    — ray pulse video, ripple effect (drawn as before for now)
+   * - 'rippleWave'    — Ray's Dash film from RayLoader, held (he charges, dashes and holds the dash)
    * - 'circleSlideUp' — RazorSenseSuccess's orb alone, handing over to the screen's own tick
    */
   preset?: RazorSensePreset;
-  /** Base CDN path for loading default assets */
+  /** Base CDN path for loading default assets (accepted and ignored: no preset loads from the CDN) */
   assetsPath?: string;
 
   // --- Asset Customization ---
@@ -186,7 +186,8 @@ type RazorSenseProps = {
   /**
    * Called once it's showing, as its first frame draws (`circleSlideUp`: the orb hands over to the screen's tick about 1 s later;
    * where it can't play, at once). It's called again each time it shows a new first frame: after a colour-scheme change too, as
-   * today's RazorSense is (`circleSlideUp`, whose orb plays once: once).
+   * today's RazorSense is. Two are called once: `circleSlideUp` (its orb plays once) and `rippleWave` (Ray carries on through a
+   * colour-scheme change, with no new first frame).
    */
   onLoad?: () => void;
   /**
@@ -205,17 +206,17 @@ type RazorSenseProps = {
 **Do**
 
 - Use `RazorSense` for immersive, branded visual moments: success screens, hero sections, login pages, and loading states.
-- Use presets (`'default'`, `'zoomed'`, `'bottomWave'`, `'rippleWave'`, `'circleSlideUp'`) for quick setup. The shader props customize only `rippleWave`.
+- Use presets (`'default'`, `'zoomed'`, `'bottomWave'`, `'rippleWave'`, `'circleSlideUp'`) for quick setup.
 - For `bottomWave`, lay the chat input over the RazorSense box, so the wave settles under it and pulses as it's typed in.
 - Call `preloadRazorSenseAssets(preset)` before mounting so it starts drawing at once.
 - Give `zoomed` a thinking band (at most 320 px tall and at least twice as wide) behind a thinking message, and a bigger box for a background.
-- Layer `RazorSenseGradient` on top as a foreground icon overlay for the full Spark Animation pattern.
+- Layer `RazorSenseGradient` on top as a foreground icon overlay for the full Spark Animation pattern, over any preset but `rippleWave` (it draws Ray himself).
 
 **Don't**
 
 - Don't use `RazorSense` on React Native — it requires WebGL and is web-only.
-- Don't rely on the shader props (`zoom`, `panX`, `edgeFeather`, the gradient maps and so on) to change `default`, `zoomed`, `bottomWave` or `circleSlideUp`: those presets draw with RazorSense 2.0 and ignore them.
-- Don't rapidly change `gradientMapSrc`/`gradientMap2Src` on `rippleWave`: these re-initialize WebGL and cause flicker.
+- Don't rely on the shader props (`zoom`, `panX`, `edgeFeather`, the gradient maps and so on) to change a preset: they draw with RazorSense 2.0 (`rippleWave` with Ray's film) and ignore them.
+- Don't lay a Ray mark over `rippleWave`: it draws Ray, so he'd show twice.
 - Don't use `RazorSense` for simple transitions or button feedback — use standard CSS/framer-motion animations for lightweight effects.
 - Don't pass hex/CSS colors to `backgroundColor` — it expects normalized RGB `[0-1, 0-1, 0-1]`.
 
@@ -263,7 +264,7 @@ const PresetExamples = () => {
         <RazorSense width="100%" height="100%" preset="bottomWave" />
       </Box>
 
-      {/* Ripple wave — pulsing ray animation */}
+      {/* Ripple wave — Ray dashing, for a full-page loader */}
       <Box width="100%" height="100vh">
         <RazorSense width="100%" height="100%" preset="rippleWave" />
       </Box>
@@ -276,7 +277,7 @@ export default PresetExamples;
 
 ### Paused Video with Independent Light Animation
 
-With RazorSense 2.0, `paused` holds the background on its first frame, and `onLoad` is called once it shows. Paused from when it mounts, the background shows that frame as its still, with no GPU memory, and starts drawing when `paused` turns false. The video and light props are accepted and ignored for this preset; they apply only to `rippleWave`.
+With RazorSense 2.0, `paused` holds the background on its first frame, and `onLoad` is called once it shows. Paused from when it mounts, the background shows that frame as its still, with no GPU memory, and starts drawing when `paused` turns false. The video and light props are accepted and ignored.
 
 ```jsx
 import React from 'react';
