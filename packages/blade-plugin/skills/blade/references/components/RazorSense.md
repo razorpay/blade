@@ -186,7 +186,8 @@ type RazorSenseProps = {
   /**
    * Called once it's showing, as its first frame draws (`circleSlideUp`: the orb hands over to the screen's tick about 1 s later;
    * where it can't play, at once). It's called again each time it shows a new first frame: after a colour-scheme change too, as
-   * today's RazorSense is (`circleSlideUp`, whose orb plays once: once).
+   * today's RazorSense is. Two are called once: `circleSlideUp` (its orb plays once) and `rippleWave` (Ray carries on through a
+   * colour-scheme change, with no new first frame).
    */
   onLoad?: () => void;
   /** Called when it can't animate here (it shows a still instead, or for `circleSlideUp` nothing) */
