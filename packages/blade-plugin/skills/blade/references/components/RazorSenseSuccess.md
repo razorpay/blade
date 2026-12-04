@@ -14,7 +14,7 @@ RazorSenseSuccess is RazorSense's success moment, as the RazorSense system made 
 - `label` is any text; without it, the badge alone. It's in its place from the start (nothing moves when it shows) and comes in 0.3 s after the badge starts to pop, fading in and rising 20 px over 0.5 s, never before the orb has become the badge.
 - It plays once per mount, about 5 seconds, and calls `onComplete` at the end. Mount it again (a new `key`) to play it again.
 - `orbSize` sets the orb's size once it has risen into place, as a factor of its tuned size; light and dark are each tuned their own. The orb still rises in as big as tuned, then settles to this size, and the white tick on it scales with it. The badge and its check stay Blade's 80 px. A card uses 0.7. It's held between 0.5 and 1.5, and it's read as it starts playing.
-- `speed` plays the whole piece faster or slower, as a factor of its tuned pace: the orb, its tick, Blade's badge and its label, and with them `onSettle` and `onComplete`. The dashboard's all-clear card plays it at 1.725. It's held between 0.5 and 2 and read as it starts playing; with reduced motion nothing plays, so it doesn't apply.
+- `playbackRate` plays the whole piece faster or slower, as a factor of its tuned pace (as `RazorSense`'s `playbackRate`): the orb, its tick, Blade's badge and its label, and with them `onSettle` and `onComplete`. The dashboard's all-clear card plays it at 1.725. It's held between 0.5 and 2 and read as it starts playing; with reduced motion nothing plays, so it doesn't apply.
 - The badge and its check are Blade's own: the circle in `feedback.background.positive.subtle`, `CheckIcon` (xlarge) in `feedback.icon.positive.intense`.
 - `showBadge={false}` leaves out Blade's badge, its check and the label: the orb rises, draws its white tick, then shrinks and fades out with its tick, and nothing is left. It keeps its 80 px place in the layout. A screen with its own badge (the dashboard's all-clear card: `showBadge={false}`, `orbSize={0.7}`) brings it in at `onSettle`. With no badge it's decorative: hidden from screen readers, so the screen's own badge or text says what succeeded. `onComplete` comes once the orb has gone (about 3.4 seconds).
 - `onSettle` is called as the orb's white tick lands (about 2.2 seconds in, 0.4 seconds before Blade's badge pops in). Where the orb doesn't play (reduced motion, or it can't animate), `onSettle` is called at once.
@@ -51,13 +51,13 @@ type RazorSenseSuccessProps = {
    */
   showBadge?: boolean;
   /**
-   * Called once the orb's white tick has landed (about 2.2 seconds in, at `speed` 1), as Blade's badge is about to pop in: a screen
+   * Called once the orb's white tick has landed (about 2.2 seconds in, at `playbackRate` 1), as Blade's badge is about to pop in: a screen
    * bringing in its own badge (`showBadge={false}`) starts it here. Where the orb doesn't play (reduced motion, or it can't animate),
    * called at once.
    */
   onSettle?: () => void;
   /**
-   * Called once it has played out (about 5 seconds at `speed` 1: the orb rises, Blade's success badge pops in where it is, its tick
+   * Called once it has played out (about 5 seconds at `playbackRate` 1: the orb rises, Blade's success badge pops in where it is, its tick
    * turns into the badge's check and its label comes in). The badge and label stay. With `showBadge={false}`, once the orb has gone
    * (about 3.4 seconds), and at once where the orb doesn't play. It plays once per mount: mount it again, with a new `key`, to play
    * it again.
@@ -71,12 +71,13 @@ type RazorSenseSuccessProps = {
    */
   orbSize?: number;
   /**
-   * How fast the whole piece plays, x its tuned pace: the orb's rise, its tick, Blade's badge and its label, and with them
-   * `onSettle` and `onComplete` (at 2, each comes in half the time). The dashboard's all-clear card plays it at 1.725. Held between
-   * 0.5 and 2. Read as it starts playing. With reduced motion nothing plays, so it doesn't apply.
+   * How fast the whole piece plays, x its tuned pace (1 normal, 0.5 half speed, 2 double), as `RazorSense`'s `playbackRate` and the
+   * web's `Animation.playbackRate`: the orb's rise, its tick, Blade's badge and its label, and with them `onSettle` and `onComplete`
+   * (at 2, each comes in half the time). The dashboard's all-clear card plays it at 1.725. Held between 0.5 and 2. Read as it starts
+   * playing. With reduced motion nothing plays, so it doesn't apply.
    * @default 1
    */
-  speed?: number;
+  playbackRate?: number;
   /**
    * Holds the animation where it is.
    * @default false
@@ -154,7 +155,7 @@ const AllClear = () => {
       <RazorSenseSuccess
         showBadge={false}
         orbSize={0.7}
-        speed={1.725}
+        playbackRate={1.725}
         onSettle={() => setIsSettled(true)}
       />
       {isSettled ? (

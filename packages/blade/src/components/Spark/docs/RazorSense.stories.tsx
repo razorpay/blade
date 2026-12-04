@@ -1497,8 +1497,8 @@ export const Success: StoryFn<{
   hasLabel: boolean;
   orbSize: number;
   showBadge: boolean;
-  speed: number;
-}> = ({ label, hasLabel, orbSize, showBadge, speed }) => {
+  playbackRate: number;
+}> = ({ label, hasLabel, orbSize, showBadge, playbackRate }) => {
   const { colorScheme, setColorScheme } = useTheme();
   const [run, setRun] = useState(0);
   const [isComplete, setIsComplete] = useState(false);
@@ -1541,12 +1541,12 @@ export const Success: StoryFn<{
       <Box flex="1" display="flex" alignItems="center" justifyContent="center" overflow="hidden">
         <Box position="relative">
           <RazorSenseSuccess
-            // (orbSize, showBadge and speed are read as it starts playing: a new one plays it again)
-            key={`${run} ${orbSize} ${showBadge} ${speed}`}
+            // (orbSize, showBadge and playbackRate are read as it starts playing: a new one plays it again)
+            key={`${run} ${orbSize} ${showBadge} ${playbackRate}`}
             label={hasLabel ? label : undefined}
             orbSize={orbSize}
             showBadge={showBadge}
-            speed={speed}
+            playbackRate={playbackRate}
             onSettle={() => setIsSettled(true)}
             onComplete={() => setIsComplete(true)}
           />
@@ -1597,7 +1597,7 @@ Success.args = {
   hasLabel: true,
   orbSize: 1,
   showBadge: true,
-  speed: 1,
+  playbackRate: 1,
 };
 Success.argTypes = {
   label: { control: 'text', description: 'The text under the badge (`label`)' },
@@ -1612,14 +1612,14 @@ Success.argTypes = {
     description:
       "Ends on Blade's badge (`showBadge`). Off: no badge, check or label of its own; the orb and its tick go, and the screen's own badge comes in at `onSettle` (the dashboard's all-clear card: off, with orbSize 0.7)",
   },
-  speed: {
+  playbackRate: {
     control: { type: 'range', min: 0.5, max: 2, step: 0.025 },
     description:
-      'How fast the whole piece plays, x its tuned pace (`speed`), onSettle and onComplete with it (the dashboard’s all-clear card: 1.725)',
+      'How fast the whole piece plays, x its tuned pace (`playbackRate`), onSettle and onComplete with it (the dashboard’s all-clear card: 1.725)',
   },
 };
 Success.parameters = {
-  controls: { include: ['label', 'hasLabel', 'orbSize', 'showBadge', 'speed'] },
+  controls: { include: ['label', 'hasLabel', 'orbSize', 'showBadge', 'playbackRate'] },
 };
 
 /**
