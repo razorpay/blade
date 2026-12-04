@@ -50,6 +50,7 @@ type RazorSenseBottomWaveProps = {
   scale?: number;
   /**
    * Called once it's showing: its first frame drawn on the GPU, or, with reduced motion, its still.
+   * It's called again each time it shows a new first frame: after a colour-scheme change too, as today's RazorSense is.
    */
   onLoad?: () => void;
   /**
