@@ -392,6 +392,15 @@ src = sub(
   // size (its pixel budget), as opts.dpr
   region(r, dpr) { if (Array.isArray(r) && r[2] > 0 && r[3] > 0) OPT.region = [+r[0], +r[1], +r[2], +r[3]]; else delete OPT.region; if (+dpr > 0) OPT.dpr = +dpr; layout(); need = true; },
   fade(k) { const n = Math.max(0, Math.min(1, +k)); if (isFinite(n) && n !== LOOK.k) { LOOK.k = n; need = true; } },
+  // Blade: the GPU memory kept for sizes that may come back (the pool of given-up targets, the raster's multisampled tiles) given back,
+  // for a look that's gone and won't: the chat background's voice look left ~30 MB held once listening ended (the PR review). What the
+  // comp still needs is made again as it's drawn
+  trim() {
+    if (!gl || glLost) return;
+    const P = GL.pool; if (P) { for (const T of P.list) { gl.deleteTexture(T.t); gl.deleteFramebuffer(T.f); } P.list.length = 0; P.bytes = 0; }
+    const G = GL.gr; if (G) { for (const K of G.bk.values()) { gl.deleteFramebuffer(K.fb); gl.deleteFramebuffer(K.xfb); gl.deleteRenderbuffer(K.c); gl.deleteRenderbuffer(K.s); gl.deleteRenderbuffer(K.x); } G.bk.clear(); }
+    need = true;
+  },
   get faded() { return LOOK.k; },
   tools: { evalTrack, lerpStops },
   get alive() { return aliveT(); }, set alive(v) {`,

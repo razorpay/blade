@@ -83,6 +83,10 @@ const putOverlay = (
     tick.style.width = `${size}px`;
     tick.style.height = `${size}px`;
     tick.style.opacity = String(opacity);
+    // (unseen, out of layout: it rides with the orb as it rises, far below the badge, and Firefox counted that for scrolling, a
+    // scroll box round it growing ~400 px while it played, the badge box's layout containment notwithstanding: the PR review. Seen,
+    // it's on the orb in its place)
+    tick.style.display = opacity > 0 ? '' : 'none';
     tick.style.transform = `translate(${half + x - size / 2}px, ${
       half + y - size / 2
     }px) scale(${scale})`;
@@ -210,8 +214,17 @@ const RazorSenseSuccessBase = forwardRef<HTMLDivElement, RazorSenseSuccessIntern
       completeTimerRef.current = window.setTimeout(complete, ms);
     };
     useEffect(() => () => window.clearTimeout(completeTimerRef.current), []);
-    // the orb gone: its GPU context and memory go now (after this frame: the stage may be the one calling)
+    // (where its spill would grow the page, Firefox: the watch that keeps its canvas cut to what the page holds)
+    const stopSpillRef = useRef<() => void>(() => undefined);
+    const stopSpill = (): void => {
+      const stop = stopSpillRef.current;
+      stopSpillRef.current = () => undefined;
+      stop();
+    };
+    // the orb gone: its GPU context and memory go now (after this frame: the stage may be the one calling), and the watch on its
+    // spill with it, whichever way it went (played out, or given up for its badge: the PR review)
     const freeStage = (): void => {
+      stopSpill();
       const stage = stageRef.current;
       stage?.setDriver(null);
       window.setTimeout(() => {
@@ -252,8 +265,6 @@ const RazorSenseSuccessBase = forwardRef<HTMLDivElement, RazorSenseSuccessIntern
       }
       let hasDrawn = false;
       let isStarted = false;
-      // (where its spill would grow the page, Firefox: the watch that keeps its canvas cut to what the page holds)
-      let stopSpill = (): void => undefined;
       let startWait = 0;
       let frameWait = 0;
       // (never started, or started and never drew, or its GPU held its frames: the badge pops in alone, and onError says why)
@@ -323,7 +334,7 @@ const RazorSenseSuccessBase = forwardRef<HTMLDivElement, RazorSenseSuccessIntern
           };
           const orbEl = orbRef.current;
           if (orbEl) {
-            stopSpill = watchSpill(orbEl, () => {
+            stopSpillRef.current = watchSpill(orbEl, () => {
               // (gone to its badge meanwhile: its canvas and engine are gone too)
               if (!orbEl.isConnected) return;
               const [cutX, cutY] = placeSpill(orbEl, orbBox);
@@ -357,7 +368,6 @@ const RazorSenseSuccessBase = forwardRef<HTMLDivElement, RazorSenseSuccessIntern
             if (t >= m.land) settle();
             // the orb gone: its canvas goes, and what's left is the badge with Blade's own check (no badge: nothing, and it's complete)
             if (t >= m.gone) {
-              stopSpill();
               freeStage();
               phaseRef.current = 'done';
               setPhase('done');

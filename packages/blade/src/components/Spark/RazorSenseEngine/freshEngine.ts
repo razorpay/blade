@@ -5171,6 +5171,25 @@ export function* freshEngineSteps(
         const t = Math.max(0, Math.min(1, +e));
         isFinite(t) && t !== eo.k && ((eo.k = t), (Wn = !0));
       },
+      trim() {
+        if (!Ie || Le) return;
+        const e = _e.pool;
+        if (e) {
+          for (const t of e.list) Ie.deleteTexture(t.t), Ie.deleteFramebuffer(t.f);
+          (e.list.length = 0), (e.bytes = 0);
+        }
+        const t = _e.gr;
+        if (t) {
+          for (const e of t.bk.values())
+            Ie.deleteFramebuffer(e.fb),
+              Ie.deleteFramebuffer(e.xfb),
+              Ie.deleteRenderbuffer(e.c),
+              Ie.deleteRenderbuffer(e.s),
+              Ie.deleteRenderbuffer(e.x);
+          t.bk.clear();
+        }
+        Wn = !0;
+      },
       get faded() {
         return eo.k;
       },
