@@ -119,7 +119,11 @@
     "yaml": "1.10.3",
     "trim": "0.0.3",
     "tmp": "0.2.7",
-    "tar": "6.2.1"
+    "tar": "6.2.1",
+    "**/@istanbuljs/load-nyc-config/js-yaml": "3.15.2",
+    "**/cosmiconfig/js-yaml": "3.15.2",
+    "**/read-yaml-file/js-yaml": "3.15.2",
+    "**/svgo/js-yaml": "3.15.2"
   },
   "husky": {
     "hooks": {
@@ -140,6 +144,18 @@
     "yaml": "1.10.3",
     "trim": "0.0.3",
     "tmp": "0.2.7",
-    "tar": "6.2.1"
+    "tar": "6.2.1",
+    "@istanbuljs/load-nyc-config": {
+      "js-yaml": "3.15.2"
+    },
+    "cosmiconfig@5": {
+      "js-yaml": "3.15.2"
+    },
+    "read-yaml-file": {
+      "js-yaml": "3.15.2"
+    },
+    "svgo@1": {
+      "js-yaml": "3.15.2"
+    }
   }
 }
