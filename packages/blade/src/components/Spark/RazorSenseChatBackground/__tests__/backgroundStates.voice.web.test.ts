@@ -2,6 +2,7 @@ import { BackgroundStates } from '../backgroundStates';
 import { chatBackgroundDark } from '../comps';
 import { voiceDashboardDark } from '../voiceComps';
 import type { VoiceDashboard } from '../voiceDashboard';
+import { withRoom } from '../../RazorSenseEngine';
 import type { FreshDoc, FreshEngine, FreshKey, FreshStops } from '../../RazorSenseEngine';
 import type { FreshShapeFrame } from '../../RazorSenseEngine/types';
 
@@ -218,5 +219,52 @@ describe('BackgroundStates: the voice dashboard’s hand-over', () => {
       expect(voice().motion.a).toBeLessThan(0.5);
       states.destroy();
     });
+  });
+});
+
+describe('BackgroundStates: the voice look on its roomed base', () => {
+  it('gives the voice tab the room once, its stacked comps the base’s as they are (not grown twice)', async () => {
+    // (as the component has it: its base given the room)
+    const base = withRoom(chatBackgroundDark, ROOM);
+    const loads: FreshDoc[] = [];
+    const engine = {
+      load: jest.fn((exp: { doc: FreshDoc }) => {
+        loads.push(exp.doc);
+        return true;
+      }),
+      player: {
+        look: jest.fn(),
+        comp: jest.fn(),
+        fade: jest.fn(),
+        tools: {
+          evalTrack: (keys: FreshKey[]): unknown => keys[0].v,
+          lerpStops: (a: FreshStops, b: FreshStops, w: number): FreshStops => (w < 0.5 ? a : b),
+        },
+      },
+    };
+    const states = new BackgroundStates(
+      (engine as unknown) as FreshEngine,
+      base,
+      {},
+      'dark',
+      ROOM,
+      () => undefined,
+    );
+    const listen = (): void => states.frame(1 / 60, 1000, { isOffline: false, isListening: true });
+    listen();
+    await flush();
+    listen();
+    const voiceDoc = loads[loads.length - 1];
+    expect(voiceDoc).toBeDefined();
+    // the voice tab's own comp: the room once
+    expect(voiceDoc.comp).toEqual({
+      w: voiceDashboardDark.doc.comp.w + ROOM.x * 4,
+      h: voiceDashboardDark.doc.comp.h + ROOM.y * 4,
+    });
+    // its stacked comps (the base's typing layer): the base's own size, not grown again
+    const baseStack = base.stack as { id: string; doc: FreshDoc }[];
+    const voiceStack = voiceDoc.stack as { id: string; doc: FreshDoc }[];
+    expect(voiceStack.length).toBe(baseStack.length);
+    voiceStack.forEach((entry, i) => expect(entry.doc.comp).toEqual(baseStack[i].doc.comp));
   });
 });
