@@ -135,7 +135,11 @@ class BackgroundStates {
     if (!voice) return;
     voice.motion.reset();
     this.isVoiceDoc = true;
-    this.engine.load?.({ doc: withRoom(voice.doc, this.room), opts: this.opts });
+    // its own comp given the room; the comps stacked on it (the base's typing layer) are the base's, which has it already. Roomed
+    // again they grew twice: a bigger buffer for each, and out of step with the base's (the PR review)
+    const { stack, ...own } = voice.doc;
+    const roomed = withRoom(own as FreshDoc, this.room);
+    this.engine.load?.({ doc: stack ? { ...roomed, stack } : roomed, opts: this.opts });
     this.engine.player.look(voice.look);
     // the base's typing layer (stacked on the voice tab for its place round the input): held at 0 until typing lifts it, as on the
     // base. A load draws it at its own opacity, the rest strip over the voice look, until something sets it (reduced motion: nothing)
