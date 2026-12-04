@@ -41,6 +41,13 @@ const loadVoiceStill = (colorScheme: 'light' | 'dark'): Promise<string> =>
 const INPUT = { x: 332, y: 206, w: 840, h: 97 };
 const COMP_SIZE = { w: 1440, h: 856 };
 /**
+ * its canvas's pixels at most, as RazorSenseBackground's and the bottom wave's: the comp's area round the chat input at the device's
+ * sharpness (up to 1.6) was 3.5 million on a 2x screen at scale 1, up to ~7 at the widest input and scale 1.25 (the PR review). A
+ * bigger one draws at a lower sharpness, about 1.3 at scale 1 on a 2x screen. Measured (the Chat Background story, Chrome, 2x):
+ * 0.2-0.3 / 255 off on average, and ~20 MB less GPU memory at rest and listening
+ */
+const CHAT_BACKGROUND_PIXELS = 2.2e6;
+/**
  * Room round the comp (CSS px at scale 1, each side) for the strip at its widest and tallest: the engine draws nothing past a
  * comp's edges, so a strip stretched 1.5x was cut there. 1.5x needs 376 px past the left edge and 301 below.
  */
@@ -267,6 +274,7 @@ const RazorSenseChatBackground = forwardRef<HTMLDivElement, RazorSenseChatBackgr
             scale: 0.5 * s,
             alpha: true,
             paused: true,
+            maxPx: CHAT_BACKGROUND_PIXELS,
           };
           const engine = stage.mount({ doc, opts });
           if (!engine || !setup) return false;
