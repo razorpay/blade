@@ -430,6 +430,8 @@ class FreshStage {
       this.update();
       return this.engine;
     }
+    // (an engine it had, which couldn't take this comp: gone, its GPU context lost with it)
+    const hadEngine = Boolean(this.engine);
     this.unmountEngine();
     if (this.isDestroyed) return null;
     const cant = whyCantAnimate();
@@ -438,6 +440,7 @@ class FreshStage {
       this.onError?.(cant);
       return null;
     }
+    const canvasBefore = this.canvas;
     const prepared = this.takePrepared(exp, switches);
     if (prepared) {
       this.engine = prepared;
@@ -447,6 +450,9 @@ class FreshStage {
       this.showOnFirstFrame();
       return prepared;
     }
+    // the new engine on a new canvas: the old one keeps the lost context of the engine just gone, and one made on it would never draw
+    // (the PR review). takePrepared has made one already where it let its own engine go
+    if (hadEngine && this.canvas === canvasBefore) this.replaceCanvas();
     let failed = false;
     const engine = this.createEngine(
       {
@@ -656,12 +662,17 @@ class FreshStage {
     if (engine && !prepared.hasFailed && engine.ok && isAllOn && engine.load?.(exp)) return engine;
     this.prepared = prepared;
     this.dropPrepared();
+    this.replaceCanvas();
+    return null;
+  }
+
+  /** a new canvas in this one's place: a canvas keeps the GPU context it was first given, so a new engine needs a new canvas */
+  private replaceCanvas(): void {
     const old = this.canvas;
     old.removeEventListener('webglcontextlost', this.onContextLost);
     old.removeEventListener('webglcontextrestored', this.onContextRestored);
     this.canvas = this.makeCanvas();
     old.replaceWith(this.canvas);
-    return null;
   }
 
   /** the engine made ahead goes, unused (its stage going, or nothing to play here after all) */
