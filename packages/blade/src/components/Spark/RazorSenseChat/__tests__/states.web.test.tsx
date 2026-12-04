@@ -160,6 +160,22 @@ describe('RazorSenseChat and RazorSenseBottomWave: the states on their stills (j
       await flushImports();
     });
 
+    it('RazorSenseChat: offline’s 1.2 s, then thinking’s own 0.6 s once it thinks', async () => {
+      const { container, update } = renderInTheme(<Chat />);
+      const still = await waitFor(() => chatWaveStill(container));
+      update(<Chat isOffline />);
+      update(<Chat isOffline={false} />);
+      expect(still.style.transition).toBe('opacity 1.2s');
+
+      update(<Chat isThinking />);
+      expect(still.style.opacity).toBe('0');
+      expect(still.style.transition).toBe('opacity 0.6s');
+      update(<Chat />);
+      expect(still.style.opacity).toBe('1');
+      expect(still.style.transition).toBe('opacity 0.6s');
+      await flushImports();
+    });
+
     it('RazorSenseChat: leaves the thinking still as it is (only the strip drops)', async () => {
       const { container, update } = renderInTheme(<Chat isThinking />);
       await waitFor(() => expect(chatStills(container)).toHaveLength(2));

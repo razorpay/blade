@@ -5,11 +5,17 @@ import { RazorSenseChat, RazorSenseBottomWave } from '../../RazorSenseChat';
 import renderWithTheme from '~utils/testing/renderWithTheme';
 import { bladeTheme } from '~tokens/theme';
 import { BladeProvider } from '~components/BladeProvider';
+import { watchSpill } from '../../RazorSenseEngine/spillClip';
 
 // jsdom has no WebGL2: RazorSenseChatBackground goes to its still, which is what the states are checked on here. Each still is a
 // module of its own, loaded only when it's needed: each is stood in for by its name, so a test reads which shows.
 jest.mock('../stills/chatBackgroundLight', () => ({ chatBackgroundLight: 'still:chatBackground' }));
 jest.mock('../stills/voiceDashboardLight', () => ({ voiceDashboardLight: 'still:voiceDashboard' }));
+// (the watch on its spill, as it is: watched for what it's put on)
+jest.mock('../../RazorSenseEngine/spillClip', () => {
+  const actual = jest.requireActual('../../RazorSenseEngine/spillClip');
+  return { ...actual, watchSpill: jest.fn(actual.watchSpill) };
+});
 
 type Props = Partial<React.ComponentProps<typeof RazorSenseChatBackground>>;
 
@@ -217,6 +223,7 @@ describe('RazorSenseChatBackground: the states on its still (jsdom has no WebGL2
 
   it('inside a RazorSenseChat, draws nothing for its states either (the chat draws)', async () => {
     jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    (watchSpill as jest.Mock).mockClear();
     const mic = makeStream();
     const onError = jest.fn();
     const { container } = renderInTheme(
@@ -228,11 +235,15 @@ describe('RazorSenseChatBackground: the states on its still (jsdom has no WebGL2
       </RazorSenseChat>,
     );
     await flushImports();
-    expect(
-      container.querySelector('[data-blade-component="razorsense-chat-background"] img'),
-    ).toBeNull();
+    const background = container.querySelector(
+      '[data-blade-component="razorsense-chat-background"]',
+    );
+    expect(background?.querySelector('img')).toBeNull();
     // (it never tried to draw: nothing to fail)
     expect(onError).not.toHaveBeenCalled();
+    // (nor laid anything out: no watch on a spill it doesn't have)
+    const watched = (watchSpill as jest.Mock).mock.calls.map(([element]) => element as Node);
+    expect(watched.some((element) => background?.contains(element))).toBe(false);
     expect(container.querySelector('textarea[placeholder="Ask anything..."]')).toBeInTheDocument();
   });
 

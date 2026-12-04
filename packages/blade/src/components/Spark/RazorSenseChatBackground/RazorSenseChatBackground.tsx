@@ -223,7 +223,8 @@ const RazorSenseChatBackground = forwardRef<HTMLDivElement, RazorSenseChatBackgr
     useEffect(() => {
       const box = boxRef.current;
       const host = hostRef.current;
-      if (!box || !host) return undefined;
+      // (in a chat it draws nothing: nothing to lay out, no watch on its spill, no word on its input's width: the PR review)
+      if (!box || !host || isInChat) return undefined;
       fitRef.current();
       // (no ResizeObserver, as in some test environments: laid out once)
       const observer =
@@ -235,7 +236,7 @@ const RazorSenseChatBackground = forwardRef<HTMLDivElement, RazorSenseChatBackgr
         stopSpill();
         window.clearTimeout(widthCheckRef.current);
       };
-    }, [s]);
+    }, [s, isInChat]);
 
     useEffect(() => {
       // (gone to its still: it stays there, a new color scheme or scale just changes the still; in a chat: nothing drawn; reduced
