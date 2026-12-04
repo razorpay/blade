@@ -7,7 +7,7 @@ import { successPieceLight } from '../piece';
 import { ORB_COMP } from '../orbSize';
 import renderWithTheme from '~utils/testing/renderWithTheme';
 
-// `speed` plays the whole piece faster or slower (the dashboard's all-clear card: 1.725), onSettle and onComplete with it, held
+// `playbackRate` plays the whole piece faster or slower (the dashboard's all-clear card: 1.725), onSettle and onComplete with it, held
 // between 0.5 and 2. And RazorSense's orb alone is sized whole, its rise too, where RazorSenseSuccess on a card rises in as big
 // as tuned (the PR review). Its stage is driven by hand, as RazorSenseSuccess.showBadge's.
 let mockRun: any = null;
@@ -60,27 +60,27 @@ const later = (ms: number): void => {
 
 const { land, gone, end } = successPieceLight.moments;
 
-describe('<RazorSenseSuccess speed />', () => {
+describe('<RazorSenseSuccess playbackRate />', () => {
   beforeEach(() => {
     mockRun = null;
     jest.useFakeTimers();
   });
   afterEach(() => jest.useRealTimers());
 
-  const timings = (speed?: number): { onSettle: jest.Mock; onComplete: jest.Mock } => {
+  const timings = (playbackRate?: number): { onSettle: jest.Mock; onComplete: jest.Mock } => {
     const onSettle = jest.fn();
     const onComplete = jest.fn();
     renderWithTheme(
-      <RazorSenseSuccess speed={speed} onSettle={onSettle} onComplete={onComplete} />,
+      <RazorSenseSuccess playbackRate={playbackRate} onSettle={onSettle} onComplete={onComplete} />,
     );
     const { step } = play();
-    const pace = speed ?? 1;
-    // its tick lands at land / speed of wall time
+    const pace = playbackRate ?? 1;
+    // its tick lands at land / playbackRate of wall time
     step(land / pace - 0.05);
     expect(onSettle).not.toHaveBeenCalled();
     step(0.1);
     expect(onSettle).toHaveBeenCalledTimes(1);
-    // the orb gone, then the badge and its label play out: onComplete at end / speed
+    // the orb gone, then the badge and its label play out: onComplete at end / playbackRate
     step((gone - land) / pace);
     later(((end - gone) / pace) * 1000 - 150);
     expect(onComplete).not.toHaveBeenCalled();
@@ -100,7 +100,7 @@ describe('<RazorSenseSuccess speed />', () => {
   it('held between 0.5 and 2, with a warning in development', () => {
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
     const onSettle = jest.fn();
-    renderWithTheme(<RazorSenseSuccess speed={3} onSettle={onSettle} />);
+    renderWithTheme(<RazorSenseSuccess playbackRate={3} onSettle={onSettle} />);
     const { step } = play();
     // (at 2: its tick lands at land / 2)
     step(land / 2 - 0.05);
@@ -108,12 +108,12 @@ describe('<RazorSenseSuccess speed />', () => {
     step(0.1);
     expect(onSettle).toHaveBeenCalledTimes(1);
     expect(warn.mock.calls.map(([message]) => String(message)).join()).toContain(
-      'speed 3 is outside 0.5 to 2',
+      'playbackRate 3 is outside 0.5 to 2',
     );
     warn.mockRestore();
   });
 
-  it('with reduced motion nothing plays: onSettle and onComplete at once, whatever its speed', () => {
+  it('with reduced motion nothing plays: onSettle and onComplete at once, whatever its playbackRate', () => {
     const own = window.matchMedia;
     window.matchMedia = (((query: string) => ({
       matches: query.includes('reduce'),
@@ -127,7 +127,7 @@ describe('<RazorSenseSuccess speed />', () => {
       const onSettle = jest.fn();
       const onComplete = jest.fn();
       renderWithTheme(
-        <RazorSenseSuccess speed={0.5} onSettle={onSettle} onComplete={onComplete} />,
+        <RazorSenseSuccess playbackRate={0.5} onSettle={onSettle} onComplete={onComplete} />,
       );
       expect(onSettle).toHaveBeenCalledTimes(1);
       expect(onComplete).toHaveBeenCalledTimes(1);
