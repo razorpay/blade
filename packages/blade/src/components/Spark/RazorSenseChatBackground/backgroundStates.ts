@@ -151,6 +151,9 @@ class BackgroundStates {
     this.isVoiceDoc = false;
     this.engine.player.look(null);
     this.engine.load?.({ doc: this.base, opts: this.opts });
+    // what the voice look's blobs were drawn in, kept for their sizes, given back: the base never asks for them (~30 MB held once
+    // listening ended, the PR review). Listening again makes them again, as the first time
+    this.engine.player.trim();
     this.engine.player.comp('ty', { op: 0 });
     this.onLoad();
     this.releaseTap();
