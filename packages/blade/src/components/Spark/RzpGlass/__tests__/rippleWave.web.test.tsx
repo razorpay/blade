@@ -148,7 +148,10 @@ describe('RippleWave (rippleWave)', () => {
     const onLoad = jest.fn();
     const { container } = render(<RippleWave colorScheme="light" onLoad={onLoad} />);
     expect(still(container)).toBe(DASH_STILL.medium.light); // (his first frame, till its module is in)
-    await waitFor(() => expect(still(container)).toBe(DASH_STILL_REDUCED.medium.light));
+    // (its stills are a dynamic import: under a loaded CI runner it can take over a second to resolve, so don't use waitFor's 1 s default)
+    await waitFor(() => expect(still(container)).toBe(DASH_STILL_REDUCED.medium.light), {
+      timeout: 5000,
+    });
     expect(onLoad).toHaveBeenCalledTimes(1);
     expect(mockState.imports).toBe(0); // (his director's chunk never asked for)
     expect(mockMounts).toHaveLength(0);
