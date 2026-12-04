@@ -86,6 +86,7 @@ type RazorSenseSuccessProps = {
   /**
    * Called once its orb is showing: its first frame drawn on the GPU. Not called when it can't animate or with reduced motion:
    * then the badge shows alone (with `showBadge={false}`, nothing shows).
+   * Called once per mount: not again after a colour-scheme change (the orb plays once).
    */
   onLoad?: () => void;
   /**

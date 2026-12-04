@@ -46,6 +46,7 @@ type RazorSenseLoaderProps = {
    * Called once the splash's animation starts drawing (its engine loaded and running on the GPU), or, with reduced motion, once
    * its still shows. Not the page being ready:
    * that's `isLoading` turning false, and the splash being gone is `onComplete`.
+   * It's called again each time it shows a new first frame: after a colour-scheme change too, as today's RazorSense is.
    */
   onLoad?: () => void;
 } & Omit<RazorSenseDrawProps, 'isPaused' | 'scale' | 'onLoad'>;
