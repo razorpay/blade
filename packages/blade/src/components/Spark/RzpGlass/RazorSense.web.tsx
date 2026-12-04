@@ -62,6 +62,8 @@ const tickIn = (w: number, h: number): [number, number] => {
  * wide). There it's drawn at its tuned size
  */
 const ORB_REVIEWED_VIDEO_W = videoWidthIn(500, 800);
+/** the smallest the orb is sized from its box: 0.5, as reviewed (orbSize's own range goes lower, for a card) */
+const ORB_FROM_BOX_MIN = 0.5;
 /**
  * the orb's size in a box (`orbSize`), as today's circle grows and shrinks with its box: today's is part of the video cover-fitted
  * to it, so its size goes with the video's width (measured: at 420 x 360 it's 0.45 of its size at 500 x 800, as the video is). The
@@ -71,7 +73,7 @@ const ORB_REVIEWED_VIDEO_W = videoWidthIn(500, 800);
 const orbSizeIn = (w: number, h: number): number =>
   Math.min(
     FRESH_RANGES.orbSize.max,
-    Math.max(FRESH_RANGES.orbSize.min, videoWidthIn(w, h) / ORB_REVIEWED_VIDEO_W),
+    Math.max(ORB_FROM_BOX_MIN, videoWidthIn(w, h) / ORB_REVIEWED_VIDEO_W),
   );
 
 type Piece = 'background' | 'thinking' | 'success' | 'wave';

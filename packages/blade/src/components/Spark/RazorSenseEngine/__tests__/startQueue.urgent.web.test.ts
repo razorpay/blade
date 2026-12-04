@@ -36,12 +36,12 @@ describe('startQueue: an urgent turn', () => {
       undefined,
       true,
     );
-    // (no idle callback in jsdom: a step a moment)
+    // (no idle callback in jsdom: a step a moment; the urgent one's steps a task each, so it may start first)
     jest.advanceTimersByTime(100);
-    expect(started).toEqual(['piece 0', 'success']);
+    expect([...started].sort()).toEqual(['piece 0', 'success']);
     // the line itself is as it was: one at a time
     jest.advanceTimersByTime(2000);
-    expect(started).toEqual(['piece 0', 'success']);
+    expect([...started].sort()).toEqual(['piece 0', 'success']);
   });
 
   it('with nothing else starting, it holds the line till its first frame: no second engine made alongside it', () => {
@@ -69,6 +69,36 @@ describe('startQueue: an urgent turn', () => {
     expect(started).toEqual(['success', 'piece']);
   });
 
+  it('on a page with no idle moment (its cards replaying together), it’s made and started all the same, a step a task', () => {
+    // (an idle callback that never comes: a page kept busy)
+    const idleWindow = window as Window & {
+      requestIdleCallback?: typeof window.requestIdleCallback;
+    };
+    const ownIdle = idleWindow.requestIdleCallback;
+    const neverIdle = jest.fn();
+    idleWindow.requestIdleCallback = (neverIdle as unknown) as typeof window.requestIdleCallback;
+    try {
+      const { waitForTurn } = load();
+      const go = jest.fn(() => () => false);
+      let steps = 0;
+      waitForTurn(
+        document.createElement('div'),
+        go,
+        () => {
+          steps += 1;
+          return steps >= 4;
+        },
+        true,
+      );
+      jest.advanceTimersByTime(20);
+      expect(steps).toBe(4);
+      expect(go).toHaveBeenCalledTimes(1);
+      expect(neverIdle).not.toHaveBeenCalled();
+    } finally {
+      idleWindow.requestIdleCallback = ownIdle;
+    }
+  });
+
   it('makes its engine a step at a time all the same, and starts nothing once its component has gone', () => {
     const { waitForTurn } = load();
     const go = jest.fn(() => () => true);
@@ -82,8 +112,9 @@ describe('startQueue: an urgent turn', () => {
       },
       true,
     );
-    jest.advanceTimersByTime(16);
-    expect(steps).toBeGreaterThanOrEqual(1);
+    // (its first step, a task of its own; then its component goes)
+    jest.advanceTimersToNextTimer();
+    expect(steps).toBe(1);
     leave();
     jest.advanceTimersByTime(500);
     expect(go).not.toHaveBeenCalled();

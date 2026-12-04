@@ -35,8 +35,8 @@ type RazorSenseSuccessProps = {
   onComplete?: () => void;
   /**
    * The orb's size once it has risen into place, x its tuned size (light and dark are each tuned their own): it still rises in as
-   * big as tuned and settles to this, the white tick over it with it. A card where the orb sits under a smaller badge uses 0.7.
-   * Held between 0.5 and 1.5. Read as it starts playing.
+   * big as tuned and settles to this, the white tick over it with it. A card where the orb sits under a smaller badge uses less: the
+   * dashboard's all-clear card uses 0.47. Held between 0.4 and 1.5. Read as it starts playing.
    * @default 1
    */
   orbSize?: number;
