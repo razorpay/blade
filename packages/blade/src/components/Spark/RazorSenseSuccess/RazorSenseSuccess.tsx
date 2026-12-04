@@ -83,6 +83,10 @@ const putOverlay = (
     tick.style.width = `${size}px`;
     tick.style.height = `${size}px`;
     tick.style.opacity = String(opacity);
+    // (unseen, out of layout: it rides with the orb as it rises, far below the badge, and Firefox counted that for scrolling, a
+    // scroll box round it growing ~400 px while it played, the badge box's layout containment notwithstanding: the PR review. Seen,
+    // it's on the orb in its place)
+    tick.style.display = opacity > 0 ? '' : 'none';
     tick.style.transform = `translate(${half + x - size / 2}px, ${
       half + y - size / 2
     }px) scale(${scale})`;
