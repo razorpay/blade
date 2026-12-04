@@ -15,8 +15,11 @@ const FRESH_RANGES = {
    */
   chatInputWidth: { min: 280, max: 1260 },
   chatInputHeight: { min: 58, max: 320 },
-  /** RazorSenseSuccess's orb once it's in place, x its tuned size (light 0.6, dark 1 of the pack's): a card's 0.7 down to half */
-  orbSize: { min: 0.5, max: 1.5 },
+  /**
+   * RazorSenseSuccess's orb once it's in place, x its tuned size (light 0.6, dark 1 of the pack's): down to the dashboard's all-clear
+   * card's 0.47 (the cards prototype's orb, measured: 0.32 / 0.4802 css px per orb px x its 0.7)
+   */
+  orbSize: { min: 0.4, max: 1.5 },
   /** RazorSenseSuccess's playbackRate, x its tuned pace: the dashboard's all-clear card's 1.725, from half to twice */
   playbackRate: { min: 0.5, max: 2 },
 } as const;
