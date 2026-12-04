@@ -211,6 +211,11 @@ export type FreshPlayer = {
    * its sharpness for that size (as opts.dpr)
    */
   region(r: [number, number, number, number] | null, dpr?: number): void;
+  /**
+   * the GPU memory it keeps for sizes that may come back given back (made again as they're needed): for a look that's gone and won't,
+   * as the chat background's voice look once listening ends
+   */
+  trim(): void;
   /** the fade's k now */
   readonly faded: number;
   /** the engine's own key evaluation and Colorama blend, for a look */
