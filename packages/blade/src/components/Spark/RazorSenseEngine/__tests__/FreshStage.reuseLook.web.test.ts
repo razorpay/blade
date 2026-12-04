@@ -49,4 +49,35 @@ describe('FreshStage.mount on its engine again (a new colour scheme or scale)', 
     expect(engine.load).toHaveBeenCalledWith({ doc: { id: 'dark' }, opts: {} });
     expect(look).toHaveBeenCalledWith(null);
   });
+
+  it('an engine that can’t take the new comp goes, and the new one is made on a new canvas (the old one keeps its lost context)', () => {
+    const { FreshStage } = setup();
+    const engineOf = (canLoad: boolean): any => ({
+      ok: true,
+      player: { seek: jest.fn(), look: jest.fn() },
+      load: jest.fn(() => canLoad),
+      setRunning: jest.fn(),
+      destroy: jest.fn(),
+      sharpness: jest.fn(),
+      stats: {},
+      drawn: () => 0,
+    });
+    const first = engineOf(false);
+    const second = engineOf(true);
+    const create = jest
+      .fn()
+      .mockImplementationOnce(() => first)
+      .mockImplementationOnce(() => second);
+    const box = document.createElement('div');
+    const stage = new FreshStage(box, create, {});
+    expect(stage.mount({ doc: { id: 'light' }, opts: {} })).toBe(first);
+    const firstCanvas = create.mock.calls[0][0].canvas;
+    expect(stage.mount({ doc: { id: 'dark' }, opts: { alpha: true } })).toBe(second);
+    expect(first.destroy).toHaveBeenCalled();
+    const secondCanvas = create.mock.calls[1][0].canvas;
+    expect(secondCanvas).not.toBe(firstCanvas);
+    // (in its place in the box: the old one gone)
+    expect(box.contains(secondCanvas)).toBe(true);
+    expect(box.contains(firstCanvas)).toBe(false);
+  });
 });
