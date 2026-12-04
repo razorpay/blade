@@ -122,7 +122,7 @@ const RazorSenseSuccessBase = forwardRef<HTMLDivElement, RazorSenseSuccessIntern
       style,
       testID,
       orbSize = 1,
-      speed = 1,
+      playbackRate = 1,
       showBadge = true,
       onSettle,
       isOrbOnly = false,
@@ -135,7 +135,12 @@ const RazorSenseSuccessBase = forwardRef<HTMLDivElement, RazorSenseSuccessIntern
     // (its orb's settled size: the white tick over it with it; the doc's keys at it as it starts)
     const orbScale = holdInRange(orbSize, FRESH_RANGES.orbSize, 'RazorSenseSuccess', 'orbSize');
     // (how fast the whole piece plays, read as it starts: its clock, the badge's after it, and the wait for onComplete)
-    const pace = holdInRange(speed, FRESH_RANGES.speed, 'RazorSenseSuccess', 'speed');
+    const pace = holdInRange(
+      playbackRate,
+      FRESH_RANGES.playbackRate,
+      'RazorSenseSuccess',
+      'playbackRate',
+    );
     const piece: FreshSuccessPiece = pieceWithOrbSize(
       mode === 'dark' ? successPieceDark : successPieceLight,
       orbScale,
