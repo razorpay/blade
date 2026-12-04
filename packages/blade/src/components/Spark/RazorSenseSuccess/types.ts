@@ -49,6 +49,11 @@ type RazorSenseSuccessProps = {
    */
   playbackRate?: number;
   /**
+   * Holds the orb, and with it the badge, its label, `onSettle` and `onComplete`: they come when it plays again.
+   * @default false
+   */
+  isPaused?: boolean;
+  /**
    * Called once its orb is showing: its first frame drawn on the GPU. Not called when it can't animate or with reduced motion:
    * then the badge shows alone (with `showBadge={false}`, nothing shows).
    * Called once per mount: not again after a colour-scheme change (the orb plays once).
@@ -59,6 +64,6 @@ type RazorSenseSuccessProps = {
    * first frame didn't come, or the browser took its GPU context back. Blade's success badge and its check pop in alone instead.
    */
   onError?: (error: Error) => void;
-} & Omit<RazorSenseDrawProps, 'scale' | 'onLoad' | 'onError'>;
+} & Omit<RazorSenseDrawProps, 'isPaused' | 'scale' | 'onLoad' | 'onError'>;
 
 export type { RazorSenseSuccessProps };
