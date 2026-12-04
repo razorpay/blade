@@ -187,6 +187,25 @@ describe('ChatDriver', () => {
     expect(driver.state).toBe('think');
   });
 
+  it('a question asked and answered mid-outcome: it plays out quickly and the strip stays at rest (it doesn’t think on, unanswered)', () => {
+    const driver = makeDriver();
+    driver.think();
+    let now = run(driver, 0.5, 0);
+    driver.answer(now);
+    now = run(driver, 15, now);
+    driver.playOutcome(15.02, 3.71);
+    now = run(driver, 1, now);
+    driver.think();
+    now = run(driver, 0.2, now);
+    // (answered before the outcome has played out: its thinking hasn't started)
+    driver.answer(now);
+    now = run(driver, 1, now);
+    expect(driver.isPlayingOutcome).toBe(false);
+    run(driver, 10, now);
+    expect(driver.state).toBe('idle');
+    expect(driver.isAtRest()).toBe(true);
+  });
+
   it('drops the strip offline on its curve, rests there, and comes back up from where it is', () => {
     const driver = makeDriver();
     driver.think();

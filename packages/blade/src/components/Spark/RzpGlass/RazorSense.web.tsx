@@ -150,17 +150,19 @@ const FreshRazorSense = forwardRef<HTMLDivElement, RzpGlassProps>(function Fresh
   const boxRef = useRef<HTMLDivElement>(null);
   const mergedRef = useMergeRefs(ref, boxRef);
   // what it draws, picked once its box is read, and again only for a new preset (a box that changes size doesn't swap it). The box
-  // is read as it mounts, and followed only by the pieces placed by it.
-  const pickedRef = useRef<{ preset: RzpGlassProps['preset']; piece: Piece } | null>(null);
-  const isPicked = pickedRef.current !== null && pickedRef.current.preset === preset;
-  const box = useBoxSize(boxRef, !isPicked || pickedRef.current?.piece !== 'background');
+  // is read as it mounts, and followed only by the pieces placed by it. The pick is state, set as it's made (React's derive-from-
+  // props: it renders again at once), not a ref written in render, which a render React throws away could pin (the PR review)
+  const [picked, setPicked] = useState<{ preset: RzpGlassProps['preset']; piece: Piece } | null>(
+    null,
+  );
+  const isPicked = picked !== null && picked.preset === preset;
+  const box = useBoxSize(boxRef, !isPicked || picked?.piece !== 'background');
   // (only a box with a size: one mounted collapsed, or in a tab not shown yet, is read again as it opens. The PR review: a `zoomed`
   // mounted 0 px tall and opened to a page kept the small thinking glow)
   const hasSize = box !== null && box.w > 0 && box.h > 0;
-  if (hasSize && !isPicked) pickedRef.current = { preset, piece: pieceFor(preset, box.w, box.h) };
+  if (hasSize && !isPicked) setPicked({ preset, piece: pieceFor(preset, box.w, box.h) });
   // (picked, it stays: a box that collapses later keeps what it draws)
-  const picked = pickedRef.current;
-  const piece = picked && picked.preset === preset ? picked.piece : null;
+  const piece = isPicked ? picked.piece : null;
 
   let drawn: React.ReactElement | null = null;
   if (piece === 'background') {
