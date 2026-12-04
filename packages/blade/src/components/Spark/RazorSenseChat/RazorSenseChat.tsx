@@ -139,16 +139,17 @@ const RazorSenseChat = forwardRef<HTMLDivElement, RazorSenseChatProps>(function 
     !isThinking && !isOffline && !isListening,
     isThinking,
   );
-  // the strip's still fades as its cause says: offline's 1.2 s both ways (going and coming back), thinking's 0.6 s
-  const stripFadeRef = useRef<{ isOffline: boolean; isThinking: boolean; seconds: number }>({
-    isOffline,
-    isThinking,
-    seconds: 0.6,
-  });
-  if (stripFadeRef.current.isOffline !== isOffline) stripFadeRef.current.seconds = 1.2;
-  else if (stripFadeRef.current.isThinking !== isThinking) stripFadeRef.current.seconds = 0.6;
-  stripFadeRef.current.isOffline = isOffline;
-  stripFadeRef.current.isThinking = isThinking;
+  // the strip's still fades as its cause says: offline's 1.2 s both ways (going and coming back), thinking's 0.6 s. The last pair
+  // is state, set as it changes (React's derive-from-props: it renders again at once), not a ref written in render, which a render
+  // React throws away would leave out of step with what's on screen (the PR review)
+  const [stripFade, setStripFade] = useState({ isOffline, isThinking, seconds: 0.6 });
+  if (stripFade.isOffline !== isOffline || stripFade.isThinking !== isThinking) {
+    setStripFade({
+      isOffline,
+      isThinking,
+      seconds: stripFade.isOffline !== isOffline ? 1.2 : 0.6,
+    });
+  }
 
   // its stills follow the thinking label and the chat input, as the animation does (and cross-fade, for the surge). They're
   // placed again only when something may have moved them (paused, they're placed once and stay there)
@@ -270,7 +271,7 @@ const RazorSenseChat = forwardRef<HTMLDivElement, RazorSenseChatProps>(function 
                 height: `${(BOTTOM_WAVE_REACH.up + BOTTOM_WAVE_REACH.down) * s}px`,
                 // (offline: it goes, as the strip drops)
                 opacity: isThinking || isOffline ? 0 : 1,
-                transition: `opacity ${stripFadeRef.current.seconds}s`,
+                transition: `opacity ${stripFade.seconds}s`,
               }}
             />
           ) : null}

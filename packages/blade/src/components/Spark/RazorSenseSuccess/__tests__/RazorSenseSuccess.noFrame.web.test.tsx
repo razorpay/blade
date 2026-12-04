@@ -243,6 +243,38 @@ describe('<RazorSenseSuccess /> as the orb alone (RazorSense circleSlideUp)', ()
     expect(onError).not.toHaveBeenCalled();
     expect(onLoad).toHaveBeenCalledTimes(1);
   });
+
+  it('reduced motion: onLoad and onComplete at once, so the screen shows its tick; no onError (the reader’s setting, not a failure)', () => {
+    const ownMatchMedia = window.matchMedia;
+    window.matchMedia = (((query: string) => ({
+      matches: query.includes('reduce'),
+      media: query,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+      addListener: () => undefined,
+      removeListener: () => undefined,
+    })) as unknown) as typeof window.matchMedia;
+    try {
+      const onLoad = jest.fn();
+      const onError = jest.fn();
+      const onComplete = jest.fn();
+      const { container } = renderWithTheme(
+        <RazorSenseSuccessBase
+          isOrbOnly
+          clock={{ from: 0.3, speed: 2.26 }}
+          onLoad={onLoad}
+          onError={onError}
+          onComplete={onComplete}
+        />,
+      );
+      expect(onLoad).toHaveBeenCalledTimes(1);
+      expect(onComplete).toHaveBeenCalledTimes(1);
+      expect(onError).not.toHaveBeenCalled();
+      expect(hasOrb(container)).toBe(false);
+    } finally {
+      window.matchMedia = ownMatchMedia;
+    }
+  });
 });
 
 describe('<RazorSenseSuccess orbSize />', () => {
