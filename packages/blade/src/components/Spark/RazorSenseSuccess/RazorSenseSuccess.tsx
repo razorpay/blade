@@ -14,6 +14,7 @@ import { successPieceDark, successPieceLight } from './piece';
 import { orbFadeOf, pieceWithOrbSize, withOrbSize } from './orbSize';
 import { FRESH_RANGES, holdInRange } from '../RazorSenseEngine/freshRanges';
 import { prefersReducedMotion } from '../RazorSenseEngine/FreshStage';
+import { placeSpill, watchSpill } from '../RazorSenseEngine/spillClip';
 import { runFreshStage, toHex } from '../RazorSenseEngine';
 import type { FreshStage, FreshSuccessPiece } from '../RazorSenseEngine';
 import { useTheme } from '~components/BladeProvider';
@@ -251,6 +252,8 @@ const RazorSenseSuccessBase = forwardRef<HTMLDivElement, RazorSenseSuccessIntern
       }
       let hasDrawn = false;
       let isStarted = false;
+      // (where its spill would grow the page, Firefox: the watch that keeps its canvas cut to what the page holds)
+      let stopSpill = (): void => undefined;
       let startWait = 0;
       let frameWait = 0;
       // (never started, or started and never drew, or its GPU held its frames: the badge pops in alone, and onError says why)
@@ -308,6 +311,28 @@ const RazorSenseSuccessBase = forwardRef<HTMLDivElement, RazorSenseSuccessIntern
             opts: { fit: 'fixed', scale: z, alpha: true, paused: true, dpr: SUCCESS_DPR },
           });
           if (!engine) return false;
+          // its canvas (the whole comp, ~440 x 812 CSS px round the badge) spills past the component: its badge box's layout
+          // containment keeps that out of scrolling in Chrome and Safari. Firefox counts it (the PR review: the page grew while it
+          // played), so there its canvas is cut to what the page already holds, and the engine shows the part of the comp the cut
+          // canvas covers: the orb stays where it is
+          const orbBox = {
+            left: size / 2 - piece.anchor.x * z,
+            top: size / 2 - piece.anchor.y * z,
+            width: piece.comp.w * z,
+            height: piece.comp.h * z,
+          };
+          const orbEl = orbRef.current;
+          if (orbEl) {
+            stopSpill = watchSpill(orbEl, () => {
+              // (gone to its badge meanwhile: its canvas and engine are gone too)
+              if (!orbEl.isConnected) return;
+              const [cutX, cutY] = placeSpill(orbEl, orbBox);
+              const w = parseFloat(orbEl.style.width);
+              const h = parseFloat(orbEl.style.height);
+              const isCut = cutX > 0 || cutY > 0 || w < orbBox.width || h < orbBox.height;
+              engine.player.region(isCut ? [cutX / z, cutY / z, w / z, h / z] : null, SUCCESS_DPR);
+            });
+          }
           // (no badge: its white tick follows the orb out, by the orb's own keys)
           const tickOnly = hasWhiteTick && isBadgeless ? tickOnlyFor(piece, orbFadeOf(doc)) : null;
           let t = clock?.from ?? 0;
@@ -332,6 +357,7 @@ const RazorSenseSuccessBase = forwardRef<HTMLDivElement, RazorSenseSuccessIntern
             if (t >= m.land) settle();
             // the orb gone: its canvas goes, and what's left is the badge with Blade's own check (no badge: nothing, and it's complete)
             if (t >= m.gone) {
+              stopSpill();
               freeStage();
               phaseRef.current = 'done';
               setPhase('done');
@@ -382,6 +408,7 @@ const RazorSenseSuccessBase = forwardRef<HTMLDivElement, RazorSenseSuccessIntern
         window.clearTimeout(startWait);
         window.clearTimeout(frameWait);
         seen?.disconnect();
+        stopSpill();
         stop();
       };
       // isPaused is read live (its own effect); ink and the piece are read when it starts
@@ -444,7 +471,15 @@ const RazorSenseSuccessBase = forwardRef<HTMLDivElement, RazorSenseSuccessIntern
           {...(isBadgeless
             ? makeAccessible({ hidden: true })
             : makeAccessible({ role: 'img', label: accessibilityLabel }))}
-          style={{ position: 'relative', width: `${size}px`, height: `${size}px`, flexShrink: 0 }}
+          // (the orb's canvas spills past it: layout containment keeps that from growing the page, drawn but not counted for
+          // scrolling; in Firefox its canvas is cut instead, above)
+          style={{
+            position: 'relative',
+            width: `${size}px`,
+            height: `${size}px`,
+            flexShrink: 0,
+            contain: 'layout',
+          }}
         >
           {/* the orb's canvas, laid so the orb's place is the badge's middle; it rises from below, over what's there */}
           {phase === 'playing' ? (

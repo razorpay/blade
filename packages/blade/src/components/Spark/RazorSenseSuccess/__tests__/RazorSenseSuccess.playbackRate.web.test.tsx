@@ -153,6 +153,27 @@ describe('the orb’s size keys', () => {
     keys.forEach((key, i) => expect(key.v).toBeCloseTo(tuned[i].v * 0.5, 6));
   });
 
+  it('the dashboard’s all-clear card (orbSize 0.47, the prototype’s): taken as it is, settling to 0.47 of the tuned size', () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    renderWithTheme(<RazorSenseSuccess showBadge={false} orbSize={0.47} />);
+    const keys = sizeKeys(play().doc());
+    const last = keys[keys.length - 1];
+    expect(last.v).toBeCloseTo(tuned[tuned.length - 1].v * 0.47, 6);
+    expect(warn.mock.calls.map(([message]) => String(message)).join()).not.toContain('orbSize');
+    warn.mockRestore();
+  });
+
+  it('orbSize held between 0.4 and 1.5, with a warning in development', () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    renderWithTheme(<RazorSenseSuccess orbSize={0.3} />);
+    const keys = sizeKeys(play().doc());
+    expect(keys[keys.length - 1].v).toBeCloseTo(tuned[tuned.length - 1].v * 0.4, 6);
+    expect(warn.mock.calls.map(([message]) => String(message)).join()).toContain(
+      'orbSize 0.3 is outside 0.4 to 1.5',
+    );
+    warn.mockRestore();
+  });
+
   it('RazorSenseSuccess on a card (orbSize 0.5): it rises in as big as tuned, then settles to its size', () => {
     renderWithTheme(<RazorSenseSuccess orbSize={0.5} />);
     const keys = sizeKeys(play().doc());
