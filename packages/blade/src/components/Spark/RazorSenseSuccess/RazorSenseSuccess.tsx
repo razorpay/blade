@@ -53,8 +53,8 @@ type RazorSenseSuccessInternalProps = RazorSenseSuccessProps & {
   /**
    * the orb's clock: it starts at `from` (s into its piece) and runs `speed` times as fast (`RazorSense` sets it with `isOrbOnly`,
    * so the orb hands over to the screen's tick as soon after `onLoad`, at its first frame, as today's circle did). Where the orb
-   * can't play (reduced motion, or it can't animate), `onLoad` comes at once (after `onError`), so a screen waiting on it still
-   * shows its tick
+   * doesn't play, `onLoad` comes at once, so a screen waiting on it still shows its tick: after `onError` where it can't animate;
+   * with reduced motion, alone (the reader's setting, not a failure: no RazorSense calls `onError` for it, as today's never did)
    */
   clock?: { from: number; speed: number };
 };
@@ -200,6 +200,9 @@ const RazorSenseSuccessBase = forwardRef<HTMLDivElement, RazorSenseSuccessIntern
       setIsAnnounced(true);
     };
     const phaseRef = useRef<Phase>('playing');
+    // (the orb's clock as far as it has played: a new colour scheme mid-way carries on from there in its colours, not from its start
+    // with its badge and label put back, as it plays once: the PR review)
+    const playedToRef = useRef<number | null>(null);
     const isCompleteRef = useRef(false);
     const completeTimerRef = useRef(0);
 
@@ -346,7 +349,7 @@ const RazorSenseSuccessBase = forwardRef<HTMLDivElement, RazorSenseSuccessIntern
           }
           // (no badge: its white tick follows the orb out, by the orb's own keys)
           const tickOnly = hasWhiteTick && isBadgeless ? tickOnlyFor(piece, orbFadeOf(doc)) : null;
-          let t = clock?.from ?? 0;
+          let t = playedToRef.current ?? clock?.from ?? 0;
           const rate = (clock?.speed ?? 1) * pace;
           let heldMs = 0;
           stage.setDriver((eng, dt) => {
@@ -364,6 +367,7 @@ const RazorSenseSuccessBase = forwardRef<HTMLDivElement, RazorSenseSuccessIntern
             // (frames flowing again: a later hold counts from nothing, so short holds don't add up to the badge)
             heldMs = 0;
             t += dt * rate;
+            playedToRef.current = t;
             // its tick landed on the orb: a screen with its own badge brings it in now
             if (t >= m.land) settle();
             // the orb gone: its canvas goes, and what's left is the badge with Blade's own check (no badge: nothing, and it's complete)

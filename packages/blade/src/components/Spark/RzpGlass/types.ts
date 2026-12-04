@@ -296,7 +296,10 @@ type RzpGlassProps = RzpGlassConfig & {
    * colour-scheme change, with no new first frame).
    */
   onLoad?: () => void;
-  /** Called when it can't animate here (it shows a still instead, or for `circleSlideUp` nothing) */
+  /**
+   * Called when it can't animate here (it shows a still instead, or for `circleSlideUp` nothing). Not called with reduced motion,
+   * the reader's setting rather than a failure: it shows its still (`circleSlideUp`: nothing) and calls `onLoad`
+   */
   onError?: (error: Error) => void;
   className?: string;
   style?: React.CSSProperties;

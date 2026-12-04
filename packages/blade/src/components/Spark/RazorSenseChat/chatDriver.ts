@@ -239,6 +239,12 @@ class ChatDriver {
 
   /** the answer is in: the thinking hurries to its turn and surges down and settles to idle (nowMs: performance.now()) */
   public answer(nowMs: number): void {
+    if (this.isThinkPending) {
+      // asked and answered while an outcome played out, its thinking not started: nothing left to think about, the strip stays at
+      // rest (left pending, the thinking started after the outcome and, its answer gone, never surged down: the PR review)
+      this.isThinkPending = false;
+      return;
+    }
     if (this.state === 'rise') {
       // in while it was rising: it turns back down
       this.state = 'surge';

@@ -19,7 +19,7 @@ RazorSense is Razorpay's AI glass, drawn with RazorSense 2.0 (the same engine as
 - For every preset, only `width`, `height`, `className`, `style`, `ref`, `paused`, `onLoad` and `onError` take effect, and `orbSize` for `circleSlideUp`. The props that set up the old shader and video (`startTime`, `endTime`, `zoom`, `panX`, `panY`, `edgeFeather`, the gradient maps, `backgroundColor`, the colorama, displacement, light and color-correction settings) are accepted and ignored, with no warnings.
 - `zoomed` picks the thinking glow or the background once, from its box when it mounts. A box that changes size later doesn't switch it.
 - `paused` holds it on a still frame. `zoomed` animates unless `paused` is set. `default` paused from when it mounts shows its still (the same frame) and draws nothing on the GPU until `paused` turns false.
-- It inherits 2.0's behaviour on every device. It steps down on a weak device, shows a still where it can't animate (calling `onError`), shows a still under reduced motion, and frees its GPU memory off screen. `circleSlideUp` with nothing to play calls `onError`, then `onLoad` at once, so a screen waiting on `onLoad` still shows its tick.
+- It inherits 2.0's behaviour on every device. It steps down on a weak device, shows a still where it can't animate (calling `onError`), shows a still under reduced motion, and frees its GPU memory off screen. `circleSlideUp` where it can't animate calls `onError`, then `onLoad` at once, so a screen waiting on `onLoad` still shows its tick. Under reduced motion it calls `onLoad` at once with no `onError`: reduced motion is the reader's setting, not a failure, and no RazorSense calls `onError` for it.
 - The component only works on **web**.
 - For new work, prefer the 2.0 components themselves: `RazorSenseBackground`, `RazorSenseThinking` / `RazorSenseChat`, `RazorSenseBottomWave` and `RazorSenseSuccess`. Their `isPaused` is RazorSense's `paused` (Blade's `is` prefix).
 
@@ -190,7 +190,10 @@ type RazorSenseProps = {
    * colour-scheme change, with no new first frame).
    */
   onLoad?: () => void;
-  /** Called when it can't animate here (it shows a still instead, or for `circleSlideUp` nothing) */
+  /**
+   * Called when it can't animate here (it shows a still instead, or for `circleSlideUp` nothing). Not called with reduced motion,
+   * the reader's setting rather than a failure: it shows its still (`circleSlideUp`: nothing) and calls `onLoad`
+   */
   onError?: (error: Error) => void;
 
   className?: string;

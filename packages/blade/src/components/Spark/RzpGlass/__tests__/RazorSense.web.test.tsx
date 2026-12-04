@@ -5,6 +5,8 @@ import { RazorSense, preloadRazorSenseAssets } from '../index';
 import { pieceFor, tickIn } from '../RazorSense';
 import * as legacyUtils from '../utils';
 import renderWithTheme from '~utils/testing/renderWithTheme';
+import { BladeProvider } from '~components/BladeProvider';
+import { bladeTheme } from '~tokens/theme';
 
 // each still is stood in for by its name, so a test reads which piece draws (jsdom has no WebGL2: each goes to its still)
 jest.mock('../../RazorSenseBackground/stills/backgroundLight', () => ({
@@ -191,6 +193,34 @@ describe('RazorSense in a box that opens later', () => {
     expect(container.querySelector('[data-blade-component="razorsense-background"]')).toBeNull();
     size = { w: 1200, h: 700 };
     act(() => resized?.());
+    await waitFor(() => expect(stills(container)).toEqual(['still:background']));
+    (window as any).ResizeObserver = ownResizeObserver;
+  });
+
+  it('once picked it stays as its box changes (a thinking band grown to a page keeps the glow); a new preset picks again', async () => {
+    let resized: (() => void) | null = null;
+    const ownResizeObserver = (window as any).ResizeObserver;
+    (window as any).ResizeObserver = class {
+      constructor(cb: () => void) {
+        resized = cb;
+      }
+      observe = jest.fn();
+      disconnect = jest.fn();
+    };
+    let size = { w: 800, h: 250 };
+    jest.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(() => size.w);
+    jest.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(() => size.h);
+    const { container, rerender } = renderWithTheme(<RazorSense preset="zoomed" />);
+    await waitFor(() => expect(stills(container)).toEqual(['still:thinking']));
+    // (a page's size now: still the thinking glow, picked as it mounted)
+    size = { w: 1200, h: 700 };
+    act(() => resized?.());
+    await waitFor(() => expect(stills(container)).toEqual(['still:thinking']));
+    rerender(
+      <BladeProvider themeTokens={bladeTheme} colorScheme="light">
+        <RazorSense preset="default" />
+      </BladeProvider>,
+    );
     await waitFor(() => expect(stills(container)).toEqual(['still:background']));
     (window as any).ResizeObserver = ownResizeObserver;
   });

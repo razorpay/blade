@@ -1001,7 +1001,8 @@ const RazorSensePropsTemplate: StoryFn<typeof RazorSenseComponent> = () => {
           <ListItem>
             <ListItemText>
               <Text weight="semibold">onError</Text> - Called when it can&apos;t animate here (it
-              shows a still instead, or for &quot;circleSlideUp&quot; nothing); receives an Error
+              shows a still instead, or for &quot;circleSlideUp&quot; nothing); receives an Error.
+              Not called with reduced motion, which is the reader&apos;s setting, not a failure
             </ListItemText>
           </ListItem>
           <ListItem>
