@@ -1,4 +1,4 @@
-import { findInputOver, watchTypingOver } from '../typingOver';
+import { findInputOver, watchTypingIn, watchTypingOver } from '../typingOver';
 
 /** an element laid at `r` (jsdom lays nothing out) */
 const at = <T extends HTMLElement>(
@@ -54,6 +54,38 @@ describe("typing over RazorSense's bottomWave box", () => {
     remove.mockRestore();
   });
 
+  it('counts only typing: a file picked, a box ticked, a slider or a select over the box is not (each fires `input` too)', () => {
+    const box = at(document.createElement('div'), { left: 0, top: 600, w: 1440, h: 250 });
+    const laidOver = { left: 400, top: 700, w: 600, h: 80 };
+    const field = (type: string): HTMLInputElement => {
+      const input = document.createElement('input');
+      input.type = type;
+      return at(input, laidOver);
+    };
+    const notTyping = [
+      field('file'),
+      field('checkbox'),
+      field('range'),
+      at(document.createElement('select'), laidOver),
+    ];
+    const typing = [
+      field('text'),
+      field('search'),
+      at(document.createElement('textarea'), laidOver),
+    ];
+    document.body.append(box, ...notTyping, ...typing);
+    const onType = jest.fn();
+    const stop = watchTypingOver({ getBox: () => box, onType });
+    notTyping.forEach((el) => el.dispatchEvent(new Event('input', { bubbles: true })));
+    expect(onType).not.toHaveBeenCalled();
+    typing.forEach((el) => el.dispatchEvent(new Event('input', { bubbles: true })));
+    expect(onType).toHaveBeenCalledTimes(3);
+    stop();
+    // (and the input laid over it is one typed into)
+    typing.forEach((el) => el.remove());
+    expect(findInputOver(box)).toBeNull();
+  });
+
   it('finds the input laid over the box the most', () => {
     const box = at(document.createElement('div'), { left: 0, top: 600, w: 1440, h: 250 });
     const little = at(document.createElement('input'), { left: 0, top: 580, w: 200, h: 40 });
@@ -64,5 +96,32 @@ describe("typing over RazorSense's bottomWave box", () => {
     expect(findInputOver(box)).toBe(little);
     little.remove();
     expect(findInputOver(box)).toBeNull();
+  });
+});
+
+describe('typing in a box (RazorSenseBottomWave, RazorSenseChatBackground: the chat input they wrap)', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('calls back for typing in it, not for a file picked in it (ChatInput’s upload) or a box ticked; till stopped', () => {
+    const box = document.createElement('div');
+    const text = document.createElement('textarea');
+    const file = document.createElement('input');
+    file.type = 'file';
+    const tick = document.createElement('input');
+    tick.type = 'checkbox';
+    box.append(text, file, tick);
+    document.body.append(box);
+    const onType = jest.fn();
+    const stop = watchTypingIn(box, onType);
+    file.dispatchEvent(new Event('input', { bubbles: true }));
+    tick.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(onType).not.toHaveBeenCalled();
+    text.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(onType).toHaveBeenCalledTimes(1);
+    stop();
+    text.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(onType).toHaveBeenCalledTimes(1);
   });
 });

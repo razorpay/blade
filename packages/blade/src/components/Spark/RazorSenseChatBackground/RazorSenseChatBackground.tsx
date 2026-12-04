@@ -14,6 +14,7 @@ import {
   useStillOnlyLoad,
 } from '../RazorSenseEngine/useStill';
 import { RazorSenseChatContext } from '../RazorSenseChat/chatContext';
+import { watchTypingIn } from '../RazorSenseChat/typingOver';
 import { useTheme } from '~components/BladeProvider';
 import { logger } from '~utils/logger';
 import { metaAttribute, MetaConstants } from '~utils/metaAttribute';
@@ -39,6 +40,13 @@ const loadVoiceStill = (colorScheme: 'light' | 'dark'): Promise<string> =>
 /** flow 9's landing chat input in the comp (CSS px; the comp is 1440 x 856 CSS, made at 2x): what the comp is laid against */
 const INPUT = { x: 332, y: 206, w: 840, h: 97 };
 const COMP_SIZE = { w: 1440, h: 856 };
+/**
+ * its canvas's pixels at most, as RazorSenseBackground's and the bottom wave's: the comp's area round the chat input at the device's
+ * sharpness (up to 1.6) was 3.5 million on a 2x screen at scale 1, up to ~7 at the widest input and scale 1.25 (the PR review). A
+ * bigger one draws at a lower sharpness, about 1.3 at scale 1 on a 2x screen. Measured (the Chat Background story, Chrome, 2x):
+ * 0.2-0.3 / 255 off on average, and ~20 MB less GPU memory at rest and listening
+ */
+const CHAT_BACKGROUND_PIXELS = 2.2e6;
 /**
  * Room round the comp (CSS px at scale 1, each side) for the strip at its widest and tallest: the engine draws nothing past a
  * comp's edges, so a strip stretched 1.5x was cut there. 1.5x needs 376 px past the left edge and 301 below.
@@ -266,6 +274,7 @@ const RazorSenseChatBackground = forwardRef<HTMLDivElement, RazorSenseChatBackgr
             scale: 0.5 * s,
             alpha: true,
             paused: true,
+            maxPx: CHAT_BACKGROUND_PIXELS,
           };
           const engine = stage.mount({ doc, opts });
           if (!engine || !setup) return false;
@@ -339,13 +348,11 @@ const RazorSenseChatBackground = forwardRef<HTMLDivElement, RazorSenseChatBackgr
       redrawRef.current?.();
     }, [isOffline, isListening, voiceStream]);
 
-    // each edit typed in the chat input inside (any input, textarea or editable element) is a keystroke
+    // each edit typed in the chat input inside (a text input, textarea or editable element) is a keystroke
     useEffect(() => {
       const box = boxRef.current;
       if (!box) return undefined;
-      const onInput = (): void => typingRef.current?.hit(performance.now() / 1000);
-      box.addEventListener('input', onInput);
-      return () => box.removeEventListener('input', onInput);
+      return watchTypingIn(box, () => typingRef.current?.hit(performance.now() / 1000));
     }, []);
 
     return (
