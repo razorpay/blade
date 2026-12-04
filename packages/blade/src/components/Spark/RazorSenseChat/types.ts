@@ -20,6 +20,7 @@ type NestedDrawProps = {
   scale?: number;
   /**
    * Called once it's showing: its first frame drawn on the GPU. Ignored inside a RazorSenseChat: the chat's `onLoad` is called.
+   * It's called again each time it shows a new first frame: after a colour-scheme change too, as today's RazorSense is.
    */
   onLoad?: () => void;
   /**
