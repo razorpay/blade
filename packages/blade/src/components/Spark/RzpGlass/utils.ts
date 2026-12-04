@@ -176,31 +176,10 @@ function bestGuessBrowserZoom(): number {
 }
 
 /**
- * Preload all assets for a given RazorSense preset.
- * This ensures videos and images are fully loaded before the component mounts,
- * preventing frame skipping in one-shot animations.
- *
- * @param preset - The preset name to preload assets for
- * @param assetsPath - Optional CDN path for assets (defaults to Blade CDN)
- * @param colorScheme - Color scheme to preload for. Pass `'dark'` to preload the
- * dark gradient maps. Since this runs outside React it cannot read Blade's color
- * scheme itself, so pass the value from `useTheme()` when preloading in dark mode.
- * @returns Promise that resolves when all assets are loaded
- *
- * @example
- * ```tsx
- * // Preload before showing the animation
- * await preloadRazorSenseAssets('circleSlideUp');
- *
- * // Now mount the component - assets are already cached
- * <RazorSense preset="circleSlideUp" />
- *
- * // In dark mode, preload the dark asset set
- * const { colorScheme } = useTheme();
- * await preloadRazorSenseAssets('circleSlideUp', undefined, colorScheme);
- * ```
+ * Preloads today's renderer's assets for the preset it still draws (`rippleWave`): its video and its
+ * gradient maps, from the CDN (`rippleWave`'s module calls it, for `preloadRazorSenseAssets`).
  */
-async function preloadRazorSenseAssets(
+async function preloadLegacyAssets(
   preset: RzpGlassPreset = 'default',
   assetsPath: string = DEFAULT_CDN_PATH,
   colorScheme: 'light' | 'dark' = 'light',
@@ -238,7 +217,7 @@ export {
   loadVideo,
   isSafari,
   bestGuessBrowserZoom,
-  preloadRazorSenseAssets,
+  preloadLegacyAssets,
   getPresetAssets,
   resolveConfig,
 };
