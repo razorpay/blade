@@ -14,9 +14,15 @@ jest.mock('../../RazorSenseEngine', () => ({
     return () => undefined;
   }),
 }));
+// (the watch on its spill: Firefox's, a no-op elsewhere; stood in for to see when it stops)
+const mockStopSpill = jest.fn();
+jest.mock('../../RazorSenseEngine/spillClip', () => ({
+  ...jest.requireActual('../../RazorSenseEngine/spillClip'),
+  watchSpill: jest.fn(() => mockStopSpill),
+}));
 
 /** started and drawing: its clock at 0, stepped by hand */
-const play = (): ((seconds: number) => void) => {
+const play = (): { step: (seconds: number) => void; engine: any } => {
   let driver: any = null;
   const engine = { player: { seek: jest.fn() }, waitsOnGpu: jest.fn(() => false) };
   const stage = {
@@ -36,11 +42,12 @@ const play = (): ((seconds: number) => void) => {
     mockRun.onStarted();
     mockRun.onDrawn();
   });
-  return (seconds: number): void => {
+  const step = (seconds: number): void => {
     act(() => {
       for (let t = 0; t < seconds - 1e-9; t += 0.02) driver?.(engine, 0.02);
     });
   };
+  return { step, engine };
 };
 
 // Its orb's canvas (the whole comp, ~440 x 812 CSS px round the 80 px badge) spills past the component. Its badge box is
@@ -50,6 +57,7 @@ const play = (): ((seconds: number) => void) => {
 describe('<RazorSenseSuccess /> and the page around it', () => {
   beforeEach(() => {
     mockRun = null;
+    mockStopSpill.mockClear();
     jest.useFakeTimers();
   });
   afterEach(() => jest.useRealTimers());
@@ -67,7 +75,7 @@ describe('<RazorSenseSuccess /> and the page around it', () => {
   it('takes its white tick out of layout while it’s unseen (rising with the orb, far below the badge), so Firefox doesn’t scroll to it', () => {
     // (Firefox counted it, the badge box's containment notwithstanding: a 400 px scroll box round it grew to ~800 px: the PR review)
     const { container } = renderWithTheme(<RazorSenseSuccess showBadge={false} />);
-    const step = play();
+    const { step } = play();
     const tick = (): SVGSVGElement | null => container.querySelector('svg');
     step(0.1);
     expect(tick()?.style.opacity).toBe('0');
@@ -76,5 +84,27 @@ describe('<RazorSenseSuccess /> and the page around it', () => {
     step(successPieceLight.moments.land - 0.1);
     expect(Number(tick()?.style.opacity)).toBeGreaterThan(0);
     expect(tick()?.style.display).toBe('');
+  });
+
+  it('given up for its badge: stops watching its spill as its stage goes, not when the badge goes', () => {
+    // (given up: its GPU held its frames past its wait, the badge pops in alone and stays on screen: the PR review)
+    const { unmount } = renderWithTheme(<RazorSenseSuccess label="Payment received" />);
+    const { step, engine } = play();
+    step(0.1);
+    expect(mockStopSpill).not.toHaveBeenCalled();
+    engine.waitsOnGpu.mockReturnValue(true);
+    step(1);
+    expect(mockStopSpill).toHaveBeenCalledTimes(1);
+    unmount();
+    expect(mockStopSpill).toHaveBeenCalledTimes(1);
+  });
+
+  it('played out: stopped once, as its orb goes', () => {
+    const { unmount } = renderWithTheme(<RazorSenseSuccess showBadge={false} />);
+    const { step } = play();
+    step(successPieceLight.moments.gone + 0.1);
+    expect(mockStopSpill).toHaveBeenCalledTimes(1);
+    unmount();
+    expect(mockStopSpill).toHaveBeenCalledTimes(1);
   });
 });
