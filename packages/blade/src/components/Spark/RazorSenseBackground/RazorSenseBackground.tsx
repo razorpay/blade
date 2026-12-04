@@ -22,6 +22,7 @@ import {
 } from '../RazorSenseEngine/useStill';
 import { backgroundPlaceDark, backgroundPlaceLight } from './place';
 import { useTheme } from '~components/BladeProvider';
+import { useIsomorphicLayoutEffect } from '~utils/useIsomorphicLayoutEffect';
 import { metaAttribute, MetaConstants } from '~utils/metaAttribute';
 import { useMergeRefs } from '~utils/useMergeRefs';
 import { makeAccessible } from '~utils/makeAccessible';
@@ -307,8 +308,9 @@ const RazorSenseBackground = forwardRef<HTMLDivElement, RazorSenseBackgroundProp
       stageRef.current?.setPaused(isPaused);
     }, [isPaused]);
 
-    // (placed again for a new color scheme or scale, and its still placed as the piece is, once it's there)
-    useEffect(() => {
+    // (placed again for a new color scheme or scale, and its still placed as the piece is, once it's there: before it's painted, or it
+    // shows a frame at its own size in the box's top-left first, the PR review)
+    useIsomorphicLayoutEffect(() => {
       placeFnRef.current();
     }, [still, where, s]);
 
