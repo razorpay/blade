@@ -79,7 +79,7 @@ type RazorSenseSuccessProps = {
    */
   playbackRate?: number;
   /**
-   * Holds the animation where it is.
+   * Holds the orb, and with it the badge, its label, `onSettle` and `onComplete`: they come when it plays again.
    * @default false
    */
   isPaused?: boolean;
