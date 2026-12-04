@@ -53,8 +53,8 @@ type RazorSenseSuccessInternalProps = RazorSenseSuccessProps & {
   /**
    * the orb's clock: it starts at `from` (s into its piece) and runs `speed` times as fast (`RazorSense` sets it with `isOrbOnly`,
    * so the orb hands over to the screen's tick as soon after `onLoad`, at its first frame, as today's circle did). Where the orb
-   * can't play (reduced motion, or it can't animate), `onLoad` comes at once (after `onError`), so a screen waiting on it still
-   * shows its tick
+   * doesn't play, `onLoad` comes at once, so a screen waiting on it still shows its tick: after `onError` where it can't animate;
+   * with reduced motion, alone (the reader's setting, not a failure: no RazorSense calls `onError` for it, as today's never did)
    */
   clock?: { from: number; speed: number };
 };
