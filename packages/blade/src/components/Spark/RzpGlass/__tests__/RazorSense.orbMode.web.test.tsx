@@ -110,11 +110,11 @@ describe('<RazorSense preset="circleSlideUp" orbSize />: the screen sets the orb
     expect(orbInBox(500, 800, undefined).orbSize).toBe(1);
   });
 
-  it('held between 0.5 and 1.5, as RazorSenseSuccess’s orbSize is, with a warning in development', () => {
+  it('held between 0.4 and 1.5, as RazorSenseSuccess’s orbSize is, with a warning in development', () => {
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
     expect(orbInBox(500, 800, 3).orbSize).toBe(1.5);
     expect(warn.mock.calls.map(([message]) => String(message)).join()).toContain(
-      'orbSize 3 is outside 0.5 to 1.5',
+      'orbSize 3 is outside 0.4 to 1.5',
     );
   });
 });

@@ -284,7 +284,7 @@ type RzpGlassProps = RzpGlassConfig & {
   gradientMap2Src?: string;
   /**
    * `circleSlideUp` only (the other presets ignore it): its orb's size, as `RazorSenseSuccess`'s `orbSize` (1 its approved size,
-   * held between 0.5 and 1.5). Unset, the orb grows and shrinks with the box as today's circle does (its approved size in a 500 x 800
+   * held between 0.4 and 1.5). Unset, the orb grows and shrinks with the box as today's circle does (its approved size in a 500 x 800
    * box); set, this size in any box. Read as the orb starts.
    */
   orbSize?: number;

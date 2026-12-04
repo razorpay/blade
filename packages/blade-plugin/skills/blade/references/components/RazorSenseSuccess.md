@@ -13,10 +13,10 @@ RazorSenseSuccess is RazorSense's success moment, as the RazorSense system made 
 - In the layout it's the badge (80 x 80 px), and its label under it when it has one (20 px below, `spacing.6`, Blade's large heading, centred). The orb rises from below the badge, over what's there, and goes: leave it room, and don't clip its parent tightly.
 - `label` is any text; without it, the badge alone. It's in its place from the start (nothing moves when it shows) and comes in 0.3 s after the badge starts to pop, fading in and rising 20 px over 0.5 s, never before the orb has become the badge.
 - It plays once per mount, about 5 seconds, and calls `onComplete` at the end. Mount it again (a new `key`) to play it again.
-- `orbSize` sets the orb's size once it has risen into place, as a factor of its tuned size; light and dark are each tuned their own. The orb still rises in as big as tuned, then settles to this size, and the white tick on it scales with it. The badge and its check stay Blade's 80 px. A card uses 0.7. It's held between 0.5 and 1.5, and it's read as it starts playing.
+- `orbSize` sets the orb's size once it has risen into place, as a factor of its tuned size; light and dark are each tuned their own. The orb still rises in as big as tuned, then settles to this size, and the white tick on it scales with it. The badge and its check stay Blade's 80 px. The dashboard's all-clear card uses 0.47. It's held between 0.4 and 1.5, and it's read as it starts playing.
 - `playbackRate` plays the whole piece faster or slower, as a factor of its tuned pace (as `RazorSense`'s `playbackRate`): the orb, its tick, Blade's badge and its label, and with them `onSettle` and `onComplete`. The dashboard's all-clear card plays it at 1.725. It's held between 0.5 and 2 and read as it starts playing; with reduced motion nothing plays, so it doesn't apply.
 - The badge and its check are Blade's own: the circle in `feedback.background.positive.subtle`, `CheckIcon` (xlarge) in `feedback.icon.positive.intense`.
-- `showBadge={false}` leaves out Blade's badge, its check and the label: the orb rises, draws its white tick, then shrinks and fades out with its tick, and nothing is left. It keeps its 80 px place in the layout. A screen with its own badge (the dashboard's all-clear card: `showBadge={false}`, `orbSize={0.7}`) brings it in at `onSettle`. With no badge it's decorative: hidden from screen readers, so the screen's own badge or text says what succeeded. `onComplete` comes once the orb has gone (about 3.4 seconds).
+- `showBadge={false}` leaves out Blade's badge, its check and the label: the orb rises, draws its white tick, then shrinks and fades out with its tick, and nothing is left. It keeps its 80 px place in the layout. A screen with its own badge (the dashboard's all-clear card: `showBadge={false}`, `orbSize={0.47}`) brings it in at `onSettle`. With no badge it's decorative: hidden from screen readers, so the screen's own badge or text says what succeeded. `onComplete` comes once the orb has gone (about 3.4 seconds).
 - `onSettle` is called as the orb's white tick lands (about 2.2 seconds in, 0.4 seconds before Blade's badge pops in). Where the orb doesn't play (reduced motion, or it can't animate), `onSettle` is called at once.
 - The orb's GPU context and memory go as soon as the orb is gone (about 3.4 seconds in); the badge stays as plain HTML.
 - When it can't animate (no WebGL2, a GPU that only draws on the CPU, its engine failing to load, or no first frame within a moment) it calls `onError` and the badge pops in with its check (and its label after it), with no orb: a success never waits on a GPU. With `showBadge={false}` it calls `onSettle` and `onComplete` at once instead.
@@ -65,8 +65,8 @@ type RazorSenseSuccessProps = {
   onComplete?: () => void;
   /**
    * The orb's size once it has risen into place, x its tuned size (light and dark are each tuned their own): it still rises in as
-   * big as tuned and settles to this, the white tick over it with it. A card where the orb sits under a smaller badge uses 0.7.
-   * Held between 0.5 and 1.5. Read as it starts playing.
+   * big as tuned and settles to this, the white tick over it with it. A card where the orb sits under a smaller badge uses less: the
+   * dashboard's all-clear card uses 0.47. Held between 0.4 and 1.5. Read as it starts playing.
    * @default 1
    */
   orbSize?: number;
@@ -154,7 +154,7 @@ const AllClear = () => {
     <Box position="relative" width="80px" height="80px">
       <RazorSenseSuccess
         showBadge={false}
-        orbSize={0.7}
+        orbSize={0.47}
         playbackRate={1.725}
         onSettle={() => setIsSettled(true)}
       />
