@@ -14,6 +14,7 @@ import {
   useStillOnlyLoad,
 } from '../RazorSenseEngine/useStill';
 import { RazorSenseChatContext } from '../RazorSenseChat/chatContext';
+import { watchTypingIn } from '../RazorSenseChat/typingOver';
 import { useTheme } from '~components/BladeProvider';
 import { logger } from '~utils/logger';
 import { metaAttribute, MetaConstants } from '~utils/metaAttribute';
@@ -339,13 +340,11 @@ const RazorSenseChatBackground = forwardRef<HTMLDivElement, RazorSenseChatBackgr
       redrawRef.current?.();
     }, [isOffline, isListening, voiceStream]);
 
-    // each edit typed in the chat input inside (any input, textarea or editable element) is a keystroke
+    // each edit typed in the chat input inside (a text input, textarea or editable element) is a keystroke
     useEffect(() => {
       const box = boxRef.current;
       if (!box) return undefined;
-      const onInput = (): void => typingRef.current?.hit(performance.now() / 1000);
-      box.addEventListener('input', onInput);
-      return () => box.removeEventListener('input', onInput);
+      return watchTypingIn(box, () => typingRef.current?.hit(performance.now() / 1000));
     }, []);
 
     return (
