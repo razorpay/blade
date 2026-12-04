@@ -11,7 +11,11 @@ import type { FreshShapeFrame } from '../../RazorSenseEngine/types';
 // has is drawn at the voice tab's numbers, and the base's typing layer, stacked on the voice tab, is held at 0, never drawn over it);
 // off, it morphs back and the rest strip itself is swapped back in at m 0.
 
-type Call = ['load', FreshDoc] | ['look', unknown] | ['comp', string, { op?: number | null }];
+type Call =
+  | ['load', FreshDoc]
+  | ['look', unknown]
+  | ['comp', string, { op?: number | null }]
+  | ['trim'];
 
 const ROOM = { x: 376, y: 301 };
 /** the chat background's LIFT (52 CSS px) in comp px: the voice look comes down by it */
@@ -33,6 +37,7 @@ const setup = (): {
       look: jest.fn((hook: unknown) => calls.push(['look', hook])),
       comp: jest.fn((id: string, o: { op?: number | null }) => calls.push(['comp', id, o])),
       fade: jest.fn(),
+      trim: jest.fn(() => calls.push(['trim'])),
       tools: {
         evalTrack: (keys: FreshKey[]): unknown => keys[0].v,
         lerpStops: (a: FreshStops, b: FreshStops, w: number): FreshStops => (w < 0.5 ? a : b),
@@ -140,6 +145,9 @@ describe('BackgroundStates: the voice dashboard’s hand-over', () => {
     expect(back).toBeGreaterThan(voiceTab);
     expect(lastIndex(calls, (c) => c[0] === 'look' && c[1] === null)).toBeGreaterThan(voiceTab);
     expect(lastIndex(calls, isTypingAtZero)).toBeGreaterThan(back);
+    // what the voice look was drawn in given back once the base is on again, not while listening (~30 MB held after it: the PR review)
+    expect(calls.filter((c) => c[0] === 'trim')).toHaveLength(1);
+    expect(lastIndex(calls, (c) => c[0] === 'trim')).toBeGreaterThan(back);
     // and the look at m 0 is the rest strip, number for number (so the swap is the same picture)
     voice().motion.m = 0;
     const o = frameOf('s4');
@@ -236,6 +244,7 @@ describe('BackgroundStates: the voice look on its roomed base', () => {
         look: jest.fn(),
         comp: jest.fn(),
         fade: jest.fn(),
+        trim: jest.fn(),
         tools: {
           evalTrack: (keys: FreshKey[]): unknown => keys[0].v,
           lerpStops: (a: FreshStops, b: FreshStops, w: number): FreshStops => (w < 0.5 ? a : b),
