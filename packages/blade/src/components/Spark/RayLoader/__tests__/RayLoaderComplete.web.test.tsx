@@ -178,7 +178,10 @@ describe('<RayLoader /> with reduced motion', () => {
     const { rerender, getByTestId } = render(ui(true, onComplete));
     const still = (): HTMLImageElement => getByTestId('loader').querySelector('img')!;
     expect(still().getAttribute('src')).toBe(DASH_STILL.medium.light); // (his first frame, till its module is in)
-    await waitFor(() => expect(still().getAttribute('src')).toBe(DASH_STILL_REDUCED.medium.light));
+    // (its module is a dynamic import: under a loaded CI runner it can take over a second to resolve, so don't use waitFor's 1 s default)
+    await waitFor(() => expect(still().getAttribute('src')).toBe(DASH_STILL_REDUCED.medium.light), {
+      timeout: 5000,
+    });
     expect(mockState.imports).toBe(0); // (his director's chunk never asked for)
     expect(mockMounts).toHaveLength(0);
     rerender(ui(false, onComplete));
