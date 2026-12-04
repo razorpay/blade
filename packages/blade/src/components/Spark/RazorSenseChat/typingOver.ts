@@ -11,10 +11,15 @@ type TypingOver = {
 
 const watchers = new Set<TypingOver>();
 
-/** an input, a textarea or an editable element (the ones a chat input types into) */
+/** the inputs typed into: a file picked (ChatInput's upload), a box ticked or a slider moved fires `input` too, and isn't typing */
+const TYPED_INPUTS = new Set(['text', 'search', 'email', 'url', 'tel', 'password', 'number']);
+
+/** a text input, a textarea or an editable element (the ones a chat input types into) */
 const isTypable = (el: EventTarget | null): el is HTMLElement =>
   el instanceof HTMLElement &&
-  (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable);
+  ((el.tagName === 'INPUT' && TYPED_INPUTS.has((el as HTMLInputElement).type)) ||
+    el.tagName === 'TEXTAREA' ||
+    el.isContentEditable);
 
 const overlaps = (a: DOMRect, b: DOMRect): boolean =>
   a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
@@ -60,4 +65,13 @@ const findInputOver = (box: HTMLElement): HTMLElement | null => {
   return best;
 };
 
-export { watchTypingOver, findInputOver, isTypable };
+/** watches typing in the chat input inside `box` (RazorSenseBottomWave, RazorSenseChatBackground); returns the stop */
+const watchTypingIn = (box: HTMLElement, onType: () => void): (() => void) => {
+  const onBoxInput = (event: Event): void => {
+    if (isTypable(event.target)) onType();
+  };
+  box.addEventListener('input', onBoxInput);
+  return () => box.removeEventListener('input', onBoxInput);
+};
+
+export { watchTypingOver, watchTypingIn, findInputOver, isTypable };

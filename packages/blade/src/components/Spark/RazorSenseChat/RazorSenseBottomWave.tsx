@@ -6,6 +6,7 @@ import { BOTTOM_WAVE_REACH, OUTCOME_REACH_UP, WAVE_PIXELS, inputAnchor, rectIn }
 import { useChatOwnedPropsWarning } from './useChatOwnedPropsWarning';
 import { useChatStage } from './useChatStage';
 import { useStateStill } from './useStateStill';
+import { watchTypingIn } from './typingOver';
 import { FRESH_RANGES, holdInRange } from '../RazorSenseEngine/freshRanges';
 import { placeSpill, watchSpill } from '../RazorSenseEngine/spillClip';
 import { loadBottomWaveStill } from './stillLoaders';
@@ -150,13 +151,11 @@ const RazorSenseBottomWave = forwardRef<HTMLDivElement, RazorSenseBottomWaveProp
       !isOffline && !isListening,
     );
 
-    // each edit typed in the chat input inside (any input, textarea or editable element) is a keystroke
+    // each edit typed in the chat input inside (a text input, textarea or editable element) is a keystroke
     useEffect(() => {
       const box = boxRef.current;
       if (!box) return undefined;
-      const onInput = (): void => (chat ? chat.keystroke() : keystroke());
-      box.addEventListener('input', onInput);
-      return () => box.removeEventListener('input', onInput);
+      return watchTypingIn(box, () => (chat ? chat.keystroke() : keystroke()));
     }, [chat, keystroke]);
 
     return (
