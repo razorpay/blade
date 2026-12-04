@@ -15,7 +15,8 @@
  * where steps are quick (a laptop) several run in the same idle moment. Off screen, nothing starts (it would only be paused there).
  * An urgent turn (RazorSenseSuccess: a one-shot moment, played as it happens) doesn't wait in line: it starts as soon as it's on
  * screen, its engine made a step at a time all the same. In line behind six others it started ~2.3 s late on an Intel UHD laptop, past
- * its 0.8 s wait for a first frame: only the badge played.
+ * its 0.8 s wait for a first frame: only the badge played. Its steps don't wait for idle moments either, one a task: on a busy page
+ * waiting for them put its first frame ~0.1-0.15 s later.
  */
 const MAX_WAIT_MS = 46000;
 /** how close to the screen a box has to be to start (its first frame ready as it scrolls in) */
@@ -35,6 +36,16 @@ const whenIdle = (run: (deadline?: IdleDeadline) => void, wait = IDLE_WAIT_MS): 
   if (typeof window.requestIdleCallback === 'function')
     window.requestIdleCallback(run, { timeout: wait });
   else window.setTimeout(run, 16);
+};
+
+/**
+ * `run` as the next task, with no wait for the page to go idle: an urgent turn's steps (RazorSenseSuccess, played as it happens). One
+ * step a task, so the page still renders between them (no step adds to a long task); on a busy page (a dashboard's cards replaying
+ * their intros together) idle moments are few, and waiting for each put its first frame ~0.1-0.15 s later (the PR review: a replay
+ * started late)
+ */
+const nextTask = (run: () => void): void => {
+  window.setTimeout(run, 0);
 };
 
 const hasRoom = (deadline?: IdleDeadline): boolean =>
@@ -62,12 +73,14 @@ let observer: IntersectionObserver | null = null;
 
 /**
  * makes a turn's engine a step at a time, each in an idle moment (several in one where they're quick), then starts it: `isWanted`
- * says it still is, `onStart` takes its first frame's check
+ * says it still is, `onStart` takes its first frame's check. `isUrgent`: each step the next task, not waiting for an idle moment,
+ * and started as soon as it's made
  */
 const makeAndStart = (
   turn: Turn,
   isWanted: () => boolean,
   onStart: (drawn: (() => boolean) | null) => void,
+  isUrgent = false,
 ): void => {
   const start = (): void => {
     // (taken out of the queue meanwhile: its component went)
@@ -87,12 +100,16 @@ const makeAndStart = (
       took = performance.now() - t;
       if (isMade || !hasRoomAfter(deadline, took)) break;
     }
-    if (!isMade) whenIdle(step, STEP_WAIT_MS);
-    // (made: started in this idle moment if it has room left, else the next)
-    else if (hasRoomAfter(deadline, took)) start();
+    if (!isMade) {
+      if (isUrgent) nextTask(step);
+      else whenIdle(step, STEP_WAIT_MS);
+    }
+    // (made: started in this idle moment if it has room left, else the next; urgent, at once)
+    else if (isUrgent || hasRoomAfter(deadline, took)) start();
     else whenIdle(start, STEP_WAIT_MS);
   };
-  whenIdle(step);
+  if (isUrgent) nextTask(step);
+  else whenIdle(step);
 };
 
 const leaveObserver = (turn: Turn): void => {
@@ -119,6 +136,7 @@ const startUrgent = (turn: Turn): void => {
       hasDrawn = drawn;
       frame = requestAnimationFrame(check);
     },
+    true,
   );
 };
 

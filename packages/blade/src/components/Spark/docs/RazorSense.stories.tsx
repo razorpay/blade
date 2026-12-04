@@ -1012,7 +1012,7 @@ const RazorSensePropsTemplate: StoryFn<typeof RazorSenseComponent> = () => {
           <ListItem>
             <ListItemText>
               <Text weight="semibold">orbSize</Text> - &quot;circleSlideUp&quot; only: its
-              orb&apos;s size, as RazorSenseSuccess&apos;s (1 its approved size, 0.5 to 1.5). Unset,
+              orb&apos;s size, as RazorSenseSuccess&apos;s (1 its approved size, 0.4 to 1.5). Unset,
               it grows and shrinks with its box as today&apos;s circle does
             </ListItemText>
           </ListItem>
@@ -1603,14 +1603,14 @@ Success.argTypes = {
   label: { control: 'text', description: 'The text under the badge (`label`)' },
   hasLabel: { control: 'boolean', description: 'With a label, or the badge alone' },
   orbSize: {
-    control: { type: 'range', min: 0.5, max: 1.5, step: 0.05 },
+    control: { type: 'range', min: 0.4, max: 1.5, step: 0.01 },
     description:
-      "The orb's size once it's in place, x its tuned size (`orbSize`; a card uses 0.7). It still rises in as big as tuned",
+      "The orb's size once it's in place, x its tuned size (`orbSize`; the dashboard's all-clear card uses 0.47). It still rises in as big as tuned",
   },
   showBadge: {
     control: 'boolean',
     description:
-      "Ends on Blade's badge (`showBadge`). Off: no badge, check or label of its own; the orb and its tick go, and the screen's own badge comes in at `onSettle` (the dashboard's all-clear card: off, with orbSize 0.7)",
+      "Ends on Blade's badge (`showBadge`). Off: no badge, check or label of its own; the orb and its tick go, and the screen's own badge comes in at `onSettle` (the dashboard's all-clear card: off, with orbSize 0.47 and playbackRate 1.725)",
   },
   playbackRate: {
     control: { type: 'range', min: 0.5, max: 2, step: 0.025 },
@@ -1788,7 +1788,7 @@ CircleSlideUp.argTypes = {
       "The orb's size from its box, as today's circle grows and shrinks with it (`orbSize` unset). Off: the size below",
   },
   orbSize: {
-    control: { type: 'range', min: 0.5, max: 1.5, step: 0.05 },
+    control: { type: 'range', min: 0.4, max: 1.5, step: 0.05 },
     description:
       "The orb's size when the screen sets it (`orbSize`, as RazorSenseSuccess's: 1 its approved size), in place of the box's",
     if: { arg: 'isOrbSizeFromBox', truthy: false },
