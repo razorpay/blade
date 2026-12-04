@@ -1,11 +1,13 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React from 'react';
-import { act } from '@testing-library/react';
+import { act, render } from '@testing-library/react';
 import { RazorSenseSuccess } from '../index';
 import { successPieceLight } from '../piece';
 import { makeOverlay, overlayAt, tickOnlyAt, tickOnlyFor } from '../successOverlay';
 import { orbFadeOf } from '../orbSize';
 import renderWithTheme from '~utils/testing/renderWithTheme';
+import { BladeProvider } from '~components/BladeProvider';
+import { bladeTheme } from '~tokens/theme';
 
 // its stage, driven by hand (as RazorSenseSuccess.noFrame's): its start, its first frame, its clock a step at a time
 let mockRun: any = null;
@@ -212,5 +214,32 @@ describe('the white tick with no badge (tickOnlyAt)', () => {
     expect(halfway.tick.opacity).toBeLessThan(1);
     expect(halfway.badge.isShown).toBe(false);
     expect(tickOnlyAt(tick, gone, makeOverlay()).tick.opacity).toBeCloseTo(0);
+  });
+});
+
+describe('<RazorSenseSuccess /> and a colour-scheme change', () => {
+  beforeEach(() => {
+    mockRun = null;
+    jest.useFakeTimers();
+  });
+  afterEach(() => jest.useRealTimers());
+
+  it('mid-way, the orb carries on from where it was in the new colours: it plays once, not again from its start', () => {
+    const onLoad = jest.fn();
+    const inScheme = (colorScheme: 'light' | 'dark'): React.ReactElement => (
+      <BladeProvider themeTokens={bladeTheme} colorScheme={colorScheme}>
+        <RazorSenseSuccess label="Payment received" onLoad={onLoad} />
+      </BladeProvider>
+    );
+    const { rerender } = render(inScheme('light'));
+    play().step(1);
+    rerender(inScheme('dark'));
+    // (its new colours on its engine: its first frame, then on)
+    const { engine, step } = play();
+    step(0.1);
+    const seconds = engine.player.seek.mock.calls.map(([t]: number[]) => t);
+    expect(seconds[0]).toBeGreaterThan(1);
+    expect(seconds[seconds.length - 1]).toBeCloseTo(1.1, 1);
+    expect(onLoad).toHaveBeenCalledTimes(1);
   });
 });
