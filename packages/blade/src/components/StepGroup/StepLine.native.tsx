@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/restrict-plus-operands */
 import { useState } from 'react';
 import { View } from 'react-native';
 import type { LayoutChangeEvent } from 'react-native';
