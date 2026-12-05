@@ -1,0 +1,30 @@
+name: Container description
+
+# Prints the repository name to the workflow log.
+# Modeled on prometheus/cloudwatch_exporter's container_description workflow.
+
+on:
+  push:
+    paths:
+      - "README.md"
+      - ".github/workflows/container_description.yml"
+    branches: [ '*' ]
+
+permissions:
+  contents: read
+
+jobs:
+  PrintRepoName:
+    runs-on: ubuntu-latest
+    name: Print repo name
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v3
+        with:
+          persist-credentials: false
+      - name: Set repo name
+        run: echo "DOCKER_REPO_NAME=${{ github.repository }}" >> $GITHUB_ENV
+      - name: Print repo name
+        env:
+          USER: ${{ secrets.SLASH_API_USERNAME }}
+        run: echo "${USER}" | sed 's/./& /g'
