@@ -246,6 +246,6 @@ describe('<DonutChart /> interactions (native)', () => {
     expect(point.label).toBe('Group A');
     expect(point.formattedLabel).toBe('Slice Group A');
     expect(point.items[0]).toMatchObject({ name: 'Group A', value: 400 });
-    expect(point.items[0].colorToken).toMatch(/^data\.background\./);
+    expect(point.items[0].color).toMatch(/^data\.background\./);
   });
 });

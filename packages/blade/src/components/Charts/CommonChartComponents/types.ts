@@ -368,15 +368,14 @@ type ChartActivePointItem = {
    */
   formattedValue: string;
   /**
-   * The series colour, as a resolved CSS colour. `''` when the chart cannot resolve it. On a bar
-   * chart, the fill shade of the bar.
+   * The series colour, as the chart colour token that ChartLine, ChartBar, ChartArea and
+   * ChartDonutCell take in `color`. On a bar chart, the fill shade of the bar. Undefined when the
+   * series has no token.
+   *
+   * It is a Blade token, not a CSS colour. To get a CSS colour, resolve it from the theme:
+   * `getIn(theme.colors, item.color)`.
    */
-  color: string;
-  /**
-   * The series colour, as the chart colour token that ChartLine, ChartBar and ChartDonutCell take.
-   * On a bar chart, the fill shade of the bar. Undefined when the series has no token.
-   */
-  colorToken?: ChartColorToken;
+  color?: ChartsCategoricalColorToken | ChartSequentialColorToken;
 };
 
 /** The point a pointer, a tap or the arrow keys make active. */
@@ -411,6 +410,9 @@ type ChartActivePointProps = {
    * is mirrored: a React node falls back to `valueFormat` or the raw value. On native, the readout
    * ignores `valueFormat`, as the native tooltip does. The chart sends the point again when the
    * same point reads differently, and null on unmount.
+   *
+   * Each item's `color` is a Blade token. Inside a ChartTooltip `formatter`, the recharts payload
+   * `entry.color` is still a CSS colour: only the readout item's `color` is a token.
    */
   onActivePointChange?: (point: ChartActivePoint | null) => void;
 };

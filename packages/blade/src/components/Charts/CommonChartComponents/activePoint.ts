@@ -11,8 +11,9 @@ type ChartRow = Record<string, unknown>;
 type ActivePointSeries = {
   dataKey: string;
   name: string;
-  /** A CSS colour. */
+  /** A CSS colour, for the `payload` that ChartTooltip's formatters get. */
   color: string;
+  /** The Blade token: the readout item's `color`. */
   colorToken: ChartColorToken;
 };
 
@@ -156,8 +157,7 @@ const createActivePointBuilder = ({
         name: item.name,
         value: typeof value === 'number' || typeof value === 'string' ? value : undefined,
         formattedValue: formatValue(payload[entryIndex], entryIndex, payload),
-        color: item.color,
-        colorToken: item.colorToken,
+        color: item.colorToken,
       };
     });
     return { index, label: toText(label) ?? String(index), formattedLabel, items };
@@ -180,8 +180,7 @@ const isSamePoint = (a: ChartActivePoint | null, b: ChartActivePoint | null): bo
         // Object.is: a NaN value reads the same as itself, so it is not sent again and again.
         Object.is(item.value, other.value) &&
         item.formattedValue === other.formattedValue &&
-        item.color === other.color &&
-        item.colorToken === other.colorToken
+        item.color === other.color
       );
     })
   );

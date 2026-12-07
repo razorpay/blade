@@ -331,7 +331,9 @@ const ChartBarWrapper: React.FC<ChartBarWrapperProps & TestID & DataAnalyticsAtt
   };
 
   const handleChartPress = (e: GestureResponderEvent): void => {
-    if (!slots.hasTooltip) return;
+    // A tap sets the active bar for the tooltip, the readout or both. The tooltip shows only
+    // with a ChartTooltip child.
+    if (!slots.hasTooltip && !onActivePointChange) return;
     const next = groupAtX(e.nativeEvent.locationX);
     setActiveIndex((prev) => (prev === next ? undefined : next));
   };

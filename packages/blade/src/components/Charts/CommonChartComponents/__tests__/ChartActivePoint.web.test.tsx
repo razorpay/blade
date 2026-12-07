@@ -8,6 +8,8 @@ import { ChartDonutWrapper, ChartDonut } from '../../DonutChart';
 import { createActivePointBuilder, useActivePointChange } from '../activePoint';
 import type { ChartActivePoint } from '../types';
 import renderWithTheme from '~utils/testing/renderWithTheme.web';
+import getIn from '~utils/lodashButBetter/get';
+import { bladeTheme } from '~tokens/theme';
 import { Box } from '~components/Box/Box';
 
 jest.mock('recharts', () => {
@@ -62,16 +64,14 @@ describe('createActivePointBuilder', () => {
           name: 'UPI',
           value: 468900,
           formattedValue: '₹4,68,900.00',
-          color: '#00f',
-          colorToken: 'data.background.categorical.blue.moderate',
+          color: 'data.background.categorical.blue.moderate',
         },
         {
           dataKey: 'cards',
           name: 'Cards',
           value: 236800,
           formattedValue: '₹2,36,800.00',
-          color: '#0a0',
-          colorToken: 'data.background.categorical.green.moderate',
+          color: 'data.background.categorical.green.moderate',
         },
       ],
     });
@@ -272,8 +272,7 @@ describe('useActivePointChange', () => {
             name: 'k',
             value,
             formattedValue: value,
-            color: '#000',
-            colorToken: 'data.background.categorical.blue.moderate',
+            color: 'data.background.categorical.blue.moderate',
           },
         ],
       }),
@@ -314,7 +313,7 @@ describe('useActivePointChange', () => {
           name: 'UPI',
           value: NaN,
           formattedValue: 'NaN',
-          color: '#00f',
+          color: 'data.background.categorical.blue.moderate',
         },
       ],
     });
@@ -377,8 +376,7 @@ describe('onActivePointChange on the chart wrappers', () => {
       expect.objectContaining({ dataKey: 'upi', name: 'UPI', value: data[point.index].upi }),
     ]);
     expect(point.items[0].formattedValue).toMatch(/^₹/);
-    expect(point.items[0].color).toMatch(/^(hsl|#|rgb)/);
-    expect(point.items[0].colorToken).toMatch(/^data\.background\./);
+    expect(point.items[0].color).toMatch(/^data\.background\./);
   });
 
   it('reports the series of a line chart that sit inside a fragment', async () => {
@@ -449,14 +447,15 @@ describe('onActivePointChange on the chart wrappers', () => {
     await pressArrow(container);
     await waitFor(() => expect(onChange).toHaveBeenCalled());
     const point = onChange.mock.calls[0][0] as ChartActivePoint;
-    expect(point.items[0].colorToken).toBe(fill);
+    expect(point.items[0].color).toBe(fill);
     // The second bar takes the theme colour at its place: the faint shade a bar is filled with.
-    expect(point.items[1].colorToken).toMatch(/^data\.background\.categorical\.\w+\.faint$/);
+    expect(point.items[1].color).toMatch(/^data\.background\.categorical\.\w+\.faint$/);
     const fills = Array.from(
       container.querySelectorAll('.recharts-bar-rectangle rect'),
     ).map((rect) => rect.getAttribute('fill'));
-    expect(fills).toContain(point.items[0].color);
-    expect(fills).toContain(point.items[1].color);
+    // The token resolves from the theme to the fill the bar draws.
+    expect(fills).toContain(getIn(bladeTheme.colors.onLight, point.items[0].color!));
+    expect(fills).toContain(getIn(bladeTheme.colors.onLight, point.items[1].color!));
   });
 
   it('renders the same with no callback: no reporter, no change', () => {

@@ -72,10 +72,12 @@ type ChartActivePointItem = {
    * with no value, kept with `filterNull={false}`.
    */
   formattedValue: string;
-  /** The CSS colour of the series. */
-  color: string;
-  /** The series colour as a chart colour token, as ChartLine, ChartBar and ChartDonutCell take it. */
-  colorToken?: ChartsCategoricalColorToken | ChartSequentialColorToken;
+  /**
+   * The series colour as a chart colour token, as ChartLine, ChartBar, ChartArea and ChartDonutCell
+   * take it in `color`. A Blade token, not a CSS colour: to get a CSS colour, resolve it
+   * from the theme, `getIn(theme.colors, item.color)`.
+   */
+  color?: ChartsCategoricalColorToken | ChartSequentialColorToken;
 };
 
 /** The point a pointer, a tap or the arrow keys make active. */
