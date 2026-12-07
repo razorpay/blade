@@ -593,6 +593,7 @@ exports[`Drawer renders a Drawer 1`] = `
   align-items: flex-start;
   padding-right: 16px;
   margin-right: auto;
+  min-width: 0px;
 }
 
 .c7.c7.c7.c7.c7 {
@@ -616,6 +617,7 @@ exports[`Drawer renders a Drawer 1`] = `
   -webkit-flex: auto;
   -ms-flex: auto;
   flex: auto;
+  min-width: 0px;
 }
 
 .c9.c9.c9.c9.c9 {
@@ -848,6 +850,7 @@ exports[`Drawer renders a Drawer 1`] = `
   letter-spacing: -0.15600000000000003px;
   margin: 0;
   padding: 0;
+  word-break: break-word;
 }
 
 .c31.c31.c31.c31.c31 {
