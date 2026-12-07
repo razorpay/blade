@@ -1,5 +1,89 @@
 # @razorpay/blade
 
+## 12.133.0
+
+### Minor Changes
+
+- 73f76af2d: feat(ChatInput): AI Elements look, `status`, compact size, context chips, "+" menu, slash commands, file limits, voice input, help text and ambient border
+
+  No prop is renamed, removed or retyped, so no code has to change. New optional props:
+
+  - `status`: `ready`, `submitted`, `streaming` or `error`, for Send, Stop (while the request is on its way or the reply streams) or Retry. Retry sends the last message again, even if the box was cleared. `isGenerating` still works but is now deprecated: use `status="streaming"`. Blade warns in development when Stop shows without `onStop`.
+  - `size="small"`: a compact one-row composer that opens into the full layout once the text wraps.
+  - `header`: context chips (Blade `Tag`s) above the text.
+  - `actionMenu`: a `MenuOverlay` the "+" opens instead of the file picker, or a function that receives `openFilePicker` so a menu item can still open it (web).
+  - `commands` and `onCommandSelect`: slash commands (web). Each command has `value`, `title` (the name without the slash; ChatInput adds it) and an optional `description`, like `ActionListItem`.
+  - `maxCount`, `maxSize` and `onFileError`: file limits for picked, pasted and dropped files (web). They only guide people; servers must still check files.
+  - `dropTarget`: drop files on the input (default), anywhere on the page, or `none` to turn dropping off (web). With `showFileUpload={false}` and no `actionMenu`, dropping is off too; pasting files works as before.
+  - `showFileUpload`: shows the "+" file picker button (default `true`). It replaces `hideFileUpload`, which still works but is now deprecated: use `showFileUpload={false}`.
+  - `showAmbientBorder`: a slow, decorative blue border (one lap every 15 s) that fades out while the box is hovered or focused.
+  - `onVoiceInput`: shows a mic just before Send and is called when it is pressed.
+  - `helpText`: a short muted line under the box, which also describes the text box for screen readers on web.
+  - `clearOnSubmit` (opt-in): when `onSubmit` returns a promise, ChatInput clears what it sent once it resolves (only the text and files it owns, so controlled values are untouched) and keeps it when it rejects.
+
+  What every ChatInput shows now: an icon-only "+" instead of the "Upload file" link, a neutral Send that is hidden until there is something to send (it used to show disabled), a lighter, see-through border at rest, a 1.5 px blue focus border without a focus ring, a hover glow that follows the pointer along the border, text that starts 20 px in, a lower shadow, one-line text so an empty box is shorter, a blue caret, a Send that springs in, and a quiet ghost Stop button, and attached files as 32px chips sitting side by side instead of 200px-wide cards. Enter no longer sends while an input method editor is composing text, and pasting text together with an image (for example from a spreadsheet) keeps the text and attaches the image. Pasted files now follow `accept`. Visual snapshots will change, and tests that look for a disabled Submit in an empty box need updating. The accessible names "Submit", "Stop generation" and "Upload file" are unchanged.
+
+  BaseInput gets internal `focusIndicator`, `restBorderColor`, `paddingX`, `visualsAlignment` and `autoGrowMinHeight` options used by ChatInput; other inputs are unchanged. The ChatInput knowledgebase doc covers the new props.
+
+### Patch Changes
+
+- 8f52db3c8: fix(EmptyState): balance title and description line breaks
+
+  The `EmptyState` title and description now use `text-wrap: balance` on web, so long centred copy splits into lines of similar length instead of leaving one word alone on the last line. Browsers without `text-wrap: balance` wrap as before. No API change. React Native is unchanged because it has no equivalent.
+
+## 12.132.0
+
+### Minor Changes
+
+- 4eb408183: feat(Drawer): support up to two trailing actions in `DrawerHeader`
+
+  `DrawerHeader`'s `trailing` now accepts an array of up to two icon-only actions (`IconButton`, or `Button` with only an `icon`), shown before the close button. Use it for actions like moving between records (previous / next) without closing the drawer. A single trailing element works as before.
+
+- 0f8c91afc: feat(FunnelChart): add `ChartFunnelWrapper` and `ChartFunnel`
+
+  A new chart that shows how many reach each step of a sequence. It wraps Recharts' `FunnelChart` and `Funnel` with Blade tokens: each step is a trapezoid labelled with its name and share of the first step, and hovering a step shows its count in `ChartTooltip`. Web only.
+
+- 0dc38d46d: feat(Heading): add `variant="serif"` for the agentic dashboard hero heading
+
+  - `<Heading variant="serif" />` renders in PT Serif at the 2xlarge size and regular weight (Latin subset, ~14.5 KB WOFF2). The variant fixes its own size and weight; passing a different `size` or `weight` throws in dev.
+  - `fonts.css` declares PT Serif plus a size-adjusted Georgia fallback to keep layout shift minimal. Browsers only download the font on pages that render a serif heading.
+  - PT Serif is not added to the theme's font family tokens, so it can't be used outside this heading. Web only for now; on React Native the serif variant is ignored with a dev warning.
+  - Blade agent plugin: the `blade` skill gets a guardrail step. Once an agent finishes its edits, it checks the lines it added for `variant="serif"` and either reverts them or marks the agentic dashboard hero heading with a `blade-allow-serif` comment.
+
+### Patch Changes
+
+- 2001d1083: fix(Drawer): fade the `DrawerHeader` gradient into the drawer body and tone it down
+
+  The header gradient used to stop with a visible edge where the header meets the drawer body, most noticeable in dark mode. It now fades to transparent towards the bottom of the header, and the whole gradient is softened to 64% opacity (`opacity[800]`) so the tint stays subtle. Applies to web and React Native, matching the updated Figma component.
+
+- 3695e2cb9: feat(FileUploadItem): compact 32px file chip for ChatInput attachments
+
+  The private `_isCompact` option of `FileUploadItem` now renders a one-line chip that is as wide as its file name. Names longer than 120px end in an ellipsis. The chip shows the file name and ×, which cancels an upload or removes the file. A failed file also gets a retry button before × when `onReupload` is set, so ChatInput's `onFileReupload` keeps working, and × stays so a failed file can always be removed. While a file uploads, a thin loader runs along the bottom, with no size or percentage. Why an upload failed shows in a Tooltip on hover or keyboard focus on web, and on tap on React Native.
+
+  Only ChatInput uses `_isCompact`, so ChatInput's attachments change look too. `FileUpload`, and `FileUploadItem` without `_isCompact`, look the same as before, and no props changed.
+
+- a2a34a44b: fix(fonts): keep tabular digits in the Inter Latin font file
+
+  `fonts/inter-variable/inter-latin-blade.woff2` was subset without Inter's `tnum` feature, so `font-variant-numeric: tabular-nums` had no effect. CounterInput, animated numbers and any timer or amount column shifted as digits changed. The file is rebuilt from the same Inter 3.19 source with `tnum` added. Every existing glyph, advance width, kerning pair, weight and slant variation, and vertical metric is unchanged; the file grows by 376 bytes. `@razorpay/blade-core` ships the same file and gets the same rebuild.
+
+- ec08bc4c3: fix(SliderInput): keep scale end labels inside the track
+
+  With `showScale`, the first scale label now starts at its tick and the last one ends at its tick, so long end labels no longer hang past the track. Labels in between stay centred, and the spacing that drops crowded labels accounts for the wider end labels.
+
+  The field's minimum width now makes room for both end labels side by side on two-stop scales and when `showScaleValues={false}`, so a slider can get wider in a tight layout.
+
+- 438afbc7f: fix(SliderInput): stop reserving 10px per step when markers and scale values are hidden
+
+  The track's minimum width counted every step even when nothing was drawn per step, so the default 0–100 slider needed 1003px and a 600-step range needed 6000px, overflowing narrow containers. Steps now widen the minimum only when `showMarkers` or scale values are on screen. Sliders with markers or scale values keep their current minimum width, and an endpoints-only scale (`showScale` with `showScaleValues={false}`) still reserves room for its two bound labels, without the per-step floor.
+
+- 7ef6fddbb: fix(StepGroup): keep the last step closed after a re-render
+
+  StepGroup counted its items inside a cached memo, so any re-render that reused the same children saw a count of 0 and no step knew it was last. The last step, often inside a nested StepGroup, then drew its closing curve or line pointing at nothing. The count is now returned from the same memo. Applies to web and React Native.
+
+- a195df3b9: fix(Text): end right-aligned `truncateAfterLines={1}` text with an ellipsis
+
+  One-line truncation uses a line clamp, which in Chrome drops its "…" on right-aligned text and just cuts the line. A right-aligned single line now uses `white-space: nowrap` with `text-overflow: ellipsis`, plus `min-width: 0` so it can shrink inside flex rows. Left and centre aligned text, and two or more lines, keep the line clamp, so their sizing does not change. Applies to Text, Heading and Display on web; React Native is unchanged.
+
 ## 12.131.0
 
 ### Minor Changes

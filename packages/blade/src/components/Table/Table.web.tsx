@@ -35,6 +35,7 @@ import type {
 } from './types';
 import { getTableBodyStyles } from './commonStyles';
 import { TableSurface } from './TableSurface.web';
+import { useTableFrame } from './TableFrameContext';
 import { makeBorderSize, makeMotionTime, makeSpace } from '~utils';
 import { getComponentId, isValidAllowedChildren } from '~utils/isValidAllowedChildren';
 import { throwBladeError } from '~utils/logger';
@@ -224,6 +225,7 @@ const _Table = <Item,>({
 }: TableProps<Item>): React.ReactElement => {
   const { theme, colorScheme } = useTheme();
   const { isInsideListView } = useListViewContext();
+  const { isFrameless, keepSurfaceBackground = false } = useTableFrame();
   const [selectedRows, setSelectedRows] = React.useState<TableNode<unknown>['id'][]>(
     selectionType !== 'none' ? defaultSelectedIds : [],
   );
@@ -757,12 +759,15 @@ const _Table = <Item,>({
     <TableContext.Provider value={tableContext}>
       <TableSurface
         colorScheme={colorScheme}
-        borderRadius={isInsideListView ? 'none' : 'medium'}
+        borderRadius={isFrameless ? 'none' : 'medium'}
         overflow="hidden"
-        isInsideListView={isInsideListView ?? false}
-        // Transparent when inside ListView so the gradient pseudo-elements
-        // on ListViewSurface remain visible through the TableSurface.
-        backgroundColor={isInsideListView ? 'transparent' : 'surface.background.gray.intense'}
+        isFrameless={isFrameless}
+        keepSurfaceBackground={keepSurfaceBackground}
+        // Transparent when frameless (e.g. inside ListView) so the gradient pseudo-elements
+        // on the parent surface remain visible through the TableSurface.
+        backgroundColor={
+          isFrameless && !keepSurfaceBackground ? 'transparent' : 'surface.background.gray.intense'
+        }
       >
         {isLoading ? (
           <BaseBox
