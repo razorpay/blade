@@ -1,5 +1,59 @@
 # @razorpay/blade-plugin
 
+## 1.34.1
+
+### Patch Changes
+
+- 7dbd208ae: fix(blade-svelte): modals no longer make the page inert, so partner popups stay clickable; icon font without `wawoff2`; font files exported
+
+  - **Overlays (action needed on upgrade)**: an open Modal, BottomSheet or Drawer no longer makes the page inert. Put `inert={isModalOpen()}` (new, from `/components`) on what a modal must block, inside the provider or beside it; without it, a screen reader can still reach the page behind the modal. Blade leaves the rest of the page alone, so a partner SDK's popup added to `<body>` (Apple Pay's QR sheet in Chrome) stays clickable.
+  - **Inputs**: fill, border and focus ring animate as Blade React's `baseInput` (over `xgentle`, `emphasized`, the ring growing out of the box), and the ring's colour no longer fades in from the text colour. TextInput's 4px edge padding moves from the box onto the part at each edge, so the control, and the browser's autofill tint, reaches the field's frame.
+  - **PhoneNumberInput**: no clear button, and `onClearButtonClick` is gone: a phone number is not a search term. An app that passed `onClearButtonClick` drops it.
+  - **Icon font**: the vite/webpack plugin writes the WOFF2 with Node's own Brotli (and WOFF2's `glyf` transform) and drops `wawoff2`, whose bundled Brotli decoder has an out-of-bounds write advisory.
+  - **Fonts**: `@razorpay/blade-svelte/fonts/*` exports the font files `blade.css` loads (`inter-regular.woff2`, `inter-medium.woff2`, `inter-semibold.woff2`, `tasa.woff2`), for a page that registers the faces itself (with `FontFace`) instead of loading `blade.css`.
+
+- 73f76af2d: feat(ChatInput): AI Elements look, `status`, compact size, context chips, "+" menu, slash commands, file limits, voice input, help text and ambient border
+
+  No prop is renamed, removed or retyped, so no code has to change. New optional props:
+
+  - `status`: `ready`, `submitted`, `streaming` or `error`, for Send, Stop (while the request is on its way or the reply streams) or Retry. Retry sends the last message again, even if the box was cleared. `isGenerating` still works but is now deprecated: use `status="streaming"`. Blade warns in development when Stop shows without `onStop`.
+  - `size="small"`: a compact one-row composer that opens into the full layout once the text wraps.
+  - `header`: context chips (Blade `Tag`s) above the text.
+  - `actionMenu`: a `MenuOverlay` the "+" opens instead of the file picker, or a function that receives `openFilePicker` so a menu item can still open it (web).
+  - `commands` and `onCommandSelect`: slash commands (web). Each command has `value`, `title` (the name without the slash; ChatInput adds it) and an optional `description`, like `ActionListItem`.
+  - `maxCount`, `maxSize` and `onFileError`: file limits for picked, pasted and dropped files (web). They only guide people; servers must still check files.
+  - `dropTarget`: drop files on the input (default), anywhere on the page, or `none` to turn dropping off (web). With `showFileUpload={false}` and no `actionMenu`, dropping is off too; pasting files works as before.
+  - `showFileUpload`: shows the "+" file picker button (default `true`). It replaces `hideFileUpload`, which still works but is now deprecated: use `showFileUpload={false}`.
+  - `showAmbientBorder`: a slow, decorative blue border (one lap every 15 s) that fades out while the box is hovered or focused.
+  - `onVoiceInput`: shows a mic just before Send and is called when it is pressed.
+  - `helpText`: a short muted line under the box, which also describes the text box for screen readers on web.
+  - `clearOnSubmit` (opt-in): when `onSubmit` returns a promise, ChatInput clears what it sent once it resolves (only the text and files it owns, so controlled values are untouched) and keeps it when it rejects.
+
+  What every ChatInput shows now: an icon-only "+" instead of the "Upload file" link, a neutral Send that is hidden until there is something to send (it used to show disabled), a lighter, see-through border at rest, a 1.5 px blue focus border without a focus ring, a hover glow that follows the pointer along the border, text that starts 20 px in, a lower shadow, one-line text so an empty box is shorter, a blue caret, a Send that springs in, and a quiet ghost Stop button, and attached files as 32px chips sitting side by side instead of 200px-wide cards. Enter no longer sends while an input method editor is composing text, and pasting text together with an image (for example from a spreadsheet) keeps the text and attaches the image. Pasted files now follow `accept`. Visual snapshots will change, and tests that look for a disabled Submit in an empty box need updating. The accessible names "Submit", "Stop generation" and "Upload file" are unchanged.
+
+  BaseInput gets internal `focusIndicator`, `restBorderColor`, `paddingX`, `visualsAlignment` and `autoGrowMinHeight` options used by ChatInput; other inputs are unchanged. The ChatInput knowledgebase doc covers the new props.
+
+## 1.34.0
+
+### Minor Changes
+
+- 0dc38d46d: feat(Heading): add `variant="serif"` for the agentic dashboard hero heading
+
+  - `<Heading variant="serif" />` renders in PT Serif at the 2xlarge size and regular weight (Latin subset, ~14.5 KB WOFF2). The variant fixes its own size and weight; passing a different `size` or `weight` throws in dev.
+  - `fonts.css` declares PT Serif plus a size-adjusted Georgia fallback to keep layout shift minimal. Browsers only download the font on pages that render a serif heading.
+  - PT Serif is not added to the theme's font family tokens, so it can't be used outside this heading. Web only for now; on React Native the serif variant is ignored with a dev warning.
+  - Blade agent plugin: the `blade` skill gets a guardrail step. Once an agent finishes its edits, it checks the lines it added for `variant="serif"` and either reverts them or marks the agentic dashboard hero heading with a `blade-allow-serif` comment.
+
+### Patch Changes
+
+- 4eb408183: feat(Drawer): support up to two trailing actions in `DrawerHeader`
+
+  `DrawerHeader`'s `trailing` now accepts an array of up to two icon-only actions (`IconButton`, or `Button` with only an `icon`), shown before the close button. Use it for actions like moving between records (previous / next) without closing the drawer. A single trailing element works as before.
+
+- 0f8c91afc: feat(FunnelChart): add `ChartFunnelWrapper` and `ChartFunnel`
+
+  A new chart that shows how many reach each step of a sequence. It wraps Recharts' `FunnelChart` and `Funnel` with Blade tokens: each step is a trapezoid labelled with its name and share of the first step, and hovering a step shows its count in `ChartTooltip`. Web only.
+
 ## 1.33.3
 
 ### Patch Changes
