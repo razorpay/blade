@@ -15,9 +15,14 @@ import type {
 } from '../CommonChartComponents';
 import type { RangeMap, ChartReferenceBandProps } from '../CommonChartComponents/types';
 import {
+  CHART_MARGIN,
   componentId as commonComponentIds,
   REFERENCE_BAND_DEFAULT_NAME,
 } from '../CommonChartComponents/tokens';
+import {
+  resolveChartDisplayOptions,
+  readChildDisplayProps,
+} from '../CommonChartComponents/chartDisplayOptions';
 import { perLineBandClass } from '../utils/referenceBandUtils';
 import { BarChartContext, useBarChartContext } from './BarChartContext';
 import { useBarReferenceBand } from './useBarReferenceBand';
@@ -38,6 +43,8 @@ import isNumber from '~utils/lodashButBetter/isNumber';
 import type { DataAnalyticsAttribute, TestID } from '~utils/types';
 import { metaAttribute } from '~utils/metaAttribute';
 import { useTheme } from '~components/BladeProvider';
+import { ChartSurface } from '../CommonChartComponents/ChartSurface';
+import { ChartPlotBorder } from '../CommonChartComponents/CommonChartComponents.web';
 import BaseBox from '~components/Box/BaseBox';
 import { assignWithoutSideEffects } from '~utils/assignWithoutSideEffects';
 import { getComponentId } from '~utils/isValidAllowedChildren';
@@ -233,7 +240,9 @@ const _ChartBar: React.FC<ChartBarProps> = React.memo(
                     fill={fill}
                     x={x + gap / 1.5}
                     y={y}
-                    width={width - gap}
+                    // Never a negative width. A bar narrower than the gap, as at the start of its
+                    // animation, draws nothing.
+                    width={Math.max(0, width - gap)}
                     height={height}
                     fillOpacity={fillOpacity}
                   />
@@ -284,10 +293,19 @@ const ChartBarWrapper: React.FC<ChartBarWrapperProps & TestID & DataAnalyticsAtt
   children,
   colorTheme = 'categorical',
   layout = 'horizontal',
+  valueFormat,
   testID,
   data = [],
   ...restProps
 }) => {
+  // The display options sit on the children: ChartCartesianGrid, ChartYAxis and ChartLegend. A
+  // vertical bar chart has its categories on the Y axis, so it keeps a `left` column for its
+  // category names.
+  // Bars would hide `overlap` labels, so a bar chart shows them as `left`.
+  const display = resolveChartDisplayOptions(readChildDisplayProps(children), {
+    isVerticalBar: layout === 'vertical',
+    isBar: true,
+  });
   const [activeIndex, setActiveIndex] = useState<number | undefined>(undefined);
 
   // The hovered bar: its series (fades the others, decides which reference band is revealed) and
@@ -453,6 +471,31 @@ const ChartBarWrapper: React.FC<ChartBarWrapperProps & TestID & DataAnalyticsAtt
     [layout, activeIndex, colorTheme, totalBars, hoveredDataKey, hoveredBarIndex, hasReferenceBand],
   );
 
+  const responsiveContainer = (
+    <RechartsResponsiveContainer width="100%" height="100%">
+      <RechartsBarChart
+        barSize={BAR_SIZE}
+        barGap={DISTANCE_BETWEEN_BARS}
+        barCategoryGap={DISTANCE_BETWEEN_CATEGORY_BARS}
+        onMouseMove={(state) => {
+          setActiveIndex(state?.activeIndex ? Number(state?.activeIndex) : undefined);
+        }}
+        onMouseLeave={() => {
+          setActiveIndex(undefined);
+          setHoveredBar(null);
+        }}
+        layout={layout}
+        data={data}
+        margin={CHART_MARGIN}
+      >
+        {/* Painted first so the shaded band sits behind the bars. */}
+        {hasReferenceBand ? <RechartsCustomized component={renderReferenceBands} /> : null}
+        {barChartModifiedChildrens}
+        {display.showBorder ? <ChartPlotBorder /> : null}
+      </RechartsBarChart>
+    </RechartsResponsiveContainer>
+  );
+
   return (
     <CommonChartComponentsContext.Provider
       value={{
@@ -460,10 +503,13 @@ const ChartBarWrapper: React.FC<ChartBarWrapperProps & TestID & DataAnalyticsAtt
         dataColorMapping,
         secondaryLabelMap,
         dataLength: data?.length,
+        chartData: data,
         selectedDataKeys,
         setSelectedDataKeys,
         referenceBands: referenceBandLegendInfos,
         rangeMap,
+        ...display,
+        valueFormat,
       }}
     >
       <BaseBox
@@ -475,26 +521,9 @@ const ChartBarWrapper: React.FC<ChartBarWrapperProps & TestID & DataAnalyticsAtt
         {...restProps}
       >
         <BarChartContext.Provider value={barChartContextValue}>
-          <RechartsResponsiveContainer width="100%" height="100%">
-            <RechartsBarChart
-              barSize={BAR_SIZE}
-              barGap={DISTANCE_BETWEEN_BARS}
-              barCategoryGap={DISTANCE_BETWEEN_CATEGORY_BARS}
-              onMouseMove={(state) => {
-                setActiveIndex(state?.activeIndex ? Number(state?.activeIndex) : undefined);
-              }}
-              onMouseLeave={() => {
-                setActiveIndex(undefined);
-                setHoveredBar(null);
-              }}
-              layout={layout}
-              data={data}
-            >
-              {/* Painted first so the shaded band sits behind the bars. */}
-              {hasReferenceBand ? <RechartsCustomized component={renderReferenceBands} /> : null}
-              {barChartModifiedChildrens}
-            </RechartsBarChart>
-          </RechartsResponsiveContainer>
+          <ChartSurface showBorder={display.showBorder} yLabelPosition={display.yLabelPosition}>
+            {responsiveContainer}
+          </ChartSurface>
         </BarChartContext.Provider>
       </BaseBox>
     </CommonChartComponentsContext.Provider>
