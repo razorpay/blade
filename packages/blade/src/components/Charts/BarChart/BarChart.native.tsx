@@ -7,7 +7,6 @@ import {
   createActivePointBuilder,
   useActivePointChange,
 } from '../CommonChartComponents/activePoint';
-import { componentId as commonComponentId } from '../CommonChartComponents/tokens';
 import {
   CommonChartComponentsContext,
   componentId as commonComponentIds,
@@ -407,7 +406,7 @@ const ChartBarWrapper: React.FC<ChartBarWrapperProps & TestID & DataAnalyticsAtt
         children,
         // No `valueFormat`: it works on web only, so the readout matches the native tooltip.
         labelAxisId:
-          layout === 'vertical' ? commonComponentId.chartYAxis : commonComponentId.chartXAxis,
+          layout === 'vertical' ? commonComponentIds.chartYAxis : commonComponentIds.chartXAxis,
         series: visibleBars.map((bar) => {
           const token = dataColorMapping[bar.dataKey]?.colorToken ?? bar.color;
           return {

@@ -60,7 +60,6 @@ const createActivePointBuilder = ({
   children,
   series,
   valueFormat,
-  labelKey,
   labelAxisId = componentId.chartXAxis,
   getLabel,
 }: {
@@ -68,8 +67,6 @@ const createActivePointBuilder = ({
   children: React.ReactNode;
   series: ReadonlyArray<ActivePointSeries>;
   valueFormat?: ChartValueFormat;
-  /** The data key of the label. Undefined reads it from the label axis. */
-  labelKey?: string;
   /** The axis that holds the labels: X, or Y on a bar chart with `layout="vertical"`. */
   labelAxisId?: string;
   /** The raw label of a row, when it is not a data key: the slice name of a donut. */
@@ -80,7 +77,7 @@ const createActivePointBuilder = ({
     children,
     labelAxisId,
   );
-  const key = labelKey ?? labelAxis?.dataKey;
+  const key = labelAxis?.dataKey;
   const formatter = tooltip?.formatter as
     | ((
         value: unknown,
