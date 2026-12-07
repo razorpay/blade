@@ -2,7 +2,7 @@
 
 ## Description
 
-`ChatInput` is the message box for AI chat interfaces. It combines a growing textarea, a "+" button for files (or a `MenuOverlay` of actions via `actionMenu`), attachment previews, context chips above the text (`header`), slash commands (`commands`), ghost suggestion autocomplete (cycling suggestions accepted with Tab) and a Send button that appears once there is something to send. `status` decides what that button shows: Send, Stop or Retry. It comes in two sizes: `medium`, with the text above a toolbar, and a compact `small` that starts as one row and opens into the full layout once the text wraps. File limits (`accept`, `maxCount`, `maxSize`, `onFileError`) apply to picked, pasted and dropped files, and files can be dropped on the input or anywhere on the page, or not at all (`dropTarget`). `showAmbientBorder` adds a slow, decorative blue border. `onVoiceInput` adds a mic before Send, and `helpText` adds a muted line under the box. It supports controlled and uncontrolled text, a validation error popup, and `clearOnSubmit`, which clears the box once the promise returned by `onSubmit` resolves.
+`ChatInput` is the message box for AI chat interfaces. It combines a growing textarea, a paperclip for files (or a "+" that opens a `MenuOverlay` of actions via `actionMenu`), attachment previews, context chips above the text (`header`), slash commands (`commands`), ghost suggestion autocomplete (cycling suggestions accepted with Tab) and a Send button that always shows: disabled secondary while the box is empty, black once there is text or a file. `sendIconDirection="right"` points its arrow right, for an input that starts a chat. On web every icon button has a tooltip with its accessible name: Send, Stop, Retry, Attach file (or Add to chat with `actionMenu`) and Voice input. `status` decides what that button shows: Send, Stop or Retry. It comes in three sizes: `medium`, with the text above a toolbar; a compact `small` that starts as one 44 px row and opens into the full layout once the text wraps; and `floating`, a 56 px bar with a deeper shadow that floats over page content and grows a little on focus. The paperclip sits on the left of the toolbar row, and on the right before Send when it shares one row with the text. File limits (`accept`, `maxCount`, `maxSize`, `onFileError`) apply to picked, pasted and dropped files, and files can be dropped on the input or anywhere on the page, or not at all (`dropTarget`). `showAmbientBorder` adds a slow, decorative blue border. `onVoiceInput` adds a mic before Send, and `helpText` adds a muted line under the box. It supports controlled and uncontrolled text, a validation error popup, and `clearOnSubmit`, which clears the box once the promise returned by `onSubmit` resolves.
 
 ## Important Constraints
 
@@ -10,7 +10,9 @@
 - Most functionality of ChatInput is always controlled on consumer.
 - File checks (`accept`, `maxCount`, `maxSize`) only guide people in the browser. The server must still check every uploaded file's name, type and size.
 - `actionMenu`, `commands`, `onCommandSelect`, `maxCount`, `maxSize`, `onFileError` and `dropTarget` are web only. On React Native they have no effect, and `showAmbientBorder` shows the plain borders.
-- Send is hidden (not disabled) while there is no text and no file.
+- Send always shows. While there is no text and no file it is a disabled secondary button. With text or a file it is the black primary button.
+- On web the tooltips open after 2 seconds on hover, and at once on keyboard focus.
+- Find the buttons by their accessible names: "Send", "Stop", "Retry", "Attach file", "Add to chat" and "Voice input". Before December 2026 they were "Submit", "Stop generation", "Upload file" and "Add files and more".
 
 ## TypeScript Types
 
@@ -150,20 +152,36 @@ type ChatInputProps = {
   /**
    * Size of the chat input.
    *
-   * - `medium`: the text sits above a toolbar with the "+" on the left and Send on the right.
-   * - `small`: a compact, one-row composer. The "+" and Send sit inline with the text. Once the
-   *   text needs a second line, it opens into the `medium` layout, and closes back to one row when
-   *   the text is cleared.
+   * - `medium`: the text sits above a toolbar with the file button on the left and Send on the
+   *   right.
+   * - `small`: a compact, one-row composer, 44 px with 28 px buttons. The buttons sit inline with
+   *   the text, the paperclip on the right before Send (a "+" for `actionMenu` stays on the left).
+   *   Once the text needs a second line, it opens into the `medium` layout, and closes back to one
+   *   row when the text is cleared.
+   * - `floating`: a bar that floats over page content, such as an ask bar pinned to the bottom of
+   *   the screen. One 56 px row with 32 px buttons that opens into two rows as `small` does, with
+   *   the high raised shadow. It grows 4 px wider and 2 px taller while it has focus; the text and
+   *   the page around it do not move. With reduced motion it does not grow.
    *
-   * **Note (React Native):** `small` stays one row with the "+" and Send inline, and the text area
-   * grows upwards as you type. It does not switch to the `medium` layout.
+   * **Note (React Native):** `small` and `floating` stay one row with the paperclip and Send
+   * inline, and the text area grows upwards as you type. They do not switch to the `medium`
+   * layout. `floating` does not grow on focus.
    * @default 'medium'
    */
-  size?: 'small' | 'medium';
+  size?: 'small' | 'medium' | 'floating';
+
+  /**
+   * Which way the arrow on Send points. Use `up` for an input inside a chat thread, where the
+   * message goes up into the thread. Use `right` for an input that starts a chat, for example on
+   * a home page.
+   * @default 'up'
+   */
+  sendIconDirection?: 'up' | 'right';
 
   /**
    * State of the current request, which decides what the submit button shows:
-   * - `ready`: Send, once there is text or a file to send
+   * - `ready`: Send. A disabled secondary button while the box is empty, and the black primary
+   *   button once there is text or a file. A file that is uploading or failed keeps it disabled.
    * - `submitted`: Stop, while the request is on its way (calls `onStop`), so it can be cancelled
    *   before the reply starts, as in chat apps and the AI SDK examples
    * - `streaming`: Stop, while the reply streams (calls `onStop`)
@@ -189,13 +207,13 @@ type ChatInputProps = {
 
   /**
    * A Blade `MenuOverlay` that the "+" button opens, such as "Upload files" and "Add a payment".
-   * Without it, the "+" button opens the file picker.
+   * Without it, a paperclip opens the file picker.
    *
    * Pass a function to get `openFilePicker`, so a menu item can open ChatInput's own file picker:
    * `actionMenu={({ openFilePicker }) => <MenuOverlay><MenuItem title="Upload files" onClick={openFilePicker} /></MenuOverlay>}`.
    * With `actionMenu`, the "+" shows even with `showFileUpload={false}`, because it opens the menu.
    *
-   * **Note (React Native):** No effect. The "+" button calls `onFileChange`, as before.
+   * **Note (React Native):** No effect. The paperclip calls `onFileChange`, as before.
    */
   actionMenu?:
     | React.ReactElement<MenuOverlayProps>
@@ -297,8 +315,6 @@ type ChatInputProps = {
   /**
    * Shows a mic button just before Send, and is called when it is pressed. Start voice input in
    * your product, for example by recording and then setting the text. Without it there is no mic.
-   * While the box is empty the mic sits in Send's place at the end of the row, and slides left as
-   * Send appears.
    *
    * **Note (React Native):** Also works; the mic sits before Send.
    */
@@ -398,8 +414,10 @@ type ChatInputProps = {
   onErrorDismiss?: () => void;
 
   /**
-   * Shows the "+" button that opens the file picker. When `actionMenu` is set, the "+" shows either
-   * way and opens the menu. Without an `actionMenu`, `showFileUpload={false}` also turns dropping
+   * Shows the paperclip that opens the file picker: on the left of the toolbar row, and on the
+   * right, before the mic, when it shares one row with the text (`size="small"` or `"floating"`).
+   * When `actionMenu` is set, a "+" on the left opens the menu instead, and shows either way.
+   * Without an `actionMenu`, `showFileUpload={false}` also turns dropping
    * files off unless `dropTarget` is set; pasting still works.
    * @default true
    */
@@ -436,6 +454,8 @@ type ChatInputProps = {
 - Use `status` (`ready`, `submitted`, `streaming`, `error`) to follow the request: Send, Stop or Retry. `isGenerating` is deprecated: use `status="streaming"`, and pass `onStop` so Stop works.
 - Set `clearOnSubmit` and return a promise from `onSubmit` to let ChatInput clear the box when the send succeeds and keep it when it fails. With a controlled `value` or `fileList`, clear them yourself.
 - Use `size="small"` where height is tight, such as a chat panel on a phone. Keep its placeholder to about 25 characters.
+- Use `size="floating"` for a bar that sits over page content, such as an ask bar pinned to the bottom of the screen.
+- Use `sendIconDirection="right"` when the input starts a chat, such as on a home page. Keep the default `up` inside a chat.
 - Use `header` for removable context `Tag`s, such as the payment or report the message is about.
 - Use `actionMenu` with a `MenuOverlay` when the "+" should offer more than file upload.
 - Use `commands` with `onCommandSelect` for slash commands.
@@ -632,6 +652,27 @@ const CompactChatInput = () => {
   return (
     <ChatInput
       size="small"
+      placeholder="Ask Ray anything"
+      value={value}
+      onChange={({ value }) => setValue(value)}
+      onSubmit={() => setValue('')}
+      accessibilityLabel="Ask Ray"
+    />
+  );
+};
+```
+
+### Floating Bar
+
+```tsx
+import React, { useState } from 'react';
+import { ChatInput } from '@razorpay/blade/components';
+
+const FloatingAskBar = () => {
+  const [value, setValue] = useState('');
+  return (
+    <ChatInput
+      size="floating"
       placeholder="Ask Ray anything"
       value={value}
       onChange={({ value }) => setValue(value)}

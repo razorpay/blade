@@ -1,13 +1,21 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
 import { ChatInput } from '../index';
+import { ArrowRightIcon, ArrowUpIcon, PaperclipIcon, PlusIcon } from '~components/Icons';
 import { MenuItem, MenuOverlay } from '~components/Menu';
 import { Tag } from '~components/Tag';
 import renderWithTheme from '~utils/testing/renderWithTheme.web';
 import assertAccessible from '~utils/testing/assertAccessible.web';
+import { bladeTheme } from '~tokens/theme';
 
 const accessibilityLabel = 'Chat input';
+
+// the first path of an icon, to tell icons apart
+const getIconPath = (element: Element): string | null | undefined =>
+  element.querySelector('svg path')?.getAttribute('d');
+const renderIconPath = (icon: React.ReactElement): string | null | undefined =>
+  getIconPath(renderWithTheme(icon).container);
 
 describe('<ChatInput />', () => {
   beforeAll(() => {
@@ -33,7 +41,7 @@ describe('<ChatInput />', () => {
     const textarea = getByRole('textbox', { name: accessibilityLabel });
     await user.type(textarea, 'Hello world');
 
-    const submitButton = getByRole('button', { name: 'Submit' });
+    const submitButton = getByRole('button', { name: 'Send' });
     await user.click(submitButton);
 
     expect(onSubmit).toHaveBeenCalledWith({ value: 'Hello world', fileList: [] });
@@ -55,16 +63,66 @@ describe('<ChatInput />', () => {
     expect(onSubmit).toHaveBeenCalledTimes(1);
   });
 
-  it('should hide Send until there is something to send', async () => {
+  it('shows Send as a disabled secondary button while empty, and black once there is text', async () => {
     const user = userEvent.setup();
-    const { getByRole, queryByRole } = renderWithTheme(
-      <ChatInput accessibilityLabel={accessibilityLabel} />,
-    );
+    const { getByRole } = renderWithTheme(<ChatInput accessibilityLabel={accessibilityLabel} />);
+    const send = getByRole('button', { name: 'Send' });
+    const emptyBackground = getComputedStyle(send).backgroundColor;
 
-    expect(queryByRole('button', { name: 'Submit' })).not.toBeInTheDocument();
+    expect(send).toBeVisible();
+    expect(send).toBeDisabled();
 
     await user.type(getByRole('textbox', { name: accessibilityLabel }), 'Hi');
-    expect(getByRole('button', { name: 'Submit' })).toBeEnabled();
+    expect(getByRole('button', { name: 'Send' })).toBeEnabled();
+    expect(getComputedStyle(getByRole('button', { name: 'Send' })).backgroundColor).not.toBe(
+      emptyBackground,
+    );
+
+    await user.clear(getByRole('textbox', { name: accessibilityLabel }));
+    expect(getComputedStyle(getByRole('button', { name: 'Send' })).backgroundColor).toBe(
+      emptyBackground,
+    );
+  });
+
+  it('sends nothing when the empty Send is clicked', async () => {
+    const user = userEvent.setup();
+    const onSubmit = jest.fn();
+    const { getByRole } = renderWithTheme(
+      <ChatInput accessibilityLabel={accessibilityLabel} onSubmit={onSubmit} />,
+    );
+
+    await user.click(getByRole('button', { name: 'Send' }));
+
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it('points the Send arrow up by default, and right with sendIconDirection="right"', () => {
+    const { getByRole, unmount } = renderWithTheme(
+      <ChatInput accessibilityLabel={accessibilityLabel} />,
+    );
+    expect(getIconPath(getByRole('button', { name: 'Send' }))).toBe(
+      renderIconPath(<ArrowUpIcon />),
+    );
+    unmount();
+
+    renderWithTheme(
+      <ChatInput accessibilityLabel={accessibilityLabel} sendIconDirection="right" />,
+    );
+    expect(getIconPath(screen.getByRole('button', { name: 'Send' }))).toBe(
+      renderIconPath(<ArrowRightIcon />),
+    );
+  });
+
+  it('shows Send disabled while the input is disabled, in both rows', () => {
+    const { getAllByRole } = renderWithTheme(
+      <>
+        <ChatInput accessibilityLabel="Medium" defaultValue="Hi" isDisabled />
+        <ChatInput accessibilityLabel="Small" size="small" defaultValue="Hi" isDisabled />
+      </>,
+    );
+    const sends = getAllByRole('button', { name: 'Send' });
+    expect(sends).toHaveLength(2);
+    sends.forEach((send) => expect(send).toBeDisabled());
   });
 
   it('should keep submit button disabled when a file is in error state', () => {
@@ -75,7 +133,7 @@ describe('<ChatInput />', () => {
       <ChatInput accessibilityLabel={accessibilityLabel} fileList={[file as never]} />,
     );
 
-    expect(getByRole('button', { name: 'Submit' })).toBeDisabled();
+    expect(getByRole('button', { name: 'Send' })).toBeDisabled();
   });
 
   it('should enable submit button when files exist and none are in error state', () => {
@@ -86,7 +144,7 @@ describe('<ChatInput />', () => {
       <ChatInput accessibilityLabel={accessibilityLabel} fileList={[file as never]} />,
     );
 
-    expect(getByRole('button', { name: 'Submit' })).toBeEnabled();
+    expect(getByRole('button', { name: 'Send' })).toBeEnabled();
   });
 
   it('should show stop button when isGenerating is true and call onStop', async () => {
@@ -97,8 +155,8 @@ describe('<ChatInput />', () => {
       <ChatInput accessibilityLabel={accessibilityLabel} isGenerating onStop={onStop} />,
     );
 
-    expect(queryByRole('button', { name: 'Submit' })).toBeNull();
-    const stopButton = getByRole('button', { name: 'Stop generation' });
+    expect(queryByRole('button', { name: 'Send' })).toBeNull();
+    const stopButton = getByRole('button', { name: 'Stop' });
     await user.click(stopButton);
     expect(onStop).toHaveBeenCalledTimes(1);
   });
@@ -170,7 +228,7 @@ describe('<ChatInput />', () => {
       const { getByRole } = renderWithTheme(
         <ChatInput accessibilityLabel={accessibilityLabel} status="streaming" onStop={onStop} />,
       );
-      await user.click(getByRole('button', { name: 'Stop generation' }));
+      await user.click(getByRole('button', { name: 'Stop' }));
       expect(onStop).toHaveBeenCalledTimes(1);
     });
 
@@ -179,7 +237,7 @@ describe('<ChatInput />', () => {
       const { getByRole } = renderWithTheme(
         <ChatInput accessibilityLabel={accessibilityLabel} status="streaming" />,
       );
-      expect(getByRole('button', { name: 'Stop generation' })).toBeDisabled();
+      expect(getByRole('button', { name: 'Stop' })).toBeDisabled();
       expect(warn).toHaveBeenCalledWith(expect.stringContaining('`onStop` is not set'));
       warn.mockRestore();
     });
@@ -193,8 +251,8 @@ describe('<ChatInput />', () => {
           defaultValue="Hi"
         />,
       );
-      expect(queryByRole('button', { name: 'Stop generation' })).not.toBeInTheDocument();
-      expect(queryByRole('button', { name: 'Submit' })).toBeInTheDocument();
+      expect(queryByRole('button', { name: 'Stop' })).not.toBeInTheDocument();
+      expect(queryByRole('button', { name: 'Send' })).toBeInTheDocument();
     });
 
     it('shows Stop while submitted, so the request can be cancelled before it streams', async () => {
@@ -204,7 +262,7 @@ describe('<ChatInput />', () => {
         <ChatInput accessibilityLabel={accessibilityLabel} status="submitted" onStop={onStop} />,
       );
       expect(queryByRole('button', { name: 'Sending' })).not.toBeInTheDocument();
-      await user.click(getByRole('button', { name: 'Stop generation' }));
+      await user.click(getByRole('button', { name: 'Stop' }));
       expect(onStop).toHaveBeenCalledTimes(1);
     });
 
@@ -408,7 +466,7 @@ describe('<ChatInput />', () => {
         }
       />,
     );
-    await user.click(getByRole('button', { name: 'Add files and more' }));
+    await user.click(getByRole('button', { name: 'Add to chat' }));
     expect(await findByText('Upload files')).toBeInTheDocument();
   });
 
@@ -426,9 +484,60 @@ describe('<ChatInput />', () => {
     );
     const input = container.querySelector('input[type="file"]') as HTMLInputElement;
     const clickSpy = jest.spyOn(input, 'click');
-    await user.click(getByRole('button', { name: 'Add files and more' }));
+    await user.click(getByRole('button', { name: 'Add to chat' }));
     await user.click(await findByText('Upload files'));
     expect(clickSpy).toHaveBeenCalledTimes(1);
+  });
+
+  describe('file button', () => {
+    it('is a paperclip on the left of its own toolbar row in the medium size', () => {
+      const { getByRole } = renderWithTheme(<ChatInput accessibilityLabel={accessibilityLabel} />);
+      const attach = getByRole('button', { name: 'Attach file' });
+      expect(getIconPath(attach)).toBe(renderIconPath(<PaperclipIcon />));
+      expect(attach.parentElement).not.toContainElement(getByRole('button', { name: 'Send' }));
+    });
+
+    it.each([
+      ['small', { size: 'small' as const }],
+      ['floating', { size: 'floating' as const }],
+    ])(
+      'is a paperclip on the right, with Send, when it shares the row with the text (%s)',
+      (_, layoutProps) => {
+        const { getByRole } = renderWithTheme(
+          <ChatInput accessibilityLabel={accessibilityLabel} {...layoutProps} />,
+        );
+        const attach = getByRole('button', { name: 'Attach file' });
+        expect(getIconPath(attach)).toBe(renderIconPath(<PaperclipIcon />));
+        expect(attach.parentElement).toContainElement(getByRole('button', { name: 'Send' }));
+      },
+    );
+
+    it('sits before the mic and Send in the one-row size', () => {
+      const { getAllByRole } = renderWithTheme(
+        <ChatInput accessibilityLabel={accessibilityLabel} size="small" onVoiceInput={jest.fn()} />,
+      );
+      expect(getAllByRole('button').map((button) => button.getAttribute('aria-label'))).toEqual([
+        'Attach file',
+        'Voice input',
+        'Send',
+      ]);
+    });
+
+    it('is a "+" on the left when it opens actionMenu', () => {
+      const { getByRole } = renderWithTheme(
+        <ChatInput
+          accessibilityLabel={accessibilityLabel}
+          actionMenu={
+            <MenuOverlay>
+              <MenuItem title="Upload files" />
+            </MenuOverlay>
+          }
+        />,
+      );
+      const add = getByRole('button', { name: 'Add to chat' });
+      expect(getIconPath(add)).toBe(renderIconPath(<PlusIcon />));
+      expect(add.parentElement).not.toContainElement(getByRole('button', { name: 'Send' }));
+    });
   });
 
   it('keeps pasted text when the clipboard also has a file', () => {
@@ -837,7 +946,7 @@ describe('<ChatInput />', () => {
       ['showFileUpload over hideFileUpload', { showFileUpload: true, hideFileUpload: true }, true],
     ] as const)('shows the "+" button according to %s', (_, props, isShown) => {
       renderWithTheme(<ChatInput accessibilityLabel={accessibilityLabel} {...props} />);
-      expect(screen.queryByRole('button', { name: 'Upload file' }) !== null).toBe(isShown);
+      expect(screen.queryByRole('button', { name: 'Attach file' }) !== null).toBe(isShown);
     });
 
     it('ignores drags without files', () => {
@@ -878,6 +987,93 @@ describe('<ChatInput />', () => {
     expect(many.querySelector('input[type="file"]')).toHaveAttribute('multiple');
   });
 
+  describe('tooltips', () => {
+    // tooltips open after the long delay, so the icons don't flash tooltips on the way past
+    const tooltipDelay = bladeTheme.motion.delay.long;
+    beforeEach(() => jest.useFakeTimers());
+    afterEach(() => jest.useRealTimers());
+
+    const expectTooltipOnHover = async (name: string, text = name): Promise<void> => {
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+      await user.hover(screen.getByRole('button', { name }));
+      act(() => {
+        jest.advanceTimersByTime(tooltipDelay);
+      });
+      expect(await screen.findByRole('tooltip')).toHaveTextContent(text);
+      await user.unhover(screen.getByRole('button', { name }));
+      await waitFor(() => expect(screen.queryByRole('tooltip')).toBeNull());
+    };
+
+    it('names Send, the "+" and the mic on hover, with the same text as their names', async () => {
+      renderWithTheme(
+        <ChatInput
+          accessibilityLabel={accessibilityLabel}
+          defaultValue="Hi"
+          onVoiceInput={jest.fn()}
+        />,
+      );
+      await expectTooltipOnHover('Send');
+      await expectTooltipOnHover('Attach file');
+      await expectTooltipOnHover('Voice input');
+    });
+
+    it('says "Add to chat" on the "+" when it opens actionMenu', async () => {
+      renderWithTheme(
+        <ChatInput
+          accessibilityLabel={accessibilityLabel}
+          actionMenu={
+            <MenuOverlay>
+              <MenuItem title="Upload files" />
+            </MenuOverlay>
+          }
+        />,
+      );
+      await expectTooltipOnHover('Add to chat');
+    });
+
+    it('names Stop and Retry on hover', async () => {
+      const { unmount } = renderWithTheme(
+        <ChatInput accessibilityLabel={accessibilityLabel} status="streaming" onStop={jest.fn()} />,
+      );
+      await expectTooltipOnHover('Stop');
+      unmount();
+
+      renderWithTheme(
+        <ChatInput
+          accessibilityLabel={accessibilityLabel}
+          defaultValue="Hi"
+          status="error"
+          onSubmit={jest.fn()}
+        />,
+      );
+      await expectTooltipOnHover('Retry');
+    });
+
+    it('waits 2 s on hover before it opens', async () => {
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+      renderWithTheme(<ChatInput accessibilityLabel={accessibilityLabel} defaultValue="Hi" />);
+      await user.hover(screen.getByRole('button', { name: 'Send' }));
+      act(() => {
+        jest.advanceTimersByTime(tooltipDelay - 100);
+      });
+      expect(screen.queryByRole('tooltip')).toBeNull();
+      act(() => {
+        jest.advanceTimersByTime(100);
+      });
+      expect(await screen.findByRole('tooltip')).toHaveTextContent('Send');
+    });
+
+    it('shows the tooltip on keyboard focus too', async () => {
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+      renderWithTheme(<ChatInput accessibilityLabel={accessibilityLabel} defaultValue="Hi" />);
+      await user.tab();
+      await user.tab();
+      await user.tab();
+      expect(screen.getByRole('button', { name: 'Send' })).toHaveFocus();
+      expect(await screen.findByRole('tooltip')).toHaveTextContent('Send');
+    });
+  });
+
   describe('voice input', () => {
     it('shows a mic only when onVoiceInput is passed, and calls it on click', async () => {
       const user = userEvent.setup();
@@ -892,31 +1088,17 @@ describe('<ChatInput />', () => {
       expect(container.querySelector('button[aria-label="Voice input"]')).toBeNull();
     });
 
-    it('moves the mic into the empty Send slot, and back once there is text', async () => {
-      const user = userEvent.setup();
+    it('keeps the mic just before Send, and does not move it, while the box is empty', () => {
       const { getByRole } = renderWithTheme(
         <ChatInput accessibilityLabel={accessibilityLabel} onVoiceInput={jest.fn()} />,
       );
-      const slot = (): HTMLElement =>
-        getByRole('button', { name: 'Voice input' }).parentElement as HTMLElement;
-      // Send (32 px) plus the 8 px gap
-      expect(slot()).toHaveStyle({ transform: 'translateX(40px)' });
-      await user.type(getByRole('textbox', { name: accessibilityLabel }), 'Hi');
-      expect(slot()).toHaveStyle({ transform: 'translateX(0px)' });
-    });
-
-    it('keeps the mic in place while Stop shows', () => {
-      const { getByRole } = renderWithTheme(
-        <ChatInput
-          accessibilityLabel={accessibilityLabel}
-          onVoiceInput={jest.fn()}
-          status="streaming"
-          onStop={jest.fn()}
-        />,
-      );
-      expect(getByRole('button', { name: 'Voice input' }).parentElement).toHaveStyle({
-        transform: 'translateX(0px)',
-      });
+      const mic = getByRole('button', { name: 'Voice input' });
+      const send = getByRole('button', { name: 'Send' });
+      // mic and Send sit side by side in one group, the mic first
+      expect(mic.parentElement).toBe(send.parentElement);
+      const group = Array.from(send.parentElement?.children ?? []);
+      expect(group.indexOf(mic)).toBe(group.indexOf(send) - 1);
+      expect(mic.parentElement).not.toHaveStyle({ transform: 'translateX(40px)' });
     });
 
     it('disables the mic with the input', () => {
@@ -936,7 +1118,7 @@ describe('<ChatInput />', () => {
         />,
       );
       expect(getByRole('button', { name: 'Voice input' })).toBeInTheDocument();
-      expect(getByRole('button', { name: 'Submit' })).toBeInTheDocument();
+      expect(getByRole('button', { name: 'Send' })).toBeInTheDocument();
     });
   });
 
@@ -953,11 +1135,138 @@ describe('<ChatInput />', () => {
     expect(hint.closest(`[id="${describedBy}"]`)).toBeInTheDocument();
   });
 
-  it('renders the compact size with the + and Send in one row', () => {
+  it('renders the compact size with the paperclip and Send in one row', () => {
     const { getByRole } = renderWithTheme(
       <ChatInput accessibilityLabel={accessibilityLabel} size="small" defaultValue="Hi" />,
     );
-    expect(getByRole('button', { name: 'Upload file' })).toBeInTheDocument();
-    expect(getByRole('button', { name: 'Submit' })).toBeInTheDocument();
+    expect(getByRole('button', { name: 'Attach file' })).toBeInTheDocument();
+    expect(getByRole('button', { name: 'Send' })).toBeInTheDocument();
+  });
+
+  it('keeps the small row at 44 px with 28 px buttons', () => {
+    const { getByRole } = renderWithTheme(
+      <ChatInput accessibilityLabel={accessibilityLabel} size="small" defaultValue="Hi" />,
+    );
+    // one 20 px line with 12 px above and below
+    expect(getByRole('textbox', { name: accessibilityLabel })).toHaveStyle({
+      paddingTop: '12px',
+      paddingBottom: '12px',
+    });
+    expect(getByRole('button', { name: 'Attach file' })).toHaveStyle({ height: '28px' });
+    expect(getByRole('button', { name: 'Send' })).toHaveStyle({ height: '28px' });
+  });
+
+  describe('size="floating"', () => {
+    const getFrame = (container: HTMLElement): HTMLElement =>
+      container.querySelector<HTMLElement>('.focus-ring-wrapper')!;
+    const getFill = (container: HTMLElement): HTMLElement =>
+      container.querySelector<HTMLElement>('.__blade-base-input-wrapper')!;
+    // jsdom drops box-shadow from computed styles, so read it from the element's own class rules
+    const getBoxShadow = (element: HTMLElement): string | undefined => {
+      const css = Array.from(document.querySelectorAll('style'))
+        .map((style) => style.textContent ?? '')
+        .join('')
+        .replace(/\s/g, '');
+      let boxShadow: string | undefined;
+      Array.from(element.classList).forEach((className) => {
+        const match = new RegExp(`\\.${className}\\{[^}]*box-shadow:([^;}]+)`).exec(css);
+        if (match) boxShadow = match[1];
+      });
+      return boxShadow;
+    };
+    const shadow = (value: string): string => value.replace(/\s/g, '');
+
+    // the frame reaches 2 px out on each side and 1 px above and below; the fill pads its content
+    // in by the same amount, so the text and the page around the box stay where they are
+    const grownFrame = { marginTop: '-1px', marginLeft: '-2px', width: 'calc(100% + 4px)' };
+    const grownFill = { paddingTop: '1px', paddingLeft: '2px' };
+
+    const mockReducedMotion = (matches: boolean): void => {
+      Object.defineProperty(window, 'matchMedia', {
+        configurable: true,
+        writable: true,
+        value: jest.fn().mockImplementation((query: string) => ({
+          matches: matches && query.includes('prefers-reduced-motion: reduce'),
+          media: query,
+          addEventListener: jest.fn(),
+          removeEventListener: jest.fn(),
+          addListener: jest.fn(),
+          removeListener: jest.fn(),
+        })),
+      });
+    };
+
+    afterEach(() => {
+      // jsdom has no matchMedia of its own
+      delete (window as Partial<Window>).matchMedia;
+    });
+
+    it('is one 56 px row with 32 px buttons', () => {
+      const { getByRole } = renderWithTheme(
+        <ChatInput accessibilityLabel={accessibilityLabel} size="floating" defaultValue="Hi" />,
+      );
+      // one 20 px line with 18 px above and below
+      expect(getByRole('textbox', { name: accessibilityLabel })).toHaveStyle({
+        paddingTop: '18px',
+        paddingBottom: '18px',
+      });
+      expect(getByRole('button', { name: 'Attach file' })).toHaveStyle({ height: '32px' });
+      expect(getByRole('button', { name: 'Send' })).toHaveStyle({ height: '32px' });
+    });
+
+    it('has the high raised shadow; the default input keeps the low raised one', () => {
+      const { container: floating } = renderWithTheme(
+        <ChatInput accessibilityLabel={accessibilityLabel} size="floating" />,
+      );
+      expect(getBoxShadow(getFrame(floating))).toBe(
+        shadow(bladeTheme.elevation.onLight.highRaised),
+      );
+      const { container: plain } = renderWithTheme(<ChatInput accessibilityLabel="Plain" />);
+      expect(getBoxShadow(getFrame(plain))).toBe(shadow(bladeTheme.elevation.onLight.lowRaised));
+    });
+
+    it('grows the frame on focus without moving the text', async () => {
+      const user = userEvent.setup();
+      const { container, getByRole } = renderWithTheme(
+        <ChatInput accessibilityLabel={accessibilityLabel} size="floating" />,
+      );
+      expect(getFrame(container)).not.toHaveStyle(grownFrame);
+
+      await user.click(getByRole('textbox', { name: accessibilityLabel }));
+      expect(getFrame(container)).toHaveStyle(grownFrame);
+      expect(getFill(container)).toHaveStyle(grownFill);
+
+      await user.click(document.body);
+      expect(getFrame(container)).not.toHaveStyle(grownFrame);
+    });
+
+    it('does not grow a default input on focus', async () => {
+      const user = userEvent.setup();
+      const { container, getByRole } = renderWithTheme(
+        <ChatInput accessibilityLabel={accessibilityLabel} size="small" />,
+      );
+      await user.click(getByRole('textbox', { name: accessibilityLabel }));
+      expect(getFrame(container)).not.toHaveStyle(grownFrame);
+    });
+
+    it('does not grow with reduced motion', async () => {
+      mockReducedMotion(true);
+      const user = userEvent.setup();
+      const { container, getByRole } = renderWithTheme(
+        <ChatInput accessibilityLabel={accessibilityLabel} size="floating" />,
+      );
+      await user.click(getByRole('textbox', { name: accessibilityLabel }));
+      expect(getFrame(container)).not.toHaveStyle(grownFrame);
+    });
+
+    it('grows when motion is allowed', async () => {
+      mockReducedMotion(false);
+      const user = userEvent.setup();
+      const { container, getByRole } = renderWithTheme(
+        <ChatInput accessibilityLabel={accessibilityLabel} size="floating" />,
+      );
+      await user.click(getByRole('textbox', { name: accessibilityLabel }));
+      expect(getFrame(container)).toHaveStyle(grownFrame);
+    });
   });
 });

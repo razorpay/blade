@@ -191,7 +191,7 @@ exports[`<ChatInput /> (native) should disable input when isDisabled is true 1`]
                         editable={false}
                         hasLeadingDropdown={false}
                         hasTags={false}
-                        id="chatinput-337-338-input-339"
+                        id="chatinput-372-373-input-374"
                         includeFontPadding={false}
                         isFocused={false}
                         isInsideCounterInput={false}
@@ -288,7 +288,7 @@ exports[`<ChatInput /> (native) should disable input when isDisabled is true 1`]
                         }
                       >
                         <View
-                          accessibilityLabel="Upload file"
+                          accessibilityLabel="Attach file"
                           accessibilityRole="button"
                           accessibilityState={
                             {
@@ -472,16 +472,19 @@ exports[`<ChatInput /> (native) should disable input when isDisabled is true 1`]
                                     }
                                   >
                                     <RNSVGPath
-                                      d="M13 5C13 4.44772 12.5523 4 12 4C11.4477 4 11 4.44772 11 5V11H5C4.44772 11 4 11.4477 4 12C4 12.5523 4.44772 13 5 13H11V19C11 19.5523 11.4477 20 12 20C12.5523 20 13 19.5523 13 19V13H19C19.5523 13 20 12.5523 20 12C20 11.4477 19.5523 11 19 11H13V5Z"
+                                      clipRule={0}
+                                      d="M17.9012 3.87933C16.7287 2.70689 14.8278 2.70689 13.6554 3.87933L4.46538 13.0693C2.51146 15.0233 2.51146 18.1912 4.46538 20.1451C6.41931 22.099 9.58724 22.099 11.5412 20.1451L20.7312 10.9551C21.1217 10.5646 21.7549 10.5646 22.1454 10.9551C22.5359 11.3456 22.5359 11.9788 22.1454 12.3693L12.9554 21.5593C10.2204 24.2943 5.78614 24.2943 3.05117 21.5593C0.316196 18.8244 0.316196 14.3901 3.05117 11.6551L12.2412 2.46512C14.1947 0.511628 17.3619 0.511627 19.3154 2.46512C21.2689 4.41861 21.2689 7.58584 19.3154 9.53933L10.1154 18.7293C8.94338 19.9013 7.04318 19.9013 5.87117 18.7293C4.69916 17.5573 4.69916 15.6571 5.87117 14.4851L14.3616 6.0047C14.7523 5.61441 15.3855 5.61478 15.7758 6.00553C16.1661 6.39629 16.1657 7.02945 15.775 7.41975L7.28538 15.8993C6.89484 16.2903 6.89456 16.9243 7.28538 17.3151C7.67634 17.7061 8.31021 17.7061 8.70117 17.3151L17.9012 8.12512C19.0732 6.95264 19.0735 5.05164 17.9012 3.87933Z"
                                       fill={
                                         {
                                           "payload": 1380141905,
                                           "type": 0,
                                         }
                                       }
+                                      fillRule={0}
                                       propList={
                                         [
                                           "fill",
+                                          "fillRule",
                                         ]
                                       }
                                     />
@@ -510,216 +513,208 @@ exports[`<ChatInput /> (native) should disable input when isDisabled is true 1`]
                         }
                       >
                         <View
-                          accessibilityElementsHidden={true}
-                          importantForAccessibility="no-hide-descendants"
-                          pointerEvents="none"
-                          style={
+                          accessibilityLabel="Send"
+                          accessibilityRole="button"
+                          accessibilityState={
                             {
-                              "opacity": 0,
+                              "busy": undefined,
+                              "checked": undefined,
+                              "disabled": true,
+                              "expanded": undefined,
+                              "selected": undefined,
                             }
                           }
+                          accessibilityValue={
+                            {
+                              "max": undefined,
+                              "min": undefined,
+                              "now": undefined,
+                              "text": undefined,
+                            }
+                          }
+                          accessible={true}
+                          borderRadius={8}
+                          buttonPaddingBottom="0px"
+                          buttonPaddingLeft="0px"
+                          buttonPaddingRight="0px"
+                          buttonPaddingTop="0px"
+                          collapsable={false}
+                          color="primary"
+                          data-blade-component="button"
+                          defaultBackgroundColor="hsla(0, 0%, 100%, 0.01)"
+                          defaultBoxShadow="inset 0 0px 0px 1px hsla(204, 8%, 88%, 1)"
+                          focusBackgroundColor="hsla(0, 0%, 100%, 0.01)"
+                          focusBoxShadow="inset 0 0px 0px 1px hsla(204, 8%, 88%, 1)"
+                          focusRingColor="hsla(218, 89%, 51%, 0.18)"
+                          focusable={true}
+                          height="32px"
+                          hoverBackgroundColor="hsla(0, 0%, 100%, 0.01)"
+                          hoverBoxShadow="inset 0 0px 0px 1px hsla(204, 8%, 88%, 1)"
+                          hoverIconColor="hsla(206, 10%, 29%, 0.32)"
+                          isFullWidth={false}
+                          isLoading={false}
+                          isPressed={false}
+                          minHeight="32px"
+                          motionDuration="duration.xquick"
+                          motionEasing="easing.standard"
+                          onBlur={[Function]}
+                          onClick={[Function]}
+                          onFocus={[Function]}
+                          onMouseDown={[Function]}
+                          onMouseUp={[Function]}
+                          onResponderGrant={[Function]}
+                          onResponderMove={[Function]}
+                          onResponderRelease={[Function]}
+                          onResponderTerminate={[Function]}
+                          onResponderTerminationRequest={[Function]}
+                          onStartShouldSetResponder={[Function]}
+                          onTouchEnd={[Function]}
+                          onTouchStart={[Function]}
+                          role="button"
+                          size="small"
+                          style={
+                            [
+                              {
+                                "alignItems": "center",
+                                "alignSelf": "center",
+                                "backgroundColor": "hsla(0, 0%, 100%, 0.01)",
+                                "borderColor": "black",
+                                "borderRadius": 8,
+                                "borderStyle": "solid",
+                                "borderWidth": 0,
+                                "cursor": "not-allowed",
+                                "display": "flex",
+                                "flexDirection": "row",
+                                "height": 32,
+                                "justifyContent": "center",
+                                "minHeight": 32,
+                                "overflow": "hidden",
+                                "paddingBottom": 0,
+                                "paddingLeft": 0,
+                                "paddingRight": 0,
+                                "paddingTop": 0,
+                                "textDecorationColor": "black",
+                                "textDecorationLine": "none",
+                                "textDecorationStyle": "solid",
+                                "width": 32,
+                              },
+                              {
+                                "backgroundColor": "hsla(0, 0%, 100%, 0.01)",
+                              },
+                            ]
+                          }
+                          type="button"
+                          width="32px"
                         >
                           <View
-                            accessibilityLabel="Submit"
-                            accessibilityRole="button"
-                            accessibilityState={
-                              {
-                                "busy": undefined,
-                                "checked": undefined,
-                                "disabled": true,
-                                "expanded": undefined,
-                                "selected": undefined,
-                              }
-                            }
-                            accessibilityValue={
-                              {
-                                "max": undefined,
-                                "min": undefined,
-                                "now": undefined,
-                                "text": undefined,
-                              }
-                            }
-                            accessible={true}
-                            borderRadius={8}
-                            buttonPaddingBottom="0px"
-                            buttonPaddingLeft="0px"
-                            buttonPaddingRight="0px"
-                            buttonPaddingTop="0px"
-                            collapsable={false}
-                            color="neutral"
-                            data-blade-component="button"
-                            defaultBackgroundColor="hsla(0, 0%, 0%, 0.18)"
-                            focusBackgroundColor="hsla(0, 0%, 0%, 0.18)"
-                            focusRingColor="hsla(206, 10%, 29%, 0.12)"
-                            focusable={true}
-                            height="32px"
-                            hoverBackgroundColor="hsla(0, 0%, 0%, 0.18)"
-                            hoverIconColor="hsla(0, 0%, 0%, 0.32)"
-                            isFullWidth={false}
-                            isLoading={false}
-                            isPressed={false}
-                            minHeight="32px"
-                            motionDuration="duration.xquick"
-                            motionEasing="easing.standard"
-                            onBlur={[Function]}
-                            onClick={[Function]}
-                            onFocus={[Function]}
-                            onMouseDown={[Function]}
-                            onMouseUp={[Function]}
-                            onResponderGrant={[Function]}
-                            onResponderMove={[Function]}
-                            onResponderRelease={[Function]}
-                            onResponderTerminate={[Function]}
-                            onResponderTerminationRequest={[Function]}
-                            onStartShouldSetResponder={[Function]}
-                            onTouchEnd={[Function]}
-                            onTouchStart={[Function]}
-                            role="button"
-                            size="small"
                             style={
-                              [
-                                {
-                                  "alignItems": "center",
-                                  "alignSelf": "center",
-                                  "backgroundColor": "hsla(0, 0%, 0%, 0.18)",
-                                  "borderColor": "black",
-                                  "borderRadius": 8,
-                                  "borderStyle": "solid",
-                                  "borderWidth": 0,
-                                  "cursor": "not-allowed",
-                                  "display": "flex",
-                                  "flexDirection": "row",
-                                  "height": 32,
-                                  "justifyContent": "center",
-                                  "minHeight": 32,
-                                  "overflow": "hidden",
-                                  "paddingBottom": 0,
-                                  "paddingLeft": 0,
-                                  "paddingRight": 0,
-                                  "paddingTop": 0,
-                                  "textDecorationColor": "black",
-                                  "textDecorationLine": "none",
-                                  "textDecorationStyle": "solid",
-                                  "width": 32,
-                                },
-                                {
-                                  "backgroundColor": "hsla(0, 0%, 0%, 0.18)",
-                                },
-                              ]
+                              {
+                                "transform": [
+                                  {
+                                    "scale": 1,
+                                  },
+                                ],
+                              }
                             }
-                            type="button"
-                            width="32px"
                           >
                             <View
+                              alignItems="center"
+                              data-blade-component="base-box"
+                              display="flex"
+                              flexDirection="row"
+                              isHidden={false}
+                              justifyContent="center"
                               style={
-                                {
-                                  "transform": [
-                                    {
-                                      "scale": 1,
-                                    },
-                                  ],
-                                }
+                                [
+                                  {
+                                    "alignItems": "center",
+                                    "display": "flex",
+                                    "flexBasis": 0,
+                                    "flexDirection": "row",
+                                    "flexGrow": 1,
+                                    "flexShrink": 1,
+                                    "justifyContent": "center",
+                                    "zIndex": 1,
+                                  },
+                                  {
+                                    "opacity": 1,
+                                  },
+                                ]
                               }
+                              zIndex={1}
                             >
                               <View
                                 alignItems="center"
                                 data-blade-component="base-box"
                                 display="flex"
-                                flexDirection="row"
-                                isHidden={false}
                                 justifyContent="center"
                                 style={
                                   [
                                     {
                                       "alignItems": "center",
                                       "display": "flex",
-                                      "flexBasis": 0,
-                                      "flexDirection": "row",
-                                      "flexGrow": 1,
-                                      "flexShrink": 1,
                                       "justifyContent": "center",
-                                      "zIndex": 1,
-                                    },
-                                    {
-                                      "opacity": 1,
                                     },
                                   ]
                                 }
-                                zIndex={1}
                               >
-                                <View
-                                  alignItems="center"
-                                  data-blade-component="base-box"
-                                  display="flex"
-                                  justifyContent="center"
+                                <RNSVGSvgView
+                                  accessibilityElementsHidden={true}
+                                  align="xMidYMid"
+                                  bbHeight="16px"
+                                  bbWidth="16px"
+                                  data-blade-component="icon"
+                                  fill="none"
+                                  focusable={false}
+                                  height="16px"
+                                  importantForAccessibility="no-hide-descendants"
+                                  meetOrSlice={0}
+                                  minX={0}
+                                  minY={0}
                                   style={
                                     [
                                       {
-                                        "alignItems": "center",
-                                        "display": "flex",
-                                        "justifyContent": "center",
+                                        "backgroundColor": "transparent",
+                                        "borderWidth": 0,
+                                      },
+                                      [
+                                        {},
+                                      ],
+                                      {
+                                        "flex": 0,
+                                        "height": 16,
+                                        "width": 16,
                                       },
                                     ]
                                   }
+                                  vbHeight={24}
+                                  vbWidth={24}
+                                  width="16px"
                                 >
-                                  <RNSVGSvgView
-                                    accessibilityElementsHidden={true}
-                                    align="xMidYMid"
-                                    bbHeight="16px"
-                                    bbWidth="16px"
-                                    data-blade-component="icon"
-                                    fill="none"
-                                    focusable={false}
-                                    height="16px"
-                                    importantForAccessibility="no-hide-descendants"
-                                    meetOrSlice={0}
-                                    minX={0}
-                                    minY={0}
-                                    style={
+                                  <RNSVGGroup
+                                    fill={null}
+                                    propList={
                                       [
-                                        {
-                                          "backgroundColor": "transparent",
-                                          "borderWidth": 0,
-                                        },
-                                        [
-                                          {},
-                                        ],
-                                        {
-                                          "flex": 0,
-                                          "height": 16,
-                                          "width": 16,
-                                        },
+                                        "fill",
                                       ]
                                     }
-                                    vbHeight={24}
-                                    vbWidth={24}
-                                    width="16px"
                                   >
-                                    <RNSVGGroup
-                                      fill={null}
+                                    <RNSVGPath
+                                      d="M12.7071 3.29289C12.3166 2.90237 11.6834 2.90237 11.2929 3.29289L5.29289 9.29289C4.90237 9.68342 4.90237 10.3166 5.29289 10.7071C5.68342 11.0976 6.31658 11.0976 6.70711 10.7071L11 6.41421V20C11 20.5523 11.4477 21 12 21C12.5523 21 13 20.5523 13 20V6.41421L17.2929 10.7071C17.6834 11.0976 18.3166 11.0976 18.7071 10.7071C19.0976 10.3166 19.0976 9.68342 18.7071 9.29289L12.7071 3.29289Z"
+                                      fill={
+                                        {
+                                          "payload": 1380141905,
+                                          "type": 0,
+                                        }
+                                      }
                                       propList={
                                         [
                                           "fill",
                                         ]
                                       }
-                                    >
-                                      <RNSVGPath
-                                        d="M12.7071 3.29289C12.3166 2.90237 11.6834 2.90237 11.2929 3.29289L5.29289 9.29289C4.90237 9.68342 4.90237 10.3166 5.29289 10.7071C5.68342 11.0976 6.31658 11.0976 6.70711 10.7071L11 6.41421V20C11 20.5523 11.4477 21 12 21C12.5523 21 13 20.5523 13 20V6.41421L17.2929 10.7071C17.6834 11.0976 18.3166 11.0976 18.7071 10.7071C19.0976 10.3166 19.0976 9.68342 18.7071 9.29289L12.7071 3.29289Z"
-                                        fill={
-                                          {
-                                            "payload": 1375731712,
-                                            "type": 0,
-                                          }
-                                        }
-                                        propList={
-                                          [
-                                            "fill",
-                                          ]
-                                        }
-                                      />
-                                    </RNSVGGroup>
-                                  </RNSVGSvgView>
-                                </View>
+                                    />
+                                  </RNSVGGroup>
+                                </RNSVGSvgView>
                               </View>
                             </View>
                           </View>
@@ -970,262 +965,6 @@ exports[`<ChatInput /> (native) should render the compact size and header 1`] = 
                       }
                       width="100%"
                     >
-                      <View
-                        alignItems="center"
-                        alignSelf="flex-end"
-                        data-blade-component="base-box"
-                        display="flex"
-                        flexDirection="row"
-                        style={
-                          [
-                            {
-                              "alignItems": "center",
-                              "alignSelf": "flex-end",
-                              "display": "flex",
-                              "flexDirection": "row",
-                            },
-                          ]
-                        }
-                      >
-                        <View
-                          alignItems="stretch"
-                          alignSelf="stretch"
-                          data-blade-component="base-box"
-                          display="flex"
-                          style={
-                            [
-                              {
-                                "alignItems": "stretch",
-                                "alignSelf": "stretch",
-                                "display": "flex",
-                                "paddingBottom": 4,
-                                "paddingLeft": 4,
-                                "paddingTop": 4,
-                              },
-                            ]
-                          }
-                        >
-                          <View
-                            data-blade-component="base-box"
-                            display="flex"
-                            style={
-                              [
-                                {
-                                  "display": "flex",
-                                  "marginRight": -4,
-                                  "paddingBottom": 4,
-                                  "paddingLeft": 4,
-                                },
-                              ]
-                            }
-                          >
-                            <View
-                              accessibilityLabel="Upload file"
-                              accessibilityRole="button"
-                              accessibilityState={
-                                {
-                                  "busy": undefined,
-                                  "checked": undefined,
-                                  "disabled": false,
-                                  "expanded": undefined,
-                                  "selected": undefined,
-                                }
-                              }
-                              accessibilityValue={
-                                {
-                                  "max": undefined,
-                                  "min": undefined,
-                                  "now": undefined,
-                                  "text": undefined,
-                                }
-                              }
-                              accessible={true}
-                              borderRadius={8}
-                              buttonPaddingBottom="0px"
-                              buttonPaddingLeft="0px"
-                              buttonPaddingRight="0px"
-                              buttonPaddingTop="0px"
-                              collapsable={false}
-                              color="transparent"
-                              data-blade-component="button"
-                              defaultBackgroundColor="hsla(0, 0%, 100%, 0)"
-                              focusBackgroundColor="hsla(206, 10%, 29%, 0.06)"
-                              focusRingColor="hsla(218, 89%, 51%, 0.18)"
-                              focusable={true}
-                              height="28px"
-                              hoverBackgroundColor="hsla(206, 10%, 29%, 0.06)"
-                              hoverIconColor="hsla(200, 10%, 18%, 1)"
-                              isFullWidth={false}
-                              isLoading={false}
-                              isPressed={false}
-                              minHeight="28px"
-                              motionDuration="duration.xquick"
-                              motionEasing="easing.standard"
-                              onBlur={[Function]}
-                              onClick={[Function]}
-                              onFocus={[Function]}
-                              onMouseDown={[Function]}
-                              onMouseUp={[Function]}
-                              onResponderGrant={[Function]}
-                              onResponderMove={[Function]}
-                              onResponderRelease={[Function]}
-                              onResponderTerminate={[Function]}
-                              onResponderTerminationRequest={[Function]}
-                              onStartShouldSetResponder={[Function]}
-                              onTouchEnd={[Function]}
-                              onTouchStart={[Function]}
-                              role="button"
-                              size="xsmall"
-                              style={
-                                [
-                                  {
-                                    "alignItems": "center",
-                                    "alignSelf": "center",
-                                    "backgroundColor": "hsla(0, 0%, 100%, 0)",
-                                    "borderColor": "black",
-                                    "borderRadius": 8,
-                                    "borderStyle": "solid",
-                                    "borderWidth": 0,
-                                    "cursor": "pointer",
-                                    "display": "flex",
-                                    "flexDirection": "row",
-                                    "height": 28,
-                                    "justifyContent": "center",
-                                    "minHeight": 28,
-                                    "overflow": "hidden",
-                                    "paddingBottom": 0,
-                                    "paddingLeft": 0,
-                                    "paddingRight": 0,
-                                    "paddingTop": 0,
-                                    "textDecorationColor": "black",
-                                    "textDecorationLine": "none",
-                                    "textDecorationStyle": "solid",
-                                    "width": 28,
-                                  },
-                                  {
-                                    "backgroundColor": "hsla(0, 0%, 100%, 0)",
-                                  },
-                                ]
-                              }
-                              type="button"
-                              width="28px"
-                            >
-                              <View
-                                style={
-                                  {
-                                    "transform": [
-                                      {
-                                        "scale": 1,
-                                      },
-                                    ],
-                                  }
-                                }
-                              >
-                                <View
-                                  alignItems="center"
-                                  data-blade-component="base-box"
-                                  display="flex"
-                                  flexDirection="row"
-                                  isHidden={false}
-                                  justifyContent="center"
-                                  style={
-                                    [
-                                      {
-                                        "alignItems": "center",
-                                        "display": "flex",
-                                        "flexBasis": 0,
-                                        "flexDirection": "row",
-                                        "flexGrow": 1,
-                                        "flexShrink": 1,
-                                        "justifyContent": "center",
-                                        "zIndex": 1,
-                                      },
-                                      {
-                                        "opacity": 1,
-                                      },
-                                    ]
-                                  }
-                                  zIndex={1}
-                                >
-                                  <View
-                                    alignItems="center"
-                                    data-blade-component="base-box"
-                                    display="flex"
-                                    justifyContent="center"
-                                    style={
-                                      [
-                                        {
-                                          "alignItems": "center",
-                                          "display": "flex",
-                                          "justifyContent": "center",
-                                        },
-                                      ]
-                                    }
-                                  >
-                                    <RNSVGSvgView
-                                      accessibilityElementsHidden={true}
-                                      align="xMidYMid"
-                                      bbHeight="16px"
-                                      bbWidth="16px"
-                                      data-blade-component="icon"
-                                      fill="none"
-                                      focusable={false}
-                                      height="16px"
-                                      importantForAccessibility="no-hide-descendants"
-                                      meetOrSlice={0}
-                                      minX={0}
-                                      minY={0}
-                                      style={
-                                        [
-                                          {
-                                            "backgroundColor": "transparent",
-                                            "borderWidth": 0,
-                                          },
-                                          [
-                                            {},
-                                          ],
-                                          {
-                                            "flex": 0,
-                                            "height": 16,
-                                            "width": 16,
-                                          },
-                                        ]
-                                      }
-                                      vbHeight={24}
-                                      vbWidth={24}
-                                      width="16px"
-                                    >
-                                      <RNSVGGroup
-                                        fill={null}
-                                        propList={
-                                          [
-                                            "fill",
-                                          ]
-                                        }
-                                      >
-                                        <RNSVGPath
-                                          d="M13 5C13 4.44772 12.5523 4 12 4C11.4477 4 11 4.44772 11 5V11H5C4.44772 11 4 11.4477 4 12C4 12.5523 4.44772 13 5 13H11V19C11 19.5523 11.4477 20 12 20C12.5523 20 13 19.5523 13 19V13H19C19.5523 13 20 12.5523 20 12C20 11.4477 19.5523 11 19 11H13V5Z"
-                                          fill={
-                                            {
-                                              "payload": 4284575093,
-                                              "type": 0,
-                                            }
-                                          }
-                                          propList={
-                                            [
-                                              "fill",
-                                            ]
-                                          }
-                                        />
-                                      </RNSVGGroup>
-                                    </RNSVGSvgView>
-                                  </View>
-                                </View>
-                              </View>
-                            </View>
-                          </View>
-                        </View>
-                      </View>
                       <TextInput
                         accessibilityDescribedBy=""
                         accessibilityInvalid={false}
@@ -1243,29 +982,13 @@ exports[`<ChatInput /> (native) should render the compact size and header 1`] = 
                         editable={true}
                         hasLeadingDropdown={false}
                         hasTags={false}
-                        id="chatinput-225-226-input-227"
+                        id="chatinput-260-261-input-262"
                         includeFontPadding={false}
                         isFocused={false}
                         isInsideCounterInput={false}
                         isTableInputCell={false}
                         isTextArea={true}
                         keyboardType="default"
-                        leadingInteractionElement={
-                          <BaseBox
-                            display="flex"
-                            marginRight="-4px"
-                            paddingBottom="4px"
-                            paddingLeft="4px"
-                          >
-                            <ForwardRef(_ChatInputButton)
-                              accessibilityLabel="Upload file"
-                              icon={[Function]}
-                              isDisabled={false}
-                              onClick={[Function]}
-                              size="xsmall"
-                            />
-                          </BaseBox>
-                        }
                         multiline={true}
                         numberOfLines={1}
                         onBlur={[Function]}
@@ -1320,13 +1043,21 @@ exports[`<ChatInput /> (native) should render the compact size and header 1`] = 
                             marginRight="-4px"
                             paddingBottom="8px"
                           >
+                            <ForwardRef(_ChatInputButton)
+                              accessibilityLabel="Attach file"
+                              icon={[Function]}
+                              isDisabled={false}
+                              onClick={[Function]}
+                              size="xsmall"
+                            />
                             <ChatInputSubmit
                               canRetry={false}
-                              hasContent={false}
                               isDisabled={false}
+                              isEmpty={true}
                               isSubmitDisabled={true}
                               onRetry={[Function]}
                               onSubmit={[Function]}
+                              sendIconDirection="up"
                               size="xsmall"
                               status="ready"
                             />
@@ -1404,216 +1135,415 @@ exports[`<ChatInput /> (native) should render the compact size and header 1`] = 
                               }
                             >
                               <View
-                                accessibilityElementsHidden={true}
-                                importantForAccessibility="no-hide-descendants"
-                                pointerEvents="none"
-                                style={
+                                accessibilityLabel="Attach file"
+                                accessibilityRole="button"
+                                accessibilityState={
                                   {
-                                    "opacity": 0,
+                                    "busy": undefined,
+                                    "checked": undefined,
+                                    "disabled": false,
+                                    "expanded": undefined,
+                                    "selected": undefined,
                                   }
                                 }
+                                accessibilityValue={
+                                  {
+                                    "max": undefined,
+                                    "min": undefined,
+                                    "now": undefined,
+                                    "text": undefined,
+                                  }
+                                }
+                                accessible={true}
+                                borderRadius={8}
+                                buttonPaddingBottom="0px"
+                                buttonPaddingLeft="0px"
+                                buttonPaddingRight="0px"
+                                buttonPaddingTop="0px"
+                                collapsable={false}
+                                color="transparent"
+                                data-blade-component="button"
+                                defaultBackgroundColor="hsla(0, 0%, 100%, 0)"
+                                focusBackgroundColor="hsla(206, 10%, 29%, 0.06)"
+                                focusRingColor="hsla(218, 89%, 51%, 0.18)"
+                                focusable={true}
+                                height="28px"
+                                hoverBackgroundColor="hsla(206, 10%, 29%, 0.06)"
+                                hoverIconColor="hsla(200, 10%, 18%, 1)"
+                                isFullWidth={false}
+                                isLoading={false}
+                                isPressed={false}
+                                minHeight="28px"
+                                motionDuration="duration.xquick"
+                                motionEasing="easing.standard"
+                                onBlur={[Function]}
+                                onClick={[Function]}
+                                onFocus={[Function]}
+                                onMouseDown={[Function]}
+                                onMouseUp={[Function]}
+                                onResponderGrant={[Function]}
+                                onResponderMove={[Function]}
+                                onResponderRelease={[Function]}
+                                onResponderTerminate={[Function]}
+                                onResponderTerminationRequest={[Function]}
+                                onStartShouldSetResponder={[Function]}
+                                onTouchEnd={[Function]}
+                                onTouchStart={[Function]}
+                                role="button"
+                                size="xsmall"
+                                style={
+                                  [
+                                    {
+                                      "alignItems": "center",
+                                      "alignSelf": "center",
+                                      "backgroundColor": "hsla(0, 0%, 100%, 0)",
+                                      "borderColor": "black",
+                                      "borderRadius": 8,
+                                      "borderStyle": "solid",
+                                      "borderWidth": 0,
+                                      "cursor": "pointer",
+                                      "display": "flex",
+                                      "flexDirection": "row",
+                                      "height": 28,
+                                      "justifyContent": "center",
+                                      "minHeight": 28,
+                                      "overflow": "hidden",
+                                      "paddingBottom": 0,
+                                      "paddingLeft": 0,
+                                      "paddingRight": 0,
+                                      "paddingTop": 0,
+                                      "textDecorationColor": "black",
+                                      "textDecorationLine": "none",
+                                      "textDecorationStyle": "solid",
+                                      "width": 28,
+                                    },
+                                    {
+                                      "backgroundColor": "hsla(0, 0%, 100%, 0)",
+                                    },
+                                  ]
+                                }
+                                type="button"
+                                width="28px"
                               >
                                 <View
-                                  accessibilityLabel="Submit"
-                                  accessibilityRole="button"
-                                  accessibilityState={
-                                    {
-                                      "busy": undefined,
-                                      "checked": undefined,
-                                      "disabled": true,
-                                      "expanded": undefined,
-                                      "selected": undefined,
-                                    }
-                                  }
-                                  accessibilityValue={
-                                    {
-                                      "max": undefined,
-                                      "min": undefined,
-                                      "now": undefined,
-                                      "text": undefined,
-                                    }
-                                  }
-                                  accessible={true}
-                                  borderRadius={8}
-                                  buttonPaddingBottom="0px"
-                                  buttonPaddingLeft="0px"
-                                  buttonPaddingRight="0px"
-                                  buttonPaddingTop="0px"
-                                  collapsable={false}
-                                  color="neutral"
-                                  data-blade-component="button"
-                                  defaultBackgroundColor="hsla(0, 0%, 0%, 0.18)"
-                                  focusBackgroundColor="hsla(0, 0%, 0%, 0.18)"
-                                  focusRingColor="hsla(206, 10%, 29%, 0.12)"
-                                  focusable={true}
-                                  height="28px"
-                                  hoverBackgroundColor="hsla(0, 0%, 0%, 0.18)"
-                                  hoverIconColor="hsla(0, 0%, 0%, 0.32)"
-                                  isFullWidth={false}
-                                  isLoading={false}
-                                  isPressed={false}
-                                  minHeight="28px"
-                                  motionDuration="duration.xquick"
-                                  motionEasing="easing.standard"
-                                  onBlur={[Function]}
-                                  onClick={[Function]}
-                                  onFocus={[Function]}
-                                  onMouseDown={[Function]}
-                                  onMouseUp={[Function]}
-                                  onResponderGrant={[Function]}
-                                  onResponderMove={[Function]}
-                                  onResponderRelease={[Function]}
-                                  onResponderTerminate={[Function]}
-                                  onResponderTerminationRequest={[Function]}
-                                  onStartShouldSetResponder={[Function]}
-                                  onTouchEnd={[Function]}
-                                  onTouchStart={[Function]}
-                                  role="button"
-                                  size="xsmall"
                                   style={
-                                    [
-                                      {
-                                        "alignItems": "center",
-                                        "alignSelf": "center",
-                                        "backgroundColor": "hsla(0, 0%, 0%, 0.18)",
-                                        "borderColor": "black",
-                                        "borderRadius": 8,
-                                        "borderStyle": "solid",
-                                        "borderWidth": 0,
-                                        "cursor": "not-allowed",
-                                        "display": "flex",
-                                        "flexDirection": "row",
-                                        "height": 28,
-                                        "justifyContent": "center",
-                                        "minHeight": 28,
-                                        "overflow": "hidden",
-                                        "paddingBottom": 0,
-                                        "paddingLeft": 0,
-                                        "paddingRight": 0,
-                                        "paddingTop": 0,
-                                        "textDecorationColor": "black",
-                                        "textDecorationLine": "none",
-                                        "textDecorationStyle": "solid",
-                                        "width": 28,
-                                      },
-                                      {
-                                        "backgroundColor": "hsla(0, 0%, 0%, 0.18)",
-                                      },
-                                    ]
+                                    {
+                                      "transform": [
+                                        {
+                                          "scale": 1,
+                                        },
+                                      ],
+                                    }
                                   }
-                                  type="button"
-                                  width="28px"
                                 >
                                   <View
+                                    alignItems="center"
+                                    data-blade-component="base-box"
+                                    display="flex"
+                                    flexDirection="row"
+                                    isHidden={false}
+                                    justifyContent="center"
                                     style={
-                                      {
-                                        "transform": [
-                                          {
-                                            "scale": 1,
-                                          },
-                                        ],
-                                      }
+                                      [
+                                        {
+                                          "alignItems": "center",
+                                          "display": "flex",
+                                          "flexBasis": 0,
+                                          "flexDirection": "row",
+                                          "flexGrow": 1,
+                                          "flexShrink": 1,
+                                          "justifyContent": "center",
+                                          "zIndex": 1,
+                                        },
+                                        {
+                                          "opacity": 1,
+                                        },
+                                      ]
                                     }
+                                    zIndex={1}
                                   >
                                     <View
                                       alignItems="center"
                                       data-blade-component="base-box"
                                       display="flex"
-                                      flexDirection="row"
-                                      isHidden={false}
                                       justifyContent="center"
                                       style={
                                         [
                                           {
                                             "alignItems": "center",
                                             "display": "flex",
-                                            "flexBasis": 0,
-                                            "flexDirection": "row",
-                                            "flexGrow": 1,
-                                            "flexShrink": 1,
                                             "justifyContent": "center",
-                                            "zIndex": 1,
-                                          },
-                                          {
-                                            "opacity": 1,
                                           },
                                         ]
                                       }
-                                      zIndex={1}
                                     >
-                                      <View
-                                        alignItems="center"
-                                        data-blade-component="base-box"
-                                        display="flex"
-                                        justifyContent="center"
+                                      <RNSVGSvgView
+                                        accessibilityElementsHidden={true}
+                                        align="xMidYMid"
+                                        bbHeight="16px"
+                                        bbWidth="16px"
+                                        data-blade-component="icon"
+                                        fill="none"
+                                        focusable={false}
+                                        height="16px"
+                                        importantForAccessibility="no-hide-descendants"
+                                        meetOrSlice={0}
+                                        minX={0}
+                                        minY={0}
                                         style={
                                           [
                                             {
-                                              "alignItems": "center",
-                                              "display": "flex",
-                                              "justifyContent": "center",
+                                              "backgroundColor": "transparent",
+                                              "borderWidth": 0,
+                                            },
+                                            [
+                                              {},
+                                            ],
+                                            {
+                                              "flex": 0,
+                                              "height": 16,
+                                              "width": 16,
                                             },
                                           ]
                                         }
+                                        vbHeight={24}
+                                        vbWidth={24}
+                                        width="16px"
                                       >
-                                        <RNSVGSvgView
-                                          accessibilityElementsHidden={true}
-                                          align="xMidYMid"
-                                          bbHeight="16px"
-                                          bbWidth="16px"
-                                          data-blade-component="icon"
-                                          fill="none"
-                                          focusable={false}
-                                          height="16px"
-                                          importantForAccessibility="no-hide-descendants"
-                                          meetOrSlice={0}
-                                          minX={0}
-                                          minY={0}
-                                          style={
+                                        <RNSVGGroup
+                                          fill={null}
+                                          propList={
                                             [
-                                              {
-                                                "backgroundColor": "transparent",
-                                                "borderWidth": 0,
-                                              },
-                                              [
-                                                {},
-                                              ],
-                                              {
-                                                "flex": 0,
-                                                "height": 16,
-                                                "width": 16,
-                                              },
+                                              "fill",
                                             ]
                                           }
-                                          vbHeight={24}
-                                          vbWidth={24}
-                                          width="16px"
                                         >
-                                          <RNSVGGroup
-                                            fill={null}
+                                          <RNSVGPath
+                                            clipRule={0}
+                                            d="M17.9012 3.87933C16.7287 2.70689 14.8278 2.70689 13.6554 3.87933L4.46538 13.0693C2.51146 15.0233 2.51146 18.1912 4.46538 20.1451C6.41931 22.099 9.58724 22.099 11.5412 20.1451L20.7312 10.9551C21.1217 10.5646 21.7549 10.5646 22.1454 10.9551C22.5359 11.3456 22.5359 11.9788 22.1454 12.3693L12.9554 21.5593C10.2204 24.2943 5.78614 24.2943 3.05117 21.5593C0.316196 18.8244 0.316196 14.3901 3.05117 11.6551L12.2412 2.46512C14.1947 0.511628 17.3619 0.511627 19.3154 2.46512C21.2689 4.41861 21.2689 7.58584 19.3154 9.53933L10.1154 18.7293C8.94338 19.9013 7.04318 19.9013 5.87117 18.7293C4.69916 17.5573 4.69916 15.6571 5.87117 14.4851L14.3616 6.0047C14.7523 5.61441 15.3855 5.61478 15.7758 6.00553C16.1661 6.39629 16.1657 7.02945 15.775 7.41975L7.28538 15.8993C6.89484 16.2903 6.89456 16.9243 7.28538 17.3151C7.67634 17.7061 8.31021 17.7061 8.70117 17.3151L17.9012 8.12512C19.0732 6.95264 19.0735 5.05164 17.9012 3.87933Z"
+                                            fill={
+                                              {
+                                                "payload": 4284575093,
+                                                "type": 0,
+                                              }
+                                            }
+                                            fillRule={0}
+                                            propList={
+                                              [
+                                                "fill",
+                                                "fillRule",
+                                              ]
+                                            }
+                                          />
+                                        </RNSVGGroup>
+                                      </RNSVGSvgView>
+                                    </View>
+                                  </View>
+                                </View>
+                              </View>
+                              <View
+                                accessibilityLabel="Send"
+                                accessibilityRole="button"
+                                accessibilityState={
+                                  {
+                                    "busy": undefined,
+                                    "checked": undefined,
+                                    "disabled": true,
+                                    "expanded": undefined,
+                                    "selected": undefined,
+                                  }
+                                }
+                                accessibilityValue={
+                                  {
+                                    "max": undefined,
+                                    "min": undefined,
+                                    "now": undefined,
+                                    "text": undefined,
+                                  }
+                                }
+                                accessible={true}
+                                borderRadius={8}
+                                buttonPaddingBottom="0px"
+                                buttonPaddingLeft="0px"
+                                buttonPaddingRight="0px"
+                                buttonPaddingTop="0px"
+                                collapsable={false}
+                                color="primary"
+                                data-blade-component="button"
+                                defaultBackgroundColor="hsla(0, 0%, 100%, 0.01)"
+                                defaultBoxShadow="inset 0 0px 0px 1px hsla(204, 8%, 88%, 1)"
+                                focusBackgroundColor="hsla(0, 0%, 100%, 0.01)"
+                                focusBoxShadow="inset 0 0px 0px 1px hsla(204, 8%, 88%, 1)"
+                                focusRingColor="hsla(218, 89%, 51%, 0.18)"
+                                focusable={true}
+                                height="28px"
+                                hoverBackgroundColor="hsla(0, 0%, 100%, 0.01)"
+                                hoverBoxShadow="inset 0 0px 0px 1px hsla(204, 8%, 88%, 1)"
+                                hoverIconColor="hsla(206, 10%, 29%, 0.32)"
+                                isFullWidth={false}
+                                isLoading={false}
+                                isPressed={false}
+                                minHeight="28px"
+                                motionDuration="duration.xquick"
+                                motionEasing="easing.standard"
+                                onBlur={[Function]}
+                                onClick={[Function]}
+                                onFocus={[Function]}
+                                onMouseDown={[Function]}
+                                onMouseUp={[Function]}
+                                onResponderGrant={[Function]}
+                                onResponderMove={[Function]}
+                                onResponderRelease={[Function]}
+                                onResponderTerminate={[Function]}
+                                onResponderTerminationRequest={[Function]}
+                                onStartShouldSetResponder={[Function]}
+                                onTouchEnd={[Function]}
+                                onTouchStart={[Function]}
+                                role="button"
+                                size="xsmall"
+                                style={
+                                  [
+                                    {
+                                      "alignItems": "center",
+                                      "alignSelf": "center",
+                                      "backgroundColor": "hsla(0, 0%, 100%, 0.01)",
+                                      "borderColor": "black",
+                                      "borderRadius": 8,
+                                      "borderStyle": "solid",
+                                      "borderWidth": 0,
+                                      "cursor": "not-allowed",
+                                      "display": "flex",
+                                      "flexDirection": "row",
+                                      "height": 28,
+                                      "justifyContent": "center",
+                                      "minHeight": 28,
+                                      "overflow": "hidden",
+                                      "paddingBottom": 0,
+                                      "paddingLeft": 0,
+                                      "paddingRight": 0,
+                                      "paddingTop": 0,
+                                      "textDecorationColor": "black",
+                                      "textDecorationLine": "none",
+                                      "textDecorationStyle": "solid",
+                                      "width": 28,
+                                    },
+                                    {
+                                      "backgroundColor": "hsla(0, 0%, 100%, 0.01)",
+                                    },
+                                  ]
+                                }
+                                type="button"
+                                width="28px"
+                              >
+                                <View
+                                  style={
+                                    {
+                                      "transform": [
+                                        {
+                                          "scale": 1,
+                                        },
+                                      ],
+                                    }
+                                  }
+                                >
+                                  <View
+                                    alignItems="center"
+                                    data-blade-component="base-box"
+                                    display="flex"
+                                    flexDirection="row"
+                                    isHidden={false}
+                                    justifyContent="center"
+                                    style={
+                                      [
+                                        {
+                                          "alignItems": "center",
+                                          "display": "flex",
+                                          "flexBasis": 0,
+                                          "flexDirection": "row",
+                                          "flexGrow": 1,
+                                          "flexShrink": 1,
+                                          "justifyContent": "center",
+                                          "zIndex": 1,
+                                        },
+                                        {
+                                          "opacity": 1,
+                                        },
+                                      ]
+                                    }
+                                    zIndex={1}
+                                  >
+                                    <View
+                                      alignItems="center"
+                                      data-blade-component="base-box"
+                                      display="flex"
+                                      justifyContent="center"
+                                      style={
+                                        [
+                                          {
+                                            "alignItems": "center",
+                                            "display": "flex",
+                                            "justifyContent": "center",
+                                          },
+                                        ]
+                                      }
+                                    >
+                                      <RNSVGSvgView
+                                        accessibilityElementsHidden={true}
+                                        align="xMidYMid"
+                                        bbHeight="16px"
+                                        bbWidth="16px"
+                                        data-blade-component="icon"
+                                        fill="none"
+                                        focusable={false}
+                                        height="16px"
+                                        importantForAccessibility="no-hide-descendants"
+                                        meetOrSlice={0}
+                                        minX={0}
+                                        minY={0}
+                                        style={
+                                          [
+                                            {
+                                              "backgroundColor": "transparent",
+                                              "borderWidth": 0,
+                                            },
+                                            [
+                                              {},
+                                            ],
+                                            {
+                                              "flex": 0,
+                                              "height": 16,
+                                              "width": 16,
+                                            },
+                                          ]
+                                        }
+                                        vbHeight={24}
+                                        vbWidth={24}
+                                        width="16px"
+                                      >
+                                        <RNSVGGroup
+                                          fill={null}
+                                          propList={
+                                            [
+                                              "fill",
+                                            ]
+                                          }
+                                        >
+                                          <RNSVGPath
+                                            d="M12.7071 3.29289C12.3166 2.90237 11.6834 2.90237 11.2929 3.29289L5.29289 9.29289C4.90237 9.68342 4.90237 10.3166 5.29289 10.7071C5.68342 11.0976 6.31658 11.0976 6.70711 10.7071L11 6.41421V20C11 20.5523 11.4477 21 12 21C12.5523 21 13 20.5523 13 20V6.41421L17.2929 10.7071C17.6834 11.0976 18.3166 11.0976 18.7071 10.7071C19.0976 10.3166 19.0976 9.68342 18.7071 9.29289L12.7071 3.29289Z"
+                                            fill={
+                                              {
+                                                "payload": 1380141905,
+                                                "type": 0,
+                                              }
+                                            }
                                             propList={
                                               [
                                                 "fill",
                                               ]
                                             }
-                                          >
-                                            <RNSVGPath
-                                              d="M12.7071 3.29289C12.3166 2.90237 11.6834 2.90237 11.2929 3.29289L5.29289 9.29289C4.90237 9.68342 4.90237 10.3166 5.29289 10.7071C5.68342 11.0976 6.31658 11.0976 6.70711 10.7071L11 6.41421V20C11 20.5523 11.4477 21 12 21C12.5523 21 13 20.5523 13 20V6.41421L17.2929 10.7071C17.6834 11.0976 18.3166 11.0976 18.7071 10.7071C19.0976 10.3166 19.0976 9.68342 18.7071 9.29289L12.7071 3.29289Z"
-                                              fill={
-                                                {
-                                                  "payload": 1375731712,
-                                                  "type": 0,
-                                                }
-                                              }
-                                              propList={
-                                                [
-                                                  "fill",
-                                                ]
-                                              }
-                                            />
-                                          </RNSVGGroup>
-                                        </RNSVGSvgView>
-                                      </View>
+                                          />
+                                        </RNSVGGroup>
+                                      </RNSVGSvgView>
                                     </View>
                                   </View>
                                 </View>
@@ -1923,7 +1853,7 @@ exports[`<ChatInput /> (native) should render with default props 1`] = `
                         }
                       >
                         <View
-                          accessibilityLabel="Upload file"
+                          accessibilityLabel="Attach file"
                           accessibilityRole="button"
                           accessibilityState={
                             {
@@ -2107,16 +2037,19 @@ exports[`<ChatInput /> (native) should render with default props 1`] = `
                                     }
                                   >
                                     <RNSVGPath
-                                      d="M13 5C13 4.44772 12.5523 4 12 4C11.4477 4 11 4.44772 11 5V11H5C4.44772 11 4 11.4477 4 12C4 12.5523 4.44772 13 5 13H11V19C11 19.5523 11.4477 20 12 20C12.5523 20 13 19.5523 13 19V13H19C19.5523 13 20 12.5523 20 12C20 11.4477 19.5523 11 19 11H13V5Z"
+                                      clipRule={0}
+                                      d="M17.9012 3.87933C16.7287 2.70689 14.8278 2.70689 13.6554 3.87933L4.46538 13.0693C2.51146 15.0233 2.51146 18.1912 4.46538 20.1451C6.41931 22.099 9.58724 22.099 11.5412 20.1451L20.7312 10.9551C21.1217 10.5646 21.7549 10.5646 22.1454 10.9551C22.5359 11.3456 22.5359 11.9788 22.1454 12.3693L12.9554 21.5593C10.2204 24.2943 5.78614 24.2943 3.05117 21.5593C0.316196 18.8244 0.316196 14.3901 3.05117 11.6551L12.2412 2.46512C14.1947 0.511628 17.3619 0.511627 19.3154 2.46512C21.2689 4.41861 21.2689 7.58584 19.3154 9.53933L10.1154 18.7293C8.94338 19.9013 7.04318 19.9013 5.87117 18.7293C4.69916 17.5573 4.69916 15.6571 5.87117 14.4851L14.3616 6.0047C14.7523 5.61441 15.3855 5.61478 15.7758 6.00553C16.1661 6.39629 16.1657 7.02945 15.775 7.41975L7.28538 15.8993C6.89484 16.2903 6.89456 16.9243 7.28538 17.3151C7.67634 17.7061 8.31021 17.7061 8.70117 17.3151L17.9012 8.12512C19.0732 6.95264 19.0735 5.05164 17.9012 3.87933Z"
                                       fill={
                                         {
                                           "payload": 4284575093,
                                           "type": 0,
                                         }
                                       }
+                                      fillRule={0}
                                       propList={
                                         [
                                           "fill",
+                                          "fillRule",
                                         ]
                                       }
                                     />
@@ -2145,216 +2078,208 @@ exports[`<ChatInput /> (native) should render with default props 1`] = `
                         }
                       >
                         <View
-                          accessibilityElementsHidden={true}
-                          importantForAccessibility="no-hide-descendants"
-                          pointerEvents="none"
-                          style={
+                          accessibilityLabel="Send"
+                          accessibilityRole="button"
+                          accessibilityState={
                             {
-                              "opacity": 0,
+                              "busy": undefined,
+                              "checked": undefined,
+                              "disabled": true,
+                              "expanded": undefined,
+                              "selected": undefined,
                             }
                           }
+                          accessibilityValue={
+                            {
+                              "max": undefined,
+                              "min": undefined,
+                              "now": undefined,
+                              "text": undefined,
+                            }
+                          }
+                          accessible={true}
+                          borderRadius={8}
+                          buttonPaddingBottom="0px"
+                          buttonPaddingLeft="0px"
+                          buttonPaddingRight="0px"
+                          buttonPaddingTop="0px"
+                          collapsable={false}
+                          color="primary"
+                          data-blade-component="button"
+                          defaultBackgroundColor="hsla(0, 0%, 100%, 0.01)"
+                          defaultBoxShadow="inset 0 0px 0px 1px hsla(204, 8%, 88%, 1)"
+                          focusBackgroundColor="hsla(0, 0%, 100%, 0.01)"
+                          focusBoxShadow="inset 0 0px 0px 1px hsla(204, 8%, 88%, 1)"
+                          focusRingColor="hsla(218, 89%, 51%, 0.18)"
+                          focusable={true}
+                          height="32px"
+                          hoverBackgroundColor="hsla(0, 0%, 100%, 0.01)"
+                          hoverBoxShadow="inset 0 0px 0px 1px hsla(204, 8%, 88%, 1)"
+                          hoverIconColor="hsla(206, 10%, 29%, 0.32)"
+                          isFullWidth={false}
+                          isLoading={false}
+                          isPressed={false}
+                          minHeight="32px"
+                          motionDuration="duration.xquick"
+                          motionEasing="easing.standard"
+                          onBlur={[Function]}
+                          onClick={[Function]}
+                          onFocus={[Function]}
+                          onMouseDown={[Function]}
+                          onMouseUp={[Function]}
+                          onResponderGrant={[Function]}
+                          onResponderMove={[Function]}
+                          onResponderRelease={[Function]}
+                          onResponderTerminate={[Function]}
+                          onResponderTerminationRequest={[Function]}
+                          onStartShouldSetResponder={[Function]}
+                          onTouchEnd={[Function]}
+                          onTouchStart={[Function]}
+                          role="button"
+                          size="small"
+                          style={
+                            [
+                              {
+                                "alignItems": "center",
+                                "alignSelf": "center",
+                                "backgroundColor": "hsla(0, 0%, 100%, 0.01)",
+                                "borderColor": "black",
+                                "borderRadius": 8,
+                                "borderStyle": "solid",
+                                "borderWidth": 0,
+                                "cursor": "not-allowed",
+                                "display": "flex",
+                                "flexDirection": "row",
+                                "height": 32,
+                                "justifyContent": "center",
+                                "minHeight": 32,
+                                "overflow": "hidden",
+                                "paddingBottom": 0,
+                                "paddingLeft": 0,
+                                "paddingRight": 0,
+                                "paddingTop": 0,
+                                "textDecorationColor": "black",
+                                "textDecorationLine": "none",
+                                "textDecorationStyle": "solid",
+                                "width": 32,
+                              },
+                              {
+                                "backgroundColor": "hsla(0, 0%, 100%, 0.01)",
+                              },
+                            ]
+                          }
+                          type="button"
+                          width="32px"
                         >
                           <View
-                            accessibilityLabel="Submit"
-                            accessibilityRole="button"
-                            accessibilityState={
-                              {
-                                "busy": undefined,
-                                "checked": undefined,
-                                "disabled": true,
-                                "expanded": undefined,
-                                "selected": undefined,
-                              }
-                            }
-                            accessibilityValue={
-                              {
-                                "max": undefined,
-                                "min": undefined,
-                                "now": undefined,
-                                "text": undefined,
-                              }
-                            }
-                            accessible={true}
-                            borderRadius={8}
-                            buttonPaddingBottom="0px"
-                            buttonPaddingLeft="0px"
-                            buttonPaddingRight="0px"
-                            buttonPaddingTop="0px"
-                            collapsable={false}
-                            color="neutral"
-                            data-blade-component="button"
-                            defaultBackgroundColor="hsla(0, 0%, 0%, 0.18)"
-                            focusBackgroundColor="hsla(0, 0%, 0%, 0.18)"
-                            focusRingColor="hsla(206, 10%, 29%, 0.12)"
-                            focusable={true}
-                            height="32px"
-                            hoverBackgroundColor="hsla(0, 0%, 0%, 0.18)"
-                            hoverIconColor="hsla(0, 0%, 0%, 0.32)"
-                            isFullWidth={false}
-                            isLoading={false}
-                            isPressed={false}
-                            minHeight="32px"
-                            motionDuration="duration.xquick"
-                            motionEasing="easing.standard"
-                            onBlur={[Function]}
-                            onClick={[Function]}
-                            onFocus={[Function]}
-                            onMouseDown={[Function]}
-                            onMouseUp={[Function]}
-                            onResponderGrant={[Function]}
-                            onResponderMove={[Function]}
-                            onResponderRelease={[Function]}
-                            onResponderTerminate={[Function]}
-                            onResponderTerminationRequest={[Function]}
-                            onStartShouldSetResponder={[Function]}
-                            onTouchEnd={[Function]}
-                            onTouchStart={[Function]}
-                            role="button"
-                            size="small"
                             style={
-                              [
-                                {
-                                  "alignItems": "center",
-                                  "alignSelf": "center",
-                                  "backgroundColor": "hsla(0, 0%, 0%, 0.18)",
-                                  "borderColor": "black",
-                                  "borderRadius": 8,
-                                  "borderStyle": "solid",
-                                  "borderWidth": 0,
-                                  "cursor": "not-allowed",
-                                  "display": "flex",
-                                  "flexDirection": "row",
-                                  "height": 32,
-                                  "justifyContent": "center",
-                                  "minHeight": 32,
-                                  "overflow": "hidden",
-                                  "paddingBottom": 0,
-                                  "paddingLeft": 0,
-                                  "paddingRight": 0,
-                                  "paddingTop": 0,
-                                  "textDecorationColor": "black",
-                                  "textDecorationLine": "none",
-                                  "textDecorationStyle": "solid",
-                                  "width": 32,
-                                },
-                                {
-                                  "backgroundColor": "hsla(0, 0%, 0%, 0.18)",
-                                },
-                              ]
+                              {
+                                "transform": [
+                                  {
+                                    "scale": 1,
+                                  },
+                                ],
+                              }
                             }
-                            type="button"
-                            width="32px"
                           >
                             <View
+                              alignItems="center"
+                              data-blade-component="base-box"
+                              display="flex"
+                              flexDirection="row"
+                              isHidden={false}
+                              justifyContent="center"
                               style={
-                                {
-                                  "transform": [
-                                    {
-                                      "scale": 1,
-                                    },
-                                  ],
-                                }
+                                [
+                                  {
+                                    "alignItems": "center",
+                                    "display": "flex",
+                                    "flexBasis": 0,
+                                    "flexDirection": "row",
+                                    "flexGrow": 1,
+                                    "flexShrink": 1,
+                                    "justifyContent": "center",
+                                    "zIndex": 1,
+                                  },
+                                  {
+                                    "opacity": 1,
+                                  },
+                                ]
                               }
+                              zIndex={1}
                             >
                               <View
                                 alignItems="center"
                                 data-blade-component="base-box"
                                 display="flex"
-                                flexDirection="row"
-                                isHidden={false}
                                 justifyContent="center"
                                 style={
                                   [
                                     {
                                       "alignItems": "center",
                                       "display": "flex",
-                                      "flexBasis": 0,
-                                      "flexDirection": "row",
-                                      "flexGrow": 1,
-                                      "flexShrink": 1,
                                       "justifyContent": "center",
-                                      "zIndex": 1,
-                                    },
-                                    {
-                                      "opacity": 1,
                                     },
                                   ]
                                 }
-                                zIndex={1}
                               >
-                                <View
-                                  alignItems="center"
-                                  data-blade-component="base-box"
-                                  display="flex"
-                                  justifyContent="center"
+                                <RNSVGSvgView
+                                  accessibilityElementsHidden={true}
+                                  align="xMidYMid"
+                                  bbHeight="16px"
+                                  bbWidth="16px"
+                                  data-blade-component="icon"
+                                  fill="none"
+                                  focusable={false}
+                                  height="16px"
+                                  importantForAccessibility="no-hide-descendants"
+                                  meetOrSlice={0}
+                                  minX={0}
+                                  minY={0}
                                   style={
                                     [
                                       {
-                                        "alignItems": "center",
-                                        "display": "flex",
-                                        "justifyContent": "center",
+                                        "backgroundColor": "transparent",
+                                        "borderWidth": 0,
+                                      },
+                                      [
+                                        {},
+                                      ],
+                                      {
+                                        "flex": 0,
+                                        "height": 16,
+                                        "width": 16,
                                       },
                                     ]
                                   }
+                                  vbHeight={24}
+                                  vbWidth={24}
+                                  width="16px"
                                 >
-                                  <RNSVGSvgView
-                                    accessibilityElementsHidden={true}
-                                    align="xMidYMid"
-                                    bbHeight="16px"
-                                    bbWidth="16px"
-                                    data-blade-component="icon"
-                                    fill="none"
-                                    focusable={false}
-                                    height="16px"
-                                    importantForAccessibility="no-hide-descendants"
-                                    meetOrSlice={0}
-                                    minX={0}
-                                    minY={0}
-                                    style={
+                                  <RNSVGGroup
+                                    fill={null}
+                                    propList={
                                       [
-                                        {
-                                          "backgroundColor": "transparent",
-                                          "borderWidth": 0,
-                                        },
-                                        [
-                                          {},
-                                        ],
-                                        {
-                                          "flex": 0,
-                                          "height": 16,
-                                          "width": 16,
-                                        },
+                                        "fill",
                                       ]
                                     }
-                                    vbHeight={24}
-                                    vbWidth={24}
-                                    width="16px"
                                   >
-                                    <RNSVGGroup
-                                      fill={null}
+                                    <RNSVGPath
+                                      d="M12.7071 3.29289C12.3166 2.90237 11.6834 2.90237 11.2929 3.29289L5.29289 9.29289C4.90237 9.68342 4.90237 10.3166 5.29289 10.7071C5.68342 11.0976 6.31658 11.0976 6.70711 10.7071L11 6.41421V20C11 20.5523 11.4477 21 12 21C12.5523 21 13 20.5523 13 20V6.41421L17.2929 10.7071C17.6834 11.0976 18.3166 11.0976 18.7071 10.7071C19.0976 10.3166 19.0976 9.68342 18.7071 9.29289L12.7071 3.29289Z"
+                                      fill={
+                                        {
+                                          "payload": 1380141905,
+                                          "type": 0,
+                                        }
+                                      }
                                       propList={
                                         [
                                           "fill",
                                         ]
                                       }
-                                    >
-                                      <RNSVGPath
-                                        d="M12.7071 3.29289C12.3166 2.90237 11.6834 2.90237 11.2929 3.29289L5.29289 9.29289C4.90237 9.68342 4.90237 10.3166 5.29289 10.7071C5.68342 11.0976 6.31658 11.0976 6.70711 10.7071L11 6.41421V20C11 20.5523 11.4477 21 12 21C12.5523 21 13 20.5523 13 20V6.41421L17.2929 10.7071C17.6834 11.0976 18.3166 11.0976 18.7071 10.7071C19.0976 10.3166 19.0976 9.68342 18.7071 9.29289L12.7071 3.29289Z"
-                                        fill={
-                                          {
-                                            "payload": 1375731712,
-                                            "type": 0,
-                                          }
-                                        }
-                                        propList={
-                                          [
-                                            "fill",
-                                          ]
-                                        }
-                                      />
-                                    </RNSVGGroup>
-                                  </RNSVGSvgView>
-                                </View>
+                                    />
+                                  </RNSVGGroup>
+                                </RNSVGSvgView>
                               </View>
                             </View>
                           </View>

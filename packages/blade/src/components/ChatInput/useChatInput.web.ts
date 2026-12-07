@@ -11,7 +11,7 @@ import { useMergeRefs } from '~utils/useMergeRefs';
 import { useId } from '~utils/useId';
 import { useCallbackRef } from '~utils/useCallbackRef';
 import { logger } from '~utils/logger';
-import { getChatInputSubmitDisabled } from './getChatInputSubmitDisabled';
+import { getChatInputIsEmpty, getChatInputSubmitDisabled } from './getChatInputSubmitDisabled';
 import { useChatInputSubmit, useChatInputRetry } from './useChatInputSubmit';
 import { useChatInputStatus } from './useChatInputStatus';
 
@@ -104,8 +104,11 @@ const useChatInput = (
   setActiveSuggestionIndex: React.Dispatch<React.SetStateAction<number>>;
   hasText: boolean;
   hasFiles: boolean;
-  hasContent: boolean;
   isSubmitDisabled: boolean;
+  /**
+   * No text and no file: Send is the secondary button
+   */
+  isEmpty: boolean;
   showGhostSuggestion: boolean;
   resolvedStatus: ChatInputStatus;
   isExpanded: boolean;
@@ -157,8 +160,8 @@ const useChatInput = (
 
   const hasText = textValue.trim().length > 0;
   const hasFiles = files.length > 0;
-  const hasContent = hasText || hasFiles;
   const isSubmitDisabled = getChatInputSubmitDisabled(textValue, files);
+  const isEmpty = getChatInputIsEmpty(textValue, files);
   const showGhostSuggestion = !hasText && Boolean(suggestions?.length) && !isMobile;
   const resolvedStatus = useChatInputStatus({ status, isGenerating, onStop, onSubmit });
 
@@ -599,8 +602,8 @@ const useChatInput = (
     setActiveSuggestionIndex,
     hasText,
     hasFiles,
-    hasContent,
     isSubmitDisabled,
+    isEmpty,
     showGhostSuggestion,
     resolvedStatus,
     isExpanded,

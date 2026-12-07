@@ -7,12 +7,14 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import type { ChatInputProps } from './types';
-import { chatInputBorderRadius, chatInputMaxTextAreaHeight } from './chatInputTokens';
+import {
+  chatInputBorderRadius,
+  chatInputCompactRow,
+  chatInputMaxTextAreaHeight,
+} from './chatInputTokens';
 import { ChatInputActionBar } from './ChatInputActionBar';
 import { ChatInputButton } from './ChatInputButton';
 import { ChatInputSubmit } from './ChatInputSubmit';
-import { ChatInputVoiceSlot } from './ChatInputVoiceSlot';
-import { getChatInputVoiceShift } from './getChatInputVoiceShift';
 import { getChatInputCompactLayout } from './getChatInputCompactLayout';
 import { useChatInput } from './useChatInput';
 import { useTheme } from '~components/BladeProvider';
@@ -20,7 +22,7 @@ import BaseBox from '~components/Box/BaseBox';
 import { getStyledProps } from '~components/Box/styledProps';
 import { IconButton } from '~components/Button/IconButton';
 import { FileUploadItem } from '~components/FileUpload/FileUploadItem';
-import { CloseIcon, InfoIcon, MicIcon, PlusIcon } from '~components/Icons';
+import { CloseIcon, InfoIcon, MicIcon, PaperclipIcon } from '~components/Icons';
 import { BaseInput } from '~components/Input/BaseInput/BaseInput';
 import { Text } from '~components/Typography';
 import { castNativeType, makeSpace } from '~utils';
@@ -43,7 +45,7 @@ const _ChatInput: React.ForwardRefRenderFunction<BladeElementRef, ChatInputProps
     onSubmit,
     clearOnSubmit = false,
     placeholder = 'Ask a question...',
-    size = 'medium',
+    size,
     status,
     header,
     isDisabled = false,
@@ -57,6 +59,7 @@ const _ChatInput: React.ForwardRefRenderFunction<BladeElementRef, ChatInputProps
     validationState,
     errorText,
     onErrorDismiss,
+    sendIconDirection = 'up',
     showFileUpload,
     hideFileUpload = false,
     autoFocus = false,
@@ -129,8 +132,8 @@ const _ChatInput: React.ForwardRefRenderFunction<BladeElementRef, ChatInputProps
     textValue,
     files,
     hasFiles,
-    hasContent,
     isSubmitDisabled,
+    isEmpty,
     resolvedStatus,
     handleTextChange,
     handleSubmit,
@@ -231,15 +234,25 @@ const _ChatInput: React.ForwardRefRenderFunction<BladeElementRef, ChatInputProps
     </ScrollView>
   ) : null;
 
-  const isSmall = size === 'small';
-  const compactLayout = getChatInputCompactLayout(theme, { hasVoiceInput: Boolean(onVoiceInput) });
+  // the floating bar is one row too, like size="small"
+  const isFloating = size === 'floating';
+  const isCompact = isFloating || size === 'small';
+  const compactRow = chatInputCompactRow[isFloating ? 'floating' : 'default'];
+  const compactLayout = getChatInputCompactLayout(theme, {
+    rowHeight: compactRow.height,
+    buttonSize: compactRow.buttonSize,
+    trailingButtonCount: 1 + Number(isFileUploadShown) + Number(Boolean(onVoiceInput)),
+  });
 
-  const getLeadingAction = (buttonSize: 'small' | 'xsmall'): React.ReactElement | null =>
+  // The file button is the only action on native (no actionMenu), so it is a paperclip: on the
+  // left of its own toolbar row, and on the right, before the mic, when it shares the row with
+  // the text
+  const getAttachAction = (buttonSize: 'small' | 'xsmall'): React.ReactElement | null =>
     !isFileUploadShown ? null : (
       <ChatInputButton
-        icon={PlusIcon}
+        icon={PaperclipIcon}
         size={buttonSize}
-        accessibilityLabel="Upload file"
+        accessibilityLabel="Attach file"
         isDisabled={isDisabled}
         onClick={() => onFileChange?.({ fileList: files })}
       />
@@ -248,11 +261,12 @@ const _ChatInput: React.ForwardRefRenderFunction<BladeElementRef, ChatInputProps
   const getSubmitAction = (buttonSize: 'small' | 'xsmall'): React.ReactElement => (
     <ChatInputSubmit
       status={resolvedStatus}
-      hasContent={hasContent}
+      isEmpty={isEmpty}
       isSubmitDisabled={isSubmitDisabled}
       isDisabled={isDisabled}
       size={buttonSize}
       onSubmit={handleSubmit}
+      sendIconDirection={sendIconDirection}
       onRetry={handleRetry}
       canRetry={canRetry}
       onStop={onStop}
@@ -261,46 +275,24 @@ const _ChatInput: React.ForwardRefRenderFunction<BladeElementRef, ChatInputProps
 
   const getVoiceAction = (buttonSize: 'small' | 'xsmall'): React.ReactElement | null =>
     onVoiceInput ? (
-      <ChatInputVoiceSlot
-        shift={getChatInputVoiceShift({
-          theme,
-          status: resolvedStatus,
-          hasContent,
-          isDisabled,
-          buttonSize,
-        })}
-      >
-        <ChatInputButton
-          icon={MicIcon}
-          size={buttonSize}
-          accessibilityLabel="Voice input"
-          isDisabled={isDisabled}
-          onClick={() => onVoiceInput()}
-        />
-      </ChatInputVoiceSlot>
+      <ChatInputButton
+        icon={MicIcon}
+        size={buttonSize}
+        accessibilityLabel="Voice input"
+        isDisabled={isDisabled}
+        onClick={() => onVoiceInput()}
+      />
     ) : null;
 
   const actionBarContent = (
     <ChatInputActionBar
-      leadingAction={getLeadingAction('small')}
+      leadingAction={getAttachAction('small')}
       voiceAction={getVoiceAction('small')}
       submitAction={getSubmitAction('small')}
     />
   );
 
-  // size="small": the "+" and Send sit inline with the text and stay on the bottom row as it grows
-  const compactLeading = getLeadingAction('xsmall');
-  const compactLeadingAction = compactLeading ? (
-    <BaseBox
-      display="flex"
-      paddingLeft={makeSpace(compactLayout.leadingPaddingLeft)}
-      paddingBottom={makeSpace(compactLayout.leadingBottomInset)}
-      marginRight={makeSpace(compactLayout.leadingMarginRight)}
-    >
-      {compactLeading}
-    </BaseBox>
-  ) : undefined;
-
+  // one row: the buttons sit inline with the text and stay on the bottom row as it grows
   const compactTrailingAction = (
     <BaseBox
       display="flex"
@@ -310,8 +302,9 @@ const _ChatInput: React.ForwardRefRenderFunction<BladeElementRef, ChatInputProps
       flexDirection="row"
       gap="spacing.3"
     >
-      {getVoiceAction('xsmall')}
-      {getSubmitAction('xsmall')}
+      {getAttachAction(compactLayout.buttonSize)}
+      {getVoiceAction(compactLayout.buttonSize)}
+      {getSubmitAction(compactLayout.buttonSize)}
     </BaseBox>
   );
 
@@ -398,7 +391,8 @@ const _ChatInput: React.ForwardRefRenderFunction<BladeElementRef, ChatInputProps
             ref={mergedRef}
             as="textarea"
             id={inputId}
-            elevation="lowRaised"
+            // floating sits over page content, so it casts a deeper shadow
+            elevation={isFloating ? 'highRaised' : 'lowRaised'}
             focusIndicator="border"
             restBorderColor="surface.border.gray.muted"
             label={undefined}
@@ -415,7 +409,7 @@ const _ChatInput: React.ForwardRefRenderFunction<BladeElementRef, ChatInputProps
             autoGrowMaxHeight={chatInputMaxTextAreaHeight}
             // one 20 px line with its padding above and below; BaseInput's default is shorter
             autoGrowMinHeight={
-              isSmall
+              isCompact
                 ? compactLayout.singleRowHeight
                 : theme.spacing[5] * 2 + theme.typography.lineHeights[100]
             }
@@ -423,17 +417,17 @@ const _ChatInput: React.ForwardRefRenderFunction<BladeElementRef, ChatInputProps
             // eslint-disable-next-line jsx-a11y/no-autofocus
             autoFocus={autoFocus}
             // two-row: 16 px above and below the text, so the space above the text matches the space
-            // below the "+"; one-row keeps 12 px
-            padding={makeSpace(isSmall ? compactLayout.textAreaPadding : theme.spacing[5])}
-            // the two-row layout starts its text 20 px in; the one-row layout lines it up after the "+"
-            paddingX={isSmall ? undefined : makeSpace(theme.spacing[6])}
+            // below the paperclip; one-row centres the line in the row (12 px in the 44 px row, 18 px in
+            // the 56 px floating row)
+            padding={makeSpace(isCompact ? compactLayout.textAreaPadding : theme.spacing[5])}
+            // the two-row layout starts its text 20 px in; the one-row layout keeps BaseInput's padding
+            paddingX={isCompact ? undefined : makeSpace(theme.spacing[6])}
             borderRadius={chatInputBorderRadius}
             caretColor="interactive.border.primary.default"
             topContent={topContent}
-            bottomContent={isSmall ? undefined : actionBarContent}
-            leadingInteractionElement={isSmall ? compactLeadingAction : undefined}
-            trailingInteractionElement={isSmall ? compactTrailingAction : undefined}
-            visualsAlignment={isSmall ? 'bottom' : undefined}
+            bottomContent={isCompact ? undefined : actionBarContent}
+            trailingInteractionElement={isCompact ? compactTrailingAction : undefined}
+            visualsAlignment={isCompact ? 'bottom' : undefined}
             {...makeAnalyticsAttribute(rest)}
           />
         </BaseBox>

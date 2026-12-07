@@ -105,20 +105,36 @@ type ChatInputProps = {
   /**
    * Size of the chat input.
    *
-   * - `medium`: the text sits above a toolbar with the "+" on the left and Send on the right.
-   * - `small`: a compact, one-row composer. The "+" and Send sit inline with the text. Once the
-   *   text needs a second line, it opens into the `medium` layout, and closes back to one row when
-   *   the text is cleared.
+   * - `medium`: the text sits above a toolbar with the file button on the left and Send on the
+   *   right.
+   * - `small`: a compact, one-row composer, 44 px with 28 px buttons. The buttons sit inline with
+   *   the text, the paperclip on the right before Send (a "+" for `actionMenu` stays on the left).
+   *   Once the text needs a second line, it opens into the `medium` layout, and closes back to one
+   *   row when the text is cleared.
+   * - `floating`: a bar that floats over page content, such as an ask bar pinned to the bottom of
+   *   the screen. One 56 px row with 32 px buttons that opens into two rows as `small` does, with
+   *   the high raised shadow. It grows 4 px wider and 2 px taller while it has focus; the text and
+   *   the page around it do not move. With reduced motion it does not grow.
    *
-   * **Note (React Native):** `small` stays one row with the "+" and Send inline, and the text area
-   * grows upwards as you type. It does not switch to the `medium` layout.
+   * **Note (React Native):** `small` and `floating` stay one row with the paperclip and Send
+   * inline, and the text area grows upwards as you type. They do not switch to the `medium`
+   * layout. `floating` does not grow on focus.
    * @default 'medium'
    */
-  size?: 'small' | 'medium';
+  size?: 'small' | 'medium' | 'floating';
+
+  /**
+   * Which way the arrow on Send points. Use `up` for an input inside a chat thread, where the
+   * message goes up into the thread. Use `right` for an input that starts a chat, for example on
+   * a home page.
+   * @default 'up'
+   */
+  sendIconDirection?: 'up' | 'right';
 
   /**
    * State of the current request, which decides what the submit button shows:
-   * - `ready`: Send, once there is text or a file to send
+   * - `ready`: Send. A disabled secondary button while the box is empty, and the black primary
+   *   button once there is text or a file. A file that is uploading or failed keeps it disabled.
    * - `submitted`: Stop, while the request is on its way (calls `onStop`), so it can be cancelled
    *   before the reply starts, as in chat apps and the AI SDK examples
    * - `streaming`: Stop, while the reply streams (calls `onStop`)
@@ -144,13 +160,13 @@ type ChatInputProps = {
 
   /**
    * A Blade `MenuOverlay` that the "+" button opens, such as "Upload files" and "Add a payment".
-   * Without it, the "+" button opens the file picker.
+   * Without it, a paperclip opens the file picker.
    *
    * Pass a function to get `openFilePicker`, so a menu item can open ChatInput's own file picker:
    * `actionMenu={({ openFilePicker }) => <MenuOverlay><MenuItem title="Upload files" onClick={openFilePicker} /></MenuOverlay>}`.
    * With `actionMenu`, the "+" shows even with `showFileUpload={false}`, because it opens the menu.
    *
-   * **Note (React Native):** No effect. The "+" button calls `onFileChange`, as before.
+   * **Note (React Native):** No effect. The paperclip calls `onFileChange`, as before.
    */
   actionMenu?:
     | React.ReactElement<MenuOverlayProps>
@@ -252,8 +268,6 @@ type ChatInputProps = {
   /**
    * Shows a mic button just before Send, and is called when it is pressed. Start voice input in
    * your product, for example by recording and then setting the text. Without it there is no mic.
-   * While the box is empty the mic sits in Send's place at the end of the row, and slides left as
-   * Send appears.
    *
    * **Note (React Native):** Also works; the mic sits before Send.
    */
@@ -353,8 +367,10 @@ type ChatInputProps = {
   onErrorDismiss?: () => void;
 
   /**
-   * Shows the "+" button that opens the file picker. When `actionMenu` is set, the "+" shows either
-   * way and opens the menu. Without an `actionMenu`, `showFileUpload={false}` also turns dropping
+   * Shows the paperclip that opens the file picker: on the left of the toolbar row, and on the
+   * right, before the mic, when it shares one row with the text (`size="small"` or `"floating"`).
+   * When `actionMenu` is set, a "+" on the left opens the menu instead, and shows either way.
+   * Without an `actionMenu`, `showFileUpload={false}` also turns dropping
    * files off unless `dropTarget` is set; pasting still works.
    * @default true
    */
