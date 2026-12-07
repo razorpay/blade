@@ -40,7 +40,7 @@ The `ThemeTokens` object (provided to `BladeProvider`) has this top-level struct
 ```ts
 ThemeTokens = {
   name: string;           // "bladeTheme" or custom
-  border: { radius, width, dash }
+  border: { radius, width, style }
   breakpoints: { base, xs, s, m, l, xl }
   colors: { onLight: {...}, onDark: {...} }
   motion: { duration, delay, easing }
