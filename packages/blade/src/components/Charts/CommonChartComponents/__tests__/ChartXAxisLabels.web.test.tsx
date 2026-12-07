@@ -748,6 +748,21 @@ describe('wrapXLabel', () => {
   });
 });
 
+describe('wrapXLabel with an emoji', () => {
+  const measure = (part: string): number => part.length * 6.5;
+
+  it('breaks at the space, with the emoji whole on its line', () => {
+    expect(wrapXLabel({ text: '🚀 Launch day', maxWidth: 60, measure }).lines).toEqual([
+      '🚀 Launch',
+      'day',
+    ]);
+  });
+
+  it('keeps a mark at the end of line 1 after an emoji', () => {
+    expect(wrapXLabel({ text: '🚀-payout-retry', maxWidth: 60, measure }).lines[0]).toMatch(/-$/);
+  });
+});
+
 describe('getBarXLabelLayout', () => {
   const measure = (text: string): number => text.length * 10;
   const base = { measure, minGap: 8 };
