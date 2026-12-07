@@ -125,6 +125,29 @@ describe('createActivePointBuilder', () => {
     expect(point?.items[0].value).toBe(468900);
   });
 
+  it('falls back when a formatter throws, so the chart still draws', () => {
+    const build = createActivePointBuilder({
+      data,
+      children: [
+        <ChartXAxis key="x" dataKey="day" />,
+        <ChartTooltip
+          key="t"
+          formatter={() => {
+            throw new Error('bad row');
+          }}
+          labelFormatter={() => {
+            throw new Error('bad label');
+          }}
+        />,
+      ],
+      series,
+      valueFormat: INR,
+    });
+    const point = build(0);
+    expect(point?.formattedLabel).toBe('1 Nov');
+    expect(point?.items[0].formattedValue).toBe('₹4,12,300.00');
+  });
+
   it('takes the axis tickFormatter when the tooltip has no labelFormatter', () => {
     const build = createActivePointBuilder({
       data,
@@ -277,6 +300,33 @@ describe('useActivePointChange', () => {
     const idle = jest.fn();
     render(<Probe onChange={idle} />).unmount();
     expect(idle).not.toHaveBeenCalled();
+  });
+
+  it('sends a point with a NaN value once, not on every render', () => {
+    const onChange = jest.fn();
+    const nanPoint = (): ChartActivePoint => ({
+      index: 0,
+      label: '1 Nov',
+      formattedLabel: '1 Nov',
+      items: [
+        {
+          dataKey: 'upi',
+          name: 'UPI',
+          value: NaN,
+          formattedValue: 'NaN',
+          color: '#00f',
+        },
+      ],
+    });
+    // `tick` changes on each rerender, so the hook builds the point again each time.
+    const Probe = ({ tick }: { tick: number }): JSX.Element => {
+      useActivePointChange(0, nanPoint, onChange);
+      return <span>{tick}</span>;
+    };
+    const { rerender } = render(<Probe tick={0} />);
+    rerender(<Probe tick={1} />);
+    rerender(<Probe tick={2} />);
+    expect(onChange).toHaveBeenCalledTimes(1);
   });
 
   it('calls only when the index changes, and null when it goes', () => {

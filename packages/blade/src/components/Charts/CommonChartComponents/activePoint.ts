@@ -98,6 +98,19 @@ const createActivePointBuilder = ({
 
   const isMissing = (value: unknown): boolean => value === null || value === undefined;
 
+  /**
+   * A formatter's text, or undefined when it gives no text or throws. A formatter that throws on
+   * one row falls back to the next source, as the native tooltips do, so the chart still draws.
+   */
+  const tryText = (format: () => unknown): string | undefined => {
+    try {
+      const result = format();
+      return toText(Array.isArray(result) ? result[0] : result);
+    } catch {
+      return undefined;
+    }
+  };
+
   const formatValue = (
     entry: TooltipPayloadEntry,
     entryIndex: number,
@@ -105,8 +118,7 @@ const createActivePointBuilder = ({
   ): string => {
     if (isMissing(entry.value)) return '';
     if (formatter) {
-      const result = formatter(entry.value, entry.name, entry, entryIndex, payload);
-      const text = toText(Array.isArray(result) ? result[0] : result);
+      const text = tryText(() => formatter(entry.value, entry.name, entry, entryIndex, payload));
       if (text !== undefined) return text;
     }
     if (valueFormat) return formatChartValueFull(entry.value, valueFormat);
@@ -133,8 +145,8 @@ const createActivePointBuilder = ({
       payload: row,
     }));
     const formattedLabel =
-      (labelFormatter ? toText(labelFormatter(label, payload)) : undefined) ??
-      (tickFormatter ? toText(tickFormatter(label, index)) : undefined) ??
+      (labelFormatter ? tryText(() => labelFormatter(label, payload)) : undefined) ??
+      (tickFormatter ? tryText(() => tickFormatter(label, index)) : undefined) ??
       toText(label) ??
       '';
     const items: ChartActivePointItem[] = shown.map((item, entryIndex) => {
@@ -165,7 +177,8 @@ const isSamePoint = (a: ChartActivePoint | null, b: ChartActivePoint | null): bo
       return (
         item.dataKey === other.dataKey &&
         item.name === other.name &&
-        item.value === other.value &&
+        // Object.is: a NaN value reads the same as itself, so it is not sent again and again.
+        Object.is(item.value, other.value) &&
         item.formattedValue === other.formattedValue &&
         item.color === other.color &&
         item.colorToken === other.colorToken
