@@ -60,8 +60,9 @@ type ChartActivePointItem = {
   formattedValue: string;
   /**
    * The series colour as a chart colour token, as ChartLine, ChartBar, ChartArea and ChartDonutCell
-   * take it in `color`. A Blade token, not a CSS colour: to get a CSS colour, resolve it
-   * from the theme, `getIn(theme.colors, item.color)`.
+   * take it in `color`. A Blade token, not a CSS colour: to get a CSS colour, read it from
+   * the theme that `useTheme()` gives,
+   * `item.color.split('.').reduce((value, key) => value[key], theme.colors)`.
    */
   color?: ChartsCategoricalColorToken | ChartSequentialColorToken;
 };

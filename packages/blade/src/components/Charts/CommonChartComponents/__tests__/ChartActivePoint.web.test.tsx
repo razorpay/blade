@@ -402,6 +402,23 @@ describe('onActivePointChange on the chart wrappers', () => {
     expect(point.items.map((item) => item.name)).toEqual(['UPI', 'Cards']);
   });
 
+  it('reports the token a line with a custom colour is drawn in', async () => {
+    const onChange = jest.fn();
+    const { container } = renderWithTheme(
+      <Box width="800px" height="400px">
+        <ChartLineWrapper data={data} onActivePointChange={onChange}>
+          <ChartXAxis dataKey="day" />
+          <ChartYAxis />
+          <ChartLine dataKey="upi" name="UPI" color="data.background.categorical.green.moderate" />
+        </ChartLineWrapper>
+      </Box>,
+    );
+    await pressArrow(container);
+    await waitFor(() => expect(onChange).toHaveBeenCalled());
+    const point = onChange.mock.calls[onChange.mock.calls.length - 1][0] as ChartActivePoint;
+    expect(point.items[0].color).toBe('data.background.categorical.green.moderate');
+  });
+
   it.each(['area', 'bar'] as const)('reports the active point of a %s chart', async (kind) => {
     const onChange = jest.fn();
     const chart =

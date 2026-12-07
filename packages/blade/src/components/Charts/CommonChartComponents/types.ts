@@ -372,8 +372,8 @@ type ChartActivePointItem = {
    * ChartDonutCell take in `color`. On a bar chart, the fill shade of the bar. Undefined when the
    * series has no token.
    *
-   * It is a Blade token, not a CSS colour. To get a CSS colour, resolve it from the theme:
-   * `getIn(theme.colors, item.color)`.
+   * It is a Blade token, not a CSS colour. To get a CSS colour, read it from the theme that
+   * `useTheme()` gives: `item.color.split('.').reduce((value, key) => value[key], theme.colors)`.
    */
   color?: ChartsCategoricalColorToken | ChartSequentialColorToken;
 };

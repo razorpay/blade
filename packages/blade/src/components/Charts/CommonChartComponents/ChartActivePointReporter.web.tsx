@@ -41,8 +41,13 @@ const getActivePointSeries = ({
     .map((child) => {
       const dataKey = String(child.props.dataKey);
       const name = typeof child.props.name === 'string' ? child.props.name : dataKey;
+      // A line is drawn in its own token, custom colours included, so the readout reports that
+      // token. The legend rule (`getChartColor`) takes the strongest shade of a custom colour.
+      const lineToken = chartName === 'line' ? dataColorMapping[dataKey]?.colorToken : undefined;
       const colorToken =
-        seriesColorTokens?.[dataKey] ?? getChartColor(dataKey, name, dataColorMapping, chartName);
+        seriesColorTokens?.[dataKey] ??
+        lineToken ??
+        getChartColor(dataKey, name, dataColorMapping, chartName);
       const color = getIn(theme.colors, colorToken) as string;
       return { dataKey, name, color, colorToken };
     })
