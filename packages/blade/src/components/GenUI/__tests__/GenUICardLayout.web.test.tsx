@@ -415,6 +415,21 @@ describe('GenUI card layout', () => {
       expect(header?.querySelector("[data-blade-component='divider']")).toBeNull();
     });
 
+    it('adds no space under a CHART that ends the card, so the card padding (16px) is the bottom', () => {
+      // No valueFormatter: the chart shows its skeleton, which takes the same margins.
+      const { container } = renderCards([chartCard]);
+      const chart = container.querySelector("[data-testid='genui-chart-skeleton']");
+      expect(style(chart).marginBottom).toBe('0px');
+    });
+
+    it('keeps the CHART margin outside a CARD', () => {
+      const { container } = renderCards([
+        (chartCard as { children: GenUIComponent[] }).children[0],
+      ]);
+      const chart = container.querySelector("[data-testid='genui-chart-skeleton']");
+      expect(style(chart).marginBottom).toBe('8px');
+    });
+
     it('keeps the header divider when the card also holds a TABLE', () => {
       const { container } = renderCards([
         {

@@ -763,6 +763,21 @@ const ComponentErrorFallback = () => {
   );
 };
 
+/**
+ * The chart's own space above and below. In a CARD, a side next to a divider or the card's edge
+ * is trimmed: the divider or the card padding is the only space there.
+ */
+const useChartMargins = (): {
+  marginTop: 'spacing.0' | 'spacing.3';
+  marginBottom: 'spacing.0' | 'spacing.3';
+} => {
+  const { isTrimmedTop, isTrimmedBottom } = useGenUICardBlock();
+  return {
+    marginTop: isTrimmedTop ? 'spacing.0' : 'spacing.3',
+    marginBottom: isTrimmedBottom ? 'spacing.0' : 'spacing.3',
+  };
+};
+
 const ChartSkeletonLoader = ({
   title,
   isTiny,
@@ -772,13 +787,14 @@ const ChartSkeletonLoader = ({
   isTiny?: boolean;
   chartHeight?: string;
 }) => {
+  const margins = useChartMargins();
   return (
     <Box
       width="100%"
       display="flex"
       flexDirection="column"
       gap="spacing.3"
-      marginY="spacing.3"
+      {...margins}
       testID="genui-chart-skeleton"
     >
       {title && !isTiny ? (
@@ -1128,6 +1144,7 @@ const RenderChartComponent = memo(
   }: ChartComponent) => {
     const { isAnimating } = useGenUIAnimation();
     const [boxRef, boxWidth] = useChartBoxWidth();
+    const margins = useChartMargins();
     const isTiny = variant === 'tiny';
     // A tiny chart has no grid and no axes, so no border.
     const showBorder = isTiny ? false : resolveShowBorder(showBorderProp, boxWidth);
@@ -1170,7 +1187,7 @@ const RenderChartComponent = memo(
     let content: React.ReactNode = null;
     if (isEmpty) {
       content = (
-        <Box width="100%" display="flex" flexDirection="column" gap="spacing.3" marginY="spacing.3">
+        <Box width="100%" display="flex" flexDirection="column" gap="spacing.3" {...margins}>
           {title && !isTiny ? (
             <Text size="large" weight="regular" color="surface.text.gray.subtle">
               {title}
@@ -1203,7 +1220,7 @@ const RenderChartComponent = memo(
             display="flex"
             flexDirection="column"
             gap="spacing.3"
-            marginY="spacing.3"
+            {...margins}
           >
             {title ? (
               <Text
@@ -1294,7 +1311,7 @@ const RenderChartComponent = memo(
           display="flex"
           flexDirection="column"
           gap="spacing.3"
-          marginY="spacing.3"
+          {...margins}
           minHeight={chartHeight}
         >
           {title && !isTiny ? (
