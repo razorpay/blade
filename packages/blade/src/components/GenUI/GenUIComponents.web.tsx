@@ -10,10 +10,30 @@ import { formatNumber } from '@razorpay/i18nify-js';
 import ReactMarkdown from 'react-markdown';
 import styled, { createGlobalStyle } from 'styled-components';
 import type { GenUIAction, GenUIBaseComponent, GenUIComponentRegistry } from './types';
-import { useGenUIAction, useGenUIAnimation } from './GenUIContext';
+import { useGenUIAction, useGenUIAnimation, useGenUIComponentActions } from './GenUIContext';
 import { ComponentRenderer } from './GenUISchemaRenderer';
 import { createRehypeAnimate } from './rehypeAnimate';
 import { genUISpacingContract, getGenUIComponentTopSpacing } from './GenUISpacing';
+import {
+  GenUICardBlockContext,
+  getCardRowLayouts,
+  getGridTemplate,
+  getStackChildBlocks,
+  isChartCard,
+  isTable,
+  outsideCard,
+  useGenUICardBlock,
+} from './GenUICardLayout';
+import type { CardRowLayout } from './GenUICardLayout';
+import { getLongValueKind } from './longValueText';
+import { Copyable } from './GenUICopyable';
+import {
+  InfoGroupLongValue,
+  TableCellLongValue,
+  getLongValueTitle,
+  getTextNodeValue,
+  getValuesWithCopy,
+} from './GenUILongValue';
 import { Box } from '~components/Box';
 import { Heading, Text } from '~components/Typography';
 import { Skeleton } from '~components/Skeleton';
@@ -51,6 +71,7 @@ import {
   TableRow,
   TableCell,
 } from '~components/Table';
+import { TableFrameProvider } from '~components/Table/TableFrameContext';
 import { Link } from '~components/Link';
 import {
   InfoIcon,
@@ -72,6 +93,7 @@ import { Indicator } from '~components/Indicator';
 import { Alert } from '~components/Alert';
 import { Tooltip, TooltipInteractiveWrapper } from '~components/Tooltip';
 import { makeLetterSpacing } from '~utils/makeLetterSpacing';
+import { useTheme } from '~components/BladeProvider';
 
 /**
  * Global styles for text streaming animations
@@ -858,8 +880,19 @@ const markdownComponents = {
   ),
 };
 
+/**
+ * TEXT inside a card ends with no paragraph gap, so the space under it is
+ * the card's (a row gap, a divider or the card edge) and nothing stacks on it.
+ */
+const CardText = styled.div`
+  & > *:last-child {
+    margin-bottom: 0;
+  }
+`;
+
 const RenderTextComponent = memo(({ content }: TextComponent) => {
   const { isAnimating, animateOptions } = useGenUIAnimation();
+  const { isInsideCard } = useGenUICardBlock();
 
   const rehypePlugins = useMemo(() => {
     if (!isAnimating) return [];
@@ -868,12 +901,16 @@ const RenderTextComponent = memo(({ content }: TextComponent) => {
 
   if (!content) return null;
 
+  const markdown = (
+    <ReactMarkdown skipHtml rehypePlugins={rehypePlugins} components={markdownComponents}>
+      {content}
+    </ReactMarkdown>
+  );
+
   return (
     <>
       {isAnimating ? <TextAnimationStyles /> : null}
-      <ReactMarkdown skipHtml rehypePlugins={rehypePlugins} components={markdownComponents}>
-        {content}
-      </ReactMarkdown>
+      {isInsideCard ? <CardText>{markdown}</CardText> : markdown}
     </>
   );
 });
@@ -1103,32 +1140,6 @@ const RenderChartComponent = memo(
   },
 );
 
-// Primitive copy button — just the icon + tooltip, no text label.
-// Compose this inside any cell that needs copy behaviour.
-const Copyable = ({ value }: { value?: string }) => {
-  const [copied, setCopied] = useState(false);
-
-  const handleCopy = () => {
-    void navigator.clipboard.writeText(value ?? '');
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  return (
-    <Tooltip content={copied ? 'Copied!' : 'Copy'} placement="top">
-      <TooltipInteractiveWrapper>
-        <IconButton
-          icon={CopyIcon}
-          size="medium"
-          emphasis="intense"
-          accessibilityLabel={`Copy ${value}`}
-          onClick={handleCopy}
-        />
-      </TooltipInteractiveWrapper>
-    </Tooltip>
-  );
-};
-
 // Text + copy icon
 const CopyableText = ({ value }: { value?: string }) => (
   <Box display="flex" alignItems="center" gap="spacing.2">
@@ -1182,6 +1193,17 @@ const RenderTableCellContent = ({ cell }: { cell?: Partial<TableCellType> }) => 
   // Handle component-based cell types
   switch (cell.component) {
     case 'TEXT': {
+      // A long value stays on one line, cut in the middle. It copies only when the cell is copyable.
+      const longValueKind = getLongValueKind(cell.value);
+      if (longValueKind && cell.value) {
+        return (
+          <TableCellLongValue
+            value={cell.value}
+            kind={longValueKind}
+            isCopyable={Boolean(cell.copyable)}
+          />
+        );
+      }
       if (cell.copyable && cell.value) {
         return <CopyableText value={cell.value} />;
       }
@@ -1345,7 +1367,14 @@ const calculateColumnWidths = (headers: string[], _rows: Partial<TableCellType>[
   return headers.map(() => 'minmax(max-content, 1fr)');
 };
 
+/**
+ * A TABLE flush to the card's sides drops its own frame. The card is the
+ * frame. The table keeps its own surface background and gradients.
+ */
+const flushTableFrame = { isFrameless: true, keepSurfaceBackground: true };
+
 const RenderTableComponent = memo(({ headers, rows, rowActions }: TableComponent) => {
+  const { isFlushTable } = useGenUICardBlock();
   const columnWidths = useMemo(
     () => (headers && rows ? calculateColumnWidths(headers, rows) : []),
     [headers, rows],
@@ -1363,57 +1392,92 @@ const RenderTableComponent = memo(({ headers, rows, rowActions }: TableComponent
     })),
   };
 
+  const table = (
+    <Table
+      data={tableData}
+      backgroundColor="transparent"
+      rowDensity="compact"
+      gridTemplateColumns={columnWidths.join(' ')}
+    >
+      {(data) => (
+        <>
+          <TableHeader>
+            <TableHeaderRow>
+              {headers.map((header, index) => (
+                <TableHeaderCell key={index}>{header}</TableHeaderCell>
+              ))}
+            </TableHeaderRow>
+          </TableHeader>
+          <TableBody>
+            {data.map((item, rowIndex) => (
+              <TableRow
+                key={rowIndex}
+                item={item}
+                // eslint-disable-next-line @typescript-eslint/no-empty-function
+                onHover={rowActions && rowActions.length > 0 ? () => {} : undefined}
+                hoverActions={
+                  rowActions && rowActions.length > 0 ? (
+                    <TableRowHoverActions
+                      rowActions={rowActions}
+                      rowIndex={rowIndex}
+                      rowData={item.cells}
+                    />
+                  ) : undefined
+                }
+              >
+                {item.cells.map((cell, cellIndex) => (
+                  <TableCell key={cellIndex}>
+                    <RenderTableCellContent cell={cell} />
+                  </TableCell>
+                ))}
+              </TableRow>
+            ))}
+          </TableBody>
+        </>
+      )}
+    </Table>
+  );
+
   return (
     <Box display="flex" flexDirection="column" gap={genUISpacingContract.compactCardRowGap}>
-      <Table
-        data={tableData}
-        backgroundColor="transparent"
-        rowDensity="compact"
-        gridTemplateColumns={columnWidths.join(' ')}
-      >
-        {(data) => (
-          <>
-            <TableHeader>
-              <TableHeaderRow>
-                {headers.map((header, index) => (
-                  <TableHeaderCell key={index}>{header}</TableHeaderCell>
-                ))}
-              </TableHeaderRow>
-            </TableHeader>
-            <TableBody>
-              {data.map((item, rowIndex) => (
-                <TableRow
-                  key={rowIndex}
-                  item={item}
-                  // eslint-disable-next-line @typescript-eslint/no-empty-function
-                  onHover={rowActions && rowActions.length > 0 ? () => {} : undefined}
-                  hoverActions={
-                    rowActions && rowActions.length > 0 ? (
-                      <TableRowHoverActions
-                        rowActions={rowActions}
-                        rowIndex={rowIndex}
-                        rowData={item.cells}
-                      />
-                    ) : undefined
-                  }
-                >
-                  {item.cells.map((cell, cellIndex) => (
-                    <TableCell key={cellIndex}>
-                      <RenderTableCellContent cell={cell} />
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))}
-            </TableBody>
-          </>
-        )}
-      </Table>
+      {isFlushTable ? (
+        <TableFrameProvider value={flushTableFrame}>{table}</TableFrameProvider>
+      ) : (
+        table
+      )}
     </Box>
   );
 });
 
+/** One child of a card, with the space the card gives it. */
+const CardBlockRow = styled.div<{ $layout: CardRowLayout; $flushSidesPx: number }>`
+  margin-top: ${({ $layout }) => $layout.marginTop}px;
+  margin-bottom: ${({ $layout }) => $layout.marginBottom}px;
+  ${({ $layout, $flushSidesPx }) =>
+    $layout.isFlushSides
+      ? `margin-left: -${$flushSidesPx}px; margin-right: -${$flushSidesPx}px;`
+      : ''}
+`;
+
 const RenderCardComponent = memo(({ title, description, footer, children }: CardComponent) => {
-  const hasHeader = title || description;
+  const { theme } = useTheme();
+  const componentActions = useGenUIComponentActions();
+  const hasHeader = Boolean(title || description);
+  const childList = children ?? [];
+  const cardPaddingPx = theme.spacing[5];
+  const cardEdgePx = theme.border.width.thin;
+  const rowLayouts = getCardRowLayouts(childList, {
+    hasHeader,
+    hasFooter: Boolean(footer),
+    hasTableActionSlot: Boolean(componentActions?.TABLE),
+    cardPaddingPx,
+    // compactCardRowGap
+    cardRowGapPx: theme.spacing[3],
+    cardEdgePx,
+  });
+  const valuesWithCopy = useMemo(() => getValuesWithCopy(children), [children]);
+  const hasFlushTable = childList.some(isTable);
+  const isChart = isChartCard(childList);
 
   return (
     <Box
@@ -1422,18 +1486,40 @@ const RenderCardComponent = memo(({ title, description, footer, children }: Card
       flexDirection="column"
       gap={genUISpacingContract.compactCardRowGap}
     >
-      <Card width="100%" height="100%" padding={genUISpacingContract.compactCardPadding}>
+      <Card
+        width="100%"
+        height="100%"
+        padding={genUISpacingContract.compactCardPadding}
+        // Clips a flush TABLE to the card's rounded corners.
+        overflow={hasFlushTable ? 'hidden' : undefined}
+      >
         {hasHeader ? (
-          <CardHeader>
-            <CardHeaderLeading title={title || ''} subtitle={description || ''} />
+          // A chart card has no divider under its header, and no space for one.
+          <CardHeader showDivider={!isChart} paddingBottom={isChart ? 'spacing.0' : undefined}>
+            <CardHeaderLeading
+              // A long value in a title is cut in the middle. CardHeaderLeading draws it in Text.
+              title={(getLongValueTitle(title, valuesWithCopy) ?? '') as string}
+              subtitle={(getLongValueTitle(description, valuesWithCopy) ?? '') as string}
+            />
           </CardHeader>
         ) : null}
 
-        {children && children.length > 0 ? (
+        {childList.length > 0 ? (
           <CardBody height="100%">
-            <Box display="flex" flexDirection="column" gap={genUISpacingContract.compactCardRowGap}>
-              {children.map((child, index) => {
-                return <GenUIComponentRenderer key={index} component={child} index={index} />;
+            <Box display="flex" flexDirection="column">
+              {childList.map((child, index) => {
+                const layout = rowLayouts[index];
+                return (
+                  <CardBlockRow
+                    key={index}
+                    $layout={layout}
+                    $flushSidesPx={cardPaddingPx - cardEdgePx}
+                  >
+                    <GenUICardBlockContext.Provider value={layout.block}>
+                      <GenUIComponentRenderer component={child} index={index} />
+                    </GenUICardBlockContext.Provider>
+                  </CardBlockRow>
+                );
               })}
             </Box>
           </CardBody>
@@ -1476,8 +1562,10 @@ const RenderSpacerComponent = memo(({ size }: SpacerComponent) => {
 });
 
 const RenderDividerComponent = memo(({ orientation = 'horizontal' }: DividerComponent) => {
+  const { isInsideCard } = useGenUICardBlock();
+  // 12px a side inside a card, the same as the card header's divider.
   return (
-    <Box display="flex" paddingY="spacing.7">
+    <Box display="flex" paddingY={isInsideCard ? 'spacing.4' : 'spacing.7'}>
       <Divider
         orientation={orientation}
         {...(orientation === 'vertical' ? { height: '24px' } : {})}
@@ -1487,6 +1575,8 @@ const RenderDividerComponent = memo(({ orientation = 'horizontal' }: DividerComp
 });
 
 const RenderStackComponent = memo(({ direction = 'vertical', gap, children }: StackComponent) => {
+  const block = useGenUICardBlock();
+
   if (!children || children.length === 0) {
     return null;
   }
@@ -1497,22 +1587,31 @@ const RenderStackComponent = memo(({ direction = 'vertical', gap, children }: St
     large: 'spacing.5',
   } as const;
 
+  // No padding on a trimmed side, or around a GRID tile (the GRID owns that space). The stack's
+  // trimmed sides pass to the blocks at those sides.
+  const childBlocks = getStackChildBlocks(block, children.length, direction);
   return (
     <Box
       display="flex"
       width="100%"
-      paddingY="spacing.3"
+      paddingTop={block.isGridTile || block.isTrimmedTop ? 'spacing.0' : 'spacing.3'}
+      paddingBottom={block.isGridTile || block.isTrimmedBottom ? 'spacing.0' : 'spacing.3'}
       flexDirection={direction === 'vertical' ? 'column' : 'row'}
       gap={sizeMap[gap ?? 'small']}
     >
       {children.map((child, index) => (
-        <GenUIComponentRenderer key={index} component={child} index={index} />
+        <GenUICardBlockContext.Provider key={index} value={childBlocks[index]}>
+          <GenUIComponentRenderer component={child} index={index} />
+        </GenUICardBlockContext.Provider>
       ))}
     </Box>
   );
 });
 
 const RenderGridComponent = memo(({ columns, gap, children }: GridComponent) => {
+  const block = useGenUICardBlock();
+  const { theme } = useTheme();
+
   if (!columns || !children || children.length === 0) {
     return null;
   }
@@ -1523,22 +1622,42 @@ const RenderGridComponent = memo(({ columns, gap, children }: GridComponent) => 
     large: 'spacing.5',
   } as const;
 
+  // A STACK tile drops its 8px padding and the GRID takes it on: in its margin, and in its row
+  // gap so wrapped rows keep their space. On a trimmed side the GRID has no margin, so nothing
+  // stacks on a divider or on the card's edge.
+  // The gap in px, for the column template: the same steps as `sizeMap`.
+  const gapPx = theme.spacing[({ small: 2, medium: 4, large: 5 } as const)[gap ?? 'small']];
+  const columnCount = Math.max(1, Math.floor(Number(columns)) || 1);
+  const isStackTiles = children.every((child) => child?.component === 'STACK');
+  const tilePaddingPx = isStackTiles ? theme.spacing[3] : 0;
+  const edgePx = theme.spacing[3] + tilePaddingPx;
+  const tileBlock = {
+    ...outsideCard,
+    isInsideCard: block.isInsideCard,
+    isGridTile: isStackTiles,
+  };
   return (
     <Box
       display="grid"
       width="100%"
-      marginY="spacing.3"
-      gridTemplateColumns={`repeat(${columns}, 1fr)`}
-      gap={sizeMap[gap ?? 'small']}
+      marginTop={block.isTrimmedTop ? 'spacing.0' : `${edgePx}px`}
+      marginBottom={block.isTrimmedBottom ? 'spacing.0' : `${edgePx}px`}
+      gridTemplateColumns={getGridTemplate(columnCount, gapPx)}
+      columnGap={sizeMap[gap ?? 'small']}
+      rowGap={`${gapPx + 2 * tilePaddingPx}px`}
     >
-      {children.map((child, index) => (
-        <GenUIComponentRenderer key={index} component={child} index={index} />
-      ))}
+      <GenUICardBlockContext.Provider value={tileBlock}>
+        {children.map((child, index) => (
+          <GenUIComponentRenderer key={index} component={child} index={index} />
+        ))}
+      </GenUICardBlockContext.Provider>
     </Box>
   );
 });
 
 const RenderInfoGroupComponent = memo(({ items }: InfoGroupComponent) => {
+  const block = useGenUICardBlock();
+
   if (!items || items.length === 0) {
     return null;
   }
@@ -1555,27 +1674,37 @@ const RenderInfoGroupComponent = memo(({ items }: InfoGroupComponent) => {
     return null;
   }
 
+  // Label and value on one row, small text, values right-aligned. No margin on a trimmed side.
+  // A long value stays on one line, cut in the middle.
   return (
-    <InfoGroup marginY="spacing.3" itemOrientation="horizontal" size="medium" valueAlign="left">
+    <InfoGroup
+      marginTop={block.isTrimmedTop ? 'spacing.0' : 'spacing.3'}
+      marginBottom={block.isTrimmedBottom ? 'spacing.0' : 'spacing.3'}
+      itemOrientation="horizontal"
+      size="small"
+      valueAlign="right"
+    >
       {validItems.map((item, index) => {
         const value = item.value!;
-        const isString = typeof value.children === 'string';
-
-        if (isString) {
-          return (
-            <InfoItem key={index}>
-              <InfoItemKey helpText={item?.key?.helpText}>{item?.key?.children}</InfoItemKey>
-              <InfoItemValue helpText={value.helpText}>{value.children as string}</InfoItemValue>
-            </InfoItem>
+        const valueNode = value.children;
+        const text = typeof valueNode === 'string' ? valueNode : getTextNodeValue(valueNode);
+        const longValueKind = getLongValueKind(text);
+        let content: React.ReactNode;
+        if (text && longValueKind) {
+          content = <InfoGroupLongValue value={text} kind={longValueKind} />;
+        } else if (typeof valueNode === 'string') {
+          content = valueNode;
+        } else {
+          content = (
+            <GenUICardBlockContext.Provider value={outsideCard}>
+              <GenUIComponentRenderer component={valueNode} index={index} />
+            </GenUICardBlockContext.Provider>
           );
         }
-
         return (
           <InfoItem key={index}>
             <InfoItemKey helpText={item?.key?.helpText}>{item?.key?.children}</InfoItemKey>
-            <InfoItemValue helpText={value.helpText}>
-              <GenUIComponentRenderer component={value.children as GenUIComponent} index={index} />
-            </InfoItemValue>
+            <InfoItemValue helpText={value.helpText}>{content}</InfoItemValue>
           </InfoItem>
         );
       })}
@@ -1633,6 +1762,7 @@ const RenderLinkComponent = memo(({ text, action }: LinkComponent) => {
 const RenderAlertComponent = memo(
   ({ title, description, color = 'neutral', actions }: AlertComponent) => {
     const onActionClick = useGenUIAction();
+    const block = useGenUICardBlock();
     if (!title && !description) return null;
 
     // Validate color during streaming - show placeholder for invalid colors
@@ -1659,7 +1789,9 @@ const RenderAlertComponent = memo(
         description={description!}
         color={validColor}
         isDismissible={false}
-        marginY="spacing.4"
+        // No margin on a trimmed side.
+        marginTop={block.isTrimmedTop ? 'spacing.0' : 'spacing.4'}
+        marginBottom={block.isTrimmedBottom ? 'spacing.0' : 'spacing.4'}
         actions={{
           primary: actions?.primary?.text
             ? {
