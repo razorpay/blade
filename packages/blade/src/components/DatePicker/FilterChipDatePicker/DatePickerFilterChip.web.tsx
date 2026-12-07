@@ -1,4 +1,5 @@
 import { forwardRef } from 'react';
+import dayjs from 'dayjs';
 import { useDatesContext } from '@mantine/dates';
 import type { DatePickerFilterChipProps } from '../types';
 import { getFormattedDate, getHumanizedDate } from '../utils';
@@ -27,6 +28,10 @@ const formatDateRange = (
   if (Array.isArray(date)) {
     const [startDate, endDate] = date;
     if (startDate) {
+      // Range that starts and ends on the same day → show the date once.
+      if (endDate && dayjs(startDate).isSame(endDate, 'day')) {
+        return getFormattedDate({ ...formatOptions, date: startDate });
+      }
       return `${getFormattedDate({ ...formatOptions, date: startDate })}  ${
         endDate ? ' - ' : ''
       } ${getFormattedDate({
