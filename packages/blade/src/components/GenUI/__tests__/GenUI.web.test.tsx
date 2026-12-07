@@ -3957,6 +3957,22 @@ describe('<GenUI />', () => {
         });
       });
 
+      it('should keep zero letter spacing on a fenced code block inside a list item', () => {
+        const ListItemComponent = markdownComponents.li;
+        const PreComponent = markdownComponents.pre;
+
+        const { container } = renderWithTheme(
+          <ListItemComponent>
+            <PreComponent>
+              <code className="language-js">{'const total = 42;'}</code>
+            </PreComponent>
+          </ListItemComponent>,
+        );
+
+        const codeBlock = container.querySelector('pre') as HTMLElement;
+        expect(codeBlock).toHaveStyle({ letterSpacing: '0' });
+      });
+
       it('should render fenced code blocks with Blade tokenized code block treatment', () => {
         const PreComponent = markdownComponents.pre;
 
