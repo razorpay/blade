@@ -817,13 +817,14 @@ const _ChartYAxis: React.FC<ChartYAxisProps> = ({ labelPosition, ...props }) => 
       // `left` (the default) and `right`: a column as wide as its widest label plus the tick
       // margin, with no fixed gutter. The chart margin on that side is 0, so the widest label
       // meets the edge of the chart. recharts aligns the labels towards the axis. interval 0: each
-      // label on its own tick. recharts' default moves the top label off its gridline. A bar chart
-      // with `layout="vertical"` gets the same column for its category names.
+      // value label on its own tick. recharts' default moves the top label off its gridline. A bar
+      // chart with `layout="vertical"` gets the same column for its category names. Its names
+      // thin when they meet, as recharts does, so many rows in a short chart do not overlap.
       {...(isLabelColumn
         ? {
             orientation: yLabelPosition === 'right' ? ('right' as const) : ('left' as const),
             width: 'auto' as const,
-            interval: 0,
+            interval: isVerticalBar ? ('preserveStartEnd' as const) : 0,
             tickSize: 0,
             tickMargin: theme.spacing[3],
           }

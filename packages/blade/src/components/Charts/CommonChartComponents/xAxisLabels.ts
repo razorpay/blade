@@ -151,7 +151,8 @@ const MIN_WRAP_SAMPLE = 'abcd…';
  * first line grows from the shortest to the longest.
  */
 const getXLabelBreaks = (text: string, kind: 'space' | 'mark'): string[][] =>
-  Array.from(text).flatMap((char, index) => {
+  // UTF-16 units, as `slice` and `length` count: an emoji is 2 units and is never a break.
+  text.split('').flatMap((char, index) => {
     const isBreak = kind === 'space' ? /\s/.test(char) : isBreakMark(char);
     if (index === 0 || index >= text.length - 1 || !isBreak) return [];
     const first = text.slice(0, kind === 'mark' ? index + 1 : index).trimEnd();
