@@ -1117,7 +1117,9 @@ export function frameEyes(frame, pts, attach) {
   const tilted = sh => (tl || (mir && sh.kind === 'bz')) ? { ...sh, rot: (sh.rot || 0) + tl, mirror: mir && sh.kind === 'bz' } : sh;   // tilt: the pair and each eye turn together; the arc mirrors facing right
   const lidOf = (sh, j) => { const l = (frame.pose.lid || [0, 0])[j] || 0; return l > 0.002 && sh.kind === 's' ? { ...sh, top: 1 - 2 * Math.min(0.5, l) } : sh; };
   const sqOf = (sh, q) => q > 0.002 && sh.kind === 's' ? { ...sh, a: sh.a * (1 + 0.14 * q), b: sh.b * (1 - q), n: (sh.n || 2) + 0.8 * q } : sh;   // a squint (q 0..1): squeezed top to bottom into a slit, a touch wider
-  const sh2 = (nm, e, j) => tilted(lidOf(sqOf(closing(SHAPES[nm], Math.max(e.blink || 0, e.shut || 0), j, e.blink || 0), e.squint || 0), j));   // a blink, or held shut (shut)
+  // (RaySidekickPull: an eye of its own can be turned, frame.eyes[j].rot in degrees, so the pull's slits tilt angrily, each its own way;
+  // flow 10.2's engine copies have it (ray/tools/flow/make_flow102.py). Not in Ray Studio's ray-core yet: export it from there before this merges)
+  const sh2 = (nm, e, j) => { const s0 = tilted(lidOf(sqOf(closing(SHAPES[nm], Math.max(e.blink || 0, e.shut || 0), j, e.blink || 0), e.squint || 0), j)); return e.rot ? { ...s0, rot: (s0.rot || 0) + e.rot } : s0; };   // a blink, or held shut (shut)
   const shapes = frame.eyes.map((e, j) => ({ from: sh2(e.from, e, j), to: sh2(e.to, e, j), u: e.u }));
   frame.eyes.forEach((e, j) => { if (e.sy && Math.abs(e.sy - 1) > 1e-3) { shapes[j].ky = e.sy; shapes[j].xs = 1 / Math.sqrt(e.sy); } });   // a squash and stretch of its own (sy: >1 taller and narrower, <1 shorter and wider; its area kept)
   const field = (e, x, y) => { x /= e.xs || 1; return e.u >= 1 ? shapeR(e.to, x, y) : e.u <= 0 ? shapeR(e.from, x, y) : shapeR(e.from, x, y) * (1 - e.u) + shapeR(e.to, x, y) * e.u; };

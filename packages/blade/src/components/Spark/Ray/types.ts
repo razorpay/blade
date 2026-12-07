@@ -149,3 +149,39 @@ type RayProps = {
   StyledPropsBlade;
 
 export type { RayProps, RayState, RayIdle, RaySize, RayOutcome };
+
+type RaySidekickPullProps = {
+  /**
+   * The button that opens the sidekick (the floating bar's Ask Ray). While the pointer's on it (the panel shut) Ray hops out of
+   * the screen's right edge on his side, at the panel's middle height, and stands there looking at the bar; off it, he hops back in.
+   */
+  triggerRef: React.RefObject<HTMLElement | null>;
+  /**
+   * The sidekick panel: an element fixed to the viewport's right edge (its `right` is its gap to the edge), shut off past it
+   * (`transform: translateX(calc(100% + <right>))`) and open at rest (`transform: none`), with its own slide for closing. Ray is
+   * drawn just under it (a canvas before it, at its z-index), and while he pulls it in its transform is his.
+   */
+  panelRef: React.RefObject<HTMLElement | null>;
+  /**
+   * The panel's open state. Turned `true`, he squashes into the edge, reaches out stretched, the panel comes after him and he goes
+   * back in behind its edge (`onPullEnd`). Turned `false`, he lets go: the panel's own CSS slides it out.
+   */
+  isOpen: boolean;
+  /**
+   * He's back behind the panel's edge: bring the panel's own Ray up on its chat input now (`isVisible`). Called at once when he
+   * can't pull (reduced motion, no canvas, his engine not loaded yet).
+   */
+  onPullEnd?: () => void;
+  /**
+   * The floating bar's text field: while it has focus and text he pops out too, as on hover.
+   */
+  watchedInputRef?: React.RefObject<HTMLElement | null>;
+  /**
+   * His size, as Ray's: the sidekick's Ray is `small` (38px wide).
+   *
+   * @default 'small'
+   */
+  size?: RaySize;
+};
+
+export type { RaySidekickPullProps };

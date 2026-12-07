@@ -1,2 +1,10 @@
 export { Ray } from './Ray';
-export type { RayProps, RayState, RayIdle, RaySize, RayOutcome } from './types';
+export { RaySidekickPull } from './RaySidekickPull';
+export type {
+  RayProps,
+  RayState,
+  RayIdle,
+  RaySize,
+  RayOutcome,
+  RaySidekickPullProps,
+} from './types';

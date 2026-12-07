@@ -2,7 +2,7 @@ import type { StoryFn, Meta } from '@storybook/react-vite';
 import { Source } from '@storybook/addon-docs/blocks';
 import React, { useEffect, useRef, useState } from 'react';
 import type { RayProps, RayState, RayIdle, RayOutcome } from '../Ray';
-import { Ray } from '../Ray';
+import { Ray, RaySidekickPull } from '../Ray';
 import type { Cycle } from '../Ray/rayIdles';
 import { idleAt, idleChances, IDLE_CYCLE } from '../Ray/rayIdles';
 import StoryPageWrapper from '~utils/storybook/StoryPageWrapper';
@@ -13,6 +13,9 @@ import { bladeTheme } from '~tokens/theme';
 import { Button } from '~components/Button';
 import { ChatInput } from '~components/ChatInput';
 import { Heading, Text } from '~components/Typography';
+import { TextInput } from '~components/Input/TextInput';
+import { IconButton } from '~components/Button/IconButton';
+import { CloseIcon } from '~components/Icons';
 
 // (not a live Sandbox: those run the published package, and Ray isn't in it yet)
 const USAGE = `import { Box, ChatInput, Ray } from '@razorpay/blade/components';
@@ -586,3 +589,145 @@ const StatesTemplate: StoryFn<typeof Ray> = () => (
 export const States = StatesTemplate.bind({});
 States.storyName = 'States';
 States.parameters = { controls: { disable: true } };
+
+const PANEL_GAP = 8; // the panel's gap to the screen's edges (its `right`)
+
+/**
+ * The sidekick panel (flow 10.5): fixed to the right edge, shut past it, open at rest. Its Ray sits on its chat input and comes up
+ * out of it once RaySidekickPull has pulled the panel in (`onPullEnd`).
+ */
+const SidekickPanel = React.forwardRef<
+  HTMLDivElement,
+  { isOpen: boolean; isRayUp: boolean; onClose: () => void }
+>(({ isOpen, isRayUp, onClose }, ref) => (
+  <div
+    ref={ref}
+    style={{
+      position: 'fixed',
+      top: PANEL_GAP,
+      right: PANEL_GAP,
+      bottom: PANEL_GAP,
+      width: 420,
+      zIndex: 10,
+      // shut: off past the edge; open: at rest. Closing slides out on its own; opening is Ray's pull
+      transform: isOpen ? 'none' : `translateX(calc(100% + ${PANEL_GAP}px))`,
+      transition: 'transform 420ms cubic-bezier(0.22, 1, 0.36, 1)',
+    }}
+  >
+    <Box
+      height="100%"
+      display="flex"
+      flexDirection="column"
+      borderRadius="large"
+      elevation="highRaised"
+      backgroundColor="surface.background.gray.intense"
+      padding="spacing.6"
+      gap="spacing.4"
+    >
+      <Box display="flex" alignItems="center" justifyContent="space-between">
+        <Heading size="small">Ray</Heading>
+        <IconButton icon={CloseIcon} accessibilityLabel="Close the sidekick" onClick={onClose} />
+      </Box>
+      <Box flex="1">
+        <Text color="surface.text.gray.muted">
+          Ask me about your payments, settlements or reports.
+        </Text>
+      </Box>
+      <Box position="relative">
+        <Box position="absolute" bottom="100%" right="spacing.10" zIndex={2}>
+          <Ray size="small" idle="look" isVisible={isRayUp} />
+        </Box>
+        <Box position="relative" zIndex={1}>
+          <ChatInput placeholder="Ask Ray anything…" />
+        </Box>
+      </Box>
+    </Box>
+  </div>
+));
+
+/**
+ * Ray pulls the sidekick in (flow 10.5). Hover **Ask Ray**: he pops out of the screen's right edge on his side and looks at the bar
+ * (typing in the bar does it too). Click it: he squashes into the edge, reaches out stretched, the panel comes after him, and he
+ * goes back in behind its edge and comes up on the panel's chat input. Close the panel and hover again.
+ */
+const SidekickPullTemplate: StoryFn<typeof Ray> = () => {
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLInputElement>(null);
+  const [isOpen, setIsOpen] = useState(false);
+  const [isRayUp, setIsRayUp] = useState(false);
+  const close = (): void => {
+    setIsOpen(false);
+    setIsRayUp(false);
+  };
+  return (
+    <BladeProvider themeTokens={bladeTheme} colorScheme="light">
+      {/* fills the whole frame, so dark mode has no light border from the preview's padding */}
+      <Box
+        position="fixed"
+        top="0px"
+        right="0px"
+        bottom="0px"
+        left="0px"
+        overflow="auto"
+        padding="spacing.10"
+        display="flex"
+        flexDirection="column"
+        gap="spacing.4"
+        backgroundColor="surface.background.gray.subtle"
+      >
+        <Box>
+          <SchemeSwitch />
+        </Box>
+        <Heading size="large">Payments</Heading>
+        <Text color="surface.text.gray.muted">
+          Hover Ask Ray: he pops out of the right edge. Click it: he pulls the sidekick in.
+        </Text>
+        {/* the floating bar (flow 10.5's, 630px): its field and Ask Ray */}
+        <div
+          style={{
+            position: 'fixed',
+            bottom: 32,
+            left: '50%',
+            transform: 'translateX(-50%)',
+            width: 630,
+            maxWidth: 'calc(100% - 32px)',
+          }}
+        >
+          <Box
+            display="flex"
+            alignItems="center"
+            gap="spacing.3"
+            padding="spacing.3"
+            borderRadius="large"
+            elevation="midRaised"
+            backgroundColor="surface.background.gray.intense"
+          >
+            <Box flex="1">
+              <TextInput
+                ref={barRef as never}
+                accessibilityLabel="Ask Ray"
+                placeholder="Ask Ray about orders, failures or reports"
+              />
+            </Box>
+            <Button ref={triggerRef as never} onClick={() => setIsOpen(true)} isDisabled={isOpen}>
+              Ask Ray
+            </Button>
+          </Box>
+        </div>
+        <SidekickPanel ref={panelRef} isOpen={isOpen} isRayUp={isRayUp} onClose={close} />
+        <RaySidekickPull
+          triggerRef={triggerRef}
+          panelRef={panelRef}
+          watchedInputRef={barRef}
+          isOpen={isOpen}
+          onPullEnd={() => setIsRayUp(true)}
+        />
+      </Box>
+    </BladeProvider>
+  );
+};
+
+export const SidekickPull = SidekickPullTemplate.bind({});
+SidekickPull.storyName = 'Sidekick pull';
+SidekickPull.parameters = { controls: { disable: true }, layout: 'fullscreen' };
