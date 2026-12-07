@@ -13,9 +13,7 @@ import { bladeTheme } from '~tokens/theme';
 import { Button } from '~components/Button';
 import { ChatInput } from '~components/ChatInput';
 import { Heading, Text } from '~components/Typography';
-import { TextInput } from '~components/Input/TextInput';
-import { IconButton } from '~components/Button/IconButton';
-import { CloseIcon } from '~components/Icons';
+import { ArrowUpIcon } from '~components/Icons';
 
 // (not a live Sandbox: those run the published package, and Ray isn't in it yet)
 const USAGE = `import { Box, ChatInput, Ray } from '@razorpay/blade/components';
@@ -590,144 +588,489 @@ export const States = StatesTemplate.bind({});
 States.storyName = 'States';
 States.parameters = { controls: { disable: true } };
 
-const PANEL_GAP = 8; // the panel's gap to the screen's edges (its `right`)
-
-/**
- * The sidekick panel (flow 10.5): fixed to the right edge, shut past it, open at rest. Its Ray sits on its chat input and comes up
- * out of it once RaySidekickPull has pulled the panel in (`onPullEnd`).
+/*
+ * Sidekick pull: flow 10.5's Payments sidekick, for reference.
+ * The floating bar is a mock of flow 10.5's (its markup, CSS, stroke and ghost text as they are there; not a Blade component). The real
+ * pieces are the bar's AI button (Blade's Button, `aiHover="razorsense"`) and RaySidekickPull. The panel is left empty.
  */
-const SidekickPanel = React.forwardRef<
-  HTMLDivElement,
-  { isOpen: boolean; isRayUp: boolean; onClose: () => void }
->(({ isOpen, isRayUp, onClose }, ref) => (
-  <div
-    ref={ref}
-    style={{
-      position: 'fixed',
-      top: PANEL_GAP,
-      right: PANEL_GAP,
-      bottom: PANEL_GAP,
-      width: 420,
-      zIndex: 10,
-      // shut: off past the edge; open: at rest. Closing slides out on its own; opening is Ray's pull
-      transform: isOpen ? 'none' : `translateX(calc(100% + ${PANEL_GAP}px))`,
-      transition: 'transform 420ms cubic-bezier(0.22, 1, 0.36, 1)',
-    }}
-  >
-    <Box
-      height="100%"
-      display="flex"
-      flexDirection="column"
-      borderRadius="large"
-      elevation="highRaised"
-      backgroundColor="surface.background.gray.intense"
-      padding="spacing.6"
-      gap="spacing.4"
-    >
-      <Box display="flex" alignItems="center" justifyContent="space-between">
-        <Heading size="small">Ray</Heading>
-        <IconButton icon={CloseIcon} accessibilityLabel="Close the sidekick" onClick={onClose} />
-      </Box>
-      <Box flex="1">
-        <Text color="surface.text.gray.muted">
-          Ask me about your payments, settlements or reports.
-        </Text>
-      </Box>
-      <Box position="relative">
-        <Box position="absolute" bottom="100%" right="spacing.10" zIndex={2}>
-          <Ray size="small" idle="look" isVisible={isRayUp} />
-        </Box>
-        <Box position="relative" zIndex={1}>
-          <ChatInput placeholder="Ask Ray anything…" />
-        </Box>
-      </Box>
-    </Box>
-  </div>
-));
+const SK = {
+  frame: 6, // the dashboard's frame round the card and the panel
+  panelW: 460,
+  gap: 8, // the open panel's gap to the card
+  inMs: 560,
+  outMs: 420,
+  slide: 40, // the shut panel's extra way past the edge
+};
+const EXPO = 'cubic-bezier(.16,1,.3,1)';
+// the ghost text's suggestions, one after another (every 3.2 s, word by word out of their masks)
+const GHOST = [
+  'Analyse payment health',
+  'Show revenue trend',
+  'Retry a failed payment',
+  'Show my recent transactions',
+  'See today’s payments',
+  'How much did I earn yesterday',
+  'Total sales this month',
+];
+const GHOST_EVERY = 3200;
+const GHOST_MS = 420;
+const GHOST_STAGGER = 70;
+// flow 10.5's chat bar stroke (edge9.js, settings/ray-flow9-edge.json; light): a ring at rest with a light going round it, a ring
+// following the pointer on hover, a solid ring and a glow when it's active
+const EDGE = {
+  restA: 0.12,
+  restW: 1,
+  spinA: 0.99,
+  spinSize: 285,
+  spinT: 15,
+  spinC: '#619bff',
+  hovA: 2,
+  hovW: 1.75,
+  hovSize: 200,
+  hovFollow: 90,
+  hovC1: '#1566f1',
+  hovC2: '#7aa8ff',
+  actC: '#7eacfb',
+  actA: 1,
+  actW: 1.5,
+  actO: 0.75,
+  glowC: '#1566f1',
+  glowA: 0.055,
+  glowR: 13,
+  glowS: 4,
+  glowIn: 0.1,
+  ease: 0.32,
+};
 
-/**
- * Ray pulls the sidekick in (flow 10.5). Hover **Ask Ray**: he pops out of the screen's right edge on his side and looks at the bar
- * (typing in the bar does it too). Click it: he squashes into the edge, reaches out stretched, the panel comes after him, and he
- * goes back in behind its edge and comes up on the panel's chat input. Close the panel and hover again.
- */
-const SidekickPullTemplate: StoryFn<typeof Ray> = () => {
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
-  const barRef = useRef<HTMLInputElement>(null);
-  const [isOpen, setIsOpen] = useState(false);
-  const [isRayUp, setIsRayUp] = useState(false);
-  const close = (): void => {
-    setIsOpen(false);
-    setIsRayUp(false);
+const SIDEKICK_CSS = `
+.skp { position:fixed; inset:0; background:#000; font-family:Inter, -apple-system, system-ui, sans-serif; -webkit-font-smoothing:antialiased; color:#050505; }
+.skp-stage { position:fixed; left:${SK.frame}px; top:${SK.frame}px; bottom:${SK.frame}px; right:${
+  SK.frame
+}px; background:#fff; border-radius:10px; overflow:hidden;
+  transition:right ${SK.outMs}ms ${EXPO}; }
+.skp.is-open .skp-stage { right:${SK.frame + SK.panelW + SK.gap}px; transition:right ${
+  SK.inMs
+}ms ${EXPO}; }
+.skp-dock { position:absolute; left:50%; bottom:24px; width:630px; max-width:calc(100% - 48px); transform:translateX(-50%); z-index:2;
+  transition:opacity .3s ease, transform .45s ${EXPO}; }
+.skp.is-open .skp-dock { opacity:0; transform:translate(-50%, 24px); pointer-events:none; }
+.skp-bar { position:relative; z-index:1; height:56px; box-sizing:border-box; padding:0 12px; display:flex; align-items:center; gap:12px; border-radius:18px; background:#fff; cursor:text;
+  box-shadow:0 6px 6px -3px rgba(0,0,0,.04), 0 3px 3px -1.4px rgba(0,0,0,.04), 0 1px 1px -.5px rgba(0,0,0,.04); }
+.skp-ring { position:absolute; inset:-1px; border-radius:inherit; padding:var(--w, 1px); pointer-events:none; z-index:3; opacity:0;
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.skp-field { position:relative; flex:1; height:36px; min-width:0; }
+.skp-in { position:absolute; inset:0; width:100%; box-sizing:border-box; margin:0; padding:0 8px; border:0; outline:0; background:transparent; font:400 14px/17px Inter, -apple-system, system-ui, sans-serif; color:#050505; caret-color:#1566f1; }
+.skp-ph { position:absolute; left:8px; top:0; bottom:0; display:flex; align-items:center; gap:8px; pointer-events:none; white-space:nowrap; font:400 14px/17px Inter, -apple-system, system-ui, sans-serif; color:rgba(5,5,5,.5); }
+.skp.is-typed .skp-ph { visibility:hidden; }
+.skp-kbd { display:inline-flex; gap:4px; max-width:60px; overflow:hidden; opacity:1; transition:max-width 420ms ${EXPO}, opacity .2s ease, margin 420ms ${EXPO}; }
+.skp-kbd kbd { display:inline-grid; place-items:center; min-width:20px; height:20px; box-sizing:border-box; padding:0 5px; border:1px solid rgba(0,0,0,.1); border-radius:5px; background:#f5f5f5;
+  font:500 11px/1 Inter, -apple-system, system-ui, sans-serif; color:rgba(5,5,5,.55); box-shadow:inset 0 -1px 0 rgba(0,0,0,.06); }
+.skp.is-active .skp-kbd { max-width:0; opacity:0; margin-right:-8px; }
+.skp-pht { position:relative; display:inline-block; height:20px; overflow:visible; transition:width ${GHOST_MS}ms ${EXPO}; }
+.skp-pht > span { position:absolute; left:0; top:1px; white-space:nowrap; }
+.skp-phm { display:inline-block; overflow:hidden; vertical-align:top; padding:2px 0 3px; margin:-2px 0 -3px; }
+.skp-phw { display:inline-block; }
+.skp-tab { display:inline-flex; align-items:center; height:18px; padding:0 5px; border:1px solid rgba(0,0,0,.1); border-radius:5px; background:#fafafa; font:500 11px/1 Inter, -apple-system, system-ui, sans-serif; color:rgba(5,5,5,.55);
+  opacity:0; transform:translateX(-4px); transition:opacity .25s ease, transform .25s ease; }
+.skp.is-active .skp-tab { opacity:1; transform:none; }
+.skp-send { flex:none; display:inline-flex; }
+.skp-panel { position:fixed; top:${SK.frame}px; right:${SK.frame}px; bottom:${SK.frame}px; width:${
+  SK.panelW
+}px; box-sizing:border-box; z-index:4; background:#fff; border-radius:10px; overflow:hidden;
+  transform:translateX(calc(100% + ${SK.frame + SK.slide}px)); opacity:0; visibility:hidden;
+  transition:transform ${SK.outMs}ms ${EXPO}, opacity ${SK.outMs}ms ease, visibility 0s linear ${
+  SK.outMs
+}ms; }
+.skp.is-open .skp-panel { transform:none; opacity:1; visibility:visible; transition:transform ${
+  SK.inMs
+}ms ${EXPO}, opacity ${SK.inMs / 2}ms ease, visibility 0s; }
+`;
+
+const hexRgb = (h: string): number[] => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const rgba = (h: string | number[], a: number): string => {
+  const c = typeof h === 'string' ? hexRgb(h) : h;
+  return `rgba(${c[0]},${c[1]},${c[2]},${Math.max(0, Math.min(1, a)).toFixed(3)})`;
+};
+const smooth01 = (u: number): number => {
+  const x = Math.max(0, Math.min(1, u));
+  return x * x * (3 - 2 * x);
+};
+
+// a point along a rounded rectangle's outline (W x H, corner radius r), u 0..1 of its length, clockwise from the top's middle: one speed all round
+const roundRectAt = (W: number, H: number, radius: number, u: number): number[] => {
+  const r = Math.max(0, Math.min(radius, W / 2, H / 2));
+  const sx = W - 2 * r;
+  const sy = H - 2 * r;
+  const q = (Math.PI * r) / 2;
+  let d = (((u % 1) + 1) % 1) * (2 * sx + 2 * sy + 4 * q);
+  const arc = (cx: number, cy: number, a0: number) => (t: number): number[] => {
+    const a = a0 + t / r;
+    return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
   };
+  const segments: [number, (t: number) => number[]][] = [
+    [sx / 2, (t) => [W / 2 + t, 0]],
+    [q, arc(W - r, r, -Math.PI / 2)],
+    [sy, (t) => [W, r + t]],
+    [q, arc(W - r, H - r, 0)],
+    [sx, (t) => [W - r - t, H]],
+    [q, arc(r, H - r, Math.PI / 2)],
+    [sy, (t) => [0, H - r - t]],
+    [q, arc(r, r, Math.PI)],
+    [sx / 2, (t) => [r + t, 0]],
+  ];
+  for (const [length, at] of segments) {
+    if (d <= length) return at(d);
+    d -= length;
+  }
+  return [W / 2, 0];
+};
+
+/** flow 10.5's chat bar stroke on a box (edge9.js), light: its four rings and the active glow, each frame. */
+const useBarStroke = (boxRef: React.RefObject<HTMLDivElement>): void => {
+  useEffect(() => {
+    const box = boxRef.current;
+    if (!box) return undefined;
+    const mk = (): HTMLElement => {
+      const ring = document.createElement('i');
+      ring.className = 'skp-ring';
+      ring.setAttribute('aria-hidden', 'true');
+      box.append(ring);
+      return ring;
+    };
+    const rings = { rest: mk(), light: mk(), hover: mk(), active: mk() };
+    const pointer = { x: -1e4, y: -1e4 };
+    const onMove = (e: PointerEvent): void => {
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+    };
+    const onLeave = (): void => {
+      pointer.x = -1e4;
+      pointer.y = -1e4;
+    };
+    window.addEventListener('pointermove', onMove, { passive: true });
+    document.documentElement.addEventListener('pointerleave', onLeave);
+    const st = { hov: 0, s: 0, mx: 0, my: 0, set: false, ang: 0, shadow: '' };
+    const baseShadow = getComputedStyle(box).boxShadow;
+    const set = (ring: HTMLElement, width: number, background: string, opacity: number): void => {
+      ring.style.setProperty('--w', `${width}px`);
+      ring.style.background = background;
+      ring.style.opacity = Math.max(0, Math.min(1, opacity)).toFixed(3);
+    };
+    let raf = 0;
+    let last = 0;
+    const tick = (now: number): void => {
+      raf = requestAnimationFrame(tick);
+      const dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
+      last = now;
+      const w = box.offsetWidth;
+      const h = box.offsetHeight;
+      if (w < 40 || h < 20) return;
+      const r = box.getBoundingClientRect();
+      const isActive = box.matches(':focus-within');
+      st.s += ((isActive ? 1 : 0) - st.s) * (1 - Math.exp(-dt / Math.max(0.02, EDGE.ease / 3)));
+      // the hover ring: in as the pointer nears the box, eased behind it
+      const ox = Math.max(r.left - pointer.x, 0, pointer.x - r.right);
+      const oy = Math.max(r.top - pointer.y, 0, pointer.y - r.bottom);
+      const dd = Math.hypot(ox, oy);
+      const vis = dd <= 24 ? 1 : 1 - smooth01((dd - 24) / 90);
+      st.hov += (vis - st.hov) * (1 - Math.exp((-dt * 1000) / 73));
+      const tx = pointer.x - r.left + 1;
+      const ty = pointer.y - r.top + 1; // (the rings start 1 px outside the box)
+      if (!st.set || st.hov < 0.02) {
+        st.mx = tx;
+        st.my = ty;
+        st.set = true;
+      } else {
+        const k = 1 - Math.exp((-dt * 1000) / EDGE.hovFollow);
+        st.mx += (tx - st.mx) * k;
+        st.my += (ty - st.my) * k;
+      }
+      st.ang = (st.ang + (dt * 360) / EDGE.spinT) % 360;
+      const rest = 1 - st.s;
+      set(rings.rest, EDGE.restW, rgba([0, 0, 0], EDGE.restA), 1);
+      const pk = Math.min(1, EDGE.spinA);
+      const pl = Math.max(0, Math.min(0.8, (EDGE.spinA - 1) * 0.8)) * 100;
+      const radius = (parseFloat(getComputedStyle(box).borderTopLeftRadius) || 24) + 1;
+      const [lx, ly] = roundRectAt(w + 2, h + 2, radius, st.ang / 360);
+      const rr = Math.max(4, EDGE.spinSize / 2);
+      set(
+        rings.light,
+        EDGE.restW,
+        `radial-gradient(circle ${rr.toFixed(1)}px at ${lx.toFixed(1)}px ${ly.toFixed(1)}px, ${rgba(
+          EDGE.spinC,
+          pk,
+        )} 0%, ${rgba(EDGE.spinC, pk)} ${pl.toFixed(1)}%, ${rgba(EDGE.spinC, pk * 0.45)} ${Math.max(
+          45,
+          pl + 10,
+        ).toFixed(1)}%, ${rgba(EDGE.spinC, 0)} 100%)`,
+        rest * (1 - st.hov),
+      );
+      const ry = EDGE.hovSize * 0.47;
+      const hk = Math.max(0, EDGE.hovA);
+      set(
+        rings.hover,
+        EDGE.hovW,
+        `radial-gradient(${EDGE.hovSize}px ${ry.toFixed(1)}px at ${st.mx.toFixed(
+          1,
+        )}px ${st.my.toFixed(1)}px, ${rgba(EDGE.hovC1, hk)} 0%, ${rgba(
+          EDGE.hovC2,
+          0.8 * hk,
+        )} 42%, ${rgba(EDGE.hovC2, Math.max(0, hk - 1) * 0.5)} 70%, ${rgba(EDGE.hovC2, 0)} 100%)`,
+        st.hov * rest,
+      );
+      set(rings.active, EDGE.actW, rgba(EDGE.actC, EDGE.actA), EDGE.actO * st.s);
+      // the active glow, on the box's own shadow
+      const ga = EDGE.glowA * st.s;
+      const gi = EDGE.glowIn * st.s;
+      const glow: string[] = [];
+      if (ga > 0.003)
+        glow.push(`0 0 ${EDGE.glowR}px ${EDGE.glowS}px ${rgba(EDGE.glowC, Math.min(1, ga))}`);
+      if (gi > 0.003)
+        glow.push(
+          `inset 0 0 ${Math.max(2, EDGE.glowR * 0.6).toFixed(1)}px ${rgba(EDGE.glowC, gi)}`,
+        );
+      const shadow = glow.length ? `${baseShadow}, ${glow.join(', ')}` : '';
+      if (shadow !== st.shadow) {
+        st.shadow = shadow;
+        box.style.boxShadow = shadow;
+      }
+    };
+    raf = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('pointermove', onMove);
+      document.documentElement.removeEventListener('pointerleave', onLeave);
+      Object.values(rings).forEach((ring) => ring.remove());
+      box.style.boxShadow = '';
+    };
+  }, [boxRef]);
+};
+
+/** flow 10.5's ghost text: the suggestions, each word rising out of its own mask, the old ones rising out the same way. */
+const useGhostText = (
+  ghostRef: React.RefObject<HTMLSpanElement>,
+  isTyped: boolean,
+): React.MutableRefObject<number> => {
+  const indexRef = useRef(0);
+  const isTypedRef = useRef(isTyped);
+  isTypedRef.current = isTyped;
+  useEffect(() => {
+    const ghost = ghostRef.current;
+    if (!ghost) return undefined;
+    const show = (i: number, shouldAnimate: boolean): void => {
+      const old = [...ghost.children].filter((c) => !c.classList.contains('out'));
+      const line = document.createElement('span');
+      GHOST[i].split(' ').forEach((word, j) => {
+        if (j) line.append(' ');
+        const mask = document.createElement('span');
+        const w = document.createElement('span');
+        mask.className = 'skp-phm';
+        w.className = 'skp-phw';
+        w.textContent = word;
+        mask.append(w);
+        line.append(mask);
+      });
+      ghost.append(line);
+      ghost.style.width = `${line.offsetWidth}px`;
+      for (const o of old) {
+        if (!shouldAnimate) {
+          o.remove();
+          continue;
+        }
+        o.classList.add('out');
+        const words = [...o.querySelectorAll('.skp-phw')];
+        words.forEach((w, j) =>
+          w.animate([{ transform: 'none' }, { transform: 'translateY(-110%)' }], {
+            duration: GHOST_MS * 0.7,
+            delay: j * GHOST_STAGGER * 0.5,
+            easing: EXPO,
+            fill: 'forwards',
+          }),
+        );
+        setTimeout(() => o.remove(), GHOST_MS * 0.7 + words.length * GHOST_STAGGER * 0.5 + 40);
+      }
+      if (shouldAnimate)
+        [...line.querySelectorAll('.skp-phw')].forEach((w, j) =>
+          w.animate([{ transform: 'translateY(110%)' }, { transform: 'none' }], {
+            duration: GHOST_MS,
+            delay: GHOST_MS * 0.25 + j * GHOST_STAGGER,
+            easing: EXPO,
+            fill: 'backwards',
+          }),
+        );
+    };
+    show(0, false);
+    void document.fonts?.ready.then(() => show(indexRef.current, false));
+    const timer = window.setInterval(() => {
+      if (isTypedRef.current) return;
+      indexRef.current = (indexRef.current + 1) % GHOST.length;
+      show(indexRef.current, true);
+    }, GHOST_EVERY);
+    return () => {
+      window.clearInterval(timer);
+      ghost.replaceChildren();
+    };
+  }, [ghostRef]);
+  return indexRef;
+};
+
+const SidekickPullTemplate: StoryFn<typeof Ray> = () => {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const ghostRef = useRef<HTMLSpanElement>(null);
+  const triggerRef = useRef<HTMLSpanElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [isOpen, setIsOpen] = useState(false);
+  const [isActive, setIsActive] = useState(false);
+  const [isTyped, setIsTyped] = useState(false);
+  const ghostIndexRef = useGhostText(ghostRef, isTyped);
+  useBarStroke(barRef);
+  const isMac =
+    typeof navigator !== 'undefined' &&
+    /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+
+  const open = (): void => {
+    const input = inputRef.current;
+    if (input) {
+      input.value = '';
+      input.blur();
+    }
+    setIsTyped(false);
+    setIsOpen(true);
+  };
+
+  // ⌘K / Ctrl+K: into the bar; Escape: the panel shuts
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent): void => {
+      if ((e.metaKey || e.ctrlKey) && e.code === 'KeyK' && !isOpen) {
+        e.preventDefault();
+        inputRef.current?.focus();
+      } else if (e.key === 'Escape' && isOpen) setIsOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen]);
+
   return (
     <BladeProvider themeTokens={bladeTheme} colorScheme="light">
-      {/* fills the whole frame, so dark mode has no light border from the preview's padding */}
-      <Box
-        position="fixed"
-        top="0px"
-        right="0px"
-        bottom="0px"
-        left="0px"
-        overflow="auto"
-        padding="spacing.10"
-        display="flex"
-        flexDirection="column"
-        gap="spacing.4"
-        backgroundColor="surface.background.gray.subtle"
+      <style>{SIDEKICK_CSS}</style>
+      <div
+        className={`skp${isOpen ? ' is-open' : ''}${isActive ? ' is-active' : ''}${
+          isTyped ? ' is-typed' : ''
+        }`}
       >
-        <Box>
-          <SchemeSwitch />
-        </Box>
-        <Heading size="large">Payments</Heading>
-        <Text color="surface.text.gray.muted">
-          Hover Ask Ray: he pops out of the right edge. Click it: he pulls the sidekick in.
-        </Text>
-        {/* the floating bar (flow 10.5's, 630px): its field and Ask Ray */}
+        {/* the dashboard's card (flow 10.5's Payments): the open panel pushes its right edge in; a click on it shuts the panel */}
         <div
-          style={{
-            position: 'fixed',
-            bottom: 32,
-            left: '50%',
-            transform: 'translateX(-50%)',
-            width: 630,
-            maxWidth: 'calc(100% - 32px)',
+          ref={stageRef}
+          className="skp-stage"
+          onPointerDown={() => {
+            if (isOpen) setIsOpen(false);
           }}
         >
-          <Box
-            display="flex"
-            alignItems="center"
-            gap="spacing.3"
-            padding="spacing.3"
-            borderRadius="large"
-            elevation="midRaised"
-            backgroundColor="surface.background.gray.intense"
-          >
-            <Box flex="1">
-              <TextInput
-                ref={barRef as never}
-                accessibilityLabel="Ask Ray"
-                placeholder="Ask Ray about orders, failures or reports"
-              />
-            </Box>
-            <Button ref={triggerRef as never} onClick={() => setIsOpen(true)} isDisabled={isOpen}>
-              Ask Ray
-            </Button>
-          </Box>
+          <div className="skp-dock">
+            {/* the floating bar: flow 10.5's, for reference */}
+            <div
+              ref={barRef}
+              className="skp-bar"
+              onPointerDown={(e) => {
+                if (e.target === inputRef.current || triggerRef.current?.contains(e.target as Node))
+                  return;
+                e.preventDefault();
+                inputRef.current?.focus();
+              }}
+            >
+              <div className="skp-field">
+                <input
+                  ref={inputRef}
+                  className="skp-in"
+                  type="text"
+                  autoComplete="off"
+                  spellCheck={false}
+                  aria-label="Ask Ray"
+                  onFocus={() => setIsActive(true)}
+                  onBlur={() => setIsActive(false)}
+                  onInput={(e) => setIsTyped(e.currentTarget.value !== '')}
+                  onKeyDown={(e) => {
+                    const input = e.currentTarget;
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      if (input.value.trim()) open();
+                    } else if (e.key === 'Escape') input.blur();
+                    else if (e.key === 'Tab' && !e.shiftKey && input.value === '') {
+                      e.preventDefault();
+                      input.value = GHOST[ghostIndexRef.current];
+                      setIsTyped(true);
+                    }
+                  }}
+                />
+                <div className="skp-ph" aria-hidden="true">
+                  <span className="skp-kbd">
+                    <kbd>{isMac ? '⌘' : 'Ctrl'}</kbd>
+                    <kbd>K</kbd>
+                  </span>
+                  <span ref={ghostRef} className="skp-pht" />
+                  <span className="skp-tab">Tab</span>
+                </div>
+              </div>
+              {/* the AI button: Blade's Button with its RazorSense hover (an arrow at rest, Ask Ray while the bar is active). A press
+                  keeps the field's focus, so it stays Ask Ray through the click */}
+              <span ref={triggerRef} className="skp-send" onPointerDown={(e) => e.preventDefault()}>
+                {isActive ? (
+                  <Button
+                    variant="primary"
+                    color="neutral"
+                    size="medium"
+                    aiHover="razorsense"
+                    onClick={open}
+                  >
+                    Ask Ray
+                  </Button>
+                ) : (
+                  <Button
+                    variant="primary"
+                    color="neutral"
+                    size="medium"
+                    aiHover="razorsense"
+                    icon={ArrowUpIcon}
+                    accessibilityLabel="Ask Ray"
+                    onClick={open}
+                  />
+                )}
+              </span>
+            </div>
+          </div>
         </div>
-        <SidekickPanel ref={panelRef} isOpen={isOpen} isRayUp={isRayUp} onClose={close} />
+        {/* the sidekick panel: empty here */}
+        <div
+          ref={panelRef}
+          className="skp-panel"
+          role="complementary"
+          aria-label="Ray AI"
+          aria-hidden={!isOpen}
+        />
         <RaySidekickPull
           triggerRef={triggerRef}
           panelRef={panelRef}
-          watchedInputRef={barRef}
+          watchedInputRef={inputRef}
+          contentRef={stageRef}
+          contentGap={SK.gap}
           isOpen={isOpen}
-          onPullEnd={() => setIsRayUp(true)}
         />
-      </Box>
+      </div>
     </BladeProvider>
   );
 };
 
 export const SidekickPull = SidekickPullTemplate.bind({});
 SidekickPull.storyName = 'Sidekick pull';
-SidekickPull.parameters = { controls: { disable: true }, layout: 'fullscreen' };
+SidekickPull.parameters = {
+  controls: { disable: true },
+  layout: 'fullscreen',
+  docs: {
+    description: {
+      story:
+        'flow 10.5’s Payments sidekick. Hover the bar’s AI button: Ray pops out of the right edge. Click it (or type and press Enter): he pulls the panel in, and it pushes the card aside. Escape or a click on the card shuts it. The bar is a reference mock of flow 10.5’s; the AI button (Button, `aiHover="razorsense"`) and RaySidekickPull are the real components.',
+    },
+  },
+};

@@ -20,6 +20,8 @@ const _RaySidekickPull = ({
   isOpen,
   onPullEnd,
   watchedInputRef,
+  contentRef,
+  contentGap = 8,
   size = 'small',
 }: RaySidekickPullProps): null => {
   const { colorScheme } = useTheme();
@@ -33,6 +35,8 @@ const _RaySidekickPull = ({
   const width = RAY_BOX[size].width;
   const widthRef = useRef(width);
   widthRef.current = width;
+  const gapRef = useRef(contentGap);
+  gapRef.current = contentGap;
   const pullEnd = (): void => onPullEndRef.current?.();
 
   // his director loads with the first render (the engine is Ray's own chunk, shared); meanwhile an open plays as the panel's own slide
@@ -47,6 +51,8 @@ const _RaySidekickPull = ({
           trigger: triggerRef.current,
           panel,
           input: watchedInputRef?.current ?? null,
+          content: contentRef?.current ?? null,
+          gap: gapRef.current,
           width: widthRef.current,
           mode: modeRef.current,
           isOpen: isOpenRef.current, // (already open: no pull, it's in)
@@ -64,7 +70,7 @@ const _RaySidekickPull = ({
     };
     // (the elements are the app's for the panel's life: made again only with a new panel or trigger)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [panelRef, triggerRef, watchedInputRef]);
+  }, [panelRef, triggerRef, watchedInputRef, contentRef]);
 
   // before the browser paints: the panel's open class never starts its own slide when he's pulling it
   useIsomorphicLayoutEffect(() => {
@@ -83,6 +89,10 @@ const _RaySidekickPull = ({
   useEffect(() => {
     pullRef.current?.setWidth(width);
   }, [width]);
+
+  useEffect(() => {
+    pullRef.current?.setGap(contentGap);
+  }, [contentGap]);
 
   return null;
 };

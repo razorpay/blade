@@ -177,6 +177,18 @@ type RaySidekickPullProps = {
    */
   watchedInputRef?: React.RefObject<HTMLElement | null>;
   /**
+   * The page's content beside the panel (the dashboard's main card): as the panel comes in, its left edge pushes the content's
+   * right edge in, `contentGap` px off. Give it its own `right` for the open panel (with its own transition, for closing and for
+   * reduced motion); while he pulls, its `right` is his.
+   */
+  contentRef?: React.RefObject<HTMLElement | null>;
+  /**
+   * The gap between the open panel and the content, in px.
+   *
+   * @default 8
+   */
+  contentGap?: number;
+  /**
    * His size, as Ray's: the sidekick's Ray is `small` (38px wide).
    *
    * @default 'small'

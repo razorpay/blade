@@ -81,6 +81,9 @@ type PullOptions = {
   trigger: HTMLElement | null;
   panel: HTMLElement;
   input: HTMLElement | null;
+  // the page's content beside the panel (flow 9's card): the panel's edge pushes its right edge, `gap` px off, as it comes in
+  content: HTMLElement | null;
+  gap: number;
   width: number;
   mode: 'light' | 'dark';
   isOpen: boolean;
@@ -112,7 +115,19 @@ class SidekickPull {
   private isStill: boolean;
   private dims = { cw: 0, d: 0 };
   // the pull: on, its clock, the panel held (not free), his hand-off done (shown), the panel's travel and gap, where the hover left him
-  private S = { on: false, free: true, shown: true, u: 0, fw: 6, W: 0, D: 466, e0: 0, lk: [0, 0] };
+  private S = {
+    on: false,
+    free: true,
+    shown: true,
+    u: 0,
+    fw: 6,
+    W: 0,
+    D: 466,
+    e0: 0,
+    lk: [0, 0],
+    // the content: its right edge at rest (R0) and its containing block's right edge (CR), while the pull places it
+    st: null as { R0: number; CR: number } | null,
+  };
   // the hover: '' (in), 'in' (hopping out), 'up' (standing out), 'out' (hopping back)
   private HV: {
     want: boolean;
@@ -196,6 +211,10 @@ class SidekickPull {
     this.o.width = width;
   }
 
+  setGap(gap: number): void {
+    this.o.gap = gap;
+  }
+
   /** The panel opens (he pulls it in) or shuts (stop where he is: its own CSS takes it out). Call before the browser paints. */
   setOpen(isOpen: boolean): void {
     if (isOpen === this.o.isOpen) return;
@@ -227,7 +246,18 @@ class SidekickPull {
     S.fw = parseFloat(getComputedStyle(panel).right) || 6; // (from its edge on the screen's edge)
     S.W = panel.offsetWidth;
     S.D = S.W + S.fw;
+    S.st = null;
+    const { content } = this.o;
+    if (content) {
+      // (read before its transition is stopped: a class that just opened it reads as where it was)
+      const r = content.getBoundingClientRect();
+      const rv = parseFloat(getComputedStyle(content).right) || 0;
+      S.st = { R0: r.right, CR: r.right + rv };
+      content.style.setProperty('transition', 'none', 'important');
+      content.style.setProperty('right', `${rv}px`, 'important');
+    }
     panel.style.transition = 'none';
+    panel.style.opacity = '1';
     panel.style.transform = `translateX(${S.D}px)`;
     S.u = 0;
     S.on = true;
@@ -258,9 +288,14 @@ class SidekickPull {
   private release(): void {
     if (this.S.free) return;
     this.S.free = true;
-    const { panel } = this.o;
+    const { panel, content } = this.o;
     panel.style.transform = '';
     panel.style.transition = '';
+    panel.style.opacity = '';
+    if (content) {
+      content.style.removeProperty('right');
+      content.style.removeProperty('transition');
+    }
   }
 
   private stop(): void {
@@ -356,6 +391,11 @@ class SidekickPull {
     if (!S.free) {
       const off = (1 - A.p) * S.D;
       panel.style.transform = `translateX(${off.toFixed(2)}px)`;
+      if (S.st && this.o.content) {
+        // (the content's right edge: pushed by the panel's left edge, gap px off, never past where it rests)
+        const x = Math.min(S.st.R0, cwv - S.fw - S.W + off - this.o.gap);
+        this.o.content.style.setProperty('right', `${(S.st.CR - x).toFixed(2)}px`, 'important');
+      }
       if (u >= A.pEnd) this.release();
     }
     if (u >= A.hop && !S.shown) {
