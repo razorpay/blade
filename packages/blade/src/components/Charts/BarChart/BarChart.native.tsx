@@ -407,8 +407,9 @@ const ChartBarWrapper: React.FC<ChartBarWrapperProps & TestID & DataAnalyticsAtt
         data,
         children,
         // No `valueFormat`: it works on web only, so the readout matches the native tooltip.
-        labelAxisId:
-          layout === 'vertical' ? commonComponentIds.chartYAxis : commonComponentIds.chartXAxis,
+        // Native draws vertical bars only (`layout="vertical"` falls back, with a warning), so
+        // the categories, and the labels, are always on the X axis.
+        labelAxisId: commonComponentIds.chartXAxis,
         series: visibleBars.map((bar) => {
           const token = dataColorMapping[bar.dataKey]?.colorToken ?? bar.color;
           return {

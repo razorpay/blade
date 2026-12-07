@@ -59,12 +59,21 @@ const useActiveIndex = (data: ReadonlyArray<unknown>): number | undefined => {
   const points = useActiveTooltipDataPoints();
   const point = isActive ? points?.[0] : undefined;
   if (point === undefined) return undefined;
-  // recharts gives the data row itself. A pie gives its sector, which holds the row in `payload`.
+  // recharts gives the data row itself on a line, area or bar chart. A pie gives a copy of the
+  // row with its cell props added, so it matches the row whose every field it holds.
   const direct = data.indexOf(point);
   if (direct >= 0) return direct;
   const payload = (point as { payload?: unknown } | null)?.payload;
   const fromPayload = payload === undefined ? -1 : data.indexOf(payload);
-  return fromPayload >= 0 ? fromPayload : undefined;
+  if (fromPayload >= 0) return fromPayload;
+  const holdsRow = (row: unknown): boolean =>
+    row !== null &&
+    typeof row === 'object' &&
+    Object.entries(row as Record<string, unknown>).every(
+      ([key, value]) => (point as Record<string, unknown>)[key] === value,
+    );
+  const fromFields = point !== null && typeof point === 'object' ? data.findIndex(holdsRow) : -1;
+  return fromFields >= 0 ? fromFields : undefined;
 };
 
 /**

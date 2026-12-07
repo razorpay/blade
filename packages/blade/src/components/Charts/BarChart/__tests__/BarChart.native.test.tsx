@@ -108,4 +108,26 @@ describe('<ChartBarWrapper /> (native)', () => {
     fireEvent.press(surface, { nativeEvent: { locationX: 200, locationY: 100 } });
     expect(onActivePointChange).toHaveBeenLastCalledWith(null);
   });
+
+  it('reads the label from the X axis with layout="vertical", which native draws as columns', () => {
+    const onActivePointChange = jest.fn();
+    const { UNSAFE_getByType: getByType } = renderWithTheme(
+      <ChartBarWrapper
+        data={sampleData}
+        layout="vertical"
+        onActivePointChange={onActivePointChange}
+      >
+        <ChartXAxis dataKey="month" />
+        <ChartYAxis />
+        <ChartBar dataKey="revenue" name="Revenue" />
+      </ChartBarWrapper>,
+    );
+    const surface = getByType(Pressable);
+    fireEvent(surface, 'layout', {
+      nativeEvent: { layout: { x: 0, y: 0, width: 400, height: 300 } },
+    });
+    fireEvent.press(surface, { nativeEvent: { locationX: 200, locationY: 100 } });
+    const point = onActivePointChange.mock.calls[0][0];
+    expect(point.label).toBe(sampleData[point.index].month);
+  });
 });

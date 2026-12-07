@@ -475,6 +475,34 @@ describe('onActivePointChange on the chart wrappers', () => {
     expect(fills).toContain(getIn(bladeTheme.colors.onLight, point.items[1].color!));
   });
 
+  it('reports the hovered slice of a donut chart', async () => {
+    const onChange = jest.fn();
+    const { container } = renderWithTheme(
+      <Box width="800px" height="400px">
+        <ChartDonutWrapper onActivePointChange={onChange}>
+          <ChartDonut dataKey="upi" nameKey="day" data={data} />
+          <ChartTooltip />
+        </ChartDonutWrapper>
+      </Box>,
+    );
+    // Every slice the donut draws, in data order. Hover each until one reports.
+    const sectors = await waitFor(() => {
+      const found = Array.from(container.querySelectorAll('.recharts-pie-sector path'));
+      expect(found.length).toBeGreaterThan(0);
+      return found;
+    });
+    for (const sector of sectors) {
+      act(() => {
+        fireEvent.mouseEnter(sector);
+        fireEvent.mouseMove(sector);
+      });
+    }
+    await waitFor(() => expect(onChange).toHaveBeenCalled());
+    const point = onChange.mock.calls[onChange.mock.calls.length - 1][0] as ChartActivePoint;
+    expect(point.label).toBe(data[point.index].day);
+    expect(point.items[0].value).toBe(data[point.index].upi);
+  });
+
   it('renders the same with no callback: no reporter, no change', () => {
     const render = (onChange?: () => void): string =>
       renderWithTheme(
