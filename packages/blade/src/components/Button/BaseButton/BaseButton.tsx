@@ -65,13 +65,13 @@ import { ButtonRay, BUTTON_RAY_VARIANTS } from '~components/Spark/ButtonRay';
 import type { ButtonRayVariant } from '~components/Spark/ButtonRay';
 
 /**
- * Button's AI hovers (web): `razorsense` plays RazorSense on the neutral primary button; `ray-<action>` brings Ray to a secondary
+ * Button's hover effects (web): `razorsense` plays RazorSense on the neutral primary button; `ray-<action>` brings Ray to a secondary
  * button, doing that action (`ray-investigate`: he searches with his magnifying glass). More Ray actions will come as new values.
  */
-export type ButtonAiHover = 'razorsense' | `ray-${ButtonRayVariant}`;
+export type ButtonHoverEffect = 'razorsense' | `ray-${ButtonRayVariant}`;
 
 // (one list: a new Ray action in BUTTON_RAY_VARIANTS is a new value here and in the type at once)
-const AI_HOVERS: readonly ButtonAiHover[] = [
+const HOVER_EFFECTS: readonly ButtonHoverEffect[] = [
   'razorsense',
   ...BUTTON_RAY_VARIANTS.map((action) => `ray-${action}` as const),
 ];
@@ -124,12 +124,12 @@ type BaseButtonCommonProps = {
    */
   _spinnerColor?: BaseSpinnerProps['color'];
   /**
-   * An AI hover (web), on hover or keyboard focus. `razorsense`: RazorSense; only for `variant="primary"` with `color="neutral"`, up to 300px
+   * A hover effect (web), on hover or keyboard focus. `razorsense`: RazorSense; only for `variant="primary"` with `color="neutral"`, up to 300px
    * wide, not inside a ButtonGroup or on a full-width button. `ray-<action>`: RazorSense, a text wash, and the button widens for
    * Ray, who does that action; only for `variant="secondary"` with the default `color="primary"`, at any size (it all scales with the
    * button's height).
    */
-  aiHover?: ButtonAiHover;
+  hoverEffect?: ButtonHoverEffect;
 } & TestID &
   StyledPropsBlade &
   BladeCommonEvents;
@@ -580,7 +580,7 @@ const _BaseButton: React.ForwardRefRenderFunction<BladeElementRef, BaseButtonPro
     _borderRadius,
     _iconSize,
     _spinnerColor,
-    aiHover,
+    hoverEffect,
     ...rest
   },
   ref,
@@ -596,39 +596,39 @@ const _BaseButton: React.ForwardRefRenderFunction<BladeElementRef, BaseButtonPro
   // button should be allowed to be disabled in any case...
   // either through button group or we should allow to disable an individual button
   const disabled = buttonGroupProps.isDisabled || isLoading || (isDisabled && !isLink);
-  // an AI hover never plays on a disabled button, a link's included: Blade keeps a link enabled (and its look), but an app that
+  // a hover effect never plays on a disabled button, a link's included: Blade keeps a link enabled (and its look), but an app that
   // disables an AI action (Ray down, the merchant offline) means it to stop inviting a hover
-  const isAiHoverEnabled = !disabled && !isDisabled;
+  const isHoverEffectEnabled = !disabled && !isDisabled;
   const isInsideButtonGroup = Boolean(buttonGroupProps.isInsideButtonGroup);
-  const isAiHoverKnown = aiHover !== undefined && AI_HOVERS.includes(aiHover);
-  const hasRazorSense = aiHover === 'razorsense';
+  const isHoverEffectKnown = hoverEffect !== undefined && HOVER_EFFECTS.includes(hoverEffect);
+  const hasRazorSense = hoverEffect === 'razorsense';
   // ('ray-investigate': Ray, investigating)
   const rayVariant =
-    isAiHoverKnown && aiHover.startsWith('ray-')
-      ? (aiHover.slice('ray-'.length) as ButtonRayVariant)
+    isHoverEffectKnown && hoverEffect.startsWith('ray-')
+      ? (hoverEffect.slice('ray-'.length) as ButtonRayVariant)
       : undefined;
   const hasRay = Boolean(rayVariant);
-  if (__DEV__ && aiHover !== undefined && !isAiHoverKnown) {
+  if (__DEV__ && hoverEffect !== undefined && !isHoverEffectKnown) {
     throwBladeError({
       moduleName: 'BaseButton',
-      message: `aiHover must be one of ${AI_HOVERS.map((value) => `"${value}"`).join(
+      message: `hoverEffect must be one of ${HOVER_EFFECTS.map((value) => `"${value}"`).join(
         ', ',
-      )} but received "${aiHover}"`,
+      )} but received "${hoverEffect}"`,
     });
   }
-  // an AI hover on the wrong button is a mistake, loud as the neutral and tertiary colors are; checked against the Button's own
+  // a hover effect on the wrong button is a mistake, loud as the neutral and tertiary colors are; checked against the Button's own
   // variant and color, so the same Button is fine dropped into any ButtonGroup (there, it gives way, below)
   if (hasRazorSense && !isInsideButtonGroup && (variant !== 'primary' || color !== 'neutral')) {
     throwBladeError({
       moduleName: 'BaseButton',
-      message: `aiHover="razorsense" can only be used with variant "primary" and color "neutral" but received "${variant}" and "${color}"`,
+      message: `hoverEffect="razorsense" can only be used with variant "primary" and color "neutral" but received "${variant}" and "${color}"`,
     });
   }
   // (Ray's text wash is made for the default secondary's ink: on another color it would tint the label wrongly; the PR review)
   if (hasRay && !isInsideButtonGroup && (variant !== 'secondary' || color !== 'primary')) {
     throwBladeError({
       moduleName: 'BaseButton',
-      message: `aiHover="${aiHover}" can only be used with variant "secondary" and color "primary" but received "${variant}" and "${color}"`,
+      message: `hoverEffect="${hoverEffect}" can only be used with variant "secondary" and color "primary" but received "${variant}" and "${color}"`,
     });
   }
   const isFullWidthButton = buttonGroupProps.isFullWidth ?? isFullWidth;
@@ -661,18 +661,18 @@ const _BaseButton: React.ForwardRefRenderFunction<BladeElementRef, BaseButtonPro
         type: 'warn',
         moduleName: 'Button',
         message: isInsideButtonGroup
-          ? `aiHover="razorsense" isn't supported inside a ButtonGroup (it has no neutral color); the button keeps its own hover.`
-          : 'aiHover="razorsense" is for a button sized to its content, not a full-width one; the button keeps its own hover.',
+          ? `hoverEffect="razorsense" isn't supported inside a ButtonGroup (it has no neutral color); the button keeps its own hover.`
+          : 'hoverEffect="razorsense" is for a button sized to its content, not a full-width one; the button keeps its own hover.',
       });
     }
     if (isRayGivingWay) {
       logger({
         type: 'warn',
         moduleName: 'Button',
-        message: `aiHover="${aiHover}" needs a labelled secondary button that can widen (not in a ButtonGroup, not full width, not icon-only); this one keeps its own hover.`,
+        message: `hoverEffect="${hoverEffect}" needs a labelled secondary button that can widen (not in a ButtonGroup, not full width, not icon-only); this one keeps its own hover.`,
       });
     }
-  }, [isRazorSenseGivingWay, isRayGivingWay, isInsideButtonGroup, aiHover]);
+  }, [isRazorSenseGivingWay, isRayGivingWay, isInsideButtonGroup, hoverEffect]);
 
   if (__DEV__) {
     if (!Icon && !childrenString?.trim()) {
@@ -939,11 +939,11 @@ const _BaseButton: React.ForwardRefRenderFunction<BladeElementRef, BaseButtonPro
       {...makeAnalyticsAttribute(rest)}
     >
       {isRazorSenseHover ? (
-        <ButtonRazorSense isEnabled={isAiHoverEnabled} onLiveChange={setIsRazorSenseLive} />
+        <ButtonRazorSense isEnabled={isHoverEffectEnabled} onLiveChange={setIsRazorSenseLive} />
       ) : null}
       {isRayHover ? (
         <ButtonRay
-          isEnabled={isAiHoverEnabled}
+          isEnabled={isHoverEffectEnabled}
           variant={rayVariant ?? 'investigate'}
           size={resolvedSize}
         />

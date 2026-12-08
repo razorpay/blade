@@ -28,7 +28,7 @@ const useReducedMotion = (): boolean => {
 };
 
 /**
- * A Spark hover's layer, loaded on demand (Button's aiHover): its module is imported once the button is
+ * A Spark hover's layer, loaded on demand (Button's hoverEffect): its module is imported once the button is
  * enabled (a disabled or loading one never draws it), then kept. On a device that can't hover (a phone) it waits for a keyboard
  * focus anywhere on the page (a tablet's keyboard) or a pointer that can hover: a phone downloads none of it (the layers and their
  * code were 12 KB gzipped a page, for nothing to play). With reduced motion it's not loaded, and a loaded one is

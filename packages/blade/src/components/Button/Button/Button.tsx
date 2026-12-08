@@ -1,7 +1,7 @@
 import type { GestureResponderEvent } from 'react-native';
 import React from 'react';
 import BaseButton from '../BaseButton';
-import type { BaseButtonProps, ButtonAiHover } from '../BaseButton/BaseButton';
+import type { BaseButtonProps, ButtonHoverEffect } from '../BaseButton/BaseButton';
 import type { IconComponent } from '~components/Icons';
 import type { Platform } from '~utils';
 import type { StyledPropsBlade } from '~components/Box/styledProps';
@@ -92,8 +92,13 @@ type ButtonCommonProps = {
   Platform.Select<{
     web: {
       /**
-       * An AI hover: what plays while the button is hovered or focused from the keyboard (it follows the color scheme; a click's
-       * focus doesn't count, and hovered and focused at once is the one hover). Each value is one whole behaviour.
+       * A hover effect. It works only on two buttons: `razorsense` on `variant="primary"` with `color="neutral"`, and
+       * `ray-investigate` on `variant="secondary"` with the default `color="primary"`. Anywhere else it turns itself off and the
+       * button keeps its own hover: quietly in production, while development throws for a wrong variant or color and warns
+       * where it gives way (below).
+       *
+       * It plays while the button is hovered or focused from the keyboard (it follows the color scheme; a click's focus doesn't
+       * count, and hovered and focused at once is the one hover). Each value is one whole behaviour.
        *
        * - `razorsense`: RazorSense plays on the button. Only for `variant="primary"` with `color="neutral"`, at any size, up to
        *   300px wide. Not supported inside a ButtonGroup (it has no neutral color), on a full-width button or on one wider than
@@ -104,14 +109,12 @@ type ButtonCommonProps = {
        *   ButtonGroup, full width, icon-only, stretched by its container or right to left it gives way and the button keeps its
        *   own hover (with a development warning). Give it room to its right. More Ray actions will come as new `ray-` values.
        *
-       * On any other variant or color it throws in development.
-       *
        * **Only available on web**
        */
-      aiHover?: ButtonAiHover;
+      hoverEffect?: ButtonHoverEffect;
     };
     native: {
-      aiHover?: undefined;
+      hoverEffect?: undefined;
     };
   }>;
 
@@ -132,7 +135,7 @@ type ButtonWithIconProps = ButtonCommonProps & {
 };
 
 export type ButtonProps = ButtonWithoutIconProps | ButtonWithIconProps;
-export type { ButtonAiHover };
+export type { ButtonHoverEffect };
 
 const _Button: React.ForwardRefRenderFunction<BladeElementRef, ButtonProps> = (
   // While adding any prop here, make sure to handle it in DropdownButton as well
@@ -143,7 +146,7 @@ const _Button: React.ForwardRefRenderFunction<BladeElementRef, ButtonProps> = (
     isDisabled = false,
     isFullWidth = false,
     isLoading = false,
-    aiHover,
+    hoverEffect,
     href,
     target,
     rel,
@@ -193,7 +196,7 @@ const _Button: React.ForwardRefRenderFunction<BladeElementRef, ButtonProps> = (
       type={type}
       variant={variant}
       isLoading={isLoading}
-      aiHover={aiHover}
+      hoverEffect={hoverEffect}
       testID={testID}
       onBlur={onBlur}
       onFocus={onFocus}

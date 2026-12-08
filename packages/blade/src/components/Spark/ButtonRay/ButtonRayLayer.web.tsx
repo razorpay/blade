@@ -143,12 +143,12 @@ const GIVE_WAY = {
   rtl: {
     note: 'right to left (the hover is laid out left to right)',
     warning:
-      "aiHover: Ray's hover is laid out left to right, so in a right-to-left layout this button keeps its own hover.",
+      "hoverEffect: Ray's hover is laid out left to right, so in a right-to-left layout this button keeps its own hover.",
   },
   parent: {
     note: "it can't widen (its parent sets its width)",
     warning:
-      "aiHover: this button can't widen (its parent sets its width: a stretched column, a grid cell), so it keeps its own hover. Give it room to grow to the right.",
+      "hoverEffect: this button can't widen (its parent sets its width: a stretched column, a grid cell), so it keeps its own hover. Give it room to grow to the right.",
   },
 };
 
@@ -213,7 +213,7 @@ const screenDensity = (): number =>
   Math.min(2, (typeof window === 'undefined' ? 1 : window.devicePixelRatio) || 1);
 
 /**
- * ButtonRayLayer: Button's Ray hover (`aiHover="ray-…"`; internal; web; loaded by ButtonRay only when it's on). Flow 9's "Investigate with Ray": on hover its RazorSense (the landing
+ * ButtonRayLayer: Button's Ray hover (`hoverEffect="ray-…"`; internal; web; loaded by ButtonRay only when it's on). Flow 9's "Investigate with Ray": on hover its RazorSense (the landing
  * card's hover, the card's bottom strip at the button's size: once, held) and a text wash along the label; at once the
  * button widens to the right and Ray is revealed in the new end, standing on its bottom edge, and whips out his magnifying
  * glass (his search film), searching for as long as the pointer stays. Off: he puts it away as it narrows again, together.

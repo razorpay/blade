@@ -6,10 +6,10 @@ import { Box } from '~components/Box';
 import { Text } from '~components/Typography';
 import { Checkbox } from '~components/Checkbox';
 
-// Buttons with an AI hover stay plain buttons to use: hovering them (RazorSense, or Ray widening the button) doesn't get in the
+// Buttons with a hover effect stay plain buttons to use: hovering them (RazorSense, or Ray widening the button) doesn't get in the
 // way of clicking or the keyboard, and their label stays their accessible name. This holds with or without a GPU: where the
 // hover can't animate (CI's browsers often have no WebGL2) the button keeps its own hover.
-export const TestAiHoverButtonsStayButtons: StoryFn<typeof ButtonComponent> = () => {
+export const TestHoverEffectButtonsStayButtons: StoryFn<typeof ButtonComponent> = () => {
   const [askRay, setAskRay] = useState(0);
   const [investigate, setInvestigate] = useState(0);
   return (
@@ -18,14 +18,14 @@ export const TestAiHoverButtonsStayButtons: StoryFn<typeof ButtonComponent> = ()
         <ButtonComponent
           variant="primary"
           color="neutral"
-          aiHover="razorsense"
+          hoverEffect="razorsense"
           onClick={() => setAskRay((n) => n + 1)}
         >
           Ask Ray
         </ButtonComponent>
         <ButtonComponent
           variant="secondary"
-          aiHover="ray-investigate"
+          hoverEffect="ray-investigate"
           onClick={() => setInvestigate((n) => n + 1)}
         >
           Investigate
@@ -36,7 +36,7 @@ export const TestAiHoverButtonsStayButtons: StoryFn<typeof ButtonComponent> = ()
   );
 };
 
-TestAiHoverButtonsStayButtons.play = async ({ canvasElement }) => {
+TestHoverEffectButtonsStayButtons.play = async ({ canvasElement }) => {
   const { getByRole, getByText } = within(canvasElement);
   const askRay = getByRole('button', { name: 'Ask Ray' });
   const investigate = getByRole('button', { name: 'Investigate' });
@@ -57,7 +57,7 @@ TestAiHoverButtonsStayButtons.play = async ({ canvasElement }) => {
   await userEvent.unhover(investigate);
 };
 
-// an AI hover is playing when its layer (the button's first hidden child) is shown
+// a hover effect is playing when its layer (the button's first hidden child) is shown
 const isPlaying = (button: HTMLElement): boolean =>
   button.querySelector<HTMLElement>(':scope > span[aria-hidden="true"]')?.style.opacity === '1';
 // true once `isDone` says so (asked every `step` ms, up to `ms`)
@@ -93,24 +93,24 @@ const isCanvasMade = (story: HTMLElement, button: HTMLElement, ms = 6000): Promi
     100,
   );
 
-// Keyboard focus plays an AI hover as hovering does, and blur ends it; hovered and focused at once is one effect (one canvas),
+// Keyboard focus plays a hover effect as hovering does, and blur ends it; hovered and focused at once is one effect (one canvas),
 // not two. Where the hover can't play (CI's browsers often have no WebGL2) the button keeps its own hover and Blade's focus ring,
 // and only that is checked.
-export const TestAiHoverKeyboardFocus: StoryFn<typeof ButtonComponent> = () => {
+export const TestHoverEffectKeyboardFocus: StoryFn<typeof ButtonComponent> = () => {
   return (
     <Box display="flex" gap="spacing.5" alignItems="center" padding="spacing.10">
       <ButtonComponent variant="tertiary">Before</ButtonComponent>
-      <ButtonComponent variant="primary" color="neutral" aiHover="razorsense">
+      <ButtonComponent variant="primary" color="neutral" hoverEffect="razorsense">
         Ask Ray
       </ButtonComponent>
-      <ButtonComponent variant="secondary" aiHover="ray-investigate">
+      <ButtonComponent variant="secondary" hoverEffect="ray-investigate">
         Investigate
       </ButtonComponent>
     </Box>
   );
 };
 
-TestAiHoverKeyboardFocus.play = async ({ canvasElement }) => {
+TestHoverEffectKeyboardFocus.play = async ({ canvasElement }) => {
   const { getByRole } = within(canvasElement);
   const before = getByRole('button', { name: 'Before' });
   const askRay = getByRole('button', { name: 'Ask Ray' });
@@ -141,9 +141,9 @@ TestAiHoverKeyboardFocus.play = async ({ canvasElement }) => {
 };
 
 // When Ray is unavailable or the merchant is offline, the app disables the button (isDisabled); while Ray works on it, the app shows
-// it loading (isLoading). Neither plays its AI hover, on the pointer or the keyboard (no canvas is made, and it shows Blade's own
+// it loading (isLoading). Neither plays its hover effect, on the pointer or the keyboard (no canvas is made, and it shows Blade's own
 // disabled or loading look), and a button disabled or set loading mid-hover ends it at once. The checkboxes stand in for the app.
-export const TestAiHoverDisabledOrLoading: StoryFn<typeof ButtonComponent> = () => {
+export const TestHoverEffectDisabledOrLoading: StoryFn<typeof ButtonComponent> = () => {
   const [isUnavailable, setIsUnavailable] = useState(false);
   const [isWorking, setIsWorking] = useState(false);
   return (
@@ -159,7 +159,7 @@ export const TestAiHoverDisabledOrLoading: StoryFn<typeof ButtonComponent> = () 
         <ButtonComponent
           variant="primary"
           color="neutral"
-          aiHover="razorsense"
+          hoverEffect="razorsense"
           isDisabled={isUnavailable}
           isLoading={isWorking}
         >
@@ -167,7 +167,7 @@ export const TestAiHoverDisabledOrLoading: StoryFn<typeof ButtonComponent> = () 
         </ButtonComponent>
         <ButtonComponent
           variant="secondary"
-          aiHover="ray-investigate"
+          hoverEffect="ray-investigate"
           isDisabled={isUnavailable}
           isLoading={isWorking}
         >
@@ -184,7 +184,7 @@ export const TestAiHoverDisabledOrLoading: StoryFn<typeof ButtonComponent> = () 
   );
 };
 
-TestAiHoverDisabledOrLoading.play = async ({ canvasElement }) => {
+TestHoverEffectDisabledOrLoading.play = async ({ canvasElement }) => {
   const { getByRole } = within(canvasElement);
   const unavailable = getByRole('checkbox', { name: /unavailable/ });
   const working = getByRole('checkbox', { name: /working/ });
@@ -234,7 +234,7 @@ TestAiHoverDisabledOrLoading.play = async ({ canvasElement }) => {
   // loading: Ray working on it
   await endsAndStaysOff(working, askRay);
   await endsAndStaysOff(working, investigate);
-  // Blade's own disabled and loading looks, as neutral buttons with no AI hover (once their colour has eased there)
+  // Blade's own disabled and loading looks, as neutral buttons with no hover effect (once their colour has eased there)
   fireEvent.click(unavailable);
   await new Promise((resolve) => setTimeout(resolve, 600));
   await expect(getComputedStyle(askRay).backgroundColor).toBe(
@@ -250,7 +250,7 @@ TestAiHoverDisabledOrLoading.play = async ({ canvasElement }) => {
 };
 
 export default {
-  title: 'Components/Interaction Tests/Button AI Hovers',
+  title: 'Components/Interaction Tests/Button Hover Effects',
   component: ButtonComponent,
   parameters: {
     controls: {

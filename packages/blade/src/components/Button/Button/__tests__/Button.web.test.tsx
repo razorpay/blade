@@ -22,7 +22,7 @@ const expectRenderToThrow = (ui: React.ReactElement, message: string): void => {
   }
 };
 
-/** a device that can hover (a mouse): what the AI hovers' layers wait for before they load. jsdom has no matchMedia */
+/** a device that can hover (a mouse): what the hover effects' layers wait for before they load. jsdom has no matchMedia */
 const asHoverDevice = (): (() => void) => {
   const saved = window.matchMedia;
   window.matchMedia = (((query: string) => ({
@@ -36,7 +36,7 @@ const asHoverDevice = (): (() => void) => {
   };
 };
 
-/** whether a button has an AI hover layer in it */
+/** whether a button has a hover effect layer in it */
 const hasLayer = (button: HTMLElement): boolean =>
   Boolean(button.querySelector(':scope > span[aria-hidden="true"]'));
 
@@ -160,7 +160,7 @@ describe('<Button />', () => {
     expect(container).toMatchSnapshot();
   });
 
-  describe('aiHover on a device that can hover', () => {
+  describe('hoverEffect on a device that can hover', () => {
     let restoreDevice = (): void => undefined;
     beforeEach(() => {
       restoreDevice = asHoverDevice();
@@ -171,7 +171,7 @@ describe('<Button />', () => {
       // the layer is loaded on demand: loaded here first, a cold load can outlast waitFor's default
       await import('~components/Spark/ButtonRazorSense/ButtonRazorSenseLayer');
       const { container: neutral } = renderWithTheme(
-        <Button color="neutral" aiHover="razorsense">
+        <Button color="neutral" hoverEffect="razorsense">
           Ask Ray
         </Button>,
       );
@@ -183,31 +183,36 @@ describe('<Button />', () => {
       );
       // on another colour it's a mistake, loud in development
       expectRenderToThrow(
-        <Button aiHover="razorsense">Ask Ray</Button>,
-        '[Blade: BaseButton]: aiHover="razorsense" can only be used with variant "primary" and color "neutral"',
+        <Button hoverEffect="razorsense">Ask Ray</Button>,
+        '[Blade: BaseButton]: hoverEffect="razorsense" can only be used with variant "primary" and color "neutral"',
       );
     }, 20000);
 
-    it('should never load an AI hover on a disabled or loading button (Ray down or the merchant offline: the app disables it)', async () => {
+    it('should never load a hover effect on a disabled or loading button (Ray down or the merchant offline: the app disables it)', async () => {
       await Promise.all([
         import('~components/Spark/ButtonRazorSense/ButtonRazorSenseLayer'),
         import('~components/Spark/ButtonRay/ButtonRayLayer'),
       ]);
       const { getByTestId } = renderWithTheme(
         <>
-          <Button color="neutral" aiHover="razorsense" isDisabled testID="razorsense-disabled">
+          <Button color="neutral" hoverEffect="razorsense" isDisabled testID="razorsense-disabled">
             Ask Ray
           </Button>
-          <Button variant="secondary" aiHover="ray-investigate" isDisabled testID="ray-disabled">
+          <Button
+            variant="secondary"
+            hoverEffect="ray-investigate"
+            isDisabled
+            testID="ray-disabled"
+          >
             Investigate
           </Button>
-          <Button color="neutral" aiHover="razorsense" isLoading testID="razorsense-loading">
+          <Button color="neutral" hoverEffect="razorsense" isLoading testID="razorsense-loading">
             Ask Ray
           </Button>
-          <Button variant="secondary" aiHover="ray-investigate" isLoading testID="ray-loading">
+          <Button variant="secondary" hoverEffect="ray-investigate" isLoading testID="ray-loading">
             Investigate
           </Button>
-          <Button color="neutral" aiHover="razorsense" testID="control">
+          <Button color="neutral" hoverEffect="razorsense" testID="control">
             Ask Ray
           </Button>
         </>,
@@ -223,7 +228,7 @@ describe('<Button />', () => {
       );
     }, 20000);
 
-    it('should never load an AI hover on a link Button with isDisabled, though Blade keeps a link enabled', async () => {
+    it('should never load a hover effect on a link Button with isDisabled, though Blade keeps a link enabled', async () => {
       await Promise.all([
         import('~components/Spark/ButtonRazorSense/ButtonRazorSenseLayer'),
         import('~components/Spark/ButtonRay/ButtonRayLayer'),
@@ -233,7 +238,7 @@ describe('<Button />', () => {
           <Button
             href="/ask"
             color="neutral"
-            aiHover="razorsense"
+            hoverEffect="razorsense"
             isDisabled
             testID="razorsense-link"
           >
@@ -242,18 +247,18 @@ describe('<Button />', () => {
           <Button
             href="/investigate"
             variant="secondary"
-            aiHover="ray-investigate"
+            hoverEffect="ray-investigate"
             isDisabled
             testID="ray-link"
           >
             Investigate
           </Button>
-          <Button href="/ask" color="neutral" aiHover="razorsense" testID="control">
+          <Button href="/ask" color="neutral" hoverEffect="razorsense" testID="control">
             Ask Ray
           </Button>
         </>,
       );
-      // (still a link, as Blade keeps it: only its AI hover is off)
+      // (still a link, as Blade keeps it: only its hover effect is off)
       expect(getByTestId('razorsense-link').tagName).toBe('A');
       await expectGivesWay(
         [getByTestId('razorsense-link'), getByTestId('ray-link')],
@@ -265,10 +270,10 @@ describe('<Button />', () => {
       await import('~components/Spark/ButtonRazorSense/ButtonRazorSenseLayer');
       const { getByTestId } = renderWithTheme(
         <>
-          <Button color="neutral" aiHover="razorsense" isFullWidth testID="gated">
+          <Button color="neutral" hoverEffect="razorsense" isFullWidth testID="gated">
             Ask Ray
           </Button>
-          <Button color="neutral" aiHover="razorsense" testID="control">
+          <Button color="neutral" hoverEffect="razorsense" testID="control">
             Ask Ray
           </Button>
         </>,
@@ -276,14 +281,14 @@ describe('<Button />', () => {
       await expectGivesWay([getByTestId('gated')], getByTestId('control'));
     }, 20000);
 
-    it('should throw for a Ray aiHover on a non-secondary variant, and skip it on an icon-only button', async () => {
+    it('should throw for a Ray hoverEffect on a non-secondary variant, and skip it on an icon-only button', async () => {
       expectRenderToThrow(
-        <Button aiHover="ray-investigate">Investigate</Button>,
-        '[Blade: BaseButton]: aiHover="ray-investigate" can only be used with variant "secondary" and color "primary"',
+        <Button hoverEffect="ray-investigate">Investigate</Button>,
+        '[Blade: BaseButton]: hoverEffect="ray-investigate" can only be used with variant "secondary" and color "primary"',
       );
       // (and only on the default secondary: its text wash is made for that ink)
       expectRenderToThrow(
-        <Button variant="secondary" color="positive" aiHover="ray-investigate">
+        <Button variant="secondary" color="positive" hoverEffect="ray-investigate">
           Investigate
         </Button>,
         'but received "secondary" and "positive"',
@@ -293,12 +298,12 @@ describe('<Button />', () => {
         <>
           <Button
             variant="secondary"
-            aiHover="ray-investigate"
+            hoverEffect="ray-investigate"
             icon={CreditCardIcon}
             accessibilityLabel="Investigate"
             testID="gated"
           />
-          <Button variant="secondary" aiHover="ray-investigate" testID="control">
+          <Button variant="secondary" hoverEffect="ray-investigate" testID="control">
             Investigate
           </Button>
         </>,
@@ -315,10 +320,10 @@ describe('<Button />', () => {
       try {
         const { getByTestId } = renderWithTheme(
           <>
-            <Button variant="secondary" color="white" aiHover="ray-investigate" testID="gated">
+            <Button variant="secondary" color="white" hoverEffect="ray-investigate" testID="gated">
               Investigate
             </Button>
-            <Button variant="secondary" aiHover="ray-investigate" testID="control">
+            <Button variant="secondary" hoverEffect="ray-investigate" testID="control">
               Investigate
             </Button>
           </>,
@@ -329,33 +334,33 @@ describe('<Button />', () => {
       }
     }, 20000);
 
-    it('should throw for an aiHover it does not know', () => {
+    it('should throw for a hoverEffect it does not know', () => {
       expectRenderToThrow(
-        // @ts-expect-error: not a value aiHover takes (a JavaScript app can still pass one)
-        <Button variant="secondary" aiHover="ray">
+        // @ts-expect-error: not a value hoverEffect takes (a JavaScript app can still pass one)
+        <Button variant="secondary" hoverEffect="ray">
           Investigate
         </Button>,
-        '[Blade: BaseButton]: aiHover must be one of "razorsense", "ray-investigate" but received "ray"',
+        '[Blade: BaseButton]: hoverEffect must be one of "razorsense", "ray-investigate" but received "ray"',
       );
     });
 
-    it('should keep AI hover buttons on their own hover in a ButtonGroup, without throwing', async () => {
+    it('should keep hover effect buttons on their own hover in a ButtonGroup, without throwing', async () => {
       await import('~components/Spark/ButtonRazorSense/ButtonRazorSenseLayer');
       await import('~components/Spark/ButtonRay/ButtonRayLayer');
       const { getAllByTestId, getByTestId } = renderWithTheme(
         <>
           {(['primary', 'secondary'] as const).map((variant) => (
             <ButtonGroup key={variant} variant={variant}>
-              <Button aiHover="ray-investigate" testID="gated">
+              <Button hoverEffect="ray-investigate" testID="gated">
                 Investigate
               </Button>
-              <Button color="neutral" aiHover="razorsense" testID="gated">
+              <Button color="neutral" hoverEffect="razorsense" testID="gated">
                 Ask Ray
               </Button>
               <Button>Other</Button>
             </ButtonGroup>
           ))}
-          <Button color="neutral" aiHover="razorsense" testID="control">
+          <Button color="neutral" hoverEffect="razorsense" testID="control">
             Ask Ray
           </Button>
         </>,
@@ -367,7 +372,7 @@ describe('<Button />', () => {
       // Ray's layer (his runtime) is loaded on demand: loaded here first, a cold load can outlast waitFor's default
       await import('~components/Spark/ButtonRay/ButtonRayLayer');
       const { container, getByRole } = renderWithTheme(
-        <Button variant="secondary" size="large" aiHover="ray-investigate">
+        <Button variant="secondary" size="large" hoverEffect="ray-investigate">
           Investigate
         </Button>,
       );
@@ -388,13 +393,13 @@ describe('<Button />', () => {
       try {
         const { getAllByTestId, getByTestId } = renderWithTheme(
           <>
-            <Button aiHover="razorsense" testID="gated">
+            <Button hoverEffect="razorsense" testID="gated">
               Ask Ray
             </Button>
-            <Button variant="secondary" aiHover="razorsense" testID="gated">
+            <Button variant="secondary" hoverEffect="razorsense" testID="gated">
               Ask Ray
             </Button>
-            <Button color="neutral" aiHover="razorsense" testID="control">
+            <Button color="neutral" hoverEffect="razorsense" testID="control">
               Ask Ray
             </Button>
           </>,
@@ -405,23 +410,23 @@ describe('<Button />', () => {
       }
     }, 20000);
 
-    it('should say once in development where an AI hover gives way, and nothing in production', () => {
+    it('should say once in development where a hover effect gives way, and nothing in production', () => {
       const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
       try {
         const giveWays = (
           <>
-            <Button color="neutral" aiHover="razorsense" isFullWidth>
+            <Button color="neutral" hoverEffect="razorsense" isFullWidth>
               Ask Ray
             </Button>
             <ButtonGroup variant="secondary">
-              <Button aiHover="razorsense">Ask Ray</Button>
+              <Button hoverEffect="razorsense">Ask Ray</Button>
             </ButtonGroup>
-            <Button variant="secondary" aiHover="ray-investigate" isFullWidth>
+            <Button variant="secondary" hoverEffect="ray-investigate" isFullWidth>
               Investigate
             </Button>
             <Button
               variant="secondary"
-              aiHover="ray-investigate"
+              hoverEffect="ray-investigate"
               icon={CreditCardIcon}
               accessibilityLabel="Investigate"
             />
@@ -430,10 +435,10 @@ describe('<Button />', () => {
         const { rerender, unmount } = renderWithTheme(giveWays);
         const said = (): string[] => warn.mock.calls.map(([message]) => String(message));
         expect(said()).toEqual([
-          '[Blade: Button]: aiHover="razorsense" is for a button sized to its content, not a full-width one; the button keeps its own hover.',
-          `[Blade: Button]: aiHover="razorsense" isn't supported inside a ButtonGroup (it has no neutral color); the button keeps its own hover.`,
-          '[Blade: Button]: aiHover="ray-investigate" needs a labelled secondary button that can widen (not in a ButtonGroup, not full width, not icon-only); this one keeps its own hover.',
-          '[Blade: Button]: aiHover="ray-investigate" needs a labelled secondary button that can widen (not in a ButtonGroup, not full width, not icon-only); this one keeps its own hover.',
+          '[Blade: Button]: hoverEffect="razorsense" is for a button sized to its content, not a full-width one; the button keeps its own hover.',
+          `[Blade: Button]: hoverEffect="razorsense" isn't supported inside a ButtonGroup (it has no neutral color); the button keeps its own hover.`,
+          '[Blade: Button]: hoverEffect="ray-investigate" needs a labelled secondary button that can widen (not in a ButtonGroup, not full width, not icon-only); this one keeps its own hover.',
+          '[Blade: Button]: hoverEffect="ray-investigate" needs a labelled secondary button that can widen (not in a ButtonGroup, not full width, not icon-only); this one keeps its own hover.',
         ]);
         // (said once: not again as it renders again unchanged)
         rerender(
@@ -460,11 +465,11 @@ describe('<Button />', () => {
     });
   });
 
-  it('should load nothing of an AI hover where nothing can hover (no matchMedia, as in a test), so it logs nothing', async () => {
+  it('should load nothing of a hover effect where nothing can hover (no matchMedia, as in a test), so it logs nothing', async () => {
     const error = jest.spyOn(console, 'error');
     try {
       const { getByRole } = renderWithTheme(
-        <Button color="neutral" aiHover="razorsense">
+        <Button color="neutral" hoverEffect="razorsense">
           Ask Ray
         </Button>,
       );

@@ -13,10 +13,10 @@ jest.mock('~components/Spark/ButtonRazorSense', () => {
   };
 });
 
-describe('<Button aiHover="razorsense" />', () => {
+describe('<Button hoverEffect="razorsense" />', () => {
   it('keeps its resting surface when pressed or keyboard-focused while RazorSense is live', () => {
     const { getByRole } = renderWithTheme(
-      <Button color="neutral" aiHover="razorsense">
+      <Button color="neutral" hoverEffect="razorsense">
         Ask Ray
       </Button>,
     );

@@ -3,4 +3,4 @@
 '@razorpay/blade-mcp': patch
 ---
 
-docs(blade-plugin): document Button's `aiHover`
+docs(blade-plugin): document Button's `hoverEffect`

@@ -10,9 +10,10 @@ The Button component is a versatile interactive element used for triggering acti
 
 - `variant="tertiary"` can only be used with `color="primary"` or `color="white"`
 - `color="neutral"` can only be used with `variant="primary"`
-- `aiHover="razorsense"` works only with `variant="primary"` and `color="neutral"` (on any other Button it throws in development). It isn't supported inside a `ButtonGroup` (a ButtonGroup has no neutral color), on an `isFullWidth` button or on one wider than 300px (stretched by its container): there the button keeps its own hover (with a development warning)
-- `aiHover="ray-investigate"` works only with `variant="secondary"` and the default `color="primary"` (on another Button it throws in development), on a labelled button that can widen: in a `ButtonGroup`, with `isFullWidth` or icon-only it gives way and the button keeps its own hover (with a development warning), and so it does where its container sets its width (stretched in a column, a grid cell), as it can't widen there, and in a right-to-left layout (it's laid out left to right). Give it free space to its right. More Ray actions will come as new `ray-` values
-- An `aiHover` plays on hover and on keyboard focus. It makes its WebGL canvases only while the pointer is on or near the button, or while the button has keyboard focus, and lets them go once the pointer moves away or focus leaves, so a page can hold many of these buttons: at most 3 hold their canvases at once (about 6–7 WebGL contexts in all, as each Ray held has his search film's too; Chrome keeps 16). On a device that can't hover (a phone), nothing of it loads until a keyboard focuses a button or link on the page (a tap on a text field doesn't count) or a mouse moves
+- `hoverEffect` works only on two buttons: `"razorsense"` on `variant="primary"` with `color="neutral"`, and `"ray-investigate"` on `variant="secondary"` with the default `color="primary"`. Anywhere else it turns itself off and the button keeps its own hover: quietly in production, while development throws for a wrong variant or color and warns where it gives way (below)
+- `hoverEffect="razorsense"` works only with `variant="primary"` and `color="neutral"` (on any other Button it throws in development). It isn't supported inside a `ButtonGroup` (a ButtonGroup has no neutral color), on an `isFullWidth` button or on one wider than 300px (stretched by its container): there the button keeps its own hover (with a development warning)
+- `hoverEffect="ray-investigate"` works only with `variant="secondary"` and the default `color="primary"` (on another Button it throws in development), on a labelled button that can widen: in a `ButtonGroup`, with `isFullWidth` or icon-only it gives way and the button keeps its own hover (with a development warning), and so it does where its container sets its width (stretched in a column, a grid cell), as it can't widen there, and in a right-to-left layout (it's laid out left to right). Give it free space to its right. More Ray actions will come as new `ray-` values
+- A `hoverEffect` plays on hover and on keyboard focus. It makes its WebGL canvases only while the pointer is on or near the button, or while the button has keyboard focus, and lets them go once the pointer moves away or focus leaves, so a page can hold many of these buttons: at most 3 hold their canvases at once (about 6–7 WebGL contexts in all, as each Ray held has his search film's too; Chrome keeps 16). On a device that can't hover (a phone), nothing of it loads until a keyboard focuses a button or link on the page (a tap on a text field doesn't count) or a mouse moves
 
 ## TypeScript Types
 
@@ -43,8 +44,11 @@ type ButtonProps = {
   color?: 'primary' | 'white' | 'positive' | 'negative' | 'neutral';
 
   /**
-   * An AI hover: what plays while the button is hovered or focused from the keyboard (web; follows the color scheme; a click's
-   * focus doesn't count). Each value is one whole behaviour
+   * A hover effect (web only). It works only on two buttons: `razorsense` on `variant="primary"` with `color="neutral"`, and
+   * `ray-investigate` on `variant="secondary"` with the default `color="primary"`. Anywhere else it turns itself off and the
+   * button keeps its own hover (quietly in production; development throws for a wrong variant or color and warns where it gives way)
+   * It plays while the button is hovered or focused from the keyboard (follows the color scheme; a click's focus doesn't count).
+   * Each value is one whole behaviour
    * `razorsense`: RazorSense plays on the button. Only for `variant="primary"` with `color="neutral"`, at any size (an
    * icon-only button plays its own square version), up to 300px wide; not on a full-width button, one wider than 300px or one
    * inside a ButtonGroup (it has no neutral color), which keep their own hover
@@ -53,7 +57,7 @@ type ButtonProps = {
    * any size: it all scales with the button's height. In a ButtonGroup, full width, icon-only, stretched by its container or right to left it gives way, and the
    * button keeps its own hover. More Ray actions will come as new `ray-` values
    */
-  aiHover?: 'razorsense' | 'ray-investigate';
+  hoverEffect?: 'razorsense' | 'ray-investigate';
 
   /**
    * Icon to display in the button
@@ -174,9 +178,9 @@ type BladeCommonEvents = {
 - Use `href` prop to render as an anchor element when the button navigates to a URL.
 - Use `isLoading` to show feedback during async operations.
 - Use `icon` with `iconPosition` for visual reinforcement of the action.
-- Use `color="neutral"` with `aiHover="razorsense"` for an AI-led primary action (Ask Ray, send in an AI chat box).
-- Use `aiHover="ray-investigate"` on a secondary button whose action Ray carries out (Investigate).
-- When Ray is unavailable or the merchant is offline, disable the button (`isDisabled`); the AI hover doesn't play on a disabled button, nor on a loading one (`isLoading`). On a link Button (`href`), `isDisabled` turns its AI hover off too, though Blade keeps the link itself enabled.
+- Use `color="neutral"` with `hoverEffect="razorsense"` for an AI-led primary action (Ask Ray, send in an AI chat box).
+- Use `hoverEffect="ray-investigate"` on a secondary button whose action Ray carries out (Investigate).
+- When Ray is unavailable or the merchant is offline, disable the button (`isDisabled`); the hover effect doesn't play on a disabled button, nor on a loading one (`isLoading`). On a link Button (`href`), `isDisabled` turns its hover effect off too, though Blade keeps the link itself enabled.
 
 **Don't**
 
@@ -184,7 +188,7 @@ type BladeCommonEvents = {
 - Don't use `Button` for navigation text that looks like a link — use `Link` instead.
 - Don't use `variant="tertiary"` with `color="positive"` or `color="negative"` — tertiary only supports `"primary"` and `"white"`.
 - Don't use `color="neutral"` with `variant="secondary"` or `"tertiary"` — neutral is a primary button only.
-- Don't add `aiHover` to every button on a page — keep it for the AI actions.
+- Don't add `hoverEffect` to every button on a page — keep it for the AI actions.
 - Don't use `type="password"` on TextInput — but relevant here: don't pass `type="submit"` accidentally without a form context.
 - Don't use `Button` without text or `accessibilityLabel` when using icon-only mode.
 
@@ -360,7 +364,7 @@ export default SimpleToggleExample;
 
 ### AI Actions: Neutral Button with RazorSense and Secondary Button with Ray
 
-The neutral primary button with `aiHover="razorsense"` plays RazorSense on hover or keyboard focus; the secondary button with `aiHover="ray-investigate"` widens for Ray, who searches while it's hovered or focused.
+The neutral primary button with `hoverEffect="razorsense"` plays RazorSense on hover or keyboard focus; the secondary button with `hoverEffect="ray-investigate"` widens for Ray, who searches while it's hovered or focused.
 
 ```tsx
 import React from 'react';
@@ -372,7 +376,7 @@ const AiActionsExample = () => {
       <Button
         variant="primary"
         color="neutral"
-        aiHover="razorsense"
+        hoverEffect="razorsense"
         onClick={() => console.log('Ask Ray')}
       >
         Ask Ray
@@ -380,7 +384,7 @@ const AiActionsExample = () => {
       <Button
         variant="primary"
         color="neutral"
-        aiHover="razorsense"
+        hoverEffect="razorsense"
         icon={ArrowRightIcon}
         accessibilityLabel="Send"
         onClick={() => console.log('Send')}
@@ -388,7 +392,7 @@ const AiActionsExample = () => {
       <Button
         variant="secondary"
         size="small"
-        aiHover="ray-investigate"
+        hoverEffect="ray-investigate"
         onClick={() => console.log('Investigate')}
       >
         Investigate

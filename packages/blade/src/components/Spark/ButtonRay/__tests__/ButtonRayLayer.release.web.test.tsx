@@ -195,7 +195,7 @@ describe('ButtonRayLayer', () => {
       expect(button.style.paddingRight).toBe('');
       expect(mockStages.made).toBe(0);
       expect(warn.mock.calls.map(([message]) => String(message))).toEqual([
-        "[Blade: Button]: aiHover: Ray's hover is laid out left to right, so in a right-to-left layout this button keeps its own hover.",
+        "[Blade: Button]: hoverEffect: Ray's hover is laid out left to right, so in a right-to-left layout this button keeps its own hover.",
       ]);
     } finally {
       warn.mockRestore();

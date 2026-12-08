@@ -13,8 +13,8 @@ import { assignWithoutSideEffects } from '~utils/assignWithoutSideEffects';
 // (each member of ButtonProps' union, so it stays a union: with or without an icon)
 type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
 
-// Button's AI hovers (aiHover) aren't a dropdown trigger's
-type DropdownButtonProps = DistributiveOmit<ButtonProps, 'aiHover'> & {
+// Button's hover effects (hoverEffect) aren't a dropdown trigger's
+type DropdownButtonProps = DistributiveOmit<ButtonProps, 'hoverEffect'> & {
   onBlur?: BaseButtonProps['onBlur'];
   onKeyDown?: BaseButtonProps['onKeyDown'];
 };
@@ -63,8 +63,8 @@ const _DropdownButton = ({
       testID={testID}
       ref={triggererRef as any}
       color={color}
-      // (left out of its props, and of what `rest` forwards too: a JS caller or a cast can't give a dropdown trigger an AI hover)
-      aiHover={undefined}
+      // (left out of its props, and of what `rest` forwards too: a JS caller or a cast can't give a dropdown trigger a hover effect)
+      hoverEffect={undefined}
       accessibilityProps={{
         label: accessibilityLabel,
         hasPopup: getActionListContainerRole(hasFooterAction, 'DropdownButton'),

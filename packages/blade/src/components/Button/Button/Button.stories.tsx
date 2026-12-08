@@ -89,7 +89,7 @@ export default {
         disable: true,
       },
     },
-    aiHover: {
+    hoverEffect: {
       // 'razorsense' plays on the neutral primary button, 'ray-investigate' on a secondary one: on any other button the
       // stories leave it off (argsFor)
       control: { type: 'select' },
@@ -106,20 +106,22 @@ export default {
 
 type ButtonStoryArgs = Omit<ButtonProps, 'children'>;
 
-// a story gives each button only what it can take: `color="neutral"` and `aiHover="razorsense"` are the neutral primary button's,
-// `aiHover="ray-investigate"` the default secondary's (`color="primary"`; on any other button they throw in development)
+// a story gives each button only what it can take: `color="neutral"` and `hoverEffect="razorsense"` are the neutral primary button's,
+// `hoverEffect="ray-investigate"` the default secondary's (`color="primary"`; on any other button they throw in development)
 const argsFor = (
-  { aiHover, ...args }: ButtonStoryArgs,
+  { hoverEffect, ...args }: ButtonStoryArgs,
   variant: NonNullable<ButtonProps['variant']>,
   color = args.color,
 ): ButtonStoryArgs => ({
   ...args,
   color: color === 'neutral' && variant !== 'primary' ? undefined : color,
-  ...(aiHover === 'razorsense' && variant === 'primary' && color === 'neutral'
-    ? { aiHover }
+  ...(hoverEffect === 'razorsense' && variant === 'primary' && color === 'neutral'
+    ? { hoverEffect }
     : null),
-  ...(aiHover?.startsWith('ray-') && variant === 'secondary' && (color ?? 'primary') === 'primary'
-    ? { aiHover }
+  ...(hoverEffect?.startsWith('ray-') &&
+  variant === 'secondary' &&
+  (color ?? 'primary') === 'primary'
+    ? { hoverEffect }
     : null),
 });
 
@@ -319,7 +321,7 @@ SecondaryButton.parameters = {
   docs: {
     description: {
       story:
-        'Secondary Button in different sizes. Set `aiHover` to `ray-investigate` in Controls and hover a button: RazorSense and a text wash play, and it widens to the right for Ray, scaled to its height, who pulls out his magnifying glass and searches for as long as the pointer stays. Where it can’t widen (a ButtonGroup, full width, icon-only, stretched by its container) the button keeps its own hover',
+        'Secondary Button in different sizes. Set `hoverEffect` to `ray-investigate` in Controls and hover a button: RazorSense and a text wash play, and it widens to the right for Ray, scaled to its height, who pulls out his magnifying glass and searches for as long as the pointer stays. Where it can’t widen (a ButtonGroup, full width, icon-only, stretched by its container) the button keeps its own hover',
     },
   },
 };
@@ -495,8 +497,8 @@ FullWidthButton.args = {
   isFullWidth: true,
 };
 FullWidthButton.argTypes = {
-  // a full-width button keeps its normal hover: no AI hover to switch on
-  aiHover: {
+  // a full-width button keeps its normal hover: no hover effect to switch on
+  hoverEffect: {
     table: {
       disable: true,
     },
@@ -510,9 +512,14 @@ FullWidthButton.parameters = {
   },
 };
 
-const AI_HOVER_SIZES: NonNullable<ButtonProps['size']>[] = ['xsmall', 'small', 'medium', 'large'];
+const HOVER_EFFECT_SIZES: NonNullable<ButtonProps['size']>[] = [
+  'xsmall',
+  'small',
+  'medium',
+  'large',
+];
 
-const AiHoverRow = ({
+const HoverEffectRow = ({
   label,
   children,
 }: {
@@ -529,87 +536,87 @@ const AiHoverRow = ({
   </BaseBox>
 );
 
-export const AIHovers: StoryFn<typeof ButtonComponent> = () => {
+export const HoverEffects: StoryFn<typeof ButtonComponent> = () => {
   return (
     <BaseBox display="flex" flexDirection="column" gap="spacing.7">
-      <AiHoverRow label='aiHover="razorsense" (variant="primary", color="neutral")'>
-        {AI_HOVER_SIZES.map((size) => (
-          <ButtonComponent key={size} color="neutral" size={size} aiHover="razorsense">
+      <HoverEffectRow label='hoverEffect="razorsense" (variant="primary", color="neutral")'>
+        {HOVER_EFFECT_SIZES.map((size) => (
+          <ButtonComponent key={size} color="neutral" size={size} hoverEffect="razorsense">
             Ask Ray
           </ButtonComponent>
         ))}
-      </AiHoverRow>
-      <AiHoverRow label='aiHover="ray-investigate" (variant="secondary")'>
-        {AI_HOVER_SIZES.map((size) => (
-          <ButtonComponent key={size} variant="secondary" size={size} aiHover="ray-investigate">
+      </HoverEffectRow>
+      <HoverEffectRow label='hoverEffect="ray-investigate" (variant="secondary")'>
+        {HOVER_EFFECT_SIZES.map((size) => (
+          <ButtonComponent key={size} variant="secondary" size={size} hoverEffect="ray-investigate">
             Investigate
           </ButtonComponent>
         ))}
-      </AiHoverRow>
+      </HoverEffectRow>
       <HeadingComponent size="small">
         Where they give way (the button keeps its own hover)
       </HeadingComponent>
-      <AiHoverRow label="Full width">
+      <HoverEffectRow label="Full width">
         <BaseBox display="flex" flexDirection="column" gap="spacing.3" width="100%">
-          <ButtonComponent color="neutral" isFullWidth aiHover="razorsense">
+          <ButtonComponent color="neutral" isFullWidth hoverEffect="razorsense">
             Ask Ray
           </ButtonComponent>
-          <ButtonComponent variant="secondary" isFullWidth aiHover="ray-investigate">
+          <ButtonComponent variant="secondary" isFullWidth hoverEffect="ray-investigate">
             Investigate
           </ButtonComponent>
         </BaseBox>
-      </AiHoverRow>
-      <AiHoverRow label="Wider than 300px (stretched by its container): RazorSense's bands would crowd it">
+      </HoverEffectRow>
+      <HoverEffectRow label="Wider than 300px (stretched by its container): RazorSense's bands would crowd it">
         <BaseBox display="flex" flexDirection="column" width="400px">
-          <ButtonComponent color="neutral" aiHover="razorsense">
+          <ButtonComponent color="neutral" hoverEffect="razorsense">
             Ask Ray
           </ButtonComponent>
         </BaseBox>
-      </AiHoverRow>
-      <AiHoverRow label="In a ButtonGroup">
+      </HoverEffectRow>
+      <HoverEffectRow label="In a ButtonGroup">
         <ButtonGroup variant="secondary">
-          <ButtonComponent aiHover="ray-investigate">Investigate</ButtonComponent>
+          <ButtonComponent hoverEffect="ray-investigate">Investigate</ButtonComponent>
           <ButtonComponent>Dismiss</ButtonComponent>
         </ButtonGroup>
-      </AiHoverRow>
-      <AiHoverRow label="Icon only (Ray needs a label to widen)">
+      </HoverEffectRow>
+      <HoverEffectRow label="Icon only (Ray needs a label to widen)">
         <ButtonComponent
           variant="secondary"
           icon={CreditCardIcon}
           accessibilityLabel="Investigate"
-          aiHover="ray-investigate"
+          hoverEffect="ray-investigate"
         />
-      </AiHoverRow>
-      <AiHoverRow label="Stretched by its container (a flex column): Ray can't widen it">
+      </HoverEffectRow>
+      <HoverEffectRow label="Stretched by its container (a flex column): Ray can't widen it">
         <BaseBox display="flex" flexDirection="column" width="240px">
-          <ButtonComponent variant="secondary" aiHover="ray-investigate">
+          <ButtonComponent variant="secondary" hoverEffect="ray-investigate">
             Investigate
           </ButtonComponent>
         </BaseBox>
-      </AiHoverRow>
-      <AiHoverRow label="Right to left: Ray's hover is laid out left to right">
+      </HoverEffectRow>
+      <HoverEffectRow label="Right to left: Ray's hover is laid out left to right">
         <div dir="rtl">
-          <ButtonComponent variant="secondary" aiHover="ray-investigate">
+          <ButtonComponent variant="secondary" hoverEffect="ray-investigate">
             Investigate
           </ButtonComponent>
         </div>
-      </AiHoverRow>
+      </HoverEffectRow>
     </BaseBox>
   );
 };
-AIHovers.storyName = 'AI Hovers';
-AIHovers.parameters = {
+HoverEffects.storyName = 'Hover Effects';
+HoverEffects.parameters = {
   controls: { disable: true },
   docs: {
     description: {
       story:
-        '`aiHover` on web: `razorsense` plays RazorSense on the neutral primary button; `ray-investigate` widens a secondary button for Ray, who searches with his magnifying glass. Hover them, or tab through them: keyboard focus plays them too. Below them, the places they give way, where the button keeps its own hover (with a development warning).',
+        '`hoverEffect` on web works only on two buttons: `razorsense` plays RazorSense on the neutral primary button (`variant="primary"`, `color="neutral"`); `ray-investigate` widens the default secondary button (`variant="secondary"`, `color="primary"`) for Ray, who searches with his magnifying glass. On any other button it turns itself off. Hover them, or tab through them: keyboard focus plays them too. Below them, the places they give way, where the button keeps its own hover (with a development warning).',
     },
   },
 };
 
-/** 24 rows, each with both AI hovers: their canvases are made only near the pointer, at most 3 hovers holding theirs at once */
-export const AIHoversOnManyButtons: StoryFn<typeof ButtonComponent> = () => {
+/** 24 rows, each with both hover effects: their canvases are made only near the pointer, at most 3 hovers holding theirs at once */
+export const HoverEffectsOnManyButtons: StoryFn<typeof ButtonComponent> = () => {
   return (
     <BaseBox display="flex" flexDirection="column" gap="spacing.3">
       {Array.from({ length: 24 }, (_, i) => (
@@ -626,10 +633,10 @@ export const AIHoversOnManyButtons: StoryFn<typeof ButtonComponent> = () => {
           <Box width="160px">
             <Text size="small">Payment #{1001 + i}</Text>
           </Box>
-          <ButtonComponent variant="secondary" size="small" aiHover="ray-investigate">
+          <ButtonComponent variant="secondary" size="small" hoverEffect="ray-investigate">
             Investigate
           </ButtonComponent>
-          <ButtonComponent color="neutral" size="small" aiHover="razorsense">
+          <ButtonComponent color="neutral" size="small" hoverEffect="razorsense">
             Ask Ray
           </ButtonComponent>
         </BaseBox>
@@ -637,13 +644,13 @@ export const AIHoversOnManyButtons: StoryFn<typeof ButtonComponent> = () => {
     </BaseBox>
   );
 };
-AIHoversOnManyButtons.storyName = 'AI Hovers on Many Buttons';
-AIHoversOnManyButtons.parameters = {
+HoverEffectsOnManyButtons.storyName = 'Hover Effects on Many Buttons';
+HoverEffectsOnManyButtons.parameters = {
   controls: { disable: true },
   docs: {
     description: {
       story:
-        'A table of 24 rows, each with both AI hovers. A browser keeps only so many WebGL canvases on a page, so a hover makes its canvases only while the pointer is on or near its button, or it has keyboard focus: at most 3 hovers hold theirs at once (about 6–7 WebGL contexts in all, as each Ray held has his search film’s too), none at rest.',
+        'A table of 24 rows, each with both hover effects. A browser keeps only so many WebGL canvases on a page, so a hover makes its canvases only while the pointer is on or near its button, or it has keyboard focus: at most 3 hovers hold theirs at once (about 6–7 WebGL contexts in all, as each Ray held has his search film’s too), none at rest.',
     },
   },
 };

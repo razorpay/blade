@@ -184,8 +184,8 @@ describe('useLazyLayer', () => {
   });
 
   it("puts the hovers' notes on window in development, for a browser's console", () => {
-    expect(((window as unknown) as { __bladeAiHoverNotes?: unknown }).__bladeAiHoverNotes).toBe(
-      hoverNotes,
-    );
+    expect(
+      ((window as unknown) as { __bladeHoverEffectNotes?: unknown }).__bladeHoverEffectNotes,
+    ).toBe(hoverNotes);
   });
 });

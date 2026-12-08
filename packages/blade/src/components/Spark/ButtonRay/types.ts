@@ -1,5 +1,5 @@
 /**
- * What Ray does on a button with `aiHover="ray-<action>"`. 'investigate': flow 9's "Investigate with Ray", he whips out his magnifying glass
+ * What Ray does on a button with `hoverEffect="ray-<action>"`. 'investigate': flow 9's "Investigate with Ray", he whips out his magnifying glass
  * and searches. More to come.
  */
 const BUTTON_RAY_VARIANTS = ['investigate'] as const;
