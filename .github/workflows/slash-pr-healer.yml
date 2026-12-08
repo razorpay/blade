@@ -94,17 +94,23 @@ jobs:
             exit 1
           fi
 
-          RESPONSE_JSON=$(echo "$RESPONSE_OUTPUT" | grep "^Response:" | sed 's/^Response: //')
-          TASK_ID=$(echo "$RESPONSE_JSON" | python3 -c "import sys,json; d=json.loads(sys.stdin.read()); print(d.get('task_id',''))" 2>/dev/null || true)
+          # Read the id from run-slash.js's own `task_id:` line, not the raw JSON:
+          # the field is `id` on agent-platform and `task_id` on swe-agent.
+          TASK_ID=$(echo "$RESPONSE_OUTPUT" | sed -n 's/^task_id: //p')
 
           if [ -n "$TASK_ID" ]; then
             EXECUTION_URL="https://slash.concierge.razorpay.com/tasks/${TASK_ID}/execution-logs"
             echo "Execution logs: ${EXECUTION_URL}"
             echo "execution_url=$EXECUTION_URL" >> $GITHUB_OUTPUT
             echo "task_id=$TASK_ID" >> $GITHUB_OUTPUT
+            echo "🤖 **Slash PR Healer** has been triggered. [View execution logs](${EXECUTION_URL})" >> "$GITHUB_STEP_SUMMARY"
           fi
 
+      # continue-on-error: the org IP allow list refuses GitHub API calls from GitHub-hosted
+      # runners (403 since 12 Nov 2026). The link is also in the job summary above; remove
+      # this flag once the job runs on a runner the allow list accepts.
       - name: Post PR comment with execution log link
+        continue-on-error: true
         if: steps.pr-meta.outputs.skip != 'true' && steps.trigger-slash.outputs.execution_url != ''
         env:
           GH_TOKEN: ${{ github.token }}
