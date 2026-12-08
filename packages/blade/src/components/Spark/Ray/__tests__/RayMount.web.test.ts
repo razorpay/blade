@@ -35,7 +35,7 @@ describe('RayMount', () => {
   });
 
   it("should keep a button's Ray in place when he mounts already searching (his film kept loaded ahead)", () => {
-    // (a Button's aiHover="ray-investigate": the hover can ask for his search before his code is in; he never rises out of the
+    // (a Button's hoverEffect="ray-investigate": the hover can ask for his search before his code is in; he never rises out of the
     // button's edge first)
     expect(
       actOf({
