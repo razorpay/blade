@@ -6,6 +6,7 @@
   interface Props {
     args: CarouselStyleProps & {
       autoPlay?: boolean;
+      autoPlayInterval?: number;
       showIndicators?: boolean;
       showNavigationButtons?: boolean;
     };
@@ -28,6 +29,7 @@
     itemKey={(offer) => offer.id}
     bind:activeSlide
     autoPlay={args.autoPlay}
+    autoPlayInterval={args.autoPlayInterval}
     showIndicators={args.showIndicators}
     showNavigationButtons={args.showNavigationButtons}
     navigationButtonPosition={args.navigationButtonPosition}

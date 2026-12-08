@@ -4,6 +4,7 @@
 
   interface Props extends CarouselStyleProps {
     autoPlay?: boolean;
+    autoPlayInterval?: number;
     showIndicators?: boolean;
     showNavigationButtons?: boolean;
     withLabels?: boolean;
@@ -14,6 +15,7 @@
 
   let {
     autoPlay,
+    autoPlayInterval,
     showIndicators,
     withLabels = true,
     onChange,
@@ -26,6 +28,7 @@
   items={offers}
   itemKey={(offer) => offer}
   {autoPlay}
+  {autoPlayInterval}
   {showIndicators}
   {onChange}
   {...style}
