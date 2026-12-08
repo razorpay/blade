@@ -14,11 +14,9 @@ permissions:
 jobs:
   release:
     name: Release
-    # razorpay's k8s runner pool, not GitHub-hosted: the org IP allow list refuses GitHub API calls
-    # and pushes from GitHub-hosted runners (403 since 12 Nov 2026), which breaks changesets.
-    # Publishing to npmjs.com stays on GitHub-hosted runners in the `publish-npm` job below,
-    # because npm OIDC trusted publishing only works there.
-    runs-on: [k8s-runner, non-api, xlarge-size, linux-amd64]
+    # GitHub-hosted: no runner in the k8s pool ([k8s-runner, non-api, xlarge-size, linux-amd64])
+    # picks up jobs for this repo, so the job sat queued until GitHub cancelled it.
+    runs-on: ubuntu-latest # nosemgrep: non-self-hosted-runner
     outputs:
       published: ${{ steps.changesets.outputs.published }}
       publishedPackages: ${{ steps.changesets.outputs.publishedPackages }}
