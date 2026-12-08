@@ -131,7 +131,7 @@ type RayProps = {
   outcome?: RayOutcome;
   /**
    * @private Every look in his films this many px of his box lower (− = higher): his eyes, and the glass that rides his open
-   * eye. Button's Ray hover (`aiHover="ray-…"`) lifts them, as flow 9's Investigate with Ray does.
+   * eye. Button's Ray hover (`hoverEffect="ray-…"`) lifts them, as flow 9's Investigate with Ray does.
    */
   _lookY?: number;
   /**
