@@ -13,11 +13,12 @@
  * Its patches, in order: the GPU speed-ups (raster, scissor, trim, box; gpu_raster.js); the factory (the export and the switches as
  * its arguments, the canvas, box and message from its host, no window globals or page listeners); no studio saving; shaders
  * compiled and linked without holding the page up (KHR_parallel_shader_compile, drawing once they're ready); then the factory's
- * start and its returned player. Then the main shader without the features no comp uses (and a check that none does), the shaders
- * without comments, and the whole engine minified with terser.
+ * start and its returned player. Then the studio's code and text no comp needs, the main shader without the features no comp uses
+ * (and a check that no comp uses any of them), the shaders without comments, and the whole engine minified with terser.
  */
 const fs = require('fs');
 const path = require('path');
+const vm = require('vm');
 const { execFileSync } = require('child_process');
 
 const HERE = __dirname;
@@ -40,6 +41,19 @@ const subAll = (src, pattern, next) => {
     throw new Error(`expected ${String(pattern)} in the engine, found none: update the patch`);
   }
   return typeof pattern === 'string' ? src.split(pattern).join(next) : src.replace(pattern, next);
+};
+/** `text` from `from` up to (not including) the first `to` after it: `from` must be there once, and `to` after it */
+const spanOf = (text, from, to, where = 'the engine') => {
+  const a = text.indexOf(from), b = text.indexOf(to, a);
+  if (a < 0 || b < 0 || text.indexOf(from, a + 1) >= 0) throw new Error(`${where}: ${JSON.stringify(from.slice(0, 60))} .. ${JSON.stringify(to.slice(0, 60))} not found once: update the cut`);
+  return text.slice(a, b);
+};
+/** `text` without its // comments: the checks read only its code */
+const uncommented = (text) => text.replace(/\/\/[^\n]*/g, '');
+/** stops the build if `text` still names one of `names`, what a cut took: the cut missed a use of it */
+const noneLeft = (text, names, where) => {
+  const left = text.match(new RegExp(`\\b(${names.join('|')})\\b`, 'g'));
+  if (left) throw new Error(`${where} still names what was cut (${[...new Set(left)].join(', ')}): update the cut`);
 };
 
 let src = ['01-core.js', '02-gl.js', 'player.js'].map(read).join('\n');
@@ -209,10 +223,9 @@ async function loadStore() { return null; }
 `);
 src = sub(src, `const API = n => (location.protocol === 'file:' ? 'http://localhost:8737' : '') + '/api/settings/' + n;`, ``);
 src = sub(src, "function program(fs) {\n  const p = gl.createProgram();\n  gl.attachShader(p, compile(gl.VERTEX_SHADER, VS)); gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p);\n  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));\n  const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);\n  for (let i = 0; i < n; i++) { const info = gl.getActiveUniform(p, i); u[info.name.replace(/\\[0\\]$/, '')] = gl.getUniformLocation(p, info.name); }\n  return { p, u };\n}", "// Blade: with no KHR_parallel_shader_compile (Firefox, Chrome on many Android phones), asking whether a program is linked waits for\n// its compile (a first hover held the page about 0.3 s in Firefox; a first load over a second on a mid-range Android phone). A fence\n// put in after the link is asked instead, which never waits: once it has passed, the GPU has got through the link\nconst LINK_WAIT_MS = 150, LINK_WAIT_MAX_MS = 4000;\nfunction linkLater(vs, fs, attribs) {   // Blade: compiled and linked, not asked: progReady asks once the driver says it's done\n  const p = gl.createProgram(), v = gl.createShader(gl.VERTEX_SHADER), f = gl.createShader(gl.FRAGMENT_SHADER);\n  gl.shaderSource(v, vs); gl.compileShader(v); gl.shaderSource(f, fs); gl.compileShader(f);\n  gl.attachShader(p, v); gl.attachShader(p, f);\n  if (attribs) attribs.forEach((a, i) => gl.bindAttribLocation(p, i, a));\n  gl.linkProgram(p);\n  const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush();   // Blade: passed once the GPU has got through the link\n  return { p, u: null, v, f, t0: performance.now(), fence };\n}\nfunction program(fs) { return linkLater(VS, fs); }\nfunction progReady(P, names) {   // Blade: true once P can draw (its uniforms found); false while the driver is still on it\n  if (P.u) return true;\n  if (GL.par && !gl.getProgramParameter(P.p, GL.par.COMPLETION_STATUS_KHR)) return false;\n  if (!GL.par) {   // Blade: no way to ask without waiting (Firefox, many Android phones): asked once the fence after its link has passed (asked without waiting), at least LINK_WAIT_MS on, at most LINK_WAIT_MAX_MS\n    const waited = performance.now() - P.t0;\n    if (waited < LINK_WAIT_MS) return false;\n    if (P.fence && waited < LINK_WAIT_MAX_MS && gl.getSyncParameter(P.fence, gl.SYNC_STATUS) !== gl.SIGNALED) return false;\n  }\n  if (P.fence) { gl.deleteSync(P.fence); P.fence = null; }\n  if (!gl.getProgramParameter(P.p, gl.LINK_STATUS)) throw new Error(gl.getShaderInfoLog(P.f) || gl.getShaderInfoLog(P.v) || gl.getProgramInfoLog(P.p));\n  const u = {};\n  if (names) for (const n of names) u[n] = gl.getUniformLocation(P.p, n);\n  else { const n = gl.getProgramParameter(P.p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const info = gl.getActiveUniform(P.p, i); u[info.name.replace(/\\[0\\]$/, '')] = gl.getUniformLocation(P.p, info.name); } }\n  P.u = u; return true;\n}");
-src = sub(src, `GL = { half: !!gl.getExtension('EXT_color_buffer_float'), vao: gl.createVertexArray(), pMain: program(FS_MAIN), pBlur: program(FS_BLUR), pComp: program(FS_COMP), lut: newTex(), ACC: null, layers: new Map() };`, `GL = { par: gl.getExtension('KHR_parallel_shader_compile'), half: !!gl.getExtension('EXT_color_buffer_float'), vao: gl.createVertexArray(), pMain: __d3d && GPU_SPEC && gl.getExtension('KHR_parallel_shader_compile') ? grStandIn(FS_MAIN) : program(FS_MAIN), pBlur: program(FS_BLUR), pComp: program(FS_COMP), pCompAE: program(FS_COMP_AE), pLayer: program(FS_LAYER), pFill: program(FS_FILL), lut: newTex(), ACC: null, layers: new Map() };`);
+src = sub(src, `GL = { half: !!gl.getExtension('EXT_color_buffer_float'), vao: gl.createVertexArray(), pMain: program(FS_MAIN), pBlur: program(FS_BLUR), pComp: program(FS_COMP), lut: newTex(), ACC: null, layers: new Map() };`, `GL = { par: gl.getExtension('KHR_parallel_shader_compile'), half: !!gl.getExtension('EXT_color_buffer_float'), vao: gl.createVertexArray(), pMain: __d3d && GPU_SPEC && gl.getExtension('KHR_parallel_shader_compile') ? grStandIn(FS_MAIN) : program(FS_MAIN), pBlur: program(FS_BLUR), pComp: program(FS_COMP), pLayer: program(FS_LAYER), pFill: program(FS_FILL), lut: newTex(), ACC: null, layers: new Map() };`);
 src = sub(src, `const pr = GL.pLayer || (GL.pLayer = program(FS_LAYER)),`, `const pr = GL.pLayer,`);
 src = sub(src, `const F = GL.pFill || (GL.pFill = program(FS_FILL));`, `const F = GL.pFill;`);
-src = sub(src, `use(ag ? (GL.pCompAE || (GL.pCompAE = program(FS_COMP_AE))) : GL.pComp);`, `use(ag && progReady(GL.pCompAE) ? GL.pCompAE : GL.pComp);`);
 src = sub(src, `function render() {
   if (!gl || glLost) return;`, `function render() {
   if (!gl || glLost) return;
@@ -310,10 +323,9 @@ src = sub(src, `dpr = Math.min(window.devicePixelRatio || 1, Math.max(0.5, +OPT.
 src = sub(src, `cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);`, `const cw = Math.round(w * dpr), ch = Math.round(h * dpr); if (cv.width !== cw) cv.width = cw; if (cv.height !== ch) cv.height = ch;`);
 // Made a step at a time (freshEngineSteps, below): making an engine is one long task otherwise, 190-330 ms on a mid-range Android
 // phone (about 1 s on its first visit after the engine changes, the browser compiling the engine's code as it runs), which is the
-// page frozen. Each yield is a point the page may draw a frame between: the studio's tables, its blank document, the comp read in,
-// then the GPU context with its programs (sent to the GPU to compile), then the canvas sized. Each part is one task of its own
+// page frozen. Each yield is a point the page may draw a frame between: the studio's tables and its blank document, the comp read
+// in, then the GPU context with its programs (sent to the GPU to compile), then the canvas sized. Each part is one task of its own
 src = sub(src, `let D = defaults();`, `let D = defaults();\nyield;`);
-src = sub(src, `const BUILTIN = builtins();`, `const BUILTIN = builtins();\nyield;`);
 src = sub(src, `D = normalize(EXP.doc);`, `yield;\nD = normalize(EXP.doc);`);
 src = sub(src, `if (!initGL()) document.body.textContent = 'This browser has no WebGL2.';
 else { layout(); addEventListener('resize', layout); requestAnimationFrame(frame); }`, `const __start = () => { if (!__raf && !__dead && __run) { last = -1; __raf = requestAnimationFrame(frame); } };
@@ -471,9 +483,9 @@ src = sub(src, `  if (pr.u.uOff) gl.uniform1fv(pr.u.uOff, W.off); if (pr.u.uW) g
 
 
 // The shaders' text without their comments and indentation (3 KB gzipped off the engine, the PR review), as the GPU sees them all the
-// same. FS_COMP is left as it is: FS_COMP_AE is made from it at runtime by finding lines in it, comments included. Lines stay lines
-// (the preprocessor's, and grSpec's '^uniform int uX;' edits of FS_MAIN, need them); `${...}` parts are left alone.
-const SHADERS = ['VS', 'FS_BLUR', 'FS_MAIN', 'FS_LAYER', 'GR_CLIP', 'VS_GR', 'FS_GR', 'FS_GC', 'FS_FILL'];
+// same. Lines stay lines (the preprocessor's, and grSpec's '^uniform int uX;' edits of FS_MAIN, need them); `${...}` parts are left
+// alone. (FS_COMP too, now that no program is made from its text at runtime: the AE grain one went in the cuts below.)
+const SHADERS = ['VS', 'FS_BLUR', 'FS_COMP', 'FS_MAIN', 'FS_LAYER', 'GR_CLIP', 'VS_GR', 'FS_GR', 'FS_GC', 'FS_FILL'];
 /** where shader `name`'s text starts and ends in src (inside its backticks; `${...}` parts skipped) */
 const shaderSpan = (name) => {
   const start = src.indexOf(`const ${name} = \``);
@@ -489,6 +501,54 @@ const shaderSpan = (name) => {
   return [open, i];
 };
 
+// The studio's code no comp needs (the PR review: about 6 KB gzipped of the engine went unused). Terser already drops what nothing
+// calls; these are still called, only for what no comp has (the comps check below fails if one ever does): the effects stack
+// (every comp's fx list is empty; its half of the main shader goes in the cut below), AE grain (no shape sets gnk; its program was
+// compiled at every start), reading documents older than v2, and the studio's presets (built at every start). Then the studio's
+// text the player never shows: the labels, units and notes of its values (PM: only its stages are read), its views and channels.
+// The picture is the same (checked frame by frame against the engine before, light and dark).
+{
+  /** the text from `from` up to `to` made `by` */
+  const cut = (from, to, by = ``) => { src = sub(src, spanOf(src, from, to), by); };
+  // the effects stack: the effects, packed for the shader each frame, the old fractal amount that became one, and their keys
+  cut(`const BLEND_FX = `, `const VIEWS = `);
+  cut(`  if (d.p && d.p.fAmt !== undefined) {`, `  if (d.p && d.p.bSoft !== undefined) {`);
+  src = sub(src, `  o.p.fx = normFx(o.p.fx);`, `  o.p.fx = [];`);
+  src = sub(src, ` && (!k.startsWith('fx:') || fxKeyLive(k, o));`, ` && !k.startsWith('fx:');`);
+  src = sub(src, `  if (key.startsWith('fx:')) { const [, id, prop] = key.split(':'); const f = fxById(id); return f ? f.v[prop] : 0; }`, `  if (key.startsWith('fx:')) return 0;`);
+  src = sub(src, `  if (key.startsWith('fx:')) { const [, id, prop] = key.split(':'); const f = fxById(id); if (f) f.v[prop] = v; return; }`, `  if (key.startsWith('fx:')) return;`);
+  cut(`  P.fx = (D.p.fx || []).map(`, `  return P;\n}`);   // (P has the document's fx, [], already)
+  src = sub(src, `  mean = fxMean(mean, P);   // and the look effects\n`, ``);
+  src = sub(src, `const FXBUF = new Float32Array(48 * 4);\n`, ``);
+  cut(`  { const list = (P.fx || []).filter(f => f.on && FX[f.t])`, `  const mW = P.mapW > 0`);
+  cut(`const propLabel = `, `// ---------- the scene at the current time`);   // (the timeline's track labels)
+  // AE grain: its program, made from FS_COMP's text, the switch to it, and the finer accumulation it asks for (read every frame)
+  cut(`// AE Noise Alpha's grain, exactly`, 'const FS_MAIN = `');
+  src = sub(src, `const ag = s.gnk && (+s.gn || 0) > 0 ? aeGrain(s) : null; use(ag ? (GL.pCompAE || (GL.pCompAE = program(FS_COMP_AE))) : GL.pComp);`, `const ag = null; use(GL.pComp);`);   // (ag stays: the scissor patch above passes it)
+  src = sub(src, `      if (ag) { UI(pr, 'uGKind', ag.kind); UI(pr, 'uGOvf', ag.ovf); UI(pr, 'uGSeedI', ag.seed); U1(pr, 'uGPh', ag.ph); UI(pr, 'uGCyc', ag.cyc); U1(pr, 'uGA0', ag.a0); }`, ``);
+  src = sub(src, `  const aeG = [...drawn, ...clips].some(s => s.gnk && (+s.gn || 0) > 0);`, `  const aeG = false;`);
+  // documents older than v2 (their shapes scaled in from r1's canvas): one now starts from the defaults, as one with no shapes did
+  cut(`  if (d.v !== 2) {`, `  if (d.p && d.p.cLine === undefined)`, `  if (d.v !== 2) return def;\n`);
+  // the presets (the studio's per-stage presets, its built-ins made at every start)
+  cut(`function stageData(st, from) {`, `// ---------- colour ----------`);
+  noneLeft(uncommented(src), ['FX', 'FX_MAX', 'BLEND_FX', 'fxSel', 'fxPos', 'newFx', 'normFx', 'fxById', 'fxKeyLive', 'FX_NMEAN', 'fxMean', 'FXBUF', 'FS_COMP_AE', 'pCompAE', 'propLabel', 'trackLabel', 'trackList', 'stageData', 'builtins', 'BUILTIN', 'presetsOf', 'presetById', 'applyStageData', 'presetDirty'], 'the engine');
+
+  // the studio's text: what's left of a table is only what the engine reads of it. `reads` is every way the engine names it
+  // (its code, past its own declaration), each a pattern from the name on: one it doesn't know may read what went, so the build stops
+  const table = (name, end, keep, reads) => {
+    const decl = `const ${name} = `, text = spanOf(src, decl, end);
+    const value = vm.runInNewContext(`(${text.slice(decl.length).trim().replace(/;$/, '')})`);
+    const odd = uncommented(src.replace(text, '')).split(new RegExp(`\\b${name}\\b`)).slice(1).filter((after) => !reads.some((read) => read.test(after)));
+    if (odd.length) throw new Error(`the engine reads ${name} in a way this cut doesn't know (${name}${odd[0].split('\n')[0].slice(0, 40)}): keep what it reads, update the cut`);
+    src = sub(src, text, `${decl}${JSON.stringify(keep(value))};${text.match(/\s*$/)[0]}`);
+  };
+  const idRows = (rows) => rows.map(([id]) => [id]);
+  table('PM', `const SPM = {`, (pm) => Object.fromEntries(Object.entries(pm).map(([k, v]) => [k, { s: v.s }])), [/^\[k\]\.s\b/, /^\[k\] \?/, /^\)/]);
+  // (no uMode in FS_MAIN: the debug views' cut, below. Here, before VIEWS's table, which would stop at this read)
+  src = sub(src, `  UI(pr, 'uMode', Math.max(0, VIEWS.findIndex(v => v[0] === D.view.mode)));\n`, ``);
+  table('VIEWS', `\n`, idRows, [/^\.some\(v => v\[0\] === /]);
+  table('CH', `\n`, idRows, [/^\.map\(\(\[v\], i\) => \[v, i\]\)/]);
+}
 // The main pass without the features no comp uses (the bundle review, #7: FS_MAIN 22.5 -> 13 KB): the effects stack (FX: fractal
 // noise, warps, looks; every comp's fx list is empty), refraction (the glass flutes; no comp turns rOn on) and the studio's debug
 // views (uMode 1-6: the player always draws 'final', view 0). Drawing is no faster (the switches' copies, grSpec, already dropped
@@ -497,12 +557,7 @@ const shaderSpan = (name) => {
 {
   const [open, close] = shaderSpan('FS_MAIN');
   let fs = src.slice(open, close);
-  /** the text from `from` up to (not including) `to`, once in the shader */
-  const span = (from, to) => {
-    const a = fs.indexOf(from), b = fs.indexOf(to, a);
-    if (a < 0 || b < 0 || fs.indexOf(from, a + 1) >= 0) throw new Error(`FS_MAIN: ${JSON.stringify(from.slice(0, 60))} .. ${JSON.stringify(to.slice(0, 60))} not found once: update the cut`);
-    return fs.slice(a, b);
-  };
+  const span = (from, to) => spanOf(fs, from, to, 'FS_MAIN');
   // the effects stack
   fs = sub(fs, span(`// ---------- the effects (Bands page) ----------\n`, `// integral of band i from its start to f;`), ``);
   fs = sub(fs, `uniform int uFxN;\nuniform vec4 uFx[48];   // the effects stack: 6 vec4 each (see FX in 01-core)\n`, ``);
@@ -527,22 +582,27 @@ const shaderSpan = (name) => {
   fs = sub(fs, `  if (uMode == 0 && (uOVOn == 1 || uSOOn == 1)) {`, `  if (uOVOn == 1 || uSOOn == 1) {`);
   fs = sub(fs, `  if (uClipOn == 1 && uMode == 0) {`, `  if (uClipOn == 1) {`);
   fs = sub(fs, `  if (uCMOn == 1 && uMode == 0) {`, `  if (uCMOn == 1) {`);
-  const left = fs.match(/\b(uFxN|uFx|uROn|uRProf|uRLightShape|uRIor|uMode|refr|refrD|fluteX|glassRead|lookFx|warpFx|fractalAt|Lt|lm|Sd)\b/g);
-  if (left) throw new Error(`FS_MAIN still names what was cut (${[...new Set(left)].join(', ')}): update the cut`);
+  noneLeft(fs, ['uFxN', 'uFx', 'uROn', 'uRProf', 'uRLightShape', 'uRIor', 'uMode', 'refr', 'refrD', 'fluteX', 'glassRead', 'lookFx', 'warpFx', 'fractalAt', 'Lt', 'lm', 'Sd'], 'FS_MAIN');
   src = src.slice(0, open) + fs + src.slice(close);
 }
-// ...and no comp may use them: one that does would draw without them, with no error (fx and rOn are read where the engine reads
-// them: a layer's list of effects, only those switched on; its refraction switch)
+// ...and no comp may use them, or what the cuts above took: one that does would draw without them, with no error (each read where
+// the engine reads it: a layer's list of effects, on unless `on: false`; the old fractal amount; its refraction switch; a shape's
+// AE grain; a document's version, for one with shapes and values). The same check as RazorSenseEngine/__tests__/compsDrawable
+// .web.test.ts, which runs without a build: change both
 {
   const esbuild = require('esbuild');
-  const vm = require('vm');
   const SPARK = path.join(BLADE, 'src', 'components', 'Spark');
-  const files = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === '__tests__' ? [] : files(path.join(dir, e.name))) : /comps\.ts$/i.test(e.name) ? [path.join(dir, e.name)] : []));
+  // a comps file (voiceComps.ts), or one scheme's comp in a comps/ folder (comps/backgroundLight.ts; its index.ts only loads them)
+  const isComps = (dir, name) => /comps\.ts$/i.test(name) || (path.basename(dir) === 'comps' && name.endsWith('.ts') && name !== 'index.ts');
+  const files = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === '__tests__' ? [] : files(path.join(dir, e.name))) : isComps(dir, e.name) ? [path.join(dir, e.name)] : []));
   const uses = [];
   const walk = (v, where) => {
     if (!v || typeof v !== 'object') return;
-    if (Array.isArray(v.fx) && v.fx.some((f) => f && f.on)) uses.push(`${where}: an effect (fx)`);
+    if (Array.isArray(v.fx) && v.fx.some((f) => f && f.on !== false)) uses.push(`${where}: an effect (fx)`);
+    if (v.fAmt !== undefined) uses.push(`${where}: a fractal amount (fAmt)`);
     if (v.rOn) uses.push(`${where}: refraction (rOn)`);
+    if (v.gnk) uses.push(`${where}: AE grain (gnk)`);
+    if (Array.isArray(v.shapes) && v.p && v.v !== 2) uses.push(`${where}: a document older than v2 (v)`);
     Object.values(v).forEach((x) => walk(x, where));
   };
   const comps = files(SPARK);
@@ -551,9 +611,10 @@ const shaderSpan = (name) => {
     const { code } = esbuild.transformSync(fs.readFileSync(file, 'utf8'), { loader: 'ts', format: 'cjs' });
     const mod = { exports: {} };
     vm.runInNewContext(code, { module: mod, exports: mod.exports, require: (name) => { throw new Error(`${file} requires ${name}`); }, JSON });
+    if (!Object.keys(mod.exports).length) throw new Error(`${path.relative(BLADE, file)} exports no comp: update the comps check`);
     for (const [name, v] of Object.entries(mod.exports)) walk(v, `${path.relative(BLADE, file)} ${name}`);
   }
-  if (uses.length) throw new Error(`a comp uses what the engine no longer draws:\n  ${[...new Set(uses)].join('\n  ')}\nput the cut in FS_MAIN back (above) for it`);
+  if (uses.length) throw new Error(`a comp uses what the engine no longer draws:\n  ${[...new Set(uses)].join('\n  ')}\nput its cut back (above) for it`);
 }
 const minifyShader = (text) => {
   const parts = text.split(/(\$\{[^}]*\})/);   // (the engine's interpolations hold no braces)
@@ -621,7 +682,7 @@ export function createFreshEngine(__host: FreshEngineHost, __EXP: FreshExport, _
 // the engine reads only what the component gives it: nothing of the host page's (a hook the studio renamed would otherwise
 // still read the page's own, with no error). Its studio-only settings stay, unset in Blade.
 const STUDIO_ONLY = ['RZS_NS', 'RZS_STANDALONE'];
-const pageReads = (src.replace(/\/\/[^\n]*/g, '').match(/\bwindow\.RZS_\w+|\blocation\.\w+/g) || []).filter(
+const pageReads = (uncommented(src).match(/\bwindow\.RZS_\w+|\blocation\.\w+/g) || []).filter(
   (read) => !STUDIO_ONLY.includes(read.replace('window.', '')),
 );
 if (pageReads.length) {
