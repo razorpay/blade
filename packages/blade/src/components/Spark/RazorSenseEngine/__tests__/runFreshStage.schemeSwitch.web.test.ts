@@ -15,7 +15,7 @@ class FakeStage {
       callbacks.onShown();
     };
   }
-  setOnError(): void {}
+  setOnError = jest.fn();
   setOnShown(onShown: () => void): void {
     const shown = this.onShown;
     this.onShown = () => {
@@ -23,7 +23,7 @@ class FakeStage {
       onShown();
     };
   }
-  setOnHeld(): void {}
+  setOnHeld = jest.fn();
   hasEngine(): boolean {
     return true;
   }
@@ -63,7 +63,11 @@ const setup = (): { runFreshStage: any; turns: Turn[] } => {
 };
 
 const flush = async (): Promise<void> => {
-  for (let i = 0; i < 5; i++) await Promise.resolve();
+  await Promise.resolve();
+  await Promise.resolve();
+  await Promise.resolve();
+  await Promise.resolve();
+  await Promise.resolve();
 };
 
 describe('runFreshStage: a new color scheme', () => {
