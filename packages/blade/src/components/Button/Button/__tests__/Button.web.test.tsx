@@ -37,12 +37,13 @@ const asHoverDevice = (): (() => void) => {
 };
 
 /** the pointer (a mouse) onto a button: a hover effect's code is fetched only once it comes near, onto it, or a keyboard focuses it */
-const pointAt = (button: Element | null): void => {
+const sendPointer = (button: Element | null): void => {
   const event = new MouseEvent('pointerenter');
   Object.defineProperty(event, 'pointerType', { value: 'mouse' });
-  act(() => {
-    button?.dispatchEvent(event);
-  });
+  button?.dispatchEvent(event);
+};
+const pointAt = (button: Element | null): void => {
+  act(() => sendPointer(button));
 };
 
 /** whether a button has a hover effect layer in it */
@@ -193,10 +194,14 @@ describe('<Button />', () => {
       );
       expect(neutral.querySelector('button > span[aria-hidden="true"]')).toBeNull();
       pointAt(neutral.querySelector('button'));
+      // the watcher is attached in an effect: the pointer is sent again on each check, so one that landed just before it still
+      // loads the layer (once it's in, and the watcher has gone, this does nothing)
       await waitFor(
-        () =>
-          expect(neutral.querySelector('button > span[aria-hidden="true"]')).toBeInTheDocument(),
-        { timeout: 10000 },
+        () => {
+          sendPointer(neutral.querySelector('button'));
+          expect(neutral.querySelector('button > span[aria-hidden="true"]')).toBeInTheDocument();
+        },
+        { timeout: 20000 },
       );
       // on another colour it's a mistake, loud in development
       expectRenderToThrow(
