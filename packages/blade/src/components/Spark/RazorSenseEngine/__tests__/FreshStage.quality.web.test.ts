@@ -54,7 +54,8 @@ const setup = (
     );
   let mod: any;
   jest.isolateModules(() => {
-    mod = require('../FreshStage');
+    // (the page's GPU check, the one FreshStage reads: its own module)
+    mod = { ...require('../FreshStage'), ...require('../gpuCheck') };
   });
   const runFrames = (count: number, gapMs: number): void => {
     for (let i = 0; i < count; i++) {

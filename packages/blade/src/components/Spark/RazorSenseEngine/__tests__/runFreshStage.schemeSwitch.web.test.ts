@@ -45,8 +45,11 @@ const setup = (): { runFreshStage: any; turns: Turn[] } => {
     jest.doMock('../FreshStage', () => ({
       ...jest.requireActual('../FreshStage'),
       FreshStage: FakeStage,
-      whyCantAnimate: () => null,
       measureScreen: () => undefined,
+    }));
+    jest.doMock('../gpuCheck', () => ({
+      ...jest.requireActual('../gpuCheck'),
+      whyCantAnimate: () => null,
     }));
     jest.doMock('../startQueue', () => ({
       waitForTurn: (_box: Element, go: Turn['go']) => {

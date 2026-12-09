@@ -1,5 +1,6 @@
 import type { FreshDoc, FreshEngine, FreshEngineHost, FreshExport, FreshSwitches } from './types';
-import { POTATO_TIER_PATTERNS } from '../RzpGlass/gpuPatterns';
+import { markSlow, markStalled, wasSlow, whyCantAnimate } from './gpuCheck';
+import type { FreshFailure } from './gpuCheck';
 
 type MakeFreshEngine<Made> = (
   host: FreshEngineHost,
@@ -95,8 +96,7 @@ let easedAt = 0;
 let raisedAt = 0;
 let failedRaises = 0;
 
-/** the GPU's names, as the WebGL2 check read them (null where the browser hides them), and whether the page's start was set */
-let gpuNames: { renderer: string | null; vendor: string | null } = { renderer: null, vendor: null };
+/** whether the page's start was set */
 let isStartSet = false;
 
 /**
@@ -111,8 +111,6 @@ const setStartLevel = (level: number): void => {
 
 /** the page's steps now (for checks) */
 const freshEaseLevel = (): number => easeLevel;
-/** the GPU's names the WebGL2 check read */
-const readGpuNames = (): { renderer: string | null; vendor: string | null } => gpuNames;
 
 /**
  * the screen's frame rate (0: not measured yet), from the page's own frames from the moment a RazorSense component mounts, before
@@ -140,27 +138,6 @@ const measureScreen = (): void => {
     screenFps = fast > 0 ? Math.min(240, 1000 / fast) : 60;
   };
   requestAnimationFrame(step);
-};
-
-let wasSlow = false;
-/**
- * A stage on this page drew nothing in its first FIRST_DRAW_MS on screen: its GPU is stuck (compiling, on Direct3D). Every stage
- * after it shows its still at once, rather than giving that GPU more to compile (and each a blank box while it waits).
- */
-let wasStalled = false;
-
-/**
- * why a stage can't animate: no usable WebGL2, frames too slow, a GPU context the browser took back and didn't return, or a first
- * frame that never came
- */
-type FreshFailure = 'webgl2' | 'slow' | 'lost' | 'stalled';
-
-/** each failure in words, for a component's onError */
-const freshFailures: Record<FreshFailure, string> = {
-  webgl2: 'WebGL2 is unavailable, or the GPU draws only on the CPU',
-  slow: 'its frames are too slow on this device',
-  lost: 'the browser took its GPU context back (too many on the page) and did not return it',
-  stalled: 'it drew nothing in its first 45 s on screen (its GPU never got going)',
 };
 
 /**
@@ -205,51 +182,6 @@ const LOST_MS = 2000;
  */
 const FRAME_MS = 1000 / 60;
 const FRAME_SLACK_MS = 2;
-
-let usableGpu: boolean | null = null;
-
-/**
- * Whether this machine draws WebGL2 on a GPU (checked once): not where the browser flags a major performance caveat or names
- * a software renderer (some remote desktops, VMs, graphics acceleration turned off). There the engine would hold the page up,
- * so the components show as they do without WebGL2.
- */
-const hasUsableGpu = (): boolean => {
-  if (usableGpu !== null) return usableGpu;
-  usableGpu = false;
-  try {
-    const gl = document
-      .createElement('canvas')
-      .getContext('webgl2', { failIfMajorPerformanceCaveat: true });
-    if (gl) {
-      const info = gl.getExtension('WEBGL_debug_renderer_info');
-      const renderer = info
-        ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL) ?? '').toLowerCase()
-        : '';
-      // the renderers that draw on the CPU, as RazorSense's PerformanceManager lists them (one list for both)
-      usableGpu = !POTATO_TIER_PATTERNS.some((pattern) => pattern.test(renderer));
-      // (its names, for the page's starting step: deviceLevel.ts, with the engine)
-      gpuNames = {
-        renderer: info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL) ?? '') || null : null,
-        vendor: info ? String(gl.getParameter(info.UNMASKED_VENDOR_WEBGL) ?? '') || null : null,
-      };
-      gl.getExtension('WEBGL_lose_context')?.loseContext();
-    }
-  } catch {
-    usableGpu = false;
-  }
-  return usableGpu;
-};
-
-/**
- * Why nothing could animate here, known before anything is loaded: no usable WebGL2 (or a GPU that draws only on the CPU), or an
- * animation on this page was already too slow. Null when it can try.
- */
-const whyCantAnimate = (): FreshFailure | null => {
-  if (!hasUsableGpu()) return 'webgl2';
-  if (wasSlow) return 'slow';
-  if (wasStalled) return 'stalled';
-  return null;
-};
 
 /** reduced motion asked for (a component that shows its still for it reads it as it renders) */
 const prefersReducedMotion = (): boolean =>
@@ -616,7 +548,7 @@ class FreshStage {
         if (this.waitedForFirstDraw < FIRST_DRAW_MS) return;
         this.isFirstDrawWatched = false;
         this.hasStalled = true;
-        wasStalled = true;
+        markStalled();
         this.onError?.('stalled');
       }
       window.clearInterval(this.firstDrawTimer);
@@ -915,27 +847,18 @@ class FreshStage {
       // (another stage on the page stepped: this one's count starts again too)
       this.slowSeconds = 0;
     }
-    if (this.slowSeconds >= SLOW_SECONDS && easeLevel >= LOWEST_STEP) wasSlow = true;
+    if (this.slowSeconds >= SLOW_SECONDS && easeLevel >= LOWEST_STEP) markSlow();
     if (this.easedTo !== easeLevel) {
       this.easedTo = easeLevel;
       this.engine?.sharpness?.(EASE_SCALES[easeLevel]);
     }
     // (another animation on the page found it too slow: this one stops too)
-    if (wasSlow && !this.hasReportedSlow) {
+    if (wasSlow() && !this.hasReportedSlow) {
       this.hasReportedSlow = true;
       this.onError?.('slow');
     }
   }
 }
 
-export {
-  FreshStage,
-  freshEaseLevel,
-  prefersReducedMotion,
-  freshFailures,
-  measureScreen,
-  readGpuNames,
-  setStartLevel,
-  whyCantAnimate,
-};
-export type { CreateFreshEngine, FreshDriver, FreshFailure };
+export { FreshStage, freshEaseLevel, prefersReducedMotion, measureScreen, setStartLevel };
+export type { CreateFreshEngine, FreshDriver };

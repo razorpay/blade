@@ -101,6 +101,29 @@ describe('<RazorSenseSuccess />: isPaused holds it, the badge alone and the wait
     expect(onComplete).toHaveBeenCalledTimes(1);
   });
 
+  it('paused while the badge alone pops in: no frame loop runs till it plays again (the PR review)', () => {
+    const onComplete = jest.fn();
+    renderWithTheme(<Paused initially={false} onComplete={onComplete} />);
+    later(2010);
+    later(400);
+    act(() => setPaused(true));
+    // (the frame that finds it paused)
+    later(50);
+    const frames = jest.spyOn(window, 'requestAnimationFrame');
+    later(5000);
+    expect(frames).not.toHaveBeenCalled();
+
+    act(() => setPaused(false));
+    later(20);
+    expect(frames).toHaveBeenCalled();
+    frames.mockRestore();
+    // (and it carries on from where it was: 0.4 s of its pop-in, then 1.6 s to its end)
+    later(1900);
+    expect(onComplete).not.toHaveBeenCalled();
+    later(200);
+    expect(onComplete).toHaveBeenCalledTimes(1);
+  });
+
   it('paused while it waits for onComplete after the badge alone: the rest of that wait comes once it plays again', () => {
     const onComplete = jest.fn();
     renderWithTheme(<Paused initially={false} onComplete={onComplete} />);
