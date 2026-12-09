@@ -4,6 +4,7 @@ import { TypingSurge, getTypingSurgeSetup } from './typingSurge';
 import { runFreshStage, withRoom } from '../RazorSenseEngine';
 import type { FreshEngine, FreshExport, FreshStage } from '../RazorSenseEngine';
 import type { BackgroundStates } from './backgroundStates';
+import { loadChatBackgroundComp } from './comps';
 import { FRESH_RANGES, holdInRange } from '../RazorSenseEngine/freshRanges';
 import { placeSpill, watchSpill } from '../RazorSenseEngine/spillClip';
 import {
@@ -254,19 +255,17 @@ const RazorSenseChatBackground = forwardRef<HTMLDivElement, RazorSenseChatBackgr
         moduleName: 'RazorSenseChatBackground',
         getBox: () => hostRef.current,
         stageRef,
-        // (its comps and its states' code, a chunk of their own with them: not in the page's always-loaded code)
+        // (its color scheme's comp, and its states' code: chunks of their own, not in the page's always-loaded code; a new
+        // scheme downloads its own comp)
         loadComps: () =>
-          Promise.all([import('./comps'), import('./backgroundStates')]).then(([c, st]) => ({
-            ...c,
-            BackgroundStates: st.BackgroundStates,
-          })),
+          Promise.all([
+            loadChatBackgroundComp(mode),
+            import('./backgroundStates'),
+          ]).then(([doc, st]) => ({ doc, BackgroundStates: st.BackgroundStates })),
         // (its comps ask for a clear canvas: its engine is made ahead, a step at a time)
         engineAlpha: true,
         start: (stage, comps) => {
-          const doc = withRoom(
-            mode === 'dark' ? comps.chatBackgroundDark : comps.chatBackgroundLight,
-            ROOM,
-          );
+          const doc = withRoom(comps.doc, ROOM);
           const setup = getTypingSurgeSetup(doc);
           // the comp at its own size (2x comp px = CSS px) x scale, from the canvas's top-left (placed by fitRef)
           const opts: FreshExport['opts'] = {

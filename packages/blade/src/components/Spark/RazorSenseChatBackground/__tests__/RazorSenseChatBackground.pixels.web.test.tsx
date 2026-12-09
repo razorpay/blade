@@ -24,7 +24,10 @@ describe('<RazorSenseChatBackground />: its canvas', () => {
     );
     expect(mockRuns).toHaveLength(1);
     const mount = jest.fn(() => null);
-    const comps = { ...jest.requireActual('../comps'), BackgroundStates: jest.fn() };
+    const comps = {
+      doc: jest.requireActual('../comps/chatBackgroundLight').chatBackgroundLight,
+      BackgroundStates: jest.fn(),
+    };
     mockRuns[0].start({ mount, reducedMotion: false }, comps);
     expect(mount).toHaveBeenCalledTimes(1);
     expect((mount.mock.calls[0] as any)[0].opts.maxPx).toBe(2.2e6);

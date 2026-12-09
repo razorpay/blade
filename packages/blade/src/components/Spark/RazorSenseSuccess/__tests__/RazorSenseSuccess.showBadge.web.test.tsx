@@ -39,9 +39,9 @@ const stageMock = (): { stage: any; engine: any; driver: () => any } => {
 const play = (): { engine: any; step: (seconds: number) => void } => {
   const { stage, engine, driver } = stageMock();
   mockRun.stageRef.current = stage;
-  const { successLight: comps } = jest.requireActual('../comps');
+  const { successLight: comps } = jest.requireActual('../comps/successLight');
   act(() => {
-    mockRun.start(stage, { successLight: comps, successDark: comps });
+    mockRun.start(stage, comps);
     mockRun.onStarted();
     mockRun.onDrawn();
   });
@@ -193,7 +193,7 @@ describe('<RazorSenseSuccess showBadge onSettle />', () => {
 });
 
 describe('the white tick with no badge (tickOnlyAt)', () => {
-  const { successLight: comps } = jest.requireActual('../comps');
+  const { successLight: comps } = jest.requireActual('../comps/successLight');
   const fade = orbFadeOf(comps)!;
   const tick = tickOnlyFor(successPieceLight, fade);
   const { f0 } = successPieceLight.moments;
