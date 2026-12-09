@@ -11,7 +11,6 @@ export default function mount($h) {
 const { document, window, location, parent, navigator, localStorage, fetch, addEventListener, removeEventListener, requestAnimationFrame, cancelAnimationFrame, setTimeout, clearTimeout, setInterval, clearInterval } = $h.env;
 const { simulate, draw, frameAt, fitView, fitTravel, stageCrop, idleFrame, toCanvas, withHover, eyesOfFrame, jumpAt, jumpTime, FIG, LOOK, MODES, HOVER, BASE, SHAPES, EYE_A, EYE_B } = RC;
 const { capMsg, capFrame, capDraw, capSeed } = $h.mod('rayCap');
-let DROOP;
 // Nightcap 2's cap, when the page around asks ({ray: 'cap'})
 {
 // ---- where it plays: ?embed (a flow, Blade's Ray: the stage only, on the page's own ground; held at rest with no idle of its own, as mic.html is,
@@ -552,10 +551,6 @@ addEventListener('message', e => { const m = e.data || {}; if (!m.ray) return;
 const LOAD = [...idleTodo.map(w => () => idleWin(w)), wearUv];
 setTimeout(function loadStep() { const f = LOAD.shift(); if (f) { f(); setTimeout(loadStep, 0); return; }
   parent.postMessage({ ray: 'ready', film: 'droop' }); }, 0);   // (the sleep look's places: Blade never asks for it)
-window.DROOP = DROOP = { get ASLEEP() { return asleepPlaces(); }, setMal, switchOffline, get tint() { return last && last.f.tint ? last.f.tint.color : null; }, fxTest(id, ms = 400) { const now = performance.now(); FXON.push({ id, t0: now, t1: now + ms }); }, frameTest(id) { const f = MF_FRAMES.find(x => x.id === id); mfTo(performance.now(), 0, f.eyes[0], true); mfTo(performance.now(), 1, f.eyes[1], true); mfNext = 1e15; nextBurst = 1e15; burstOn = true; burstEnd = 1e15; }, get burst() { return burstOn; }, get tw() { return TW.map(t => t.t1 > performance.now() ? [+t.dx.toFixed(1), +t.dy.toFixed(1), +t.sy.toFixed(2)] : 0); },
-  get fx() { return FXON.map(f => f.id); }, get mf() { return mfEye.map(e => (MF_FRAMES.find(x => x.eyes.includes(e.cur)) || {}).id); }, setOffline, setError, setBroken, setSad, setMode, reset, get mfOut() { return mfOut; }, get state() { return last && { g: last.gSd, d: last.d, lid: last.lid, col: last.col, sad: last.sad, sl: last.sl, jy: last.jy, jsq: last.jsq, fk: last.fk, fail: last.fail, x: last.f.pose.x || 0, offline, mode: MODE }; }, Q,   // (for tests)
-  eyes() { const r = eyesOfFrame(last.f), R = p => [+(p[0] / FIG).toFixed(2), +(p[1] / FIG + 377).toFixed(2)]; return { eyes: r.centres.map(R), xs: r.shapes.map(q => +(q.xs || 1).toFixed(3)), body: r.pts.map(R) }; },
-  get blade() { return { dormant, slept, leaving, doneSent, still: STILL, restHeld, rest: atRest(performance.now()), view, STAGE }; }, get frame() { return last && last.f; } };
 }
 
 }
