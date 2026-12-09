@@ -7,7 +7,6 @@ import { create as rayTour } from '../shared/rayTour';
 import { create as rayFlip } from '../shared/rayFlip';
 
 export const CANVASES = ["stage"];
-export const UI = "<div id=\"phase\"></div>\n<aside id=\"panel\" aria-label=\"Controls\"></aside>\n<div id=\"bar\"><b>Coffee</b><button id=\"replay\" type=\"button\" title=\"From the start (R)\">Replay</button><button id=\"leave\" type=\"button\" title=\"It ends (L)\">End</button><button id=\"pause\" type=\"button\" title=\"Pause (Space)\">Pause</button><button id=\"theme\" type=\"button\" title=\"Light / dark (D)\">Dark</button><button id=\"ctl\" type=\"button\" title=\"Controls (C)\">Controls</button></div>";
 export const SHARED = { rayCap, rayTour, rayFlip };
 
 export default function mount($h) {
@@ -29,8 +28,7 @@ const CANON = {"mood":"neutral","context":"idle","loop":true,"autoBlink":false,"
 const Q0 = { cupA: '#5768DC', cupB: '#80AAFF', cupC: '#9D9DFF', cupAD: '#5768DC', cupBD: '#2E6DEB', cupCD: '#717BFE',
   elemV: 1, c2Handle: '#6F8CFF', c2Body: '#B1CCF9', c2HandleD: '#6F8CFF', c2BodyD: '#B1CCF9',                                     // which cup (1 canon's, 2 and 3 Figma 545:1278 / 545:1277), and the new ones' colours
   c3Handle: '#E2973A', c3Top: '#F7DE86', c3Bot: '#DD8526', c3HandleD: '#E2973A', c3TopD: '#F7DE86', c3BotD: '#DD8526' };
-const IN_FLOW = /[?&]embed\b/.test(location.search) && !/[?&]studio\b/.test(location.search);   // in a flow (flow 9), not the films page: it shows the version marked primary (the user, 2026-10-30)
-const SELV = () => Q.elemV ?? 1, PRIM = () => Q.elemPrimary ?? Q0.elemV ?? 1, effV = () => IN_FLOW ? PRIM() : SELV();   // the version picked here, the one flow 9 shows, the one drawn
+const PRIM = () => Q.elemPrimary ?? Q0.elemV ?? 1, effV = () => PRIM();   // the version picked here, the one flow 9 shows, the one drawn
    // the element's versions, to test new ones (the user, 2026-10-30)
 const KEY = 'ray-film-coffee';
 let Q = { ...Q0 }, savedAt = 0, saveT = 0;
@@ -47,13 +45,13 @@ function recolourNow() {   // the cup's art (its version) in the chosen colours 
   ART._img = {}; }
 
 // ---- playback: its entry, round and round, its exit when asked (the whole of it: an idle state doesn't hand off); embedded in the films page ----
-const EMBED = new URLSearchParams(location.search).has('embed'); let ZOOM = +(new URLSearchParams(location.search).get('zoom') || 1), asleep = false, held = EMBED, doneSent = false;
+let ZOOM = 1, asleep = false, held = true, doneSent = false;
 let PACE = 1;
-const done = () => { if (EMBED && !doneSent) { doneSent = true; parent.postMessage({ ray: 'done', film: 'coffee' }); } };
+const done = () => { if (!doneSent) { doneSent = true; parent.postMessage({ ray: 'done', film: 'coffee' }); } };
 const finished = () => { if (COINFLIP.ask) { flipStart(lastF, COINFLIP.ask.toss); return; } SQH.tell = true; sqGo(performance.now()); };   // 'finished' once he's in the squash (restTell, from the frame)
-const restTell = () => { SQH.tell = false; if (EMBED) parent.postMessage({ ray: 'finished', film: 'coffee', pose: 'squash', f: lastF }); };   // in the squash, still, the cup away: flow 9's engine takes him on into the throw   // (asked for the flip: it starts here, from this pose)
-const flipped = () => { if (EMBED) parent.postMessage({ ray: 'flipped', film: 'coffee' }); };   // the flip done, he's back in his loop   // asked to finish: the bit's at its end, he's at rest with the cup by him, holding there
-if (EMBED) document.body.classList.add('embed');
+const restTell = () => { SQH.tell = false; parent.postMessage({ ray: 'finished', film: 'coffee', pose: 'squash', f: lastF }); };   // in the squash, still, the cup away: flow 9's engine takes him on into the throw   // (asked for the flip: it starts here, from this pose)
+const flipped = () => { parent.postMessage({ ray: 'flipped', film: 'coffee' }); };   // the flip done, he's back in his loop   // asked to finish: the bit's at its end, he's at rest with the cup by him, holding there
+document.body.classList.add('embed');
 const cv = document.getElementById('stage'), ctx = cv.getContext('2d'), off = document.createElement('canvas'), octx = off.getContext('2d');
 const F = { E: SCRIPT0.entry, X: SCRIPT0.exit };
 let sim = simulate(SCRIPT0, { seed: 1 }), mode = 'light', t0 = performance.now(), leaving = false, view = null, paused = false, pausedAt = 0, lastNow = performance.now(), lastF = null;
@@ -99,7 +97,7 @@ const holdBreath = (f, now) => {   // held: his breath goes on (eased in, and ou
 };
 let STAGE = { x: 0, y: 0, w: 1, h: 1, W: 1, H: 1 };   // the part of its stage this film draws on (stageCrop)
 const size = () => { const d = $h.devicePixelRatio || 1; STAGE = stageCrop(Math.round($h.innerWidth * d), Math.round($h.innerHeight * d), d, window.rayCrop); cv.width = STAGE.w; cv.height = STAGE.h; off.width = cv.width; off.height = cv.height;
-  view = EMBED ? fitTravel(STAGE.W, STAGE.H, -740, 404, 0.3, 0.68) : fitTravel(STAGE.W, STAGE.H, 0, 404, 0.36, 0.66); view.scale *= ZOOM; view = placed(view, STAGE.W); view = { ...view, ox: view.ox - STAGE.x, oy: view.oy - STAGE.y }; };   // embedded: every film on the same stage (or where the page puts him)
+  view = fitTravel(STAGE.W, STAGE.H, -740, 404, 0.3, 0.68); view.scale *= ZOOM; view = placed(view, STAGE.W); view = { ...view, ox: view.ox - STAGE.x, oy: view.oy - STAGE.y }; };   // embedded: every film on the same stage (or where the page puts him)
 addEventListener('resize', size); size();
 function frame(now) {
   requestAnimationFrame(frame);
@@ -122,7 +120,7 @@ function frame(now) {
     const sipping = !leaving && t >= SIP.reach - 300 && t < SIP.buzzEnd;   // (his eyes on the cup, then the buzz: the pointer look eases out)
     let fr = sqLay(hovered(holdBreath(raw, now), now, sipping || COINFLIP.on), sa); if (COINFLIP.on) { const r = flipDraw(fr, now); fr = r.f; if (r.done) { resume(); flipped(); } }   // the flip, over him held
     lastDrawn = fr; draw(octx, capFrame(fr), view, { mode, clear: true, shadow: false }); wearDraw(octx, fr, view, mode); capDraw(octx, fr, view, mode); }   // no floor shadow (the user, 2026-10-29)
-  ctx.setTransform(1, 0, 0, 1, 0, 0); if (EMBED) ctx.clearRect(0, 0, cv.width, cv.height); else { ctx.fillStyle = mode === 'dark' ? '#131315' : '#FFFFFF'; ctx.fillRect(0, 0, cv.width, cv.height); }
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
   ctx.drawImage(off, 0, 0);
   document.getElementById('phase').textContent = t < F.E ? 'in it comes' : t < F.X ? 'coffee' + (leaving ? ' · ending' : '') : t < sim.total ? 'it ends' : '';
   document.getElementById('leave').disabled = leaving;
@@ -134,12 +132,12 @@ function leave() { if (leaving) return; if (parked != null) { const now = perfor
 function replay() { sqReset(); awayAt = null; awayHeld = false; held = false; doneSent = false; leaving = false; parked = parkAt = slowIn = null; HB.a = 0; HB.out = 0; HB.ts = 0; if (cutBy) { cutBy = 0; sim = simulate(SCRIPT0, { seed: 1 }); F.X = SCRIPT0.exit; } t0 = performance.now(); }
 const theme = () => { mode = mode === 'light' ? 'dark' : 'light'; document.documentElement.classList.toggle('dark', mode === 'dark'); document.getElementById('theme').textContent = mode === 'dark' ? 'Light' : 'Dark'; };
 // ---- the panel ----
-const panel = document.getElementById('panel'); if (EMBED) panel.hidden = true;
+const panel = document.getElementById('panel'); panel.hidden = true;
 addEventListener('message', e => { const m = e.data || {}; if (!m.ray) return; if (m.ray === 'wear') return wearMsg(m); if (m.ray === 'place') { placeMsg(m); size(); return; } if (m.ray === 'cap') return capMsg(m); if (m.ray === 'flip') { if (COINFLIP.on && (flipSpam() || !COINFLIP.backed)) return; if (COINFLIP.ask || leaving) return;   // (mid-flip: another coin, while this one's up; back from it, its coin still falling: another flip)
     if (held) { flipped(); return; } COINFLIP.ask = { toss: !!m.toss }; finish(); return; }    // the films page: start, leave, zoom, mode, the panel
   if (m.ray === 'start') { asleep = false; if (parked != null || parkAt != null || awayHeld) resume(m); else replay(); } else if (m.ray === 'sleep') asleep = true; else if (m.ray === 'leave') leave();
   else if (m.ray === 'finish') finish(); else if (m.ray === 'resume') { asleep = false; resume(m); } else if (m.ray === 'pace') PACE = m.v; else if (m.ray === 'cursor') { cursorPx = m.x == null ? null : [m.x, m.y]; } else if (m.ray === 'zoom') { ZOOM = m.z; size(); } else if (m.ray === 'mode') { if (mode !== m.mode) theme(); } else if (m.ray === 'panel') panel.hidden = m.open === undefined ? !panel.hidden : !m.open; });
-if (EMBED) parent.postMessage({ ray: 'ready', film: 'coffee', flip: true, fromPose: true });   // fromPose: resume can start from flow 9's flick ({ray: 'resume', from: 'pose', pose})   // flip: it plays the coin flip itself ({ray: 'flip'})
+parent.postMessage({ ray: 'ready', film: 'coffee', flip: true, fromPose: true });   // fromPose: resume can start from flow 9's flick ({ray: 'resume', from: 'pose', pose})   // flip: it plays the coin flip itself ({ray: 'flip'})
 window.FILM = FILM = { get drawn() { return lastDrawn; }, get sq() { return SQH; }, get flip() { return COINFLIP; }, get parked() { return parked; }, get f() { return lastF; }, get t() { return performance.now() - t0; }, get sim() { return sim; }, get F() { return F; }, get Q() { return Q; }, seek: ms => { t0 = performance.now() - ms; }, leave, replay };
 
 }

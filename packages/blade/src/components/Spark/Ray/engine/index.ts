@@ -7,7 +7,7 @@ export * as RayCore from './rayCore';
 export { CANON } from './canon';
 export { TUNES } from './tunes';
 
-const film = m => ({ mount: m.default, canvases: m.CANVASES, ui: m.UI, shared: m.SHARED });
+const film = m => ({ mount: m.default, canvases: m.CANVASES, shared: m.SHARED });
 export const FILMS = {
   "search": () => import('./films/search').then(film),
   "calling": () => import('./films/calling').then(film),
