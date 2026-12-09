@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // onComplete is for the page being ready: never while it's still loading, whatever happens to his film or his director's chunk. On a
-// stand-in director, as if he could be drawn.
+// stand-in director, as if he could be drawn. jsdom lays nothing out, so a box is out of sight unless a test puts it on the screen:
+// leaving with his still up then comes at once, with no fade ('leaving with his still up' puts it in sight).
 import React from 'react';
 import { act, render, waitFor } from '@testing-library/react';
 import { RayLoader } from '../RayLoader';
@@ -168,6 +169,106 @@ describe('<RayLoader /> onComplete', () => {
   });
 });
 
+// (its box laid out, 600 x 192, `top` px down the page: in sight at 0)
+const putBoxAt = (top: number): void => {
+  jest.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+    ...{ x: 0, y: top, top, left: 0, right: 600, bottom: top + 192, width: 600, height: 192 },
+    toJSON: () => ({}),
+  });
+};
+const putInSight = (): void => putBoxAt(0);
+const img = (container: HTMLElement): HTMLImageElement | null => container.querySelector('img');
+
+describe('<RayLoader /> leaving with his still up', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  it("fades his still out over 400 ms (his director's chunk failed), then onComplete, and only then does his box go", async () => {
+    putInSight();
+    mockState.failImport = true;
+    const onComplete = jest.fn();
+    const { rerender, container, queryByTestId } = render(ui(true, onComplete));
+    await act(async () => {
+      await Promise.resolve(); // (its chunk fails)
+    });
+    expect(img(container)!.style.opacity).toBe('');
+    rerender(ui(false, onComplete));
+    expect(img(container)!.style.opacity).toBe('0');
+    expect(img(container)!.style.transition).toBe('opacity 400ms'); // (RazorSenseLoader's still's fade, and its curve)
+    act(() => {
+      jest.advanceTimersByTime(399);
+    });
+    expect(onComplete).not.toHaveBeenCalled();
+    expect(queryByTestId('loader')).not.toBeNull();
+    act(() => {
+      jest.advanceTimersByTime(1);
+    });
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    expect(queryByTestId('loader')).toBeNull();
+  });
+
+  it('fades it when his film never drew him, or the page was ready before his director came (which then does nothing)', async () => {
+    putInSight();
+    const onComplete = jest.fn();
+    const { rerender, container } = render(ui(true, onComplete));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    act(() => {
+      mockMounts[0].onDone(); // (his film gave up: the still is the loader)
+    });
+    rerender(ui(false, onComplete));
+    expect(img(container)!.style.opacity).toBe('0');
+    act(() => {
+      jest.advanceTimersByTime(400);
+    });
+    expect(onComplete).toHaveBeenCalledTimes(1);
+
+    mockMounts.length = 0;
+    mockState.pendingImport = true;
+    const early = jest.fn();
+    const second = render(ui(false, early));
+    expect(img(second.container)!.style.opacity).toBe('0');
+    expect(early).not.toHaveBeenCalled();
+    act(() => {
+      jest.advanceTimersByTime(400);
+    });
+    expect(early).toHaveBeenCalledTimes(1);
+    expect(mockMounts).toHaveLength(0);
+  });
+
+  it("doesn't fade once his film has drawn him: his finish is his exit, and onComplete comes as he's through the floor", async () => {
+    putInSight();
+    const onComplete = jest.fn();
+    const { rerender, container } = render(ui(true, onComplete));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    act(() => {
+      mockMounts[0].onShown();
+    });
+    expect(img(container)).toBeNull();
+    rerender(ui(false, onComplete));
+    act(() => {
+      mockMounts[0].onDone();
+    });
+    expect(onComplete).toHaveBeenCalledTimes(1); // (no wait)
+  });
+
+  it('completes at once out of sight: scrolled away, or its tab hidden', () => {
+    putBoxAt(2000);
+    const below = jest.fn();
+    render(ui(false, below));
+    expect(below).toHaveBeenCalledTimes(1);
+
+    putInSight();
+    jest.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+    const hidden = jest.fn();
+    render(ui(false, hidden));
+    expect(hidden).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('<RayLoader /> with reduced motion', () => {
   const realMatchMedia = window.matchMedia;
   beforeEach(() => {
@@ -197,7 +298,28 @@ describe('<RayLoader /> with reduced motion', () => {
     expect(mockState.imports).toBe(0); // (his director's chunk never asked for)
     expect(mockMounts).toHaveLength(0);
     rerender(ui(false, onComplete));
-    expect(onComplete).toHaveBeenCalledTimes(1); // (at once: no finish to play)
+    expect(onComplete).toHaveBeenCalledTimes(1); // (at once: no finish to play, and out of sight, no fade)
+  });
+
+  it('fades its still out over 400 ms in sight, then onComplete', async () => {
+    putInSight();
+    jest.useFakeTimers();
+    try {
+      const onComplete = jest.fn();
+      const { rerender, container } = render(ui(true, onComplete));
+      await waitFor(() =>
+        expect(img(container)!.getAttribute('src')).toBe(reducedSrc('MediumLight')),
+      );
+      rerender(ui(false, onComplete));
+      expect(img(container)!.style.opacity).toBe('0');
+      expect(onComplete).not.toHaveBeenCalled();
+      act(() => {
+        jest.advanceTimersByTime(400);
+      });
+      expect(onComplete).toHaveBeenCalledTimes(1);
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it("downloads only the still he shows, his size's in his scheme", async () => {

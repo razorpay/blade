@@ -6,7 +6,7 @@ type RayLoaderProps = {
    * While `true` Ray charges up and dashes, and holds the dash while the page loads. Set it to `false` when the page is ready: he
    * slides on, turns round, jumps and drops through the floor, then `onComplete` is called. It plays once per mount: once he's
    * gone, setting it back to `true` doesn't bring him back (mount it again, with a new `key`). If it turns `false` before he has
-   * started (his film still loading), `onComplete` is called straight away.
+   * started (his film still loading), `onComplete` is called straight away (after his still's 400 ms fade, in sight).
    *
    * @default true
    */
@@ -14,8 +14,9 @@ type RayLoaderProps = {
   /**
    * Called once he has dropped through the floor (after `isLoading` turns `false`), so the page can take the loader's place. From
    * then on the loader renders nothing (its box goes too). Never while `isLoading` is `true`: if he can't be shown (his film didn't
-   * load) it waits for `isLoading` to turn `false`, and then it's called at once, as it is when the loader is out of sight (nothing
-   * would see his finish).
+   * load) it waits for `isLoading` to turn `false`. With his still up then (his film never drew him, or reduced motion), the still
+   * fades out over 400 ms first, as RazorSenseLoader's does, and then it's called. Out of sight (scrolled away, a hidden container or
+   * tab: nothing would see his finish or a fade) it's called at once.
    */
   onComplete?: () => void;
   /**

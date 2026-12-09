@@ -3,7 +3,7 @@ import type { RayLoaderMount } from './RayLoaderMount';
 import type { RayLoaderProps } from './types';
 import { canDraw } from '../Ray/canDraw';
 import { RAY_BOX } from '../Ray/rayBox';
-import { RayStill, prefersReducedMotion, useReducedStill } from './RayStill';
+import { RayStill, STILL_FADE, prefersReducedMotion, useReducedStill } from './RayStill';
 import type { StartStill } from './RayStill';
 import { DASH_STILL_MEDIUM } from '../Ray/engine/dashStillMedium';
 import { DASH_STILL_SMALL } from '../Ray/engine/dashStillSmall';
@@ -21,6 +21,21 @@ import type { BladeElementRef } from '~utils/types';
 // his box's height by default, in his widths: room for his charge (he pulls back tall), the dash, his jump at the finish and the
 // floor he drops through (Ray Studio's Dash film, measured over its whole run)
 const HEIGHT_IN_WIDTHS = 4;
+
+// in sight: its tab showing and its box on the screen (read once, as the page is ready: a box scrolled away, in a hidden container
+// or in a hidden tab has no one to see a fade)
+const isInSight = (box: HTMLElement): boolean => {
+  if (document.visibilityState === 'hidden') return false;
+  const { top, left, bottom, right, width, height } = box.getBoundingClientRect();
+  return (
+    width > 0 &&
+    height > 0 &&
+    bottom > 0 &&
+    right > 0 &&
+    top < window.innerHeight &&
+    left < window.innerWidth
+  );
+};
 
 // `width`/`height`: any CSS length, a number in px (BaseBox takes it as given: it's no spacing token)
 const cssLength = (length: string | number): BaseBoxProps['width'] =>
@@ -77,12 +92,27 @@ const _RayLoader = (
     setIsDone(true);
     onCompleteRef.current?.();
   };
-  // he's gone, or there's nothing to show (his film gave up or didn't load): onComplete once the page is ready too, never while it's
-  // still loading (a slow or failed chunk mustn't call it early)
+  // the page is ready and he's going. With his still up (his film never drew him, or reduced motion) and in sight, it fades out first
+  // (STILL_FADE, as RazorSenseLoader's still does), then onComplete and his box goes; else at once (his film has played his finish,
+  // or no one would see a fade)
+  const [isLeaving, setIsLeaving] = useState(false);
+  const fadeTimerRef = useRef(0);
+  const leave = (): void => {
+    if (isDoneRef.current || fadeTimerRef.current) return;
+    if (isFilmShown || !boxRef.current || !isInSight(boxRef.current)) {
+      complete();
+      return;
+    }
+    setIsLeaving(true);
+    fadeTimerRef.current = window.setTimeout(complete, STILL_FADE);
+  };
+  useEffect(() => () => window.clearTimeout(fadeTimerRef.current), []);
+  // he's gone, or there's nothing to show (his film gave up or didn't load): he leaves once the page is ready too, never while it's
+  // still loading (a slow or failed chunk mustn't call onComplete early)
   const isGoneRef = useRef(false);
   const gone = (): void => {
     isGoneRef.current = true;
-    if (!isLoadingRef.current) complete();
+    if (!isLoadingRef.current) leave();
   };
   const goneRef = useRef(gone);
   goneRef.current = gone;
@@ -100,7 +130,7 @@ const _RayLoader = (
     if (!canDraw()) return undefined;
     import('./RayLoaderMount')
       .then((module) => {
-        if (isUnmounted || !boxRef.current || isDoneRef.current) return;
+        if (isUnmounted || !boxRef.current || isDoneRef.current || fadeTimerRef.current) return;
         mount = new module.RayLoaderMount(boxRef.current, optionsRef.current, {
           onDone: () => goneRef.current(),
           onShown: () => setIsFilmShown(true),
@@ -134,9 +164,11 @@ const _RayLoader = (
   useEffect(() => {
     if (isLoading) return;
     // (gone already, nothing to draw him on, reduced motion (his still, no director), or his director not loaded yet: there's no finish
-    // to wait for, and a download that stalls mustn't hold up onComplete; the director's import does nothing once it's done)
-    if (isGoneRef.current || !canDraw() || !mountRef.current) complete();
+    // to wait for, only his still's fade, and a download that stalls mustn't hold up onComplete; the director's import does nothing
+    // once he's leaving)
+    if (isGoneRef.current || !canDraw() || !mountRef.current) leave();
     else mountRef.current.finish();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- as loading ends only (leave is this render's, new each render)
   }, [isLoading]);
 
   if (isDone) return null;
@@ -160,7 +192,7 @@ const _RayLoader = (
         ref={boxRef}
         style={{ position: 'relative', width: '100%', height: '100%', pointerEvents: 'none' }}
       >
-        {isFilmShown ? null : <RayStill src={still.src} box={still.box} />}
+        {isFilmShown ? null : <RayStill src={still.src} box={still.box} isFadingOut={isLeaving} />}
       </div>
     </BaseBox>
   );

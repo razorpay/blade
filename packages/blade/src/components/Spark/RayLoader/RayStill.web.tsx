@@ -38,6 +38,9 @@ const loadReducedStill = (size: RaySize, colorScheme: ColorScheme): Promise<Redu
     ({ DASH_STILL_REDUCED }) => DASH_STILL_REDUCED as ReducedStill,
   );
 
+/** How long a still takes to fade out as RayLoader leaves (ms): RazorSenseLoader's still's, with its curve (CSS's own `ease`). */
+const STILL_FADE = 400;
+
 /** Read as a director would start (in an effect: never on a server). */
 const prefersReducedMotion = (): boolean =>
   typeof window.matchMedia === 'function' &&
@@ -101,7 +104,16 @@ const useReducedStill = (
  * - With reduced motion, in its place once its module is in (3–4.5 KB each, useReducedStill): the film's reduced-motion frame,
  *   mid-dash with the wind frozen, and none of the 70 KB downloaded.
  */
-const RayStill = ({ src, box }: { src: string; box: StillBox }): React.ReactElement => {
+const RayStill = ({
+  src,
+  box,
+  isFadingOut = false,
+}: {
+  src: string;
+  box: StillBox;
+  /** fading out over STILL_FADE (RayLoader leaving with his still up) */
+  isFadingOut?: boolean;
+}): React.ReactElement => {
   const [leftShare, leftPx, topShare, topPx, width, height] = box;
   return (
     <img
@@ -116,10 +128,11 @@ const RayStill = ({ src, box }: { src: string; box: StillBox }): React.ReactElem
         height: `${height}px`,
         maxWidth: 'none',
         userSelect: 'none', // (no pointer: the stage has none)
+        ...(isFadingOut ? { opacity: 0, transition: `opacity ${STILL_FADE}ms` } : null),
       }}
     />
   );
 };
 
-export { RayStill, loadReducedStill, prefersReducedMotion, useReducedStill };
+export { RayStill, STILL_FADE, loadReducedStill, prefersReducedMotion, useReducedStill };
 export type { StartStill, ReducedStill };
