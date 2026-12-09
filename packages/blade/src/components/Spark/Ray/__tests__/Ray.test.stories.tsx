@@ -7,7 +7,7 @@ import { Ray } from '..';
 import { RayLoader } from '../../RayLoader';
 import { rendererCheck, resetRendererCheck } from '../FilmHost';
 import { emptyFilmPool } from '../filmPool';
-import { DASH_STILL_REDUCED } from '../engine/dashStillReduced';
+import { DASH_STILL_REDUCED as REDUCED_MEDIUM_LIGHT } from '../engine/dashStillReducedMediumLight';
 import { Box } from '~components/Box';
 import { Button } from '~components/Button';
 import { ChatInput } from '~components/ChatInput';
@@ -1438,7 +1438,7 @@ TestRayLoaderReducedMotion.play = async () => {
     const r = still()!.getBoundingClientRect();
     return r.left >= box.left && r.right <= box.right && r.top >= box.top && r.bottom <= box.bottom;
   };
-  await waitFor(() => expect(still()?.getAttribute('src')).toBe(DASH_STILL_REDUCED.medium.light), {
+  await waitFor(() => expect(still()?.getAttribute('src')).toBe(REDUCED_MEDIUM_LIGHT.src), {
     timeout: 3000,
   });
   expect(inBox()).toBe(true);
@@ -1449,7 +1449,7 @@ TestRayLoaderReducedMotion.play = async () => {
   await waitFor(() => expect(loaderEl().getBoundingClientRect().width).toBe(480), {
     timeout: 1000,
   });
-  expect(still()?.getAttribute('src')).toBe(DASH_STILL_REDUCED.medium.light);
+  expect(still()?.getAttribute('src')).toBe(REDUCED_MEDIUM_LIGHT.src);
   expect(inBox()).toBe(true);
   await userEvent.click(getByRole('button', { name: 'Finish' }));
   await waitFor(() => expect(getByText('completed 1')).toBeTruthy(), { timeout: 1000 }); // (at once)

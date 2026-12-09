@@ -2,11 +2,11 @@ import React, { useEffect, useRef, useState } from 'react';
 import type { RayLoaderMount } from '../RayLoader/RayLoaderMount';
 import {
   RayStill,
-  START_STILLS,
-  loadReducedStills,
+  loadReducedStill,
   prefersReducedMotion,
+  useReducedStill,
 } from '../RayLoader/RayStill';
-import type { Stills } from '../RayLoader/RayStill';
+import { DASH_STILL_MEDIUM } from '../Ray/engine/dashStillMedium';
 import { canDraw } from '../Ray/canDraw';
 import type { FilmModule } from '../Ray/engineTypes';
 import type { RzpGlassProps } from './types';
@@ -33,8 +33,10 @@ type RippleWaveProps = {
   glassProps?: RzpGlassProps;
 };
 
-// his width: the dashboard's Ray (the screens that use rippleWave are full-page loaders)
+// his width: the dashboard's Ray (the screens that use rippleWave are full-page loaders). His first frame at that size only (its
+// module: none of the small size's)
 const SIZE = 'medium';
+const START_STILL = DASH_STILL_MEDIUM;
 
 // centred in the box: the film stands him on a floor at FLOOR of its stage's height (as RayLoader shows him), so the stage is moved
 // to put his held dash's middle at the box's middle. Measured in Ray Studio's Dash film at his 48 px over the held dash (and its
@@ -64,7 +66,9 @@ const RippleWave = ({
   const onErrorRef = useRef(onError);
   onErrorRef.current = onError;
   const [isFilmShown, setIsFilmShown] = useState(false);
-  const [reducedStills, setReducedStills] = useState<Stills | null>(null);
+  const [isReducedMotion, setIsReducedMotion] = useState(false);
+  // (onLoad once it shows; if it doesn't load, his first frame stays)
+  const reducedStill = useReducedStill(isReducedMotion, SIZE, colorScheme, { onLoad, onError });
 
   useEffect(() => {
     if (!boxRef.current) return undefined;
@@ -74,16 +78,8 @@ const RippleWave = ({
       if (!isUnmounted) onErrorRef.current?.(error);
     };
     if (prefersReducedMotion()) {
-      loadReducedStills()
-        .then((stills) => {
-          if (isUnmounted) return;
-          setReducedStills(stills);
-          onLoadRef.current?.();
-        })
-        .catch(failed); // (his first frame stays)
-      return () => {
-        isUnmounted = true;
-      };
+      setIsReducedMotion(true);
+      return undefined;
     }
     if (!canDraw()) {
       failed(new Error('RazorSense rippleWave: no canvas to draw Ray on'));
@@ -142,7 +138,10 @@ const RippleWave = ({
         }}
       >
         {isFilmShown ? null : (
-          <RayStill still={(reducedStills ?? START_STILLS)[SIZE]} colorScheme={colorScheme} />
+          <RayStill
+            src={reducedStill?.src ?? START_STILL[colorScheme]}
+            box={reducedStill?.box ?? START_STILL.box}
+          />
         )}
       </div>
     </div>
@@ -151,15 +150,15 @@ const RippleWave = ({
 
 /**
  * What `preloadRazorSenseAssets('rippleWave')` loads, so he starts as soon as it mounts: his director, the engine and his film
- * (with reduced motion, only its still). It draws light and dark from the same film, so the color scheme picks nothing, and
- * nothing comes from the CDN, so `assetsPath` is accepted and ignored.
+ * (with reduced motion, only its still in the color scheme: the film draws light and dark, so otherwise the color scheme picks
+ * nothing). Nothing comes from the CDN, so `assetsPath` is accepted and ignored.
  */
 const preloadRippleWave = async (
-  _colorScheme: 'light' | 'dark' = 'light',
+  colorScheme: 'light' | 'dark' = 'light',
   _assetsPath?: string,
 ): Promise<void> => {
   if (prefersReducedMotion()) {
-    await loadReducedStills();
+    await loadReducedStill(SIZE, colorScheme);
     return;
   }
   await Promise.all([

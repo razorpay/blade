@@ -13,8 +13,8 @@
  *   before he starts, so that frame's one-off work isn't in a frame anyone sees.
  * - Started, he charges and dashes, and holds the dash while loading; `finish()` plays the slide, the turn, the jump and the drop
  *   through the floor, and calls `onDone` once he's gone.
- * - Reduced motion: never made. The component shows the film's reduced-motion frame as a still (engine/dashStillReduced) and loads
- *   none of this.
+ * - Reduced motion: never made. The component shows the film's reduced-motion frame as a still (engine/dashStillReduced*, a module
+ *   per size and scheme) and loads none of this.
  * - Off-screen, it doesn't draw; its stage follows the box's size. Finished off-screen (or a film that never says it's done), it's done
  *   at once (or after FINISH_WAIT_MS), so a page never waits on a finish nobody sees.
  * - Held (`isHeld`, RazorSense's rippleWave): he charges, dashes and holds the dash for as long as it's mounted. There's no finish

@@ -3,8 +3,10 @@ import type { RayLoaderMount } from './RayLoaderMount';
 import type { RayLoaderProps } from './types';
 import { canDraw } from '../Ray/canDraw';
 import { RAY_BOX } from '../Ray/rayBox';
-import { RayStill, START_STILLS, loadReducedStills, prefersReducedMotion } from './RayStill';
-import type { Stills } from './RayStill';
+import { RayStill, prefersReducedMotion, useReducedStill } from './RayStill';
+import type { StartStill } from './RayStill';
+import { DASH_STILL_MEDIUM } from '../Ray/engine/dashStillMedium';
+import { DASH_STILL_SMALL } from '../Ray/engine/dashStillSmall';
 import { useTheme } from '~components/BladeProvider';
 import BaseBox from '~components/Box/BaseBox';
 import { getStyledProps } from '~components/Box/styledProps';
@@ -18,6 +20,12 @@ import type { BladeElementRef } from '~utils/types';
 // his box's height by default, in his widths: room for his charge (he pulls back tall), the dash, his jump at the finish and the
 // floor he drops through (Ray Studio's Dash film, measured over its whole run)
 const HEIGHT_IN_WIDTHS = 4;
+
+// his first frame at each size, from the first render (a server's too): either size can be asked for
+const START_STILLS: Record<keyof typeof RAY_BOX, StartStill> = {
+  medium: DASH_STILL_MEDIUM,
+  small: DASH_STILL_SMALL,
+};
 
 /**
  * The Ray loader (secondary): Ray charges up and dashes across his box while the page loads, and when it's ready (`isLoading`
@@ -54,8 +62,9 @@ const _RayLoader = (
   const [isDone, setIsDone] = useState(false);
   // his film has drawn him: his still goes (it stays if his film never comes, as a still loader, till the page is ready)
   const [isFilmShown, setIsFilmShown] = useState(false);
-  // reduced motion: the film's own reduced-motion frame as a still, and no director, engine or film (once its module is in)
-  const [reducedStills, setReducedStills] = useState<Stills | null>(null);
+  // reduced motion: the film's own reduced-motion frame as a still (once its module is in), and no director, engine or film
+  const [isReducedMotion, setIsReducedMotion] = useState(false);
+  const reducedStill = useReducedStill(isReducedMotion, size, scheme); // (if it doesn't load, his first frame stays)
   const isDoneRef = useRef(false);
   const complete = (): void => {
     if (isDoneRef.current) return;
@@ -80,15 +89,8 @@ const _RayLoader = (
     let mount: RayLoaderMount | null = null;
     let isUnmounted = false;
     if (prefersReducedMotion()) {
-      // (read as he mounts, as his director would; its still if its module doesn't load: his first frame stays)
-      loadReducedStills()
-        .then((stills) => {
-          if (!isUnmounted) setReducedStills(stills);
-        })
-        .catch(() => undefined);
-      return () => {
-        isUnmounted = true;
-      };
+      setIsReducedMotion(true); // (read as he mounts, as his director would)
+      return undefined;
     }
     if (!canDraw()) return undefined;
     import('./RayLoaderMount')
@@ -135,6 +137,7 @@ const _RayLoader = (
   if (isDone) return null;
 
   const boxHeight = height ?? RAY_BOX[size].width * HEIGHT_IN_WIDTHS; // (his width: Ray's own sizes)
+  const still = reducedStill ?? { src: START_STILLS[size][scheme], box: START_STILLS[size].box };
   return (
     <BaseBox
       ref={mergedRef as never}
@@ -154,9 +157,7 @@ const _RayLoader = (
           height: typeof boxHeight === 'number' ? `${boxHeight}px` : boxHeight,
         }}
       >
-        {isFilmShown ? null : (
-          <RayStill still={(reducedStills ?? START_STILLS)[size]} colorScheme={scheme} />
-        )}
+        {isFilmShown ? null : <RayStill src={still.src} box={still.box} />}
       </div>
     </BaseBox>
   );

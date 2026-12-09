@@ -2,20 +2,40 @@
  * Ray's Dash film as stills, for RayLoader and RazorSense's rippleWave: his first frame while the film loads, and the film's
  * reduced-motion frame in its place with reduced motion (and then nothing of the film is loaded).
  */
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import type { RAY_BOX } from '../Ray/rayBox';
-import { DASH_STILL } from '../Ray/engine/dashStill';
 
-type Still = { light: string; dark: string; box: number[] };
-type Stills = Record<keyof typeof RAY_BOX, Still>;
+type RaySize = keyof typeof RAY_BOX;
+type ColorScheme = 'light' | 'dark';
+/** Where a still sits in the box (see RayStill). */
+type StillBox = number[];
+/** His first frame at one size, light and dark (a module per size: engine/dashStillMedium, engine/dashStillSmall). */
+type StartStill = { light: string; dark: string; box: StillBox };
+/** Reduced motion's still at one size and scheme. */
+type ReducedStill = { src: string; box: StillBox };
 
-/** His first frame's stills (in this module: there from the first render, a server's too). */
-const START_STILLS = DASH_STILL as Stills;
+/**
+ * Reduced motion's stills, a module per size and scheme: a page with reduced motion downloads only the one it shows (about 3.6 KB
+ * of the 13.4 KB the four come to, gzipped).
+ */
+const REDUCED_STILLS: Record<
+  RaySize,
+  Record<ColorScheme, () => Promise<{ DASH_STILL_REDUCED: unknown }>>
+> = {
+  medium: {
+    light: () => import('../Ray/engine/dashStillReducedMediumLight'),
+    dark: () => import('../Ray/engine/dashStillReducedMediumDark'),
+  },
+  small: {
+    light: () => import('../Ray/engine/dashStillReducedSmallLight'),
+    dark: () => import('../Ray/engine/dashStillReducedSmallDark'),
+  },
+};
 
-/** Reduced motion's stills, a module of their own that only a page with reduced motion loads. */
-const loadReducedStills = (): Promise<Stills> =>
-  import('../Ray/engine/dashStillReduced').then(
-    ({ DASH_STILL_REDUCED }) => DASH_STILL_REDUCED as Stills,
+/** Reduced motion's still for his size and scheme (its module: only that one downloads). */
+const loadReducedStill = (size: RaySize, colorScheme: ColorScheme): Promise<ReducedStill> =>
+  REDUCED_STILLS[size][colorScheme]().then(
+    ({ DASH_STILL_REDUCED }) => DASH_STILL_REDUCED as ReducedStill,
   );
 
 /** Read as a director would start (in an effect: never on a server). */
@@ -24,25 +44,68 @@ const prefersReducedMotion = (): boolean =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
+ * With reduced motion (`isReduced`, read as he mounts): the film's reduced-motion frame for his size and scheme, once its module is in;
+ * null till then, and while another size's or scheme's comes in (his first frame shows meanwhile). `onLoad` once it first shows;
+ * `onError` if its module doesn't load.
+ */
+const useReducedStill = (
+  isReduced: boolean,
+  size: RaySize,
+  colorScheme: ColorScheme,
+  { onLoad, onError }: { onLoad?: () => void; onError?: (error: unknown) => void } = {},
+): ReducedStill | null => {
+  // (with the size and scheme it's for: one that's still coming in for another shows his first frame meanwhile)
+  const [loaded, setLoaded] = useState<{
+    size: RaySize;
+    colorScheme: ColorScheme;
+    still: ReducedStill;
+  } | null>(null);
+  const onLoadRef = useRef(onLoad);
+  onLoadRef.current = onLoad;
+  const onErrorRef = useRef(onError);
+  onErrorRef.current = onError;
+  const hasShownRef = useRef(false);
+
+  useEffect(() => {
+    if (!isReduced) return undefined;
+    let isCurrent = true;
+    loadReducedStill(size, colorScheme)
+      .then((still) => {
+        if (!isCurrent) return;
+        setLoaded({ size, colorScheme, still });
+        if (!hasShownRef.current) {
+          hasShownRef.current = true;
+          onLoadRef.current?.();
+        }
+      })
+      .catch((error: unknown) => {
+        if (isCurrent) onErrorRef.current?.(error); // (his first frame stays)
+      });
+    return () => {
+      isCurrent = false;
+    };
+  }, [isReduced, size, colorScheme]);
+
+  return isReduced && loaded?.size === size && loaded.colorScheme === colorScheme
+    ? loaded.still
+    : null;
+};
+
+/**
  * A frame of his film as a still (Ray Studio's dash_still.py, 2x WebP), where the film draws it: his path is in % of the box's width and
  * his floor at 0.76 of its height, so `box` is a share of each plus a few px. (A box under about two of his widths tall draws him smaller
  * in the film; the still stays his size.)
- * - DASH_STILL, his first frame (1.1–1.7 KB each), from the first render (a server's too) until his film has drawn him, so the box
- *   isn't empty while his director, the engine and his film download (about 70 KB: the first seconds of a slow connection).
- * - DASH_STILL_REDUCED, with reduced motion, in its place once its module is in (3–4.5 KB each): the film's reduced-motion frame,
+ * - His first frame (1.1–1.7 KB each), from the first render (a server's too) until his film has drawn him, so the box isn't empty
+ *   while his director, the engine and his film download (about 70 KB: the first seconds of a slow connection). Each size is a module
+ *   of its own, imported by the component that shows it (rippleWave, medium only, has none of small's).
+ * - With reduced motion, in its place once its module is in (3–4.5 KB each, useReducedStill): the film's reduced-motion frame,
  *   mid-dash with the wind frozen, and none of the 70 KB downloaded.
  */
-const RayStill = ({
-  still,
-  colorScheme,
-}: {
-  still: Still;
-  colorScheme: 'light' | 'dark';
-}): React.ReactElement => {
-  const [leftShare, leftPx, topShare, topPx, width, height] = still.box;
+const RayStill = ({ src, box }: { src: string; box: StillBox }): React.ReactElement => {
+  const [leftShare, leftPx, topShare, topPx, width, height] = box;
   return (
     <img
-      src={still[colorScheme]}
+      src={src}
       alt=""
       aria-hidden
       style={{
@@ -58,5 +121,5 @@ const RayStill = ({
   );
 };
 
-export { RayStill, START_STILLS, loadReducedStills, prefersReducedMotion };
-export type { Still, Stills };
+export { RayStill, loadReducedStill, prefersReducedMotion, useReducedStill };
+export type { StartStill, ReducedStill };

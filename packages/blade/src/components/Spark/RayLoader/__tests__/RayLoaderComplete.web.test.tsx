@@ -4,12 +4,24 @@
 import React from 'react';
 import { act, render, waitFor } from '@testing-library/react';
 import { RayLoader } from '../RayLoader';
-import { DASH_STILL } from '../../Ray/engine/dashStill';
-import { DASH_STILL_REDUCED } from '../../Ray/engine/dashStillReduced';
+import { DASH_STILL_MEDIUM } from '../../Ray/engine/dashStillMedium';
+import { DASH_STILL_SMALL } from '../../Ray/engine/dashStillSmall';
 import { BladeProvider } from '~components/BladeProvider';
 import { bladeTheme } from '~tokens/theme';
 
 const mockMounts: any[] = [];
+// reduced motion's stills, a module per size and scheme: each noted as it's loaded (so read here with requireActual, not imported)
+const mockStills: string[] = [];
+const mockStill = (name: string): unknown => {
+  mockStills.push(name);
+  return jest.requireActual(`../../Ray/engine/dashStillReduced${name}`);
+};
+const reducedSrc = (name: string): string =>
+  jest.requireActual(`../../Ray/engine/dashStillReduced${name}`).DASH_STILL_REDUCED.src;
+jest.mock('../../Ray/engine/dashStillReducedMediumLight', () => mockStill('MediumLight'));
+jest.mock('../../Ray/engine/dashStillReducedMediumDark', () => mockStill('MediumDark'));
+jest.mock('../../Ray/engine/dashStillReducedSmallLight', () => mockStill('SmallLight'));
+jest.mock('../../Ray/engine/dashStillReducedSmallDark', () => mockStill('SmallDark'));
 const mockState = { failToStart: false, failImport: false, pendingImport: false, imports: 0 };
 jest.mock('../../Ray/canDraw', () => ({ canDraw: () => true }));
 jest.mock('../RayLoaderMount', () => ({
@@ -177,14 +189,34 @@ describe('<RayLoader /> with reduced motion', () => {
     const onComplete = jest.fn();
     const { rerender, getByTestId } = render(ui(true, onComplete));
     const still = (): HTMLImageElement => getByTestId('loader').querySelector('img')!;
-    expect(still().getAttribute('src')).toBe(DASH_STILL.medium.light); // (his first frame, till its module is in)
+    expect(still().getAttribute('src')).toBe(DASH_STILL_MEDIUM.light); // (his first frame, till its module is in)
     // (its module is a dynamic import: under a loaded CI runner it can take over a second to resolve, so don't use waitFor's 1 s default)
-    await waitFor(() => expect(still().getAttribute('src')).toBe(DASH_STILL_REDUCED.medium.light), {
+    await waitFor(() => expect(still().getAttribute('src')).toBe(reducedSrc('MediumLight')), {
       timeout: 5000,
     });
     expect(mockState.imports).toBe(0); // (his director's chunk never asked for)
     expect(mockMounts).toHaveLength(0);
     rerender(ui(false, onComplete));
     expect(onComplete).toHaveBeenCalledTimes(1); // (at once: no finish to play)
+  });
+
+  it("downloads only the still he shows, his size's in his scheme", async () => {
+    const before = mockStills.length; // (a module loaded once stays loaded: what this test's loaders asked for)
+    // (a provider's colorScheme is where it starts: a new one for dark)
+    const small = (colorScheme: 'light' | 'dark'): React.ReactElement => (
+      <BladeProvider key={colorScheme} themeTokens={bladeTheme} colorScheme={colorScheme}>
+        <RayLoader testID="loader" size="small" />
+      </BladeProvider>
+    );
+    const { rerender, getByTestId } = render(small('light'));
+    const still = (): string | null =>
+      getByTestId('loader').querySelector('img')!.getAttribute('src');
+    expect(still()).toBe(DASH_STILL_SMALL.light);
+    await waitFor(() => expect(still()).toBe(reducedSrc('SmallLight')), { timeout: 5000 });
+    expect(mockStills.slice(before)).toEqual(['SmallLight']);
+    rerender(small('dark'));
+    expect(still()).toBe(DASH_STILL_SMALL.dark);
+    await waitFor(() => expect(still()).toBe(reducedSrc('SmallDark')), { timeout: 5000 });
+    expect(mockStills.slice(before)).toEqual(['SmallLight', 'SmallDark']);
   });
 });

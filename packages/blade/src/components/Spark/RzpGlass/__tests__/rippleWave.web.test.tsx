@@ -1,11 +1,19 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // RazorSense's rippleWave: Ray's Dash film from RayLoader, held. On a stand-in director (jsdom has no canvas): what it makes, what
-// it passes on, when onLoad and onError come, and that reduced motion loads nothing of the film.
+// it passes on, when onLoad and onError come, and that reduced motion loads nothing of the film (and nothing of small's stills, ever).
 import React from 'react';
 import { act, render, waitFor } from '@testing-library/react';
 import { RippleWave, preloadRippleWave } from '../rippleWave';
-import { DASH_STILL } from '../../Ray/engine/dashStill';
-import { DASH_STILL_REDUCED } from '../../Ray/engine/dashStillReduced';
+import { DASH_STILL_MEDIUM } from '../../Ray/engine/dashStillMedium';
+import { DASH_STILL_REDUCED as REDUCED_MEDIUM_LIGHT } from '../../Ray/engine/dashStillReducedMediumLight';
+
+// it draws him medium: small's stills are never its, so a page with rippleWave and no small RayLoader doesn't download them
+const mockNotRipples = (): never => {
+  throw new Error("rippleWave loaded small's stills");
+};
+jest.mock('../../Ray/engine/dashStillSmall', () => mockNotRipples());
+jest.mock('../../Ray/engine/dashStillReducedSmallLight', () => mockNotRipples());
+jest.mock('../../Ray/engine/dashStillReducedSmallDark', () => mockNotRipples());
 
 const mockMounts: any[] = [];
 const mockState = { canDraw: true, failImport: false, imports: 0 };
@@ -68,7 +76,7 @@ describe('RippleWave (rippleWave)', () => {
   it('shows his first frame, then hands over to a held Dash film with the theme and pause it was given (onLoad once)', async () => {
     const onLoad = jest.fn();
     const { container } = render(<RippleWave colorScheme="dark" isPaused onLoad={onLoad} />);
-    expect(still(container)).toBe(DASH_STILL.medium.dark); // (from the first render)
+    expect(still(container)).toBe(DASH_STILL_MEDIUM.dark); // (from the first render)
     await waitFor(() => expect(mockMounts).toHaveLength(1));
     const mount = mockMounts[0];
     expect(mount.isHeld).toBe(true); // (no finish, never done)
@@ -118,14 +126,14 @@ describe('RippleWave (rippleWave)', () => {
     const error = new Error('film failed');
     mockMounts[0].events.onError(error);
     expect(filmFails).toHaveBeenCalledWith(error);
-    expect(still(first.container)).toBe(DASH_STILL.medium.light);
+    expect(still(first.container)).toBe(DASH_STILL_MEDIUM.light);
     first.unmount();
 
     mockState.failImport = true;
     const chunkFails = jest.fn();
     const second = render(<RippleWave colorScheme="light" onError={chunkFails} />);
     await waitFor(() => expect(chunkFails).toHaveBeenCalledTimes(1));
-    expect(still(second.container)).toBe(DASH_STILL.medium.light);
+    expect(still(second.container)).toBe(DASH_STILL_MEDIUM.light);
     second.unmount();
 
     mockState.failImport = false;
@@ -133,7 +141,7 @@ describe('RippleWave (rippleWave)', () => {
     const noCanvas = jest.fn();
     const third = render(<RippleWave colorScheme="light" onError={noCanvas} />);
     expect(noCanvas).toHaveBeenCalledTimes(1);
-    expect(still(third.container)).toBe(DASH_STILL.medium.light);
+    expect(still(third.container)).toBe(DASH_STILL_MEDIUM.light);
   });
 
   it('lets its director go when it unmounts', async () => {
@@ -146,10 +154,18 @@ describe('RippleWave (rippleWave)', () => {
   it("with reduced motion: the film's reduced-motion frame as a still (onLoad), and nothing of the film loaded", async () => {
     reducedMotion();
     const onLoad = jest.fn();
-    const { container } = render(<RippleWave colorScheme="light" onLoad={onLoad} />);
-    expect(still(container)).toBe(DASH_STILL.medium.light); // (his first frame, till its module is in)
+    const { container, rerender } = render(<RippleWave colorScheme="light" onLoad={onLoad} />);
+    expect(still(container)).toBe(DASH_STILL_MEDIUM.light); // (his first frame, till its module is in)
     // (its stills are a dynamic import: under a loaded CI runner it can take over a second to resolve, so don't use waitFor's 1 s default)
-    await waitFor(() => expect(still(container)).toBe(DASH_STILL_REDUCED.medium.light), {
+    await waitFor(() => expect(still(container)).toBe(REDUCED_MEDIUM_LIGHT.src), {
+      timeout: 5000,
+    });
+    expect(onLoad).toHaveBeenCalledTimes(1);
+    // to dark: his first frame in dark till dark's still is in (its own module), and no second onLoad
+    rerender(<RippleWave colorScheme="dark" onLoad={onLoad} />);
+    expect(still(container)).toBe(DASH_STILL_MEDIUM.dark);
+    const reducedDark = jest.requireActual('../../Ray/engine/dashStillReducedMediumDark');
+    await waitFor(() => expect(still(container)).toBe(reducedDark.DASH_STILL_REDUCED.src), {
       timeout: 5000,
     });
     expect(onLoad).toHaveBeenCalledTimes(1);
