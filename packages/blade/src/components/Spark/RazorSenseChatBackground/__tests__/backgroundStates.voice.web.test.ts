@@ -1,5 +1,5 @@
 import { BackgroundStates } from '../backgroundStates';
-import { chatBackgroundDark } from '../comps';
+import { chatBackgroundDark } from '../comps/chatBackgroundDark';
 import { voiceDashboardDark } from '../voiceComps';
 import type { VoiceDashboard } from '../voiceDashboard';
 import { withRoom } from '../../RazorSenseEngine';

@@ -1,5 +1,6 @@
 import { pieceWithOrbSize, withOrbSize, ORB_COMP } from '../orbSize';
-import { successDark, successLight } from '../comps';
+import { successDark } from '../comps/successDark';
+import { successLight } from '../comps/successLight';
 import { successPieceDark, successPieceLight } from '../piece';
 import type { FreshDoc } from '../../RazorSenseEngine/types';
 

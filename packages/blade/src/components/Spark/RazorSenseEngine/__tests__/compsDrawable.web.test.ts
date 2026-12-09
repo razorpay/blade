@@ -7,6 +7,11 @@ import path from 'path';
 
 const SPARK = path.join(__dirname, '..', '..');
 
+/** a comps module (voiceComps.ts), or a comp of a comps/ folder (each comp a module of its own; not its index.ts, which loads them) */
+const isComps = (dir: string, name: string): boolean =>
+  /comps\.ts$/i.test(name) ||
+  (path.basename(dir) === 'comps' && name.endsWith('.ts') && name !== 'index.ts');
+
 const compFiles = (dir: string): string[] =>
   fs
     .readdirSync(dir, { withFileTypes: true })
@@ -15,7 +20,7 @@ const compFiles = (dir: string): string[] =>
         ? entry.name === '__tests__'
           ? []
           : compFiles(path.join(dir, entry.name))
-        : /comps\.ts$/i.test(entry.name)
+        : isComps(dir, entry.name)
         ? [path.join(dir, entry.name)]
         : [],
     );
@@ -37,9 +42,12 @@ describe('RazorSense comps', () => {
   it('are found', () => {
     expect(files).toEqual(
       expect.arrayContaining([
-        'RazorSenseChat/comps.ts',
-        'RazorSenseChatBackground/comps.ts',
-        'RazorSenseLoader/comps.ts',
+        'RazorSenseChat/comps/chatLight.ts',
+        'RazorSenseChat/comps/chatDark.ts',
+        'RazorSenseChatBackground/comps/chatBackgroundLight.ts',
+        'RazorSenseLoader/comps/loaderSplashDark.ts',
+        'RazorSenseBackground/comps/backgroundLight.ts',
+        'RazorSenseSuccess/comps/successDark.ts',
       ]),
     );
   });

@@ -33,6 +33,7 @@ components only reach it through `createFreshEngine`'s signature and the types i
 
 ## The comps and the stills
 
-What each component plays (`comps.ts`) and the still frames it falls back to (`stills/`) are design data, not code: they're
+What each component plays (`comps/`, one module per comp, so a page downloads only the one it draws) and the still frames it
+falls back to (`stills/`) are design data, not code: they're
 exported from Razorsensation, where RazorSense's motion is designed, and each file says where it came from. To change how
 RazorSense looks, change it there and export again; to change how the engine draws, change `source/` or a patch here and build.

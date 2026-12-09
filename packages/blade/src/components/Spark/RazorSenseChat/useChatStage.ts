@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type React from 'react';
 import { ChatDriver, getChatSetup } from './chatDriver';
 import { placeStage } from './placement';
+import { loadChatComp } from './comps';
 import type { ChatAnchors } from './chatDriver';
 import type { ChatStateInputs, ChatStates, OutcomeMemory } from './chatStates';
 import { runFreshStage, withRoom } from '../RazorSenseEngine';
@@ -127,16 +128,17 @@ const useChatStage = ({
       moduleName,
       getBox: () => stageRef.current,
       stageRef: freshStageRef,
-      // (its comps and its states' code, a chunk of their own with them: not in the page's always-loaded code)
+      // (its color scheme's comp, and its states' code: chunks of their own, not in the page's always-loaded code; a new scheme
+      // downloads its own comp)
       loadComps: () =>
-        Promise.all([import('./comps'), import('./chatStates')]).then(([c, st]) => ({
-          ...c,
+        Promise.all([loadChatComp(mode), import('./chatStates')]).then(([doc, st]) => ({
+          doc,
           ChatStates: st.ChatStates,
         })),
       // (its comps ask for a clear canvas: its engine is made ahead, a step at a time)
       engineAlpha: true,
       start: (stage, comps) => {
-        const doc = withRoom(mode === 'dark' ? comps.chatDark : comps.chatLight, ROOM);
+        const doc = withRoom(comps.doc, ROOM);
         const setup = getChatSetup(doc);
         // flow 9's chat comp is drawn at its own size (2x comp px = CSS px) x scale, from the stage's top-left; the pages are
         // placed in it
