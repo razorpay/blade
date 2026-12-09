@@ -1,7 +1,15 @@
 import type { StoryFn, Meta } from '@storybook/react-vite';
 import { Source } from '@storybook/addon-docs/blocks';
 import React, { useEffect, useRef, useState } from 'react';
-import type { RayProps, RayState, RayIdle, RayOutcome } from '../Ray';
+import type {
+  RayProps,
+  RayState,
+  RayIdle,
+  RayOutcome,
+  RayHair,
+  RayEyewear,
+  RayOutfit,
+} from '../Ray';
 import { Ray } from '../Ray';
 import type { Cycle } from '../Ray/rayIdles';
 import { idleAt, idleChances, IDLE_CYCLE } from '../Ray/rayIdles';
@@ -396,6 +404,42 @@ const AllIdlesTemplate: StoryFn<typeof Ray> = () => (
 export const AllIdles = AllIdlesTemplate.bind({});
 AllIdles.storyName = 'All idles';
 AllIdles.parameters = { controls: { disable: true } };
+
+const HAIRS: RayHair[] = ['none', 'spiky', 'curly', 'cap', 'cloud', 'slick'];
+const EYEWEAR: RayEyewear[] = ['none', 'sunglasses', 'ovals', 'pixel', 'classic'];
+const OUTFITS: RayOutfit[] = ['none', 'aloha', 'black', 'cape', 'grey'];
+
+/**
+ * What he wears (`wear`): Ray Studio's hair, eyewear and outfits, on him through his idles, an answer's states, the coin flip
+ * (click him) and the hops. Change them while he's up and he changes at once. Its code loads only for a Ray given something to
+ * wear: a plain Ray never downloads it.
+ */
+const WardrobeTemplate: StoryFn<
+  RayProps & { hair: RayHair; eyewear: RayEyewear; outfit: RayOutfit }
+> = ({ hair, eyewear, outfit, ...args }) => (
+  <Box padding="spacing.10" display="flex" justifyContent="center">
+    <OnChatInput rayProps={{ ...args, wear: { hair, eyewear, outfit } }} />
+  </Box>
+);
+
+export const Wardrobe = WardrobeTemplate.bind({});
+Wardrobe.storyName = 'Wardrobe';
+Wardrobe.args = {
+  hair: 'spiky',
+  eyewear: 'sunglasses',
+  outfit: 'none',
+  idle: 'look',
+  state: 'idle',
+  size: 'medium',
+};
+Wardrobe.argTypes = {
+  hair: { control: 'select', options: HAIRS, description: '`wear.hair`' },
+  eyewear: { control: 'select', options: EYEWEAR, description: '`wear.eyewear`' },
+  outfit: { control: 'select', options: OUTFITS, description: '`wear.outfit`' },
+};
+Wardrobe.parameters = {
+  controls: { include: ['hair', 'eyewear', 'outfit', 'idle', 'state', 'size'] },
+};
 
 /**
  * A made-up voice for the mic: a quiet buzz shaped into syllables, phrases and pauses, as a MediaStream (what a page's own mic

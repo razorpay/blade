@@ -18,8 +18,10 @@ import { paceFor } from './rayPace';
 import { RayEntrance } from './RayEntrance';
 import type { Cycle } from './rayIdles';
 import { idleAllowed, idleByClock, idleOfThisLoad } from './rayIdles';
+import { NONE_Q, loadWardrobe, wardrobe, wearQ } from './rayWardrobe';
+import type { WearQ } from './rayWardrobe';
 import type { FilmMessage, FilmModule, RayCoreApi } from './engineTypes';
-import type { RayIdle, RayOutcome, RayState } from './types';
+import type { RayIdle, RayOutcome, RayState, RayWear } from './types';
 
 const RC: RayCoreApi = RayCore; // (typed: an export that no longer matches fails the type check)
 
@@ -75,6 +77,12 @@ const TO_LANDED: [number, number] = [1600, 2190]; // canon hide: up out of the s
 const EXIT_CUT_MS = 20;
 const STILL_TICKS = 4; // reduced motion: a state's film is ticked this many frames for its still (its messages come a task later)
 const STILL_SHOWN_TICK = 2; // ... and shown from this one, once it has drawn it
+// `wear`: a dressed Ray waits for his wardrobe's code before he first appears, this long at most (then he appears without it, and it's
+// put on as it comes in)
+const WEAR_WAIT_MS = 3000;
+// ... and with reduced motion, his still is drawn again this many frames after it's put on: its pictures (an outfit, the cap) are
+// decoded as they're first drawn, and only drawn once they are
+const WEAR_STILL_FRAMES = 60;
 
 /** Run `fn` in the page's idle time (or soon, where there's no idle callback). */
 const whenIdle = (fn: () => void, timeout: number): void => {
@@ -241,6 +249,8 @@ type RayMountOptions = {
    * that one, so the answer's next film isn't loaded ahead of it
    */
   preload?: RayState;
+  /** what he wears (Ray's `wear`): its code is loaded only once something isn't 'none' */
+  wear?: RayWear;
 };
 
 // ---- the caret's x on screen: measured text for an input, a mirror of the field for a textarea ----
@@ -359,6 +369,10 @@ class RayMount {
     sent: number;
   } | null = null;
   private voiceFailed = false; // its stream couldn't be read (no audio track, no Web Audio): not tried again till a new stream
+  private wearKey = ''; // what `wear` asks for ('' for nothing): a change is sent on
+  private worn: WearQ | null = null; // what he wears now (his films and his own Ray told), null for nothing
+  private wearWait: ReturnType<typeof setTimeout> | null = null; // a dressed Ray waiting for his wardrobe before he first appears
+  private wearStills = 0; // reduced motion: frames left to draw his still again after it's put on (WEAR_STILL_FRAMES)
 
   constructor(root: HTMLElement, options: RayMountOptions) {
     this.root = root;
@@ -389,6 +403,12 @@ class RayMount {
     this.player.mode = options.colorScheme;
     this.outcome = options.outcome ?? null;
     this.layout();
+    // dressed (`wear`): nothing drawn till his wardrobe's in (it's loaded once for the page), so he never appears without it
+    if (wearQ(options.wear) && !wardrobe())
+      this.wearWait = setTimeout(() => {
+        this.wearWait = null;
+        this.start();
+      }, WEAR_WAIT_MS);
     // the landing dash, once, as he first appears (not hidden, not with reduced motion, and not on a Sleep load: he's found asleep there)
     const firstIdle = this.idleOf(options.idle, now);
     if (
@@ -410,6 +430,7 @@ class RayMount {
       this.observer.observe(root);
     }
     this.start();
+    this.applyWear(options.wear);
     // what he'll need first, loading now: the answer's films for a Ray that starts in one, else this load's idle film. With reduced
     // motion he never plays a film (one still frame), so none is loaded
     this.loadStateFilms(); // (offline, the mic, an error: also for reduced motion, where their film draws their still)
@@ -464,6 +485,7 @@ class RayMount {
     }
     this.options = { ...this.options, ...options };
     this.player.eyeY = this.lookYWorld();
+    if ('wear' in options) this.applyWear(options.wear);
     if (!this.options.isListening) this.unlisten();
     this.loadStateFilms();
     if (this.options.shouldReactToPointer) this.player.prepareFlip();
@@ -583,6 +605,7 @@ class RayMount {
     this.entrance?.dispose();
     this.unlisten();
     if (this.stillTimer) clearTimeout(this.stillTimer);
+    if (this.wearWait) clearTimeout(this.wearWait);
     // (parked for the next Ray a moment, rather than disposed: filmPool)
     Object.values(this.films).forEach((f) => this.letGo(f));
     this.room.remove();
@@ -839,6 +862,7 @@ class RayMount {
         dpr: this.dpr,
       });
       this.entrance.mode = this.options.colorScheme;
+      this.entrance.wear = this.player.wardrobe; // (what he wears: his own Ray's, so its springs carry on as he takes over)
       this.entrance.canvas.setAttribute('aria-hidden', 'true');
       this.root.append(this.entrance.canvas);
     }
@@ -1237,10 +1261,58 @@ class RayMount {
     script.lookY = want;
   }
 
-  /** A film told his light / dark and his size. */
+  /**
+   * A film told his light / dark, his size and what he wears. (Once the wardrobe's on the page, a plain Ray tells his films too, that
+   * it's nothing: one he took from another Ray's (filmPool) may have been dressed.)
+   */
   private dress(film: Film): void {
     film.host.send({ ray: 'mode', mode: this.options.colorScheme });
     film.host.send({ ray: 'zoom', z: this.geo.zoom });
+    if (this.worn || wardrobe()) film.host.send({ ray: 'wear', q: this.worn ?? NONE_Q });
+  }
+
+  /**
+   * `wear`, asked for (as he starts, or changed while he's up): something to wear loads his wardrobe (once for the page) and puts it
+   * on him as it's in; nothing takes it off. Only the latest ask is put on (one loading meanwhile is dropped).
+   */
+  private applyWear(wear: RayWear | undefined): void {
+    const q = wearQ(wear);
+    const key = q ? `${q.hair} ${q.eyewear} ${q.outfit}` : '';
+    if (key === this.wearKey) return;
+    this.wearKey = key;
+    if (!q || wardrobe()) {
+      this.putOn(q);
+      return;
+    }
+    loadWardrobe().then(
+      () => {
+        if (!this.disposed && this.wearKey === key) this.putOn(q);
+      },
+      (error: unknown) => {
+        // (not loaded: he's shown without it; asked for again, it's tried again)
+        if (__DEV__) console.error('[Ray] his wardrobe failed to load', error);
+        if (this.disposed || this.wearKey !== key) return;
+        this.wearKey = '';
+        this.putOn(null);
+      },
+    );
+  }
+
+  /** What he wears, put on (or taken off: null): his own Ray (and the dash, through him) and every film he has, from their next frame. */
+  private putOn(q: WearQ | null): void {
+    if (this.wearWait) {
+      clearTimeout(this.wearWait);
+      this.wearWait = null;
+    }
+    if (q || this.worn) {
+      this.worn = q;
+      this.player.setWear(q);
+      if (this.entrance) this.entrance.wear = this.player.wardrobe;
+      const message = { ray: 'wear', q: q ?? NONE_Q };
+      Object.values(this.films).forEach((film) => film.host.send(message));
+      if (this.reducedMotion) this.wearStills = WEAR_STILL_FRAMES;
+    }
+    this.start();
   }
 
   private begin(film: Film, from: unknown): void {
@@ -1361,7 +1433,7 @@ class RayMount {
 
   private readonly frame = (now: number): void => {
     this.raf = 0;
-    if (this.disposed) return;
+    if (this.disposed || this.wearWait) return; // (dressed, waiting for his wardrobe: putOn starts him)
     if (this.isVisible && !this.reducedMotion) {
       this.raf = 1; // booked first: a bad frame never stops him
       RayMount.book(this);
@@ -1433,6 +1505,10 @@ class RayMount {
       return;
     }
     if (!playerShown) return;
+    if (this.wearStills > 0) {
+      this.wearStills -= 1;
+      this.start();
+    }
     if (want?.kind === 'success') this.player.successStill();
     else this.player.rest(0);
     this.player.tick(now, 0, { pointer: null, gaze: null, hover: false });
