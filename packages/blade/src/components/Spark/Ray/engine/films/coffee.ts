@@ -13,7 +13,7 @@ export default function mount($h) {
 const { document, window, location, parent, navigator, localStorage, fetch, addEventListener, removeEventListener, requestAnimationFrame, cancelAnimationFrame, setTimeout, clearTimeout, setInterval, clearInterval } = $h.env;
 const { simulate, draw, frameAt, fitTravel, FIG, PROP_ART, BREATH, hoverInit, hoverStep, withHover, toWorld, STEAM, stageCrop } = RC;
 const { WEAR, wearMsg, wearDraw } = $h.mod('rayWear');
-const { TOUR, placeMsg, placed, tourLoop } = $h.mod('rayTour');
+const { TOUR, placed, tourLoop } = $h.mod('rayTour');
 const { CAP, capMsg, capFrame, capDraw, capCarry, capSeed } = $h.mod('rayCap');
 const { COINFLIP, flipStart, flipDraw, flipSpam, SQH, sqStep, sqLay, sqGo, sqResume, sqReset } = $h.mod('rayFlip');
 let FILM;
@@ -133,10 +133,10 @@ function replay() { sqReset(); awayAt = null; awayHeld = false; held = false; do
 const theme = () => { mode = mode === 'light' ? 'dark' : 'light'; document.documentElement.classList.toggle('dark', mode === 'dark'); document.getElementById('theme').textContent = mode === 'dark' ? 'Light' : 'Dark'; };
 // ---- the panel ----
 const panel = document.getElementById('panel'); panel.hidden = true;
-addEventListener('message', e => { const m = e.data || {}; if (!m.ray) return; if (m.ray === 'wear') return wearMsg(m); if (m.ray === 'place') { placeMsg(m); size(); return; } if (m.ray === 'cap') return capMsg(m); if (m.ray === 'flip') { if (COINFLIP.on && (flipSpam() || !COINFLIP.backed)) return; if (COINFLIP.ask || leaving) return;   // (mid-flip: another coin, while this one's up; back from it, its coin still falling: another flip)
+addEventListener('message', e => { const m = e.data || {}; if (!m.ray) return; if (m.ray === 'wear') return wearMsg(m); if (m.ray === 'cap') return capMsg(m); if (m.ray === 'flip') { if (COINFLIP.on && (flipSpam() || !COINFLIP.backed)) return; if (COINFLIP.ask || leaving) return;   // (mid-flip: another coin, while this one's up; back from it, its coin still falling: another flip)
     if (held) { flipped(); return; } COINFLIP.ask = { toss: !!m.toss }; finish(); return; }    // the films page: start, leave, zoom, mode, the panel
   if (m.ray === 'start') { asleep = false; if (parked != null || parkAt != null || awayHeld) resume(m); else replay(); } else if (m.ray === 'sleep') asleep = true; else if (m.ray === 'leave') leave();
-  else if (m.ray === 'finish') finish(); else if (m.ray === 'resume') { asleep = false; resume(m); } else if (m.ray === 'pace') PACE = m.v; else if (m.ray === 'cursor') { cursorPx = m.x == null ? null : [m.x, m.y]; } else if (m.ray === 'zoom') { ZOOM = m.z; size(); } else if (m.ray === 'mode') { if (mode !== m.mode) theme(); } else if (m.ray === 'panel') panel.hidden = m.open === undefined ? !panel.hidden : !m.open; });
+  else if (m.ray === 'finish') finish(); else if (m.ray === 'resume') { asleep = false; resume(m); } else if (m.ray === 'pace') PACE = m.v; else if (m.ray === 'cursor') { cursorPx = m.x == null ? null : [m.x, m.y]; } else if (m.ray === 'zoom') { ZOOM = m.z; size(); } else if (m.ray === 'mode') { if (mode !== m.mode) theme(); } });
 parent.postMessage({ ray: 'ready', film: 'coffee', flip: true, fromPose: true });   // fromPose: resume can start from flow 9's flick ({ray: 'resume', from: 'pose', pose})   // flip: it plays the coin flip itself ({ray: 'flip'})
 window.FILM = FILM = { get drawn() { return lastDrawn; }, get sq() { return SQH; }, get flip() { return COINFLIP; }, get parked() { return parked; }, get f() { return lastF; }, get t() { return performance.now() - t0; }, get sim() { return sim; }, get F() { return F; }, get Q() { return Q; }, seek: ms => { t0 = performance.now() - ms; }, leave, replay };
 

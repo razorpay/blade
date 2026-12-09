@@ -12,7 +12,7 @@ export default function mount($h) {
 const { document, window, location, parent, navigator, localStorage, fetch, addEventListener, removeEventListener, requestAnimationFrame, cancelAnimationFrame, setTimeout, clearTimeout, setInterval, clearInterval } = $h.env;
 const { simulate, draw, frameAt, fitTravel, eyesOfFrame, toCanvas, FIG, stageCrop } = RC;
 const { WEAR, wearMsg, wearDraw } = $h.mod('rayWear');
-const { TOUR, placeMsg, placed, tourLoop } = $h.mod('rayTour');
+const { TOUR, placed, tourLoop } = $h.mod('rayTour');
 const { CAP, capMsg, capFrame, capDraw, capCarry, capSeed } = $h.mod('rayCap');
 let FILM;
 // what he wears (the films page's Customize: his hair), drawn on him in every film
@@ -267,8 +267,8 @@ const theme = () => { mode = mode === 'light' ? 'dark' : 'light'; panel.querySel
 
 // ---- the panel ----
 const panel = document.getElementById('panel'); panel.hidden = true;
-addEventListener('message', e => { const m = e.data || {}; if (!m.ray) return; if (m.ray === 'wear') return wearMsg(m); if (m.ray === 'place') { placeMsg(m); size(); return; } if (m.ray === 'cap') return capMsg(m);    // the films page: start, leave, zoom, mode, the panel
-  if (m.ray === 'start') { asleep = false; replay(); if (m.from) { settle = { from: m.from, b0: performance.now() }; capSeed(m.from); } } else if (m.ray === 'sleep') asleep = true; else if (m.ray === 'leave') leave(m.handoff); else if (m.ray === 'pace') PACE = m.v; else if (m.ray === 'zoom') { ZOOM = m.z; size(); } else if (m.ray === 'mode') { if (mode !== m.mode) theme(); } else if (m.ray === 'panel') panel.hidden = m.open === undefined ? !panel.hidden : !m.open; });
+addEventListener('message', e => { const m = e.data || {}; if (!m.ray) return; if (m.ray === 'wear') return wearMsg(m); if (m.ray === 'cap') return capMsg(m);    // the films page: start, leave, zoom, mode, the panel
+  if (m.ray === 'start') { asleep = false; replay(); if (m.from) { settle = { from: m.from, b0: performance.now() }; capSeed(m.from); } } else if (m.ray === 'sleep') asleep = true; else if (m.ray === 'leave') leave(m.handoff); else if (m.ray === 'pace') PACE = m.v; else if (m.ray === 'zoom') { ZOOM = m.z; size(); } else if (m.ray === 'mode') { if (mode !== m.mode) theme(); } });
 // its load in steps, a task each, so none is long (Blade's device test: as the pointer neared a button, the whole load was one 47–57 ms task
 // on a Windows laptop): this script; then its first pass, and it's ready; then, a moment later, its WebGL lens begun (made as the page's
 // other GPU work starts, a button's own hover's, its context waited 9–17 ms on a Mac; a quarter second after it, 2 ms)
