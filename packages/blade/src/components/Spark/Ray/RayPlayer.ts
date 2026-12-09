@@ -7,6 +7,8 @@
  * instead; the director (RayMount) hands him over at rest, where both draw the same frame.
  */
 import { RayCore, CANON, SHARED, TUNES } from './engine';
+import { NONE_Q, wardrobe } from './rayWardrobe';
+import type { Wardrobe, WearQ } from './rayWardrobe';
 import type { RayCoreApi } from './engineTypes';
 import { create as createCap } from './engine/shared/rayCap';
 import type { WatchPose } from './rayPoses';
@@ -203,6 +205,12 @@ const pageHost = (): unknown => ({
     throw new Error('[Ray] the flip has no shared modules of its own');
   },
 });
+// his wardrobe's copy (`wear`): on the page as the flip's, but with a window of its own (Ray Studio's wardrobe puts itself on its
+// window, for the studio's tests)
+const wearHost = (): unknown => {
+  const host = pageHost() as { env: Record<string, unknown> };
+  return { ...host, env: { ...host.env, window: {} } };
+};
 
 class RayPlayer {
   readonly canvas: HTMLCanvasElement;
@@ -236,6 +244,7 @@ class RayPlayer {
   // shared on the page is the flip's physics, made once from rest and only read after (FLIP_MADE: "one per page")
   private readonly flip: any = SHARED.rayFlip(pageHost());
   private readonly cap: any = createCap(pageHost() as any);
+  private wear: Wardrobe | null = null; // his wardrobe (`wear`): made as he's first given something to wear, once it's loaded (rayWardrobe)
   private readonly napHover = RC.hoverInit();
   private caretU = 0.5;
   private nudgeState: {
@@ -257,6 +266,21 @@ class RayPlayer {
     this.canvas.style.cssText = 'position:absolute;display:block;';
     this.ctx = this.canvas.getContext('2d')!;
     this.src = { kind: 'rest', t0: performance.now(), blend: 0 };
+  }
+
+  /** His copy of the wardrobe, once he's been given something to wear (lent to the landing dash), else null. */
+  get wardrobe(): Wardrobe | null {
+    return this.wear;
+  }
+
+  /**
+   * What he wears (`wear`, as Ray Studio's ids), or null to take it off: drawn on him from his next frame. Asked only once the
+   * wardrobe's loaded (rayWardrobe), so his copy of it is made as he's first given something to wear.
+   */
+  setWear(q: WearQ | null): void {
+    const make = wardrobe();
+    if (!this.wear && q && make) this.wear = make(wearHost() as any) as Wardrobe;
+    this.wear?.wearMsg({ q: q ?? NONE_Q });
   }
 
   /**
@@ -530,8 +554,12 @@ class RayPlayer {
         clear: true,
         shadow: false,
       });
+      this.wear?.wearDraw(this.ctx, f, this.view, this.mode); // (what he wears under the cap, as the films draw it)
       this.cap.capDraw(this.ctx, f, this.view, this.mode, NAP.cap);
-    } else RC.draw(this.ctx, f, this.view, { mode: this.mode, clear: true, shadow: false });
+    } else {
+      RC.draw(this.ctx, f, this.view, { mode: this.mode, clear: true, shadow: false });
+      this.wear?.wearDraw(this.ctx, f, this.view, this.mode);
+    }
     this.drawn = true;
     const cb = this.pending;
     this.pending = null;

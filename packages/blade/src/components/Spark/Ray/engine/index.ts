@@ -23,3 +23,8 @@ export const FILMS = {
 
 // his own Ray's coin flip (each film brings its own helpers)
 export const SHARED = { rayFlip };
+
+// loaded only when a Ray needs one (the wardrobe: a Ray given `wear`), each into its own chunk: its factory, as SHARED's
+export const LAZY = {
+  rayWear: () => import('./shared/rayWear').then(m => m.create),
+};

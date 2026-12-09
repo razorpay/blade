@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-// Changing his theme or his size while he's on screen goes to the director he has (no new one, no restart), and his box follows his
+// Changing his theme, his size or what he wears while he's on screen goes to the director he has (no new one, no restart), and his box follows his
 // size. On a stand-in director, as if he could be drawn (jsdom has no canvas).
 import React from 'react';
 import { fireEvent, render, waitFor } from '@testing-library/react';
@@ -81,5 +81,22 @@ describe('<Ray /> while on screen', () => {
     );
     expect(box()).toHaveStyle({ width: `${RAY_BOX.medium.width}px` });
     expect(mockMounts).toHaveLength(1);
+  });
+
+  it("changes what he wears on the director he has, each item 'none' when it isn't given", async () => {
+    const { rerender } = render(ui('light'));
+    await waitFor(() => expect(mockMounts).toHaveLength(1));
+    expect(mockMounts[0].options.wear).toEqual({ hair: 'none', eyewear: 'none', outfit: 'none' });
+    rerender(ui('light', { wear: { hair: 'spiky', outfit: 'cape' } }));
+    expect(mockMounts[0].update).toHaveBeenLastCalledWith(
+      expect.objectContaining({ wear: { hair: 'spiky', eyewear: 'none', outfit: 'cape' } }),
+    );
+    rerender(ui('light', { wear: { hair: 'spiky', outfit: 'cape' } })); // (a new object, the same items: not sent again)
+    expect(mockMounts[0].update).toHaveBeenCalledTimes(1);
+    rerender(ui('light'));
+    expect(mockMounts[0].update).toHaveBeenLastCalledWith(
+      expect.objectContaining({ wear: { hair: 'none', eyewear: 'none', outfit: 'none' } }),
+    );
+    expect(mockMounts).toHaveLength(1); // (no new director)
   });
 });
