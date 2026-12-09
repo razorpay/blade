@@ -18,16 +18,6 @@ export type { RazorSenseSuccessProps } from './RazorSenseSuccess';
 export { RazorSenseChatBackground } from './RazorSenseChatBackground';
 export type { RazorSenseChatBackgroundProps } from './RazorSenseChatBackground';
 export { Ray } from './Ray';
-export type {
-  RayProps,
-  RayState,
-  RayIdle,
-  RaySize,
-  RayOutcome,
-  RayWear,
-  RayHair,
-  RayEyewear,
-  RayOutfit,
-} from './Ray';
+export type { RayProps, RayState, RayIdle, RaySize, RayOutcome } from './Ray';
 export { RayChatOutput, rayChatOutputGenUI } from './RayChatOutput';
 export type { RayChatOutputProps } from './RayChatOutput';

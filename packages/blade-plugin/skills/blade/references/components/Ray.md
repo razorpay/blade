@@ -4,7 +4,7 @@ Ray
 
 ## Description
 
-Ray is Razorpay's AI mascot, an animated character drawn on a canvas. On a chat input he idles, watches the caret while the user types (and nudges when typing stops), looks at the pointer and flips a coin when clicked; he hops off the input while an answer is being worked on. A second Ray in the answer's row plays the answer's states (`reading`, `thinking`, `searching`, `calling`, `writing`, `working`) and hands over between them mid-move. He also shows how an answer ended (`outcome`: `success` or `error`, played once), when the app is offline (`isOffline`) and when it's listening to the user's voice (`isListening`, with the page's own `voiceStream`). He can wear Ray Studio's wardrobe (`wear`: hair, eyewear and an outfit). Use it for AI assistant surfaces such as chat inputs and answer rows.
+Ray is Razorpay's AI mascot, an animated character drawn on a canvas. On a chat input he idles, watches the caret while the user types (and nudges when typing stops), looks at the pointer and flips a coin when clicked; he hops off the input while an answer is being worked on. A second Ray in the answer's row plays the answer's states (`reading`, `thinking`, `searching`, `calling`, `writing`, `working`) and hands over between them mid-move. He also shows how an answer ended (`outcome`: `success` or `error`, played once), when the app is offline (`isOffline`) and when it's listening to the user's voice (`isListening`, with the page's own `voiceStream`). Use it for AI assistant surfaces such as chat inputs and answer rows.
 
 ## Important Constraints
 
@@ -13,7 +13,6 @@ Ray is Razorpay's AI mascot, an animated character drawn on a canvas. On a chat 
 - `watchedInputRef` must point at the actual `<input>` or `<textarea>` he watches (Blade's `ChatInput` forwards its textarea).
 - He never opens the microphone. For `isListening`, the page gets the stream from `getUserMedia` for its own voice input and passes it as `voiceStream`; he only reads its level.
 - One thing at a time: `isOffline` wins over everything else (the mic goes at once); `outcome` waits for an answer's `state` to go back to `idle` and for him to be back on his surface.
-- `wear` is drawn through his idles, an answer's states, the landing dash, the coin flip, the hops, Success and the reduced-motion still. Offline, the error and the mic have no wardrobe yet: he's shown without it there. Its code (about 14 KB gzipped) loads only for a Ray given something to wear, and a dressed Ray waits for it (up to 3 s) before he first appears.
 
 ## TypeScript Types
 
@@ -44,22 +43,6 @@ type RaySize = 'small' | 'medium';
 
 /** How an answer ended (`outcome`): his success, or his error (sad). */
 type RayOutcome = 'success' | 'error';
-
-/** His hair (`wear`), by its name in Ray Studio's wardrobe: `cap` is a cap with a smiley pin on it. */
-type RayHair = 'none' | 'spiky' | 'curly' | 'cap' | 'cloud' | 'slick';
-
-/** His eyewear (`wear`), by its name in Ray Studio's wardrobe: `sunglasses` and `ovals` shimmer as he moves. */
-type RayEyewear = 'none' | 'sunglasses' | 'ovals' | 'pixel' | 'classic';
-
-/** His outfit (`wear`), by its name in Ray Studio's wardrobe: `cape` and `grey` (a hoodie) go up behind him too. */
-type RayOutfit = 'none' | 'aloha' | 'black' | 'cape' | 'grey';
-
-/** What he wears (`wear`): each item `'none'` (nothing there) when it isn't given. */
-type RayWear = {
-  hair?: RayHair;
-  eyewear?: RayEyewear;
-  outfit?: RayOutfit;
-};
 
 type RayProps = {
   /**
@@ -160,17 +143,6 @@ type RayProps = {
    * (set while one is playing, it plays next).
    */
   outcome?: RayOutcome;
-  /**
-   * What he wears: Ray Studio's wardrobe of hair, eyewear and outfits, drawn on him as he moves (the hair swings on its springs).
-   * He wears it through the landing dash, his idles, his answer's states, the coin flip, the hops and Success, and in his still
-   * with reduced motion. His offline, error and listening states have no wardrobe yet: he's shown without it there. Its code
-   * (about 14 KB gzipped) loads only for a Ray given something to wear, once for the page; a dressed Ray waits for it before he
-   * first appears, so he never appears without it. Change it while he's up and he changes at once; `'none'` (or no `wear`) takes
-   * it off.
-   *
-   * @default undefined (nothing: every item 'none')
-   */
-  wear?: RayWear;
 } & TestID &
   DataAnalyticsAttribute &
   StyledPropsBlade;
@@ -190,7 +162,6 @@ type RayProps = {
 - Leave `accessibilityLabel` unset when the surrounding UI already says what's happening; set it only when Ray carries meaning on his own.
 - Set `outcome` on the chat input's Ray as the answer finishes (with `isVisible` back to `true`): he comes back up and plays it on his seat. Clear it (`undefined`) when the next question is sent.
 - Drive `isOffline`, `isListening` and `voiceStream` from the page's own state (its online status, its voice input), the same values any other AI surface on the page shows.
-- Give `wear` only to a Ray that should be dressed (a user's own Ray, a campaign), and the same `wear` to the chat input's Ray and the answer row's, so he looks the same in both. A Ray without it never downloads the wardrobe.
 
 **Don't**
 
@@ -392,28 +363,4 @@ const SidePanelRay = () => {
 };
 
 export default SidePanelRay;
-```
-
-### Wardrobe
-
-Ray dressed from the user's own choice (hair, eyewear, an outfit), the same on the chat input and in the answer's row. Change it while he's up and he changes at once; `'none'` takes an item off.
-
-```jsx
-import React from 'react';
-import { Box, ChatInput, Ray } from '@razorpay/blade/components';
-
-const DressedRay = ({ hair = 'spiky', eyewear = 'sunglasses', outfit = 'none' }) => {
-  const inputRef = React.useRef(null);
-  const wear = { hair, eyewear, outfit };
-  return (
-    <Box position="relative" width="100%" maxWidth="720px" marginTop="spacing.11">
-      <Box position="absolute" bottom="100%" right="spacing.10" zIndex={2}>
-        <Ray idle="look" watchedInputRef={inputRef} wear={wear} testID="dressed-ray" />
-      </Box>
-      <ChatInput ref={inputRef} placeholder="Ask Ray anything…" />
-    </Box>
-  );
-};
-
-export default DressedRay;
 ```
