@@ -6,8 +6,8 @@ import * as legacyUtils from '../utils';
 import renderWithTheme from '~utils/testing/renderWithTheme';
 
 // `rippleWave` draws Ray's Dash film (RayLoader's, held), so the shader and video props a screen gives RazorSense, and
-// `assetsPath`, are accepted and ignored: his director gets only his size, the theme and paused, and today's renderer is never
-// drawn. Ray's director stands in (jsdom has no canvas), its arguments kept; today's renderer too, to see it isn't drawn.
+// `assetsPath`, are accepted and ignored (named in a warning in development): his director gets only his size, the theme and
+// paused, and today's renderer is never drawn. Ray's director stands in (jsdom has no canvas), its arguments kept; today's renderer too, to see it isn't drawn.
 const mockMounts: any[] = [];
 const mockGlass: any[] = [];
 const mockDash = jest.fn(() => Promise.resolve({}));
@@ -40,6 +40,7 @@ afterEach(() => jest.restoreAllMocks());
 
 describe('<RazorSense preset="rippleWave" /> accepts today’s shader and video props and ignores them', () => {
   it('draws Ray with only his size, the theme and paused; its box, className and style stay its own', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
     const { container } = renderWithTheme(
       <RazorSense
         preset="rippleWave"
@@ -67,6 +68,13 @@ describe('<RazorSense preset="rippleWave" /> accepts today’s shader and video 
     expect(root.className).toBe('ripple');
     expect(root.style.width).toBe('300px');
     expect(root.style.zIndex).toBe('2');
+    // (in development, the ones that set nothing named once)
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringMatching(
+        /so these props set nothing: assetsPath, gradientMapSrc, startTime, endTime, zoom, panX, edgeFeather, numSegments, ccGamma, backgroundColor\.$/,
+      ),
+    );
   });
 
   it('preloads Ray’s director and film with the screen’s assetsPath, and nothing from the CDN', async () => {

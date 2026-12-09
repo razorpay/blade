@@ -10,6 +10,7 @@ import { DASH_STILL_MEDIUM } from '../Ray/engine/dashStillMedium';
 import { canDraw } from '../Ray/canDraw';
 import type { FilmModule } from '../Ray/engineTypes';
 import type { RzpGlassProps } from './types';
+import { logger } from '~utils/logger';
 
 /**
  * `RazorSense`'s `rippleWave`, in a module of its own (the wrapper imports it only for that preset): Ray's Dash film from
@@ -26,11 +27,42 @@ type RippleWaveProps = {
   /** he can't animate here (no canvas, or his director or film didn't load): his still stays */
   onError?: (error?: unknown) => void;
   /**
-   * the props the screen gave `RazorSense`: accepted and ignored. Today's shader and video ones (`startTime`, `zoom`, the gradient
-   * maps, `assetsPath`...) set up the renderer `rippleWave` drew with before it drew Ray, so they have nothing to set
+   * the props the screen gave `RazorSense`, for the warning in development: today's glass, shader and video ones (`startTime`,
+   * `zoom`, the gradient maps, `assetsPath`...) set up the renderer `rippleWave` drew with before it drew Ray, so they set nothing
    */
-  // eslint-disable-next-line react/no-unused-prop-types -- accepted and ignored: RazorSense's seam passes it for every renderer
   glassProps?: RzpGlassProps;
+};
+
+/** In development, once as it mounts: the props it was given that set nothing now, named, so a screen can drop them. */
+const useIgnoredPropsWarning = (glassProps: RzpGlassProps | undefined): void => {
+  useEffect(() => {
+    if (!__DEV__ || !glassProps) return;
+    // what it takes of them (its box's, and these: RazorSense.web.tsx passes them on); here, so a production build has none of it
+    const used: ReadonlyArray<keyof RzpGlassProps> = [
+      'preset',
+      'width',
+      'height',
+      'className',
+      'style',
+      'paused',
+      'onLoad',
+      'onError',
+    ];
+    const ignored = Object.keys(glassProps).filter(
+      (name) =>
+        glassProps[name as keyof RzpGlassProps] !== undefined &&
+        !used.includes(name as keyof RzpGlassProps),
+    );
+    if (ignored.length === 0) return;
+    logger({
+      type: 'warn',
+      moduleName: 'RazorSense',
+      message: `rippleWave draws Ray's dash now (RayLoader's Dash film), not today's glass, shader and video, so ${
+        ignored.length === 1 ? 'this prop sets' : 'these props set'
+      } nothing: ${ignored.join(', ')}.`,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per mount
+  }, []);
 };
 
 // his width: the dashboard's Ray (the screens that use rippleWave are full-page loaders). His first frame at that size only (its
@@ -56,7 +88,9 @@ const RippleWave = ({
   colorScheme,
   onLoad,
   onError,
+  glassProps,
 }: RippleWaveProps): React.ReactElement => {
+  useIgnoredPropsWarning(glassProps);
   const boxRef = useRef<HTMLDivElement>(null);
   const mountRef = useRef<RayLoaderMount | null>(null);
   const optionsRef = useRef({ size: SIZE, colorScheme, isPaused } as const);

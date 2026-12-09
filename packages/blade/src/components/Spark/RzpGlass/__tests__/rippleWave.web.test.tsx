@@ -174,6 +174,63 @@ describe('RippleWave (rippleWave)', () => {
   });
 });
 
+describe("RippleWave's ignored props", () => {
+  const WARNING =
+    "[Blade: RazorSense]: rippleWave draws Ray's dash now (RayLoader's Dash film), not today's glass, shader and video";
+
+  it('names the props it was given that set nothing now, in development, once as it mounts', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const glassProps = {
+      preset: 'rippleWave',
+      width: '100%',
+      paused: false,
+      zoom: 3,
+      startTime: 2,
+      assetsPath: '/cdn/',
+      gradientMapSrc: undefined, // (not given)
+    } as const;
+    const { rerender } = render(<RippleWave colorScheme="light" glassProps={glassProps} />);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledWith(
+      `${WARNING}, so these props set nothing: zoom, startTime, assetsPath.`,
+    );
+    rerender(<RippleWave colorScheme="dark" glassProps={{ ...glassProps, panX: 0.2 }} />);
+    expect(warn).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(mockMounts).toHaveLength(1)); // (and he plays as ever)
+    warn.mockRestore();
+  });
+
+  it('says nothing when it was given only what it takes, or in production', () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    render(
+      <RippleWave
+        colorScheme="light"
+        glassProps={{
+          preset: 'rippleWave',
+          width: 300,
+          height: '100%',
+          className: 'ripple',
+          style: { borderRadius: 8 },
+          paused: true,
+          onLoad: jest.fn(),
+          onError: jest.fn(),
+        }}
+      />,
+    );
+    expect(warn).not.toHaveBeenCalled();
+    const withDev = global as typeof global & { __DEV__: boolean };
+    const wasDev = withDev.__DEV__;
+    withDev.__DEV__ = false;
+    try {
+      render(<RippleWave colorScheme="light" glassProps={{ zoom: 3, orbSize: 1 }} />);
+    } finally {
+      withDev.__DEV__ = wasDev;
+    }
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
+  });
+});
+
 describe('preloadRippleWave', () => {
   it('loads his director and his film, so he starts as it mounts', async () => {
     await expect(preloadRippleWave('dark')).resolves.toBeUndefined();

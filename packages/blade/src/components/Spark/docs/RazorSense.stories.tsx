@@ -955,7 +955,8 @@ const RazorSensePropsTemplate: StoryFn<typeof RazorSenseComponent> = () => {
         RazorSense draws its &quot;default&quot;, &quot;zoomed&quot;, &quot;bottomWave&quot; and
         &quot;circleSlideUp&quot; presets with RazorSense 2.0, and &quot;rippleWave&quot; with
         Ray&apos;s Dash film from RayLoader. Only the props under &quot;Every preset&quot; take
-        effect. The others are accepted and ignored, with no warnings.
+        effect. The others are accepted and ignored, with no warnings, except on
+        &quot;rippleWave&quot;: in development it names them in a warning as it mounts.
       </Text>
 
       <Box marginBottom="spacing.8">
@@ -981,8 +982,9 @@ const RazorSensePropsTemplate: StoryFn<typeof RazorSenseComponent> = () => {
               RazorSenseBackground&apos;s look in a bigger box. &quot;bottomWave&quot;:
               RazorSenseBottomWave&apos;s wave, settled under the chat input laid over the box.
               &quot;circleSlideUp&quot;: RazorSenseSuccess&apos;s orb alone, handing over to the
-              screen&apos;s own tick about 1 s after onLoad. &quot;rippleWave&quot;: drawn as
-              before.
+              screen&apos;s own tick about 1 s after onLoad. &quot;rippleWave&quot;: Ray&apos;s Dash
+              film from RayLoader, held: he charges, dashes and holds the dash in the box&apos;s
+              middle (48 px wide), with no finish, and with reduced motion a still of it.
             </ListItemText>
           </ListItem>
           <ListItem>
