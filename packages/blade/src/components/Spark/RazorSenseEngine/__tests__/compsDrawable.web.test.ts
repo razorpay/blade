@@ -60,8 +60,6 @@ describe('RazorSense comps', () => {
         'ButtonRazorSense/comps/buttonSenseDark.ts',
         'ButtonRazorSense/comps/buttonSenseSquareLight.ts',
         'ButtonRazorSense/comps/buttonSenseSquareDark.ts',
-        'ButtonRay/comps/buttonRayLight.ts',
-        'ButtonRay/comps/buttonRayDark.ts',
       ]),
     );
   });

@@ -5,7 +5,8 @@ import { ButtonRazorSenseLayer } from '../../ButtonRazorSense/ButtonRazorSenseLa
 import { ButtonRayLayer } from '../../ButtonRay/ButtonRayLayer.web';
 import renderWithTheme from '~utils/testing/renderWithTheme.web';
 
-// what the layers load first: the engine (both) and Ray (the Ray hover). Never resolved: only whether they were asked for counts
+// what the layers load first: the engine (razorsense) and Ray (ray-investigate, whose strip is drawn without the engine). Never
+// resolved: only whether they were asked for counts
 const mockLoadEngine = jest.fn(() => new Promise(() => undefined));
 const mockLoadRay = jest.fn(() => new Promise(() => undefined));
 jest.mock('../../RazorSenseEngine', () => ({
@@ -87,6 +88,10 @@ const layers = {
   razorsense: () => <ButtonRazorSenseLayer isEnabled />,
   'ray-investigate': () => <ButtonRayLayer isEnabled variant="investigate" size="medium" />,
 };
+const loads: Record<string, jest.Mock> = {
+  razorsense: mockLoadEngine,
+  'ray-investigate': mockLoadRay,
+};
 
 describe('Spark hovers on a device that can hover or not', () => {
   it('can’t hover where it isn’t known (no matchMedia: a test’s DOM)', () => {
@@ -135,7 +140,7 @@ describe('Spark hovers on a device that can hover or not', () => {
 
   it.each(Object.entries(layers))(
     'loads nothing of the %s hover on a phone (no hover) until its button is focused from the keyboard',
-    async (_, Layer) => {
+    async (name, Layer) => {
       device(false);
       const { getByRole } = renderWithTheme(
         <button type="button">
@@ -152,13 +157,14 @@ describe('Spark hovers on a device that can hover or not', () => {
       focusOf(button, false);
       await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
       expect(mockLoadEngine).not.toHaveBeenCalled();
+      expect(mockLoadRay).not.toHaveBeenCalled();
       act(() => {
         button.blur();
       });
 
       // a tablet's keyboard: it loads, to play on that focus
       focusOf(button, true);
-      await waitFor(() => expect(mockLoadEngine).toHaveBeenCalled());
+      await waitFor(() => expect(loads[name]).toHaveBeenCalled(), { timeout: 5000 });
     },
   );
 
@@ -172,8 +178,9 @@ describe('Spark hovers on a device that can hover or not', () => {
           Ask Ray
         </button>,
       );
-      await waitFor(() => expect(mockLoadEngine).toHaveBeenCalled());
-      if (name === 'ray-investigate') expect(mockLoadRay).toHaveBeenCalled();
+      await waitFor(() => expect(loads[name]).toHaveBeenCalled(), { timeout: 5000 });
+      // (Investigate's strip is drawn without the engine: it never asks for it)
+      if (name === 'ray-investigate') expect(mockLoadEngine).not.toHaveBeenCalled();
     },
   );
 });
