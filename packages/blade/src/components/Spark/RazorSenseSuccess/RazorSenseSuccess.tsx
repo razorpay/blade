@@ -212,10 +212,18 @@ const RazorSenseSuccessBase = forwardRef<HTMLDivElement, RazorSenseSuccessIntern
       isCompleteRef.current = true;
       onCompleteRef.current?.();
     };
-    // onComplete once its end comes (not after it's gone: unmounted first, it's never called)
+    // onComplete once its end comes, its wait counted while it plays: isPaused holds it, and the rest comes once it plays again (the
+    // PR review). Not after it's gone: unmounted first, it's never called
+    const completeLeftRef = useRef<number | null>(null);
+    const completeFromRef = useRef(0);
+    const armComplete = (ms: number): void => {
+      completeFromRef.current = performance.now();
+      completeTimerRef.current = window.setTimeout(complete, ms);
+    };
     const completeIn = (ms: number): void => {
       window.clearTimeout(completeTimerRef.current);
-      completeTimerRef.current = window.setTimeout(complete, ms);
+      completeLeftRef.current = ms;
+      if (!isPausedRef.current) armComplete(ms);
     };
     useEffect(() => () => window.clearTimeout(completeTimerRef.current), []);
     // (where its spill would grow the page, Firefox: the watch that keeps its canvas cut to what the page holds)
@@ -433,30 +441,51 @@ const RazorSenseSuccessBase = forwardRef<HTMLDivElement, RazorSenseSuccessIntern
 
     useEffect(() => {
       stageRef.current?.setPaused(isPaused);
+      // (its wait for onComplete: completeIn)
+      if (completeLeftRef.current === null || isCompleteRef.current) return;
+      if (isPaused) {
+        window.clearTimeout(completeTimerRef.current);
+        completeLeftRef.current = Math.max(
+          0,
+          completeLeftRef.current - (performance.now() - completeFromRef.current),
+        );
+      } else armComplete(completeLeftRef.current);
+      // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [isPaused]);
 
-    // the badge alone (no orb): it pops in as Blade's does, with its check, then it's done (at once for reduced motion)
+    // the badge alone (no orb): it pops in as Blade's does, with its check, then it's done (at once for reduced motion, where nothing
+    // plays, so nothing is held). isPaused holds it as it holds the orb: its clock and onSettle wait, and it carries on from there once
+    // it plays again (the PR review)
     useEffect(() => {
       if (phase !== 'badge') return undefined;
-      // (the badge in place of the orb's landed tick: settled as it comes in)
-      settle();
       if (prefersReducedMotion()) {
-        phaseRef.current = 'done';
-        setPhase('done');
+        settle();
+        toPhase('done');
         complete();
         return undefined;
       }
+      // (the badge in place of the orb's landed tick: settled as it comes in)
+      if (!isPausedRef.current) settle();
       const overlay = makeOverlay();
       const alone = { ...piece, tick: { ...piece.tick, on: false } };
-      const t0 = performance.now();
+      // (how far it has played, on its clock: counted from frame to frame while it isn't paused)
+      let played = 0;
+      let last: number | null = performance.now();
       let raf = 0;
       // (till its label is in too)
       const until = Math.max(piece.moments.badgeEnd, piece.moments.badge + LABEL_AFTER + LABEL_DUR);
       const step = (now: number): void => {
-        const t = piece.moments.badge + ((now - t0) / 1000) * pace;
+        if (isPausedRef.current) {
+          last = null;
+          raf = requestAnimationFrame(step);
+          return;
+        }
+        settle();
+        if (last !== null) played += ((now - last) / 1000) * pace;
+        last = now;
+        const t = piece.moments.badge + played;
         if (t >= until) {
-          phaseRef.current = 'done';
-          setPhase('done');
+          toPhase('done');
           completeIn((Math.max(0, piece.moments.end - until) * 1000) / pace);
           return;
         }
