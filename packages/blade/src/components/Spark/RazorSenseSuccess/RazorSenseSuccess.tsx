@@ -165,6 +165,8 @@ const RazorSenseSuccessBase = forwardRef<HTMLDivElement, RazorSenseSuccessIntern
     const stageRef = useRef<FreshStage | null>(null);
     const isPausedRef = useRef(isPaused);
     isPausedRef.current = isPaused;
+    /** the badge alone's frame loop, started again as isPaused turns false (paused, it asks for no frames: the PR review) */
+    const resumeBadgeRef = useRef<(() => void) | null>(null);
     const onCompleteRef = useRef(onComplete);
     onCompleteRef.current = onComplete;
     const onLoadRef = useRef(onLoad);
@@ -441,6 +443,7 @@ const RazorSenseSuccessBase = forwardRef<HTMLDivElement, RazorSenseSuccessIntern
 
     useEffect(() => {
       stageRef.current?.setPaused(isPaused);
+      if (!isPaused) resumeBadgeRef.current?.();
       // (its wait for onComplete: completeIn)
       if (completeLeftRef.current === null || isCompleteRef.current) return;
       if (isPaused) {
@@ -472,12 +475,14 @@ const RazorSenseSuccessBase = forwardRef<HTMLDivElement, RazorSenseSuccessIntern
       let played = 0;
       let last: number | null = performance.now();
       let raf = 0;
+      let isOver = false;
       // (till its label is in too)
       const until = Math.max(piece.moments.badgeEnd, piece.moments.badge + LABEL_AFTER + LABEL_DUR);
       const step = (now: number): void => {
+        raf = 0;
+        // (paused: the loop stops here, and resumeBadgeRef starts it again, its clock from where it was)
         if (isPausedRef.current) {
           last = null;
-          raf = requestAnimationFrame(step);
           return;
         }
         settle();
@@ -485,6 +490,7 @@ const RazorSenseSuccessBase = forwardRef<HTMLDivElement, RazorSenseSuccessIntern
         last = now;
         const t = piece.moments.badge + played;
         if (t >= until) {
+          isOver = true;
           toPhase('done');
           completeIn((Math.max(0, piece.moments.end - until) * 1000) / pace);
           return;
@@ -493,8 +499,15 @@ const RazorSenseSuccessBase = forwardRef<HTMLDivElement, RazorSenseSuccessIntern
         putOverlay(overlay, ink, size / 2, badgeRef.current, null, null, labelRef.current);
         raf = requestAnimationFrame(step);
       };
-      raf = requestAnimationFrame(step);
-      return () => cancelAnimationFrame(raf);
+      const play = (): void => {
+        if (!raf && !isOver) raf = requestAnimationFrame(step);
+      };
+      resumeBadgeRef.current = play;
+      play();
+      return () => {
+        resumeBadgeRef.current = null;
+        cancelAnimationFrame(raf);
+      };
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [phase]);
 
