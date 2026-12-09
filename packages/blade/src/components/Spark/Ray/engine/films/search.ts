@@ -6,7 +6,6 @@ import { create as rayCap } from '../shared/rayCap';
 import { create as rayTour } from '../shared/rayTour';
 
 export const CANVASES = ["ray","lens","glass"];
-export const UI = "<div id=\"phase\"></div>\n<aside id=\"panel\" aria-label=\"Controls\"></aside>\n<div id=\"bar\"><b>Searching</b><button id=\"replay\" type=\"button\" title=\"From the start (R)\">Replay</button><button id=\"leave\" type=\"button\" title=\"He puts it away (L)\">Put it away</button><button id=\"pause\" type=\"button\" title=\"Pause (Space)\">Pause</button><button id=\"theme\" type=\"button\" title=\"Light / dark (D)\">Dark</button><button id=\"ctl\" type=\"button\" title=\"Controls (C)\">Controls</button></div>";
 export const SHARED = { rayCap, rayTour };
 
 export default function mount($h) {
@@ -26,8 +25,7 @@ const RING_D = MAG.svg.match(/ d="([^"]+)"/)[1];
 // vector is only the frame: its inner circle (Ellipse 9970) is cut out of the ring (Subtract), and the glass is the lens drawn in that hole
 // (the user: "why is the glass effect not implemented inside the vector, understand the structure"); its hole the size of v1's
 const MAG2 = { w: 200, h: 152, c: [130.566, 69.6794], lensR: 56.568, d: 'M73.5776 28.3954C96.6039 -2.71683 140.492 -9.27136 171.605 13.7548C202.717 36.7811 209.271 80.6685 186.245 111.781C163.219 142.893 119.332 149.448 88.2192 126.422C82.9032 122.488 78.3049 117.944 74.4478 112.959L13.5407 149.897C9.33031 152.45 3.84692 151.106 1.29355 146.896C-1.2597 142.686 0.0831052 137.202 4.29324 134.649L65.4302 97.5723C56.0319 75.4648 58.2535 49.101 73.5776 28.3954ZM130.566 13.1115C99.3244 13.1115 73.9981 38.4378 73.9981 69.6794C73.9983 100.921 99.3245 126.247 130.566 126.247C161.807 126.247 187.134 100.921 187.134 69.6794C187.134 38.4378 161.808 13.1115 130.566 13.1115Z' };
-const IN_FLOW = /[?&]embed\b/.test(location.search) && !/[?&]studio\b/.test(location.search);   // in a flow (flow 9), not the films page: it shows the version marked primary (the user, 2026-10-30)
-const SELV = () => Q.elemV ?? 1, PRIM = () => Q.elemPrimary ?? Q0.elemV ?? 1, effV = () => IN_FLOW ? PRIM() : SELV();   // the version picked here, the one flow 9 shows, the one drawn
+const PRIM = () => Q.elemPrimary ?? Q0.elemV ?? 1, effV = () => PRIM();   // the version picked here, the one flow 9 shows, the one drawn
 const magOf = () => effV() === 2 ? MAG2 : MAG;
 // the duotone (the user, 2026-10-27: "give the dualtone color options for the glass element"): Figma's pair by default (#76A4EC -> #807E86, its
 // gradient from the ring's top right to the handle's end, 126.5 deg), one pair for light and one for dark, the angle shared
@@ -199,7 +197,7 @@ function drawLens(cx, cy, R) {   // canvas px: the lens's middle and radius
   if (!LENS) return;
   gl.viewport(0, 0, lensCv.width, lensCv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); if (R < 2) return;
   const half = Math.ceil(R * 1.7), x0 = Math.round(cx - half), y0 = Math.round(cy - half), N = 2 * half;   // what's behind it (and round it, for the rim's bend)
-  if (src.width !== N) { src.width = N; src.height = N; } if (EMBED) { sctx.fillStyle = mode === 'dark' ? '#131315' : '#FDFDFD'; sctx.fillRect(0, 0, N, N); } else sctx.clearRect(0, 0, N, N); sctx.drawImage(rayCv, x0, y0, N, N, 0, 0, N, N);   // embedded the page is see-through: the films page's colour under it
+  if (src.width !== N) { src.width = N; src.height = N; } sctx.fillStyle = mode === 'dark' ? '#131315' : '#FDFDFD'; sctx.fillRect(0, 0, N, N); sctx.drawImage(rayCv, x0, y0, N, N, 0, 0, N, N);   // embedded the page is see-through: the films page's colour under it
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
   const u = LENS.uni, dk = mode === 'dark';
   gl.uniform1i(u.uTex, 0); gl.uniform4f(u.uSrc, x0, y0, N, N); gl.uniform2f(u.uC, cx, cy); gl.uniform2f(u.uCanvas, lensCv.width, lensCv.height); gl.uniform1f(u.uR, R);
@@ -219,15 +217,15 @@ let F = film(Q), SCRIPT = F.SCRIPT, G = F.G, mode = 'light', seed = 1, sim = nul
 let SIM1 = null;
 function rebuild() { const t = performance.now() - t0, was = F; F = film(Q); SCRIPT = F.SCRIPT; G = F.G; sim = simulate(SCRIPT, { seed });   // keep his place in the film
   const map = t < was.E ? t * F.E / Math.max(1, was.E) : t < was.X ? F.E + (t - was.E) * (F.X - F.E) / Math.max(1, was.X - was.E) : F.X + (t - was.X); t0 = performance.now() - map; }
-const EMBED = new URLSearchParams(location.search).has('embed'); let ZOOM = +(new URLSearchParams(location.search).get('zoom') || 1), asleep = false, held = EMBED, doneSent = false;   // inside the films page (films.html)
+let ZOOM = 1, asleep = false, held = true, doneSent = false;   // inside the films page (films.html)
 // leaving at any moment (the films page switches the moment you click): the exit starts now from wherever it is, his pose and the glass
 // blended into it. Handed off (the films page): the next film's Ray starts from his pose at once, and this page draws only the glass going
 let PACE = 1, cut = null, only = false, sentFront = null, lastP = null; const mixP = (a, b, u) => { const o = { ...b }; for (const k in b) if (typeof b[k] === 'number' && typeof a[k] === 'number') o[k] = a[k] + (b[k] - a[k]) * u; return o; };
-const done = () => { if (EMBED && !doneSent) { doneSent = true; parent.postMessage({ ray: 'done', film: 'search' }); } };
-if (EMBED) document.body.classList.add('embed');
+const done = () => { if (!doneSent) { doneSent = true; parent.postMessage({ ray: 'done', film: 'search' }); } };
+document.body.classList.add('embed');
 let STAGE = { x: 0, y: 0, w: 1, h: 1, W: 1, H: 1 };   // the part of its stage this film draws on (stageCrop)
 const size = () => { const d = $h.devicePixelRatio || 1; STAGE = stageCrop(Math.round($h.innerWidth * d), Math.round($h.innerHeight * d), d, window.rayCrop); for (const c of [rayCv, lensCv, glassCv]) { c.width = STAGE.w; c.height = STAGE.h; } off.width = rayCv.width; off.height = rayCv.height;
-  view = EMBED ? fitTravel(STAGE.W, STAGE.H, -740, 404, 0.3, 0.68) : fitTravel(STAGE.W, STAGE.H, -260, 404, 0.34, 0.68); view.scale *= ZOOM; view = placed(view, STAGE.W); view = { ...view, ox: view.ox - STAGE.x, oy: view.oy - STAGE.y }; };   // embedded: every film on the same stage (or where the page puts him)
+  view = fitTravel(STAGE.W, STAGE.H, -740, 404, 0.3, 0.68); view.scale *= ZOOM; view = placed(view, STAGE.W); view = { ...view, ox: view.ox - STAGE.x, oy: view.oy - STAGE.y }; };   // embedded: every film on the same stage (or where the page puts him)
 addEventListener('resize', size); size();
 const phaseOf = t => t < 100 ? '' : t < G.out[1] ? 'out it comes' : t < 900 / Q.entrySpeed ? 'to his eye' : t < F.E ? 'one eye shut, in close' : t < F.X ? 'searching' + (leaving ? ' · putting it away' : '') : t < sim.total ? 'putting it away' : '';
 const mix = (a, b, u) => { const L = (x, y, d = 0) => (x ?? d) + ((y ?? d) - (x ?? d)) * u, P = { ...b.pose };
@@ -249,7 +247,7 @@ function frame(now) {
   let P = glassAt(f, t, dt); if (settle) { if (settle.P) P = mixP(settle.P, P, su); if (su >= 1) settle = null; }
   lastP = P;
   if (!only) { draw(octx, capFrame(f), view, { mode, clear: true, shadow: false }); wearDraw(octx, f, view, mode); capDraw(octx, f, view, mode); }   // no floor shadow (the user, 2026-10-29)
-  ctx.setTransform(1, 0, 0, 1, 0, 0); if (EMBED) ctx.clearRect(0, 0, rayCv.width, rayCv.height); else { ctx.fillStyle = mode === 'dark' ? '#131315' : '#FFFFFF'; ctx.fillRect(0, 0, rayCv.width, rayCv.height); }   // embedded: the films page paints the page
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, rayCv.width, rayCv.height);   // embedded: the films page paints the page
   if (P.vis && !P.front) drawRing(ctx, P);                                                  // behind him: his body covers it
   if (!only) ctx.drawImage(off, 0, 0);
   if (only && P.front !== sentFront) { sentFront = P.front; parent.postMessage({ ray: 'front', film: 'search', v: P.front }); }   // the films page puts this page above or below the next one's Ray
@@ -261,14 +259,14 @@ function frame(now) {
   FILM.P = P;
 }
 requestAnimationFrame(frame);
-function leave(handoff) { if (leaving) return; const now = performance.now(), t = now - t0; leaving = true; only = !!(EMBED && handoff);
+function leave(handoff) { if (leaving) return; const now = performance.now(), t = now - t0; leaving = true; only = !!handoff;
   if (only) parent.postMessage({ ray: 'left', film: 'search', f: capCarry(lastF) });   // his pose (and the cap's swing): the next film's Ray starts from it
   cut = { tL: t, vis0: !!(lastP && lastP.vis) }; if (lastF) settle = { from: lastF, P: lastP, b0: now }; t0 = now - F.X; }
 function replay() { held = false; only = false; sentFront = null; cut = null; doneSent = false; leaving = false; settle = null; seed = TOUR.on ? 1 + Math.floor(Math.random() * 997) : 1; sim = seed === 1 && SIM1 && SCRIPT === SIM1.script ? SIM1.sim : simulate(SCRIPT, { seed }); t0 = performance.now(); GL.x = S0[0]; GL.y = S0[1]; GL.vx = GL.vy = 0; GL.front = false; GL.back = null; GL.tx = GL.ty = null; }
 const theme = () => { mode = mode === 'light' ? 'dark' : 'light'; panel.querySelectorAll('[data-duo]').forEach(b => b.title = DUO[+b.dataset.duo][0] + ' (for ' + mode + ')'); document.documentElement.classList.toggle('dark', mode === 'dark'); document.getElementById('theme').textContent = mode === 'dark' ? 'Light' : 'Dark'; };
 
 // ---- the panel ----
-const panel = document.getElementById('panel'); if (EMBED) panel.hidden = true;
+const panel = document.getElementById('panel'); panel.hidden = true;
 addEventListener('message', e => { const m = e.data || {}; if (!m.ray) return; if (m.ray === 'wear') return wearMsg(m); if (m.ray === 'place') { placeMsg(m); size(); return; } if (m.ray === 'cap') return capMsg(m);    // the films page: start, leave, zoom, mode, the panel
   if (m.ray === 'start') { asleep = false; replay(); if (m.from) { settle = { from: m.from, b0: performance.now() }; capSeed(m.from); } } else if (m.ray === 'sleep') asleep = true; else if (m.ray === 'leave') leave(m.handoff); else if (m.ray === 'pace') PACE = m.v; else if (m.ray === 'zoom') { ZOOM = m.z; size(); } else if (m.ray === 'mode') { if (mode !== m.mode) theme(); } else if (m.ray === 'panel') panel.hidden = m.open === undefined ? !panel.hidden : !m.open; });
 // its load in steps, a task each, so none is long (Blade's device test: as the pointer neared a button, the whole load was one 47–57 ms task
@@ -276,7 +274,7 @@ addEventListener('message', e => { const m = e.data || {}; if (!m.ray) return; i
 // other GPU work starts, a button's own hover's, its context waited 9–17 ms on a Mac; a quarter second after it, 2 ms)
 setTimeout(() => {
   SIM1 = { script: SCRIPT, sim: simulate(SCRIPT, { seed: 1 }) }; if (!sim) sim = SIM1.sim;
-  if (EMBED) parent.postMessage({ ray: 'ready', film: 'search' });
+  parent.postMessage({ ray: 'ready', film: 'search' });
   setTimeout(() => { if (!gl) lensStart(); }, 250);
 }, 0);
 window.FILM = FILM = { get sim() { return sim; }, get view() { return view; }, get t() { return performance.now() - t0; }, get SCRIPT() { return SCRIPT; }, get F() { return F; }, Q, seek: ms => { t0 = performance.now() - ms; }, leave, replay, P: null, rebuild };

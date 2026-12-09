@@ -5,7 +5,6 @@ import * as RC from '../rayCore';
 import { create as rayCap } from '../shared/rayCap';
 
 export const CANVASES = ["stage"];
-export const UI = "<div id=\"phase\"></div>\n<aside id=\"panel\" aria-label=\"Controls\"></aside>\n<div id=\"bar\"><b>Working</b><button id=\"replay\" type=\"button\" title=\"From the start (R)\">Replay</button><button id=\"leave\" type=\"button\" title=\"He puts it away (L)\">Put it away</button><button id=\"pause\" type=\"button\" title=\"Pause (Space)\">Pause</button><button id=\"theme\" type=\"button\" title=\"Light / dark (D)\">Dark</button><button id=\"ctl\" type=\"button\" title=\"Controls (C)\">Controls</button><small style=\"color:var(--ink-54);padding:0 6px\">Click the laptop while it's on</small></div>";
 export const SHARED = { rayCap };
 
 export default function mount($h) {
@@ -36,8 +35,7 @@ const LAP2 = { at: [92, 29], h: 160.4, screen: [208, 109], back: new Path2D('M20
 // laptop v3 (Figma 592:1834, the user 2026-10-30): bigger and grey, no mark: its back and base light grey, its lid's front one solid grey; placed as
 // Figma has it (its corner at (-302, 182) in his px, so (38, -6) in v1's own px), on v1's path, shake and sway like v2
 const LAP3 = { at: [38, -6], h: 195, screen: [181, 91.5], back: new Path2D('M248.373 0C251.057 0 253.415 1.78215 254.146 4.36426L303.061 177H460.162C463.476 177 466.162 179.686 466.162 183V189C466.162 192.314 463.476 195 460.162 195H58.4149L3.16193 0H248.373Z'), front: new Path2D('M49.7817 190.569L0.212079 7.5687C-0.821159 3.75422 2.05145 0 6.00339 0H233.342L286.162 195H55.573C52.8635 195 50.4901 193.184 49.7817 190.569Z') };
-const IN_FLOW = /[?&]embed\b/.test(location.search) && !/[?&]studio\b/.test(location.search);   // in a flow (flow 9), not the films page: it shows the version marked primary (the user, 2026-10-30)
-const SELV = () => Q.elemV ?? 1, PRIM = () => Q.elemPrimary ?? Q0.elemV ?? 1, effV = () => IN_FLOW ? PRIM() : SELV();   // the version picked here, the one flow 9 shows, the one drawn
+const PRIM = () => Q.elemPrimary ?? Q0.elemV ?? 1, effV = () => PRIM();   // the version picked here, the one flow 9 shows, the one drawn
 const lapV = () => { const e = effV(); return e === 2 || e === 3 ? e : 1; };
 
 // ---- the controls (saved to settings/ray-film-laptop2.json through serve.py, and this browser) ----
@@ -224,15 +222,15 @@ const cv = document.getElementById('stage'), ctx = cv.getContext('2d'), off = do
 let seed = 1, F = film(Q, seed), sim = simulate(F.SCRIPT, { seed }), mode = 'light', t0 = performance.now(), leaving = false, settle = null, view = null, lastF = null, lastP = null, paused = false, pausedAt = 0, lastNow = performance.now(), clickT = null;
 function rebuild() { const t = performance.now() - t0, was = F; F = film(Q, seed); sim = simulate(F.SCRIPT, { seed });
   const map = t < was.E ? t * F.E / Math.max(1, was.E) : t < was.X ? F.E + (t - was.E) : F.X + (t - was.X); t0 = performance.now() - map; }
-const EMBED = new URLSearchParams(location.search).has('embed'); let ZOOM = +(new URLSearchParams(location.search).get('zoom') || 1), asleep = false, held = EMBED, doneSent = false;   // inside the films page (films.html)
+let ZOOM = 1, asleep = false, held = true, doneSent = false;   // inside the films page (films.html)
 // leaving at any moment (the films page switches the moment you click): the exit starts now from wherever it is, his pose and the laptop
 // blended into it, its screen going on in real time (cut: when, how far on we jumped, where the laptop was). Handed off (the films page): the
 // next film's Ray starts from his pose at once, and this page draws only the laptop going, above or below that Ray as it's in front or behind
 let PACE = 1, cut = null, only = false, sentFront = null; const mixP = (a, b, u) => { const o = { ...b }; for (const k in b) if (typeof b[k] === 'number' && typeof a[k] === 'number') o[k] = a[k] + (b[k] - a[k]) * u; return o; };
-const done = () => { if (EMBED && !doneSent) { doneSent = true; parent.postMessage({ ray: 'done', film: 'working' }); } };
-if (EMBED) document.body.classList.add('embed');
+const done = () => { if (!doneSent) { doneSent = true; parent.postMessage({ ray: 'done', film: 'working' }); } };
+document.body.classList.add('embed');
 let STAGE = { x: 0, y: 0, w: 1, h: 1, W: 1, H: 1 };   // the part of its stage this film draws on (stageCrop)
-const size = () => { const d = $h.devicePixelRatio || 1; STAGE = stageCrop(Math.round($h.innerWidth * d), Math.round($h.innerHeight * d), d, window.rayCrop); cv.width = STAGE.w; cv.height = STAGE.h; off.width = cv.width; off.height = cv.height; view = EMBED ? fitTravel(STAGE.W, STAGE.H, -740, 404, 0.3, 0.68) : fitTravel(STAGE.W, STAGE.H, -540, 404, 0.3, 0.68); view.scale *= ZOOM; view = { ...view, ox: view.ox - STAGE.x, oy: view.oy - STAGE.y }; };   // embedded: every film on the same stage
+const size = () => { const d = $h.devicePixelRatio || 1; STAGE = stageCrop(Math.round($h.innerWidth * d), Math.round($h.innerHeight * d), d, window.rayCrop); cv.width = STAGE.w; cv.height = STAGE.h; off.width = cv.width; off.height = cv.height; view = fitTravel(STAGE.W, STAGE.H, -740, 404, 0.3, 0.68); view.scale *= ZOOM; view = { ...view, ox: view.ox - STAGE.x, oy: view.oy - STAGE.y }; };   // embedded: every film on the same stage
 addEventListener('resize', size); size();
 const phaseOf = t => t < F.L.out[0] ? '' : t < F.L.out[1] ? 'whips it out' : t < F.L.on ? 'in front of him' : t < F.E ? 'it comes on' : t < F.X ? (F.bursts.some(([a, b]) => t >= a && t < b) ? 'working · typing' : 'working · reading it back') + ((F.eyeSegs.find(([a, b]) => t >= a && t < b) || [])[2] ? ' · ' + F.eyeSegs.find(([a, b]) => t >= a && t < b)[2] : '') + (leaving ? ' · putting it away' : '') : t < sim.total ? 'putting it away' : '';
 const mix = (a, b, u) => { const L = (x, y, d = 0) => (x ?? d) + ((y ?? d) - (x ?? d)) * u, P = { ...b.pose };
@@ -255,7 +253,7 @@ function frame(now) {
   if (clickT != null) { clickT += dt * 1000; if (clickT > CLICK.ms) clickT = null; else f = withClick(f, clickT, CLICK); }
   lastP = P;
   if (!only) { draw(octx, capFrame(f), view, { mode, clear: true, shadow: false }); wearDraw(octx, f, view, mode); capDraw(octx, f, view, mode); }   // no floor shadow (the user, 2026-10-29)
-  ctx.setTransform(1, 0, 0, 1, 0, 0); if (EMBED) ctx.clearRect(0, 0, cv.width, cv.height); else { ctx.fillStyle = mode === 'dark' ? '#131315' : '#FFFFFF'; ctx.fillRect(0, 0, cv.width, cv.height); }   // embedded: the films page paints the page
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);   // embedded: the films page paints the page
   if (P.vis && !P.front) drawLaptop(ctx, P);                                                  // behind him: his body covers it
   if (!only) ctx.drawImage(off, 0, 0);
   if (P.vis && P.front) drawLaptop(ctx, P);
@@ -264,7 +262,7 @@ function frame(now) {
   document.getElementById('leave').disabled = leaving;
 }
 requestAnimationFrame(frame);
-function leave(handoff) { if (leaving) return; const now = performance.now(), t = now - t0; leaving = true; only = !!(EMBED && handoff);
+function leave(handoff) { if (leaving) return; const now = performance.now(), t = now - t0; leaving = true; only = !!handoff;
   if (only) parent.postMessage({ ray: 'left', film: 'working', f: capCarry(lastF) });   // his pose (and the cap's swing): the next film's Ray starts from it
   cut = { tL: t, d: F.X - t, p0: LS.pos.slice(), k0: LS.k }; if (lastF) settle = { from: lastF, P: lastP, b0: now }; t0 = now - F.X; SH.last = F.X; }   // the keys it skipped don't all land at once
 function replay() { held = false; only = false; sentFront = null; cut = null; doneSent = false; leaving = false; settle = null; clickT = null; seed = 1; F = film(Q, seed); sim = simulate(F.SCRIPT, { seed }); t0 = performance.now(); LS.x = S0[0]; LS.pos = S0; LS.k = K0; LS.front = false; Object.assign(SH, { x: 0, y: 0, a: 0, lid: 0, vx: 0, vy: 0, va: 0, vl: 0, bx: 0, by: 0, ba: 0, vbx: 0, vby: 0, vba: 0, sx: 0, vsx: 0, last: -1 }); }
@@ -276,10 +274,10 @@ cv.addEventListener('pointerdown', e => { if (onLaptop(e)) clickT = 0; });
 cv.addEventListener('pointermove', e => { cv.style.cursor = onLaptop(e) ? 'pointer' : ''; });
 
 // ---- the panel ----
-const panel = document.getElementById('panel'); if (EMBED) panel.hidden = true;
+const panel = document.getElementById('panel'); panel.hidden = true;
 addEventListener('message', e => { const m = e.data || {}; if (!m.ray) return; if (m.ray === 'wear') return wearMsg(m); if (m.ray === 'cap') return capMsg(m);    // the films page: start, leave, zoom, mode, the panel
   if (m.ray === 'start') { asleep = false; replay(); if (m.from) { settle = { from: m.from, b0: performance.now() }; capSeed(m.from); } } else if (m.ray === 'sleep') asleep = true; else if (m.ray === 'leave') leave(m.handoff); else if (m.ray === 'pace') PACE = m.v; else if (m.ray === 'zoom') { ZOOM = m.z; size(); } else if (m.ray === 'mode') { if (mode !== m.mode) theme(); } else if (m.ray === 'panel') panel.hidden = m.open === undefined ? !panel.hidden : !m.open; });
-if (EMBED) parent.postMessage({ ray: 'ready', film: 'working' });
+parent.postMessage({ ray: 'ready', film: 'working' });
 window.FILM = FILM = { get sim() { return sim; }, get F() { return F; }, get t() { return performance.now() - t0; }, get P() { return lastP; }, get Q() { return Q; }, seek: ms => { t0 = performance.now() - ms; }, leave, replay, rebuild, tapsAt, clickNow: () => { clickT = 0; } };
 
 }

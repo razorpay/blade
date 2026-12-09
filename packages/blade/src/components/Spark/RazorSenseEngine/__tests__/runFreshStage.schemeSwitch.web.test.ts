@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-var-requires */
+/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-var-requires, @typescript-eslint/no-empty-function */
 // A new color scheme downloads its comp then (each comp is a chunk of its own): till it's in, the comp that's drawn stays up on
 // its canvas, on the same stage and GPU context. No still stands in meanwhile, so nothing blinks; the new comp takes the stage
 // over once it's in.
@@ -15,7 +15,7 @@ class FakeStage {
       callbacks.onShown();
     };
   }
-  setOnError = jest.fn();
+  setOnError(): void {}
   setOnShown(onShown: () => void): void {
     const shown = this.onShown;
     this.onShown = () => {
@@ -23,7 +23,7 @@ class FakeStage {
       onShown();
     };
   }
-  setOnHeld = jest.fn();
+  setOnHeld(): void {}
   hasEngine(): boolean {
     return true;
   }
@@ -63,11 +63,10 @@ const setup = (): { runFreshStage: any; turns: Turn[] } => {
 };
 
 const flush = async (): Promise<void> => {
-  await Promise.resolve();
-  await Promise.resolve();
-  await Promise.resolve();
-  await Promise.resolve();
-  await Promise.resolve();
+  for (let i = 0; i < 5; i++) {
+    // eslint-disable-next-line no-await-in-loop
+    await Promise.resolve();
+  }
 };
 
 describe('runFreshStage: a new color scheme', () => {

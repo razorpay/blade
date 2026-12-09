@@ -5,7 +5,6 @@ import * as RC from '../rayCore';
 import { create as rayCap } from '../shared/rayCap';
 
 export const CANVASES = ["stage"];
-export const UI = "<div id=\"phase\"></div>\n<aside id=\"panel\" aria-label=\"Controls\" hidden></aside>\n<div id=\"bar\"><b>Dictation</b><button id=\"go\" class=\"go\" type=\"button\" title=\"Start / stop dictating (Space)\">Start dictating</button><button id=\"fig\" type=\"button\" title=\"Figma 988:880 over him (F)\">Figma</button><button id=\"theme\" type=\"button\" title=\"Light / dark (D)\">Dark</button><button id=\"ctl\" type=\"button\" title=\"Controls (C)\">Controls</button></div>";
 export const SHARED = { rayCap };
 
 export default function mount($h) {
@@ -16,9 +15,8 @@ let MIC;
 // Nightcap 2's cap, when the page around asks ({ray: 'cap'})
 {
 // ---- where it plays: ?embed (a flow, Blade's Ray: the stage only; held at rest till it's asked, below), ?zoom (the component's zoom) ----
-const URLQ = new URLSearchParams(location.search), EMBED = URLQ.has('embed');
-let ZOOM = +(URLQ.get('zoom') || 1);
-let dormant = EMBED, slept = true, leaving = false, doneSent = false, STILL = false, stillDirty = true, restHeld = false, settleFrom = null;   // Blade's (the script's end)
+let ZOOM = 1;
+let dormant = true, slept = true, leaving = false, doneSent = false, STILL = false, stillDirty = true, restHeld = false, settleFrom = null;   // Blade's (the script's end)
 // ---- the controls (saved to settings/ray-film-mic.json through serve.py, and this browser) ----
 const Q0 = { listen: 1, talkThresh: 0.06, talkAttack: 60, talkHold: 520, outMs: 620, backMs: 540, grow0: 0.6, swing: 1, reach: 6, give: 4, landBlink: 1,
   lookMs: 340, saccade: 2, saccadeS: 0.42, glanceS: 7, glanceMs: 760, glance: 0.85, nodS: 5, nod: 2.4, lean: 4, breath: 1.2,
@@ -80,8 +78,7 @@ const sm = x => (x = cl(x), x * x * (3 - 2 * x));
 const CH = {}; const ch = (n, v) => (CH[n] = { from: v, to: v, t0: 0, delay: 0, dur: 1, ease: E.inout });
 // ?embed / ?rest (a flow hands him over at rest, the Agentic Dashboard, 2026-11-20): he's held exactly at rest (no idle sway, no glances, no breath) until
 // 'start'; after 'in' he eases back to that rest and stays there, and it posts { ray: 'mic', done: 'rest' } once he's settled. ?idle keeps the film's idle
-const QS0 = new URLSearchParams(location.search), ATREST = (QS0.has('embed') || QS0.has('rest')) && !QS0.has('idle');
-['look', 'gl', 'hold'].forEach(n => ch(n, 0)); ch('idle', ATREST ? 0 : 1); ch('own', ATREST ? 0 : 1);   // own: his own look (glances) and breath while the mic's out (at rest: none in rest mode)
+['look', 'gl', 'hold'].forEach(n => ch(n, 0)); ch('idle', 0); ch('own', 0);   // own: his own look (glances) and breath while the mic's out (at rest: none in rest mode)
 let restPosted = true;
 const val = (c, now) => { const u = cl((now - c.t0 - c.delay) / Math.max(1, c.dur)); return c.from + (c.to - c.from) * c.ease(u); };
 const go = (n, to, now, delay, dur, ease) => { const c = CH[n]; c.from = val(c, now); c.to = to; c.t0 = now; c.delay = delay; c.dur = dur; c.ease = ease; };
@@ -109,7 +106,7 @@ function stop(now = performance.now()) {
   if (state === 'out') { stopQueued = true; return; } if (state !== 'hold') return;
   const W = micNow(now); state = 'back'; wt0 = now; wdur = Q.backMs; wFrom = W.p;
   go('gl', 1, now, 0, 160, E.out); go('hold', 0, now, 0, Q.backMs, E.inout); go('look', 0, now, Q.backMs * 0.75, 380, E.inout);
-  if (ATREST) go('own', 0, now, 0, Q.backMs, E.inout); else go('idle', 1, now, Q.backMs * 0.8, 700, E.inout);   // (rest mode: back to rest, no idle)
+  go('own', 0, now, 0, Q.backMs, E.inout);   // (rest mode: back to rest, no idle)
   kick(2, [-Q.reach * 0.5, Q.give * 0.4]); kick(3, [-Q.reach * 0.4, 0]); label(); }
 const toggle = () => state === 'idle' || state === 'back' ? start() : stop();
 function label() { const b = document.getElementById('go'); b.textContent = state === 'out' || state === 'hold' ? 'Stop dictating' : 'Start dictating'; }
@@ -181,7 +178,7 @@ function frameOf(now, dt) {
     if (Q.landBlink) { blinkAt = now + 40 + Q.lookMs * 0.25; nextBlink = now + 2600; } nextAdj = now + Q.adjustS * 1000 * (0.6 + 0.8 * r01()); nextGl = now + Q.glanceS * 1000 * (0.6 + 0.8 * r01()); nextNod = now + Q.nodS * 1000 * (0.5 + r01()); post({ ray: 'mic', done: 'out' });
     if (stopQueued) { stopQueued = false; stopT = setTimeout(() => stop(), 260); } label(); }
   if (state === 'back' && now - wt0 >= wdur) { state = 'idle'; MS.ok = false; level = 0; post({ ray: 'mic', done: 'in' }); label(); }
-  if (ATREST && state === 'idle' && !restPosted && ['look', 'own', 'gl'].every(n => now >= CH[n].t0 + CH[n].delay + CH[n].dur) && val(CH.look, now) < 1e-3 && val(CH.own, now) < 1e-3
+  if (state === 'idle' && !restPosted && ['look', 'own', 'gl'].every(n => now >= CH[n].t0 + CH[n].delay + CH[n].dur) && val(CH.look, now) < 1e-3 && val(CH.own, now) < 1e-3
     && [2, 3].every(i => SPR[i].x.every(v => Math.abs(v) < 0.03) && SPR[i].v.every(v => Math.abs(v) < 0.6))) { restPosted = true; post({ ray: 'mic', done: 'rest' }); }   // settled: he's exactly at rest
   // in the hold: now and then a glance down at the mic and back, a listening nod, the mic nudged closer; tiny saccades all along
   if (state === 'hold') {
@@ -217,7 +214,7 @@ const cv = document.getElementById('stage'), ctx = cv.getContext('2d'); let view
 let STAGE = { x: 0, y: 0, w: 1, h: 1, W: 1, H: 1 };   // the part of its stage this film draws on (stageCrop: the crop the page gives it, else all of it)
 // embedded: as every film Blade's Ray plays, fitTravel, so he stands exactly where the component's own Ray stands (its zoom; its crop moving the view)
 const size = () => { const dpr = $h.devicePixelRatio || 1; STAGE = stageCrop(Math.round($h.innerWidth * dpr), Math.round($h.innerHeight * dpr), dpr, window.rayCrop); cv.width = STAGE.w; cv.height = STAGE.h;
-  view = EMBED ? fitTravel(STAGE.W, STAGE.H, -740, 404, 0.3, 0.68) : fitView(STAGE.W, STAGE.H, 0.36, 0.66); view.scale *= ZOOM; view = { ...view, ox: view.ox - STAGE.x, oy: view.oy - STAGE.y }; stillDirty = true; };
+  view = fitTravel(STAGE.W, STAGE.H, -740, 404, 0.3, 0.68); view.scale *= ZOOM; view = { ...view, ox: view.ox - STAGE.x, oy: view.oy - STAGE.y }; stillDirty = true; };
 addEventListener('resize', size); size();
 const inRay = g => { const k = FIG * view.scale, o = toCanvas(view, [0, 0]); g.setTransform(k, 0, 0, k, o[0], o[1] - 377 * k); };
 function drawMic(g) { const IM = img(mode === 'dark' ? 'D' : 'L'), IMLED = img(mode === 'dark' ? 'LED_D' : 'LED_L'); if (!IM.complete || !IM.naturalWidth || !MS.ok) return; const [x, y, w, h] = MIC_BOX, s = performance.now() / 1000;
@@ -234,7 +231,7 @@ function tick(now) {
   if (STILL && !stillDirty) return;                                                         // its still: drawn once (again as the stage, the look or the cap changes)
   stillDirty = false;
   const r = last = STILL ? frameOf(0, 0) : frameOf(now, dt);                                // (its still: its frame at no time, no time passing: nothing moves)
-  if (EMBED && leaving && !doneSent && !STILL && atRest(now)) { doneSent = true; restHeld = true; post({ ray: 'done', film: 'mic' }); }   // back at rest: handed back
+  if (leaving && !doneSent && !STILL && atRest(now)) { doneSent = true; restHeld = true; post({ ray: 'done', film: 'mic' }); }   // back at rest: handed back
   if (restHeld) r.f = idleFrame(0);                                                         // ...drawn as the component's own Ray draws his rest next (ray-core's idleFrame)
   else if (settleFrom) { const u = Math.min(1, (now - settleFrom.b0) / 320); r.f = mixFrom(settleFrom.from, r.f, u * u * (3 - 2 * u)); if (u >= 1) settleFrom = null; }   // start from: out of that pose
   const fc = capFrame(r.f);                                                                 // (his nightcap, when he wears it: on him, riding his pose)
@@ -247,7 +244,7 @@ requestAnimationFrame(tick);
 // ---- the panel ----
 const theme = () => { mode = mode === 'light' ? 'dark' : 'light'; document.documentElement.classList.toggle('dark', mode === 'dark'); document.getElementById('theme').textContent = mode === 'dark' ? 'Light' : 'Dark'; };
 // ---- in a flow: ?embed (the stage only), ?dark; messages { ray: 'mic', act: 'start' | 'stop' | 'toggle', theme, level: 0..1 | talking: true | false }; it answers { ray: 'mic', done: 'out' | 'in' | 'rest' } ('rest': ?embed / ?rest only, once he's settled at rest after 'in') ----
-if (EMBED) document.body.classList.add('embed'); if (URLQ.has('dark')) theme();   // (URLQ, EMBED: at the top)
+document.body.classList.add('embed');   // (URLQ, EMBED: at the top)
 function post(m) { if (parent !== window) parent.postMessage(m); }
 addEventListener('message', e => { const m = e.data || {}; if (m.ray !== 'mic') return; if (m.act) dormant = false;   // (a flow's own act shows him: drawn from now)
   if (m.theme && (m.theme === 'dark') !== (mode === 'dark')) theme();
@@ -264,7 +261,7 @@ addEventListener('message', e => { const m = e.data || {}; if (m.ray !== 'mic') 
 // frame on it draws his rest exactly as the component's own Ray draws it next (idleFrame), so the swap is unseen ----
 const mixFrom = (a, b, u) => { if (!a || !a.pose) return b; const L = (x, y, d = 0) => (x ?? d) + ((y ?? d) - (x ?? d)) * u, P = { ...b.pose }; for (const k of ['squash', 'lean', 'x', 'y', 'turn', 'tilt']) P[k] = L(a.pose[k], b.pose[k]); P.volume = L(a.pose.volume, b.pose.volume, 1);
   return { ...b, pose: P, eyeOff: (b.eyeOff || []).map((o, j) => o.map((v, i) => L(((a.eyeOff || [])[j] || [])[i], v))) }; };   // (calling.html's)
-const REST_CH = { look: 0, hold: 0, idle: ATREST ? 0 : 1, own: ATREST ? 0 : 1 };
+const REST_CH = { look: 0, hold: 0, idle: 0, own: 0 };
 function restNow(now) {   // at rest at once, the mic away
   state = 'idle'; MS.ok = false; Object.assign(MS, { p: [...HOLD], v: [0, 0], r: 0, rv: 0, k: 1 }); stopQueued = false; clearTimeout(stopT); wOut = null; wt0 = -1e9;
   for (const n in CH) { const v = REST_CH[n] ?? 0; Object.assign(CH[n], { from: v, to: v, t0: 0, delay: 0, dur: 1 }); }
@@ -297,8 +294,8 @@ addEventListener('message', e => { const m = e.data || {}; if (!m.ray) return;
 // ---- its load in steps, a task each, none long (as search.html's: Blade's check, 2026-11-23, its mount was one 80-95 ms task with the CPU 4x slower):
 //      this script; then the mic's pictures, one a step; then each glance of his idle (his own look while he holds the mic); then it's ready ----
 const LOAD = [...Object.keys(MIC_IMG).map(k => () => img(k)), ...idleTodo.map(w => () => idleWin(w))];
-setTimeout(function loadStep() { const f = LOAD.shift(); if (f) { f(); setTimeout(loadStep, 0); return; } if (EMBED) parent.postMessage({ ray: 'ready', film: 'mic' }); }, 0);
-window.MIC = MIC = { start, stop, get state() { return state; }, get rest() { return ATREST; }, get rested() { return restPosted; }, get talking() { return talking; }, set level(v) { extLevel = v; }, Q, get mic() { return MS.ok ? { p: MS.p.map(v => +v.toFixed(1)), r: +MS.r.toFixed(1), k: +MS.k.toFixed(2) } : null; }, get rope() { return RO.map(p => [+p.x.toFixed(1), +p.y.toFixed(1)]); },
+setTimeout(function loadStep() { const f = LOAD.shift(); if (f) { f(); setTimeout(loadStep, 0); return; } parent.postMessage({ ray: 'ready', film: 'mic' }); }, 0);
+window.MIC = MIC = { start, stop, get state() { return state; }, get rest() { return true; }, get rested() { return restPosted; }, get talking() { return talking; }, set level(v) { extLevel = v; }, Q, get mic() { return MS.ok ? { p: MS.p.map(v => +v.toFixed(1)), r: +MS.r.toFixed(1), k: +MS.k.toFixed(2) } : null; }, get rope() { return RO.map(p => [+p.x.toFixed(1), +p.y.toFixed(1)]); },
   eyes() { const r = eyesOfFrame(last.f), R = p => [+(p[0] / FIG).toFixed(1), +(p[1] / FIG + 377).toFixed(1)]; return { eyes: r.centres.map(R), xs: r.shapes.map(q => +(q.xs || 1).toFixed(2)) }; },
   get blade() { return { dormant, slept, leaving, doneSent, still: STILL, restHeld, rest: atRest(performance.now()), view, STAGE }; }, get frame() { return last && last.f; } };
 }

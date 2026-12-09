@@ -9,7 +9,8 @@
  * - its saved tune in place of `localStorage` (no network: `fetch` answers "not found")
  * - the stage's size in place of `innerWidth` / `innerHeight` / `devicePixelRatio`
  * - animation frames driven by the component's one loop, and timers that stop when it is disposed
- * The film's own markup (panel, buttons) is parsed off-screen so its code finds the elements it expects.
+ * A film is exported as it plays embedded (`?embed`): its films-page markup (panel, buttons) and the code only that page ran are
+ * left out, and the few elements it still writes to (a label, a button's state) are stand-ins.
  */
 import { RayCore } from './engine';
 import { wearStandIn } from './rayWardrobe';
@@ -112,7 +113,6 @@ class FilmHost {
   private readonly made: HTMLCanvasElement[] = []; // every canvas the film draws on: its page's and the ones its script makes
   private readonly gls: WebGLRenderingContext[] = []; // its WebGL contexts (Searching's lens), let go of on dispose
   private readonly stubs: Record<string, HTMLElement> = {};
-  private readonly ui: DocumentFragment;
   private readonly channel = new MessageChannel();
   private disposed = false;
   private failed = false;
@@ -139,10 +139,6 @@ class FilmHost {
       this.canvases[id] = this.track(canvas);
       this.layer.append(canvas);
     }
-
-    const template = document.createElement('template');
-    template.innerHTML = film.ui;
-    this.ui = template.content;
 
     for (const [key, record] of Object.entries(tunes)) this.store.set(key, JSON.stringify(record));
 
@@ -178,6 +174,7 @@ class FilmHost {
     };
 
     const stub = (id: string): HTMLElement => (this.stubs[id] ??= document.createElement('div'));
+    const nothing = document.createDocumentFragment(); // (no page markup: a query finds nothing)
     const root = document.createElement('div');
     const body = document.createElement('div');
     const on = (type: string, fn: Listener): void => {
@@ -196,10 +193,9 @@ class FilmHost {
       );
 
     const fakeDocument = {
-      getElementById: (id: string) =>
-        this.canvases[id] ?? this.ui.getElementById(id) ?? stub(`#${id}`),
-      querySelector: (selector: string) => this.ui.querySelector(selector),
-      querySelectorAll: (selector: string) => this.ui.querySelectorAll(selector),
+      getElementById: (id: string) => this.canvases[id] ?? stub(`#${id}`),
+      querySelector: (selector: string) => nothing.querySelector(selector),
+      querySelectorAll: (selector: string) => nothing.querySelectorAll(selector),
       createElement: (tag: string) => {
         const el = document.createElement(tag);
         return el instanceof HTMLCanvasElement ? this.track(el) : el;

@@ -6,7 +6,6 @@ import { create as rayCap } from '../shared/rayCap';
 import { create as rayTour } from '../shared/rayTour';
 
 export const CANVASES = ["stage"];
-export const UI = "<div id=\"phase\"></div>\n<aside id=\"panel\" aria-label=\"Controls\"></aside>\n<div id=\"bar\"><b>Calling (MCP)</b><button id=\"replay\" type=\"button\" title=\"From the start (R)\">Replay</button><button id=\"leave\" type=\"button\" title=\"He puts it away (L)\">Put it away</button><button id=\"pause\" type=\"button\" title=\"Pause (Space)\">Pause</button><button id=\"theme\" type=\"button\" title=\"Light / dark (D)\">Dark</button><button id=\"ctl\" type=\"button\" title=\"Controls (C)\">Controls</button></div>";
 export const SHARED = { rayCap, rayTour };
 
 export default function mount($h) {
@@ -27,8 +26,7 @@ const Q0 = { elemV: 1,
   hEar: '#111111', hBoomA: '#0E0E0E', hBoomB: '#2F2F2F', hMic: '#2F2F2F', hLight: '#E85858', hEarD: '#111111', hBoomAD: '#0E0E0E', hBoomBD: '#2F2F2F', hMicD: '#2F2F2F', hLightD: '#E85858',   // v1: canon's
   h2Ear: '#C2C3FF', h2BoomA: '#C2C3FF', h2BoomB: '#D7E6FF', h2Mic: '#D7E6FF', h2Light: '#78EBC4', h2EarD: '#C2C3FF', h2BoomAD: '#C2C3FF', h2BoomBD: '#D7E6FF', h2MicD: '#D7E6FF', h2LightD: '#78EBC4',   // v2: Figma 583:1619
   h3Ear: '#94A9FC', h3BoomA: '#94B8FC', h3BoomB: '#AECCFF', h3Mic: '#AECCFF', h3Light: '#78EBC4', h3EarD: '#94A9FC', h3BoomAD: '#94B8FC', h3BoomBD: '#AECCFF', h3MicD: '#AECCFF', h3LightD: '#78EBC4' };   // v3: Figma 592:1839
-const IN_FLOW = /[?&]embed\b/.test(location.search) && !/[?&]studio\b/.test(location.search);   // in a flow (flow 9), not the films page: it shows the version marked primary (the user, 2026-10-30)
-const SELV = () => Q.elemV ?? 1, PRIM = () => Q.elemPrimary ?? Q0.elemV ?? 1, effV = () => IN_FLOW ? PRIM() : SELV();   // the version picked here, the one flow 9 shows, the one drawn
+const PRIM = () => Q.elemPrimary ?? Q0.elemV ?? 1, effV = () => PRIM();   // the version picked here, the one flow 9 shows, the one drawn
 const hsV = () => { const e = effV(); return e === 2 || e === 3 ? e : 1; };
    // (v3's light is under its ear, as Figma has it: no colour to pick)
 const KEY = 'ray-film-calling';
@@ -64,18 +62,18 @@ function drawHeadset(g, P) {
 const rgbaOf = (h, a) => { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
 
 // ---- playback: entry once, the writing round and round (blended at the join), the exit when asked; embedded in the films page: its stage and its asks ----
-const EMBED = new URLSearchParams(location.search).has('embed'); let ZOOM = +(new URLSearchParams(location.search).get('zoom') || 1), asleep = false, held = EMBED, doneSent = false;
+let ZOOM = 1, asleep = false, held = true, doneSent = false;
 // leaving at any moment: the exit starts now, his pose and the headset blended into it. Handed off (the films page): the next film's Ray starts
 // from his pose at once, and this page draws only the headset going
 let PACE = 1, only = false, sentFront = null; const mixP = (a, b, u) => { const o = { ...b }; for (const k in b) if (typeof b[k] === 'number' && typeof a[k] === 'number') o[k] = a[k] + (b[k] - a[k]) * u; return o; };
-const done = () => { if (EMBED && !doneSent) { doneSent = true; parent.postMessage({ ray: 'done', film: 'calling' }); } };
-if (EMBED) document.body.classList.add('embed');
+const done = () => { if (!doneSent) { doneSent = true; parent.postMessage({ ray: 'done', film: 'calling' }); } };
+document.body.classList.add('embed');
 const cv = document.getElementById('stage'), ctx = cv.getContext('2d'), off = document.createElement('canvas'), octx = off.getContext('2d');
 let F = film(), sim = simulate(F.SCRIPT, { seed: 1 }), mode = 'light', t0 = performance.now(), leaving = false, settle = null, view = null, lastF = null, lastP = null, paused = false, pausedAt = 0, lastNow = performance.now();
 function rebuild() {}   // (nothing here remakes the script)
 let STAGE = { x: 0, y: 0, w: 1, h: 1, W: 1, H: 1 };   // the part of its stage this film draws on (stageCrop)
 const size = () => { const d = $h.devicePixelRatio || 1; STAGE = stageCrop(Math.round($h.innerWidth * d), Math.round($h.innerHeight * d), d, window.rayCrop); cv.width = STAGE.w; cv.height = STAGE.h; off.width = cv.width; off.height = cv.height;
-  view = EMBED ? fitTravel(STAGE.W, STAGE.H, -740, 404, 0.3, 0.68) : fitTravel(STAGE.W, STAGE.H, -300, 404, 0.34, 0.68); view.scale *= ZOOM; view = placed(view, STAGE.W); view = { ...view, ox: view.ox - STAGE.x, oy: view.oy - STAGE.y }; };   // embedded: every film on the same stage (or where the page puts him)
+  view = fitTravel(STAGE.W, STAGE.H, -740, 404, 0.3, 0.68); view.scale *= ZOOM; view = placed(view, STAGE.W); view = { ...view, ox: view.ox - STAGE.x, oy: view.oy - STAGE.y }; };   // embedded: every film on the same stage (or where the page puts him)
 addEventListener('resize', size); size();
 const phaseOf = t => t < F.E ? 'the headset goes on' : t < F.X ? 'on a call' + (leaving ? ' · hanging up' : '') : t < sim.total ? 'the headset comes off' : '';
 const mix = (a, b, u) => { const L = (x, y, d = 0) => (x ?? d) + ((y ?? d) - (x ?? d)) * u, P = { ...b.pose }; for (const k of ['squash', 'lean', 'x', 'y', 'turn', 'tilt']) P[k] = L(a.pose[k], b.pose[k]); P.volume = L(a.pose.volume, b.pose.volume, 1);
@@ -94,7 +92,7 @@ function frame(now) {
   let P = (f.props || {}).headset; if (settle) { if (settle.P && P) P = mixP(settle.P, P, su); if (su >= 1) settle = null; }
   f = { ...f, props: {} }; lastF = f; lastP = P;
   if (!only) { draw(octx, capFrame(f), view, { mode, clear: true, shadow: false }); wearDraw(octx, f, view, mode); capDraw(octx, f, view, mode); }   // no floor shadow (the user, 2026-10-29)
-  ctx.setTransform(1, 0, 0, 1, 0, 0); if (EMBED) ctx.clearRect(0, 0, cv.width, cv.height); else { ctx.fillStyle = mode === 'dark' ? '#131315' : '#FFFFFF'; ctx.fillRect(0, 0, cv.width, cv.height); }   // embedded: the films page paints the page
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);   // embedded: the films page paints the page
   if (!only) ctx.drawImage(off, 0, 0);
   drawHeadset(ctx, P);                                                                      // on him
   if (only && sentFront !== true) { sentFront = true; parent.postMessage({ ray: 'front', film: 'calling', v: true }); }   // handed off: the headset going, over the next one's Ray
@@ -102,16 +100,16 @@ function frame(now) {
   document.getElementById('leave').disabled = leaving;
 }
 requestAnimationFrame(frame);
-function leave(handoff) { if (leaving) return; const now = performance.now(); leaving = true; only = !!(EMBED && handoff);
+function leave(handoff) { if (leaving) return; const now = performance.now(); leaving = true; only = !!handoff;
   if (only) parent.postMessage({ ray: 'left', film: 'calling', f: capCarry(lastF) });   // his pose (and the cap's swing): the next film's Ray starts from it
   if (lastF) settle = { from: lastF, P: lastP, b0: now }; t0 = now - F.X; }
 function replay() { held = false; only = false; sentFront = null; doneSent = false; leaving = false; settle = null; t0 = performance.now(); }
 const theme = () => { mode = mode === 'light' ? 'dark' : 'light'; document.documentElement.classList.toggle('dark', mode === 'dark'); document.getElementById('theme').textContent = mode === 'dark' ? 'Light' : 'Dark'; };
 // ---- the panel ----
-const panel = document.getElementById('panel'); if (EMBED) panel.hidden = true;
+const panel = document.getElementById('panel'); panel.hidden = true;
 addEventListener('message', e => { const m = e.data || {}; if (!m.ray) return; if (m.ray === 'wear') return wearMsg(m); if (m.ray === 'place') { placeMsg(m); size(); return; } if (m.ray === 'cap') return capMsg(m);    // the films page: start, leave, zoom, mode, the panel
   if (m.ray === 'start') { asleep = false; replay(); if (m.from) { settle = { from: m.from, b0: performance.now() }; capSeed(m.from); } } else if (m.ray === 'sleep') asleep = true; else if (m.ray === 'leave') leave(m.handoff); else if (m.ray === 'pace') PACE = m.v; else if (m.ray === 'zoom') { ZOOM = m.z; size(); } else if (m.ray === 'mode') { if (mode !== m.mode) theme(); } else if (m.ray === 'panel') panel.hidden = m.open === undefined ? !panel.hidden : !m.open; });
-if (EMBED) parent.postMessage({ ray: 'ready', film: 'calling' });
+parent.postMessage({ ray: 'ready', film: 'calling' });
 window.FILM = FILM = { get sim() { return sim; }, get F() { return F; }, get t() { return performance.now() - t0; }, get P() { return lastP; }, get Q() { return Q; }, seek: ms => { t0 = performance.now() - ms; }, leave, replay, rebuild };
 
 }

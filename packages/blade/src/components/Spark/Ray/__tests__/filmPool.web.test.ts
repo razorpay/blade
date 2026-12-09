@@ -102,7 +102,6 @@ describe('FilmHost turns', () => {
   // a film that says something each time it's told to start (as a film says 'ready', 'left' or 'done')
   const film: FilmModule = ({
     canvases: [],
-    ui: '',
     shared: {},
     mount: ($h: any) => {
       $h.env.addEventListener('message', (e: any) => {
@@ -227,7 +226,6 @@ describe('FilmHost lenses', () => {
   // a film with a lens canvas that asks for WebGL as it mounts (as Searching does a moment after it's ready), and again on 'lens'
   const lensFilm: FilmModule = ({
     canvases: ['lens'],
-    ui: '',
     shared: {},
     mount: ($h: any) => {
       const lens = $h.env.document.getElementById('lens');
@@ -280,7 +278,6 @@ describe('FilmHost lenses', () => {
     const parkedHost = new FilmHost({
       film: ({
         canvases: ['lens'],
-        ui: '',
         shared: {},
         mount: () => undefined,
       } as unknown) as FilmModule,
