@@ -2,8 +2,9 @@
  * The Ray hover's strip: the bottom strip of flow 9's landing card (Razorsensation 3 "card light" pmvpan246 / "card dark"
  * pmvpb3zz3) at the opened button's size, drawn on a 2D canvas, pixel for pixel as the RazorSense engine drew it from those comps.
  * The engine (37.8 KB gzipped), its stage and a comp (2.3 KB) were downloaded for this strip alone (the bundle review); this is the
- * part of the engine the strip uses, step for step, on the CPU: about 6 KB, a frame in 1 to 2 ms on a laptop (its layers made once
- * for the strip's size, the sweep's blurred again only over the texels the composite reads).
+ * part of the engine the strip uses, step for step, on the CPU: about 6 KB, a frame in 0.4 to 0.9 ms on a laptop (its set-up made
+ * once for the strip's size and shared by the strips of that size; each frame's sweep and mask rastered and blurred only over the
+ * texels its pixels read, and a blurred texel whose taps all read one value summed once for that value: the same frames, bit for bit).
  *
  * What the engine does for it, and so what this does (freshEngine.ts's names in brackets):
  * - two shapes, in a grid of texels each, sized as the engine sizes them for the view (Ot, Ut, Bt/It/_t): the lit rectangle (s9,
@@ -232,11 +233,22 @@ const snap = (v: number): number => Math.round(Math.fround(v) * 256) / 256;
 /** the sweep's coverage: 4x MSAA at the standard sample spots, non-zero winding, resolved to 8 bits (rows `from` to `to`) */
 const SAMPLES = [0.375, 0.125, 0.875, 0.375, 0.125, 0.625, 0.625, 0.875];
 const LEVELS = [0, 64 / 255, 128 / 255, 191 / 255, 1];
-/** a sample row's crossings of the outline `p` at `y`, sorted along x into `xs` (their directions into `dirs`): how many */
-const crossingsAt = (p: number[], y: number, xs: Float64Array, dirs: Int8Array): number => {
+/**
+ * a sample row's crossings of the outline `p` at `y`, sorted along x into `xs` (their directions into `dirs`): how many. Only
+ * its edges `edges[from..to)` are tried: those that may cross the row, in order.
+ */
+const crossingsAt = (
+  p: number[],
+  edges: Int32Array,
+  [from, to]: number[],
+  y: number,
+  xs: Float64Array,
+  dirs: Int8Array,
+): number => {
   const n = p.length / 2;
   let crossings = 0;
-  for (let e = 0; e < n; e++) {
+  for (let l = from; l < to; l++) {
+    const e = edges[l];
     const ax = p[2 * e];
     const ay = p[2 * e + 1];
     const bx = p[(2 * e + 2) % (2 * n)];
@@ -258,26 +270,50 @@ const crossingsAt = (p: number[], y: number, xs: Float64Array, dirs: Int8Array):
   }
   return crossings;
 };
-const rasterMsaa = (pts: number[], g: Grid, out: Float32Array, from: number, to: number): void => {
+const rasterMsaa = (
+  pts: number[],
+  g: Grid,
+  out: Float32Array,
+  [x0, x1, y0, y1]: number[],
+): void => {
   const p = pts.map(snap);
+  const n = p.length / 2;
+  // each row's edges that may cross it (a row's margin either side), listed in order: the crossings come out as from all of them
+  const rows = Math.max(0, y1 - y0);
+  const starts = new Int32Array(rows + 1);
+  const spans = new Int32Array(2 * n);
+  for (let e = 0; e < n; e++) {
+    const ay = p[2 * e + 1];
+    const by = p[(2 * e + 3) % (2 * n)];
+    spans[2 * e] = Math.max(y0, Math.floor(Math.min(ay, by)) - 1);
+    spans[2 * e + 1] = Math.min(y1 - 1, Math.floor(Math.max(ay, by)) + 1);
+    for (let j = spans[2 * e]; j <= spans[2 * e + 1]; j++) starts[j - y0 + 1]++;
+  }
+  for (let r = 0; r < rows; r++) starts[r + 1] += starts[r];
+  const edges = new Int32Array(starts[rows]);
+  const next = starts.slice(0, rows);
+  for (let e = 0; e < n; e++) {
+    for (let j = spans[2 * e]; j <= spans[2 * e + 1]; j++) edges[next[j - y0]++] = e;
+  }
   const count = new Uint8Array(g.w);
-  const xs = new Float64Array(p.length / 2);
-  const dirs = new Int8Array(p.length / 2);
-  for (let j = from; j < to; j++) {
-    count.fill(0);
+  const xs = new Float64Array(n);
+  const dirs = new Int8Array(n);
+  for (let j = y0; j < y1; j++) {
+    count.fill(0, x0, x1);
+    const row = [starts[j - y0], starts[j - y0 + 1]];
     for (let k = 0; k < 4; k++) {
       const sx = SAMPLES[2 * k];
-      const crossings = crossingsAt(p, j + SAMPLES[2 * k + 1], xs, dirs);
+      const crossings = crossingsAt(p, edges, row, j + SAMPLES[2 * k + 1], xs, dirs);
       // a sample counts a crossing to its right (x < crossing): past each crossing, the winding drops by its direction
       let wind = 0;
       for (let c = 0; c + 1 < crossings; c++) {
         wind -= dirs[c];
-        const i0 = wind ? Math.max(0, Math.ceil(xs[c] - sx)) : 0;
-        const i1 = wind ? Math.min(g.w, Math.ceil(xs[c + 1] - sx)) : 0;
+        const i0 = wind ? Math.max(x0, Math.ceil(xs[c] - sx)) : 0;
+        const i1 = wind ? Math.min(x1, Math.ceil(xs[c + 1] - sx)) : 0;
         for (let i = i0; i < i1; i++) count[i]++;
       }
     }
-    for (let i = 0; i < g.w; i++) out[j * g.w + i] = LEVELS[count[i]];
+    for (let i = x0; i < x1; i++) out[j * g.w + i] = LEVELS[count[i]];
   }
 };
 
@@ -405,6 +441,13 @@ const lineRead = (
   return a + (b - a) * (f - i);
 };
 
+/** a blur pass's sum where all `n` taps read one value c (as the taps are added, in their order), in half floats */
+const flatSum = (c: number, wt: ArrayLike<number>, n: number): number => {
+  let v = c * wt[0];
+  for (let k = 1; k < n; k++) v += (c + c) * wt[k];
+  return toHalf(v);
+};
+
 /**
  * one pass of a blur, along x or y, into half floats: each tap a linear read of `src`, nothing past its edge. Only the texels
  * in `box` (x0, x1, y0, y1) are written.
@@ -416,22 +459,52 @@ const blurPass = (
   taps: Taps,
   alongX: boolean,
   [x0, x1, y0, y1]: number[],
+  runs: Int32Array,
 ): void => {
   const size = alongX ? g.w : g.h;
   const stride = alongX ? 1 : g.w;
   const { at: offsets, wt } = taps;
+  // (a texel p's taps read texels p - ceil(far) to p + floor(far) + 1: `reach` either side holds them all)
+  const far = offsets[offsets.length - 1];
+  const reach = Math.ceil(far) + 1;
+  // where each texel's run of equal values along the pass began, over the texels the box's taps read
+  const lo = Math.max(0, (alongX ? x0 : y0) - reach);
+  const hi = Math.min(size - 1, (alongX ? x1 : y1) - 1 + reach);
+  for (let j = alongX ? y0 : lo; j < (alongX ? y1 : hi + 1); j++) {
+    for (let i = alongX ? lo : x0; i < (alongX ? hi + 1 : x1); i++) {
+      const k = j * g.w + i;
+      const p = alongX ? i : j;
+      runs[k] = p > lo && src[k] === src[k - stride] ? runs[k - stride] : p;
+    }
+  }
+  // a texel whose taps all read one value c: the same sum, in the same order, worked out once for c
+  let sumFor = NaN;
+  let sum = 0;
   for (let j = y0; j < y1; j++) {
     for (let i = x0; i < x1; i++) {
       const base = alongX ? j * g.w : i;
-      const at = (alongX ? i : j) + 0.5;
-      let v = lineRead(src, base, stride, size, at) * wt[0];
-      for (let k = 1; k < offsets.length; k++) {
-        const d = offsets[k];
-        v +=
-          (lineRead(src, base, stride, size, at + d) + lineRead(src, base, stride, size, at - d)) *
-          wt[k];
+      const p = alongX ? i : j;
+      const at = p + 0.5;
+      const last = base + Math.min(size - 1, p + reach) * stride;
+      const c = src[last];
+      // (one value all through, and no read past the edge, which reads 0, unless that value is 0)
+      if (runs[last] <= Math.max(0, p - reach) && (c === 0 || (at >= far && at + far <= size))) {
+        if (c !== sumFor) {
+          sumFor = c;
+          sum = flatSum(c, wt, offsets.length);
+        }
+        out[j * g.w + i] = sum;
+      } else {
+        let v = lineRead(src, base, stride, size, at) * wt[0];
+        for (let k = 1; k < offsets.length; k++) {
+          const d = offsets[k];
+          v +=
+            (lineRead(src, base, stride, size, at + d) +
+              lineRead(src, base, stride, size, at - d)) *
+            wt[k];
+        }
+        out[j * g.w + i] = toHalf(v);
       }
-      out[j * g.w + i] = toHalf(v);
     }
   }
 };
@@ -583,11 +656,16 @@ const colourLine = (mode: StripMode): Float32Array => {
   return lut;
 };
 
-/** the engine's dither noise (a 0..1 hash of a pixel and a seed) */
+/**
+ * the engine's dither noise (a 0..1 hash of a pixel and a seed), in two halves: each axis's start (`k`: 7919 for x, 104729 for
+ * y), the same for a whole column or row, then a pixel's two starts mixed
+ */
 /* eslint-disable no-bitwise -- (as toHalf) */
-const noise = (px: number, py: number, seed: number): number => {
-  let x = (Math.imul((px + Math.imul(seed, 7919)) >>> 0, 1664525) + 1013904223) >>> 0;
-  let y = (Math.imul((py + Math.imul(seed, 104729)) >>> 0, 1664525) + 1013904223) >>> 0;
+const noiseStart = (p: number, seed: number, k: number): number =>
+  (Math.imul((p + Math.imul(seed, k)) >>> 0, 1664525) + 1013904223) >>> 0;
+const noiseMix = (x0: number, y0: number): number => {
+  let x = x0;
+  let y = y0;
   for (let k = 0; k < 2; k++) {
     x = (x + Math.imul(y, 1664525)) >>> 0;
     y = (y + Math.imul(x, 1664525)) >>> 0;
@@ -679,29 +757,47 @@ const stripFrames = (
   const isSweepCubic = gSweep.kx < 0.99 * kx || gSweep.ky < 0.99 * ky;
   const isAccCubic = n > 1.01 * kx || n > 1.01 * ky;
 
-  /** a layer's raster and its blur (texels `box`: x0, x1, y0, y1), each grid with its own buffers */
+  /**
+   * a layer's raster and its blur (texels `box`: x0, x1, y0, y1), each grid with its own buffers; `reads(box)`: the raster's
+   * texels that blur reads
+   */
   const layer = (
     g: Grid,
-  ): { raster: Float32Array; blur: (box: number[]) => Float32Array; rows: number } => {
+  ): {
+    raster: Float32Array;
+    blur: (box: number[]) => Float32Array;
+    reads: (box: number[]) => number[];
+  } => {
     const raster = new Float32Array(g.w * g.h);
     const across = new Float32Array(g.w * g.h);
     const out = new Float32Array(g.w * g.h);
+    const runs = new Int32Array(g.w * g.h);
     const tapsX = tapsFor(g.sx);
     const tapsY = tapsFor(g.sy);
-    // (the rows the y pass reads past its own: its farthest tap's, and the texel past it)
+    // (the rows the y pass reads past its own: its farthest tap's, and the texel past it; and the columns the x pass reads)
     const rows = Math.ceil(tapsY.at[tapsY.at.length - 1]) + 2;
+    const columns = Math.ceil(tapsX.at[tapsX.at.length - 1]) + 1;
+    const reads = ([x0, x1, y0, y1]: number[]): number[] => [
+      Math.max(0, x0 - columns),
+      Math.min(g.w, x1 + columns),
+      Math.max(0, y0 - rows),
+      Math.min(g.h, y1 + rows),
+    ];
     const blur = (box: number[]): Float32Array => {
       const [x0, x1, y0, y1] = box;
-      blurPass(raster, across, g, tapsX, true, [
-        x0,
-        x1,
-        Math.max(0, y0 - rows),
-        Math.min(g.h, y1 + rows),
-      ]);
-      blurPass(across, out, g, tapsY, false, box);
+      blurPass(
+        raster,
+        across,
+        g,
+        tapsX,
+        true,
+        [x0, x1, Math.max(0, y0 - rows), Math.min(g.h, y1 + rows)],
+        runs,
+      );
+      blurPass(across, out, g, tapsY, false, box, runs);
       return out;
     };
-    return { raster, blur, rows };
+    return { raster, blur, reads };
   };
   const whole = (g: Grid): number[] => [0, g.w, 0, g.h];
   // the rectangle doesn't move: rastered and blurred once
@@ -846,15 +942,8 @@ const stripFrames = (
 
   const make = (x: number): void => {
     madeX = x;
-    // (only the texels the composite reads, and the raster's rows their blur reads)
-    const { rows } = sweepLayer;
-    rasterMsaa(
-      outline(SWEEP, x, gSweep),
-      gSweep,
-      sweepLayer.raster,
-      Math.max(0, sweepBox[2] - rows),
-      Math.min(gSweep.h, sweepBox[3] + rows),
-    );
+    // (only the texels the composite reads, and the raster's their blur reads)
+    rasterMsaa(outline(SWEEP, x, gSweep), gSweep, sweepLayer.raster, sweepLayer.reads(sweepBox));
     const sweep = sweepLayer.blur(sweepBox);
     for (let j = 0; j < acc.h; j++) {
       for (let i = 0; i < acc.w; i++) {
@@ -867,24 +956,31 @@ const stripFrames = (
       }
     }
     if (maskBox[1] > maskBox[0]) {
-      // (rastered over the rows the blur reads)
-      const { rows } = maskLayer;
-      rasterMsaa(
-        outline(SWEEP, x, gMask),
-        gMask,
-        maskLayer.raster,
-        Math.max(0, maskBox[2] - rows),
-        Math.min(gMask.h, maskBox[3] + rows),
-      );
+      // (rastered over the texels the blur reads)
+      rasterMsaa(outline(SWEEP, x, gMask), gMask, maskLayer.raster, maskLayer.reads(maskBox));
       mask = maskLayer.blur(maskBox);
     }
   };
 
+  // (the dither's starts, each column's and each row's, for both its hashes)
+  const columnStarts = [new Uint32Array(width), new Uint32Array(width)];
+  const rowStarts = [new Uint32Array(height), new Uint32Array(height)];
   const draw = (t: number, seed: number, out: Uint8ClampedArray): void => {
     const x = sweepAt(t, end);
     if (x !== madeX) make(x);
+    for (let col = 0; col < width; col++) {
+      columnStarts[0][col] = noiseStart(col, seed, 7919);
+      columnStarts[1][col] = noiseStart(col + 101, seed + 7, 7919);
+    }
     for (let row = 0; row < height; row++) {
+      // (counted from the bottom, as the framebuffer's rows)
       const fy = height - 1 - row;
+      rowStarts[0][row] = noiseStart(fy, seed, 104729);
+      rowStarts[1][row] = noiseStart(fy + 101, seed + 7, 104729);
+    }
+    const [colA, colB] = columnStarts;
+    const [rowA, rowB] = rowStarts;
+    for (let row = 0; row < height; row++) {
       for (let col = 0; col < width; col++) {
         const k = row * width + col;
         const t = 12 * k;
@@ -951,7 +1047,7 @@ const stripFrames = (
           const i0 = Math.floor(ph);
           const i1 = Math.min(1023, i0 + 1);
           const f = ph - i0;
-          const d = (noise(col, fy, seed) + noise(col + 101, fy + 101, seed + 7) - 1) / 255;
+          const d = (noiseMix(colA[col], rowA[row]) + noiseMix(colB[col], rowB[row]) - 1) / 255;
           const a = Math.round(oa * 255);
           for (let c = 0; c < 3; c++) {
             const v = lut[3 * i0 + c] + (lut[3 * i1 + c] - lut[3 * i0 + c]) * f + d;
@@ -963,6 +1059,27 @@ const stripFrames = (
     }
   };
   return { width, height, end, draw };
+};
+
+/**
+ * Each size's set-up (stripFrames: most of a hover's start), shared by the strips of that size (the buttons of a table are one
+ * size) and kept KEEP_MS past the last of them: the next button's hover starts without making it again
+ */
+const KEEP_MS = 3000;
+const kept = new Map<string, { frames: StripFrames; users: number; timer: number }>();
+const takeFrames = (key: string, make: () => StripFrames): StripFrames => {
+  const entry = kept.get(key) ?? { frames: make(), users: 0, timer: 0 };
+  kept.set(key, entry);
+  window.clearTimeout(entry.timer);
+  entry.timer = 0;
+  entry.users++;
+  return entry.frames;
+};
+const leaveFrames = (key: string): void => {
+  const entry = kept.get(key);
+  if (!entry) return;
+  entry.users = Math.max(0, entry.users - 1);
+  if (!entry.users) entry.timer = window.setTimeout(() => kept.delete(key), KEEP_MS);
 };
 
 /**
@@ -985,6 +1102,9 @@ class RayStrip {
   private rafId = 0;
   private seed = 0;
   private boxKey = '';
+  private keptKey = '';
+  // (a frame drawn: before its first play, nothing's shown, so nothing's drawn till it starts)
+  private hasDrawn = false;
 
   public constructor(
     host: HTMLElement,
@@ -999,11 +1119,11 @@ class RayStrip {
     this.canvas = canvas;
     this.ctx = ctx;
     host.appendChild(canvas);
-    // (as the engine's: its box's size read once it's laid out, and its frame drawn for it then)
+    // (as the engine's: its box's size read once it's laid out; its frame drawn then if it's shown one)
     this.sized = new ResizeObserver(() => this.fit());
     this.sized.observe(host);
     // (a canvas the browser cleared to save memory, given back: its frame again)
-    canvas.addEventListener('contextrestored', this.repaint);
+    canvas.addEventListener('contextrestored', this.redraw);
   }
 
   /** the strip's frame at 0 s, its clock running from the next frame */
@@ -1026,8 +1146,11 @@ class RayStrip {
   public destroy(): void {
     this.pause();
     this.sized.disconnect();
-    this.canvas.removeEventListener('contextrestored', this.repaint);
+    this.canvas.removeEventListener('contextrestored', this.redraw);
     this.canvas.remove();
+    leaveFrames(this.keptKey);
+    this.keptKey = '';
+    this.frames = null;
     // (its memory back at once, not when it's collected)
     this.canvas.width = 0;
     this.canvas.height = 0;
@@ -1040,15 +1163,22 @@ class RayStrip {
     const key = `${w} ${h} ${dpr} ${this.region.join(' ')}`;
     if (!w || !h || key === this.boxKey) return;
     this.boxKey = key;
-    this.frames = stripFrames(this.mode, this.region, w, h, dpr);
+    const keptKey = `${this.mode} ${key}`;
+    const { mode, region } = this;
+    this.frames = takeFrames(keptKey, () => stripFrames(mode, region, w, h, dpr));
+    leaveFrames(this.keptKey);
+    this.keptKey = keptKey;
     this.canvas.width = this.frames.width;
     this.canvas.height = this.frames.height;
     this.image = this.ctx.createImageData(this.frames.width, this.frames.height);
     // (at once: a resized canvas is cleared, and the next frame would show it blank)
-    this.repaint();
+    this.redraw();
   }
 
-  private repaint = (): void => this.paint(this.isPlaying ? this.seed : 0);
+  /** its frame again, if it's shown one (or is playing) */
+  private redraw = (): void => {
+    if (this.hasDrawn || this.isPlaying) this.paint(this.isPlaying ? this.seed : 0);
+  };
 
   private tick = (now: number): void => {
     this.rafId = 0;
@@ -1083,6 +1213,7 @@ class RayStrip {
       }
     }
     this.ctx.putImageData(image, 0, 0);
+    this.hasDrawn = true;
   }
 }
 

@@ -31,8 +31,8 @@ jest.mock('../comps', () => ({
     });
   },
 }));
-// the engine: a stage that plays nothing
-const mockStages = { made: 0 };
+// the engine: a stage that plays nothing (how many were made, and how many first frames were drawn)
+const mockStages = { made: 0, settled: 0 };
 jest.mock('../../RazorSenseEngine', () => ({
   FreshStage: class {
     private isMounted = false;
@@ -64,7 +64,7 @@ jest.mock('../../RazorSenseEngine', () => ({
       return this.isMounted;
     }
     settle(): void {
-      // (nothing to settle)
+      mockStages.settled += 1;
     }
     setOnError(): void {
       // (nothing fails)
@@ -188,6 +188,7 @@ beforeEach(() => {
   mockSlots.removed = 0;
   mockSlots.onHold = null;
   mockStages.made = 0;
+  mockStages.settled = 0;
   mockLetGo.length = 0;
 });
 afterEach(() => jest.restoreAllMocks());
@@ -240,6 +241,29 @@ describe('ButtonRazorSense: one comp a button', () => {
     expect(mockSlots.removed).toBe(1);
     expect(mockLetGo).toEqual([true]);
     expect(mockLoads).toEqual(['light', 'dark']);
+  });
+
+  it('draws its first frame in a task after the one its stage is made in, and none for a stage let go first', async () => {
+    sized(96, 36);
+    page(<ButtonRazorSenseLayer isEnabled />);
+    await waitFor(() => expect(mockSlots.onHold).not.toBeNull());
+    const nextTask = (): Promise<void> =>
+      act(
+        () => new Promise<void>((resolve) => setTimeout(resolve, 0)),
+      );
+    // held: its stage made now, its first frame drawn in the next task (the two in one were a long task at the hover's start)
+    act(() => mockSlots.onHold?.(true));
+    expect(mockStages.made).toBe(1);
+    expect(mockStages.settled).toBe(0);
+    await nextTask();
+    expect(mockStages.settled).toBe(1);
+
+    // let go before that task: nothing drawn on the stage it no longer has
+    act(() => mockSlots.onHold?.(false));
+    act(() => mockSlots.onHold?.(true));
+    act(() => mockSlots.onHold?.(false));
+    await nextTask();
+    expect(mockStages.settled).toBe(1);
   });
 
   it("frees its stage when the new comp can't download, and the button keeps its own hover", async () => {

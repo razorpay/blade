@@ -150,6 +150,64 @@ describe('rayStrip', () => {
     expect(Math.max(...next.map((v, i) => Math.abs(v - one[i])))).toBeLessThanOrEqual(2);
   });
 
+  it("draws nothing as it's made (it isn't shown till it plays), its first frame as it plays, and again as it resizes", () => {
+    // (a 2D context and a ResizeObserver, which jsdom hasn't: the observer told by hand)
+    const puts: number[] = [];
+    const ctx = {
+      createImageData: (w: number, h: number) => ({
+        data: new Uint8ClampedArray(w * h * 4),
+        width: w,
+        height: h,
+      }),
+      putImageData: () => puts.push(performance.now()),
+    };
+    jest
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockReturnValue((ctx as unknown) as CanvasRenderingContext2D);
+    const resized: (() => void)[] = [];
+    const saved = window.ResizeObserver;
+    window.ResizeObserver = (class {
+      constructor(callback: () => void) {
+        resized.push(callback);
+      }
+      observe(): void {
+        // (told by hand)
+      }
+      disconnect(): void {
+        // (nothing to stop)
+      }
+    } as unknown) as typeof ResizeObserver;
+    const frames: FrameRequestCallback[] = [];
+    jest.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+      frames.push(callback);
+      return frames.length;
+    });
+    try {
+      const host = document.createElement('span');
+      let width = 112;
+      Object.defineProperty(host, 'clientWidth', { get: () => width });
+      Object.defineProperty(host, 'clientHeight', { get: () => 32 });
+      const strip = makeRayStrip(host, 'light', stripRegion(112, 32));
+      resized.forEach((tell) => tell());
+      expect(host.querySelector('canvas')).not.toBeNull();
+      expect(puts).toHaveLength(0);
+
+      strip?.restart();
+      frames.shift()?.(1000);
+      expect(puts).toHaveLength(1);
+
+      // (resized mid-hover: its canvas is cleared, so its frame is drawn again at once)
+      width = 120;
+      resized.forEach((tell) => tell());
+      expect(puts).toHaveLength(2);
+      strip?.destroy();
+      expect(host.childElementCount).toBe(0);
+    } finally {
+      window.ResizeObserver = saved;
+      jest.restoreAllMocks();
+    }
+  });
+
   it("is null where there's no 2D canvas (the button keeps its own hover)", () => {
     jest.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
     try {

@@ -230,6 +230,8 @@ const ButtonRazorSenseLayer = ({
     // GPU still compiling, tens of seconds the first time on Direct3D, left it bare)
     let isLive = false;
     let liveFrame = 0;
+    // its first frame's draw, in a task after the one its stage is made in
+    let settleTimer = 0;
     const setLive = (live: boolean): void => {
       if (live === isLive) return;
       isLive = live;
@@ -300,13 +302,19 @@ const ButtonRazorSenseLayer = ({
         noteHover('razorsense', 'stage: made no engine');
         return;
       }
-      // a first frame drawn at once (unseen: the layer is clear till the hover), so it's live before the pointer gets there
+      // a first frame drawn now (unseen: the layer is clear till the hover), so it's live before the pointer gets there. In a task of
+      // its own: made with its stage, the two were one long task at the hover's start (the runtime check, 200 buttons at 4x CPU)
       const mounted = stage;
       const settled = engine;
-      // (only till the hover starts: a hover beginning within it plays from there, not held at frame 0; the PR review)
-      mounted.settle(() => {
-        if (!isOn) settled.player.seek(0);
-      }, 0.3);
+      window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(() => {
+        settleTimer = 0;
+        if (!isMounted || stage !== mounted || engine !== settled) return;
+        // (only till the hover starts: a hover beginning within it plays from there, not held at frame 0; the PR review)
+        mounted.settle(() => {
+          if (!isOn) settled.player.seek(0);
+        }, 0.3);
+      }, 0);
       const waitForFrame = (): void => {
         liveFrame = 0;
         if (!isMounted || stage !== mounted) return;
@@ -319,6 +327,8 @@ const ButtonRazorSenseLayer = ({
     // GPU context was lost or it can't draw here (`isReusable` false); made again when it's held and hovered
     const release = (isReusable = true): void => {
       cancelAnimationFrame(liveFrame);
+      window.clearTimeout(settleTimer);
+      settleTimer = 0;
       // (not one that can't draw here: given up, it goes)
       if (pooled) letGoOfStage(pooled, isReusable && !hasGivenUp);
       pooled = null;
