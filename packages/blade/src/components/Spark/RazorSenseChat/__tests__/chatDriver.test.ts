@@ -1,5 +1,5 @@
 import { ChatDriver, getChatSetup } from '../chatDriver';
-import { chatLight } from '../comps';
+import { chatLight } from '../comps/chatLight';
 import type { FreshPlayer } from '../../RazorSenseEngine';
 
 // the engine's player, doing nothing: the driver's own state is what's checked
