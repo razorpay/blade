@@ -14,12 +14,12 @@ export function* freshEngineSteps(
   __EXP: FreshExport,
   __GPU: FreshSwitches,
 ): Generator<void, FreshEngine, void> {
-  let e = 0,
-    t = !__host.isHeld,
+  let t = 0,
+    e = !__host.isHeld,
     n = !!__host.isHeld,
     o = !1,
-    a = null,
-    r = !1,
+    r = null,
+    a = !1,
     i = null,
     s = 0;
   const l = '',
@@ -39,806 +39,85 @@ export function* freshEngineSteps(
     },
     v = Object.fromEntries(
       [
-        ['r', 'Red'],
-        ['g', 'Green'],
-        ['b', 'Blue'],
-        ['a', 'Alpha'],
-        ['lum', 'Luminance'],
-        ['hue', 'Hue'],
-        ['light', 'Lightness'],
-        ['sat', 'Saturation'],
-        ['full', 'Full'],
-        ['half', 'Half'],
-        ['off', 'Off'],
-      ].map(([e], t) => [e, t]),
+        ['r'],
+        ['g'],
+        ['b'],
+        ['a'],
+        ['lum'],
+        ['hue'],
+        ['light'],
+        ['sat'],
+        ['full'],
+        ['half'],
+        ['off'],
+      ].map(([t], e) => [t, e]),
     ),
     g = ['shape', 'bands', 'strokes', 'color', 'post'],
-    b = [
-      ['normal', 'Normal'],
-      ['add', 'Add'],
-      ['mul', 'Multiply'],
-      ['screen', 'Screen'],
-      ['overlay', 'Overlay'],
-      ['soft', 'Soft Light'],
-      ['linlight', 'Linear Light'],
-      ['diff', 'Difference'],
-    ],
-    M = (e, t) =>
-      Math.max(
-        0,
-        e.findIndex((e) => e[0] === t),
-      ),
-    y = (e, t) => ({
-      l: 'Center ' + t.toUpperCase(),
-      min: -3e3,
-      max: 3e3,
-      d: 0,
-      u: 'px',
-      def: 0,
-      open: 1,
-      n: 'y' === t ? 'From the middle of the map.' : void 0,
-    }),
-    S = {
-      fractal: {
-        name: 'Fractal Noise',
-        kind: 'look',
-        note: 'AE’s Fractal Noise, blended onto the map’s greys.',
-        P: {
-          ftype: {
-            l: 'Fractal Type',
-            sel: [
-              ['basic', 'Basic'],
-              ['tsmooth', 'Turbulent Smooth'],
-              ['tsharp', 'Turbulent Sharp'],
-              ['strings', 'Strings'],
-            ],
-            def: 'basic',
-          },
-          ntype: {
-            l: 'Noise Type',
-            sel: [
-              ['block', 'Block'],
-              ['linear', 'Linear'],
-              ['soft', 'Soft Linear'],
-              ['spline', 'Spline'],
-            ],
-            def: 'soft',
-          },
-          inv: { l: 'Invert', tog: 1, def: !1 },
-          con: { l: 'Contrast', min: 0, max: 400, d: 1, def: 100, open: 1 },
-          bri: { l: 'Brightness', min: -100, max: 100, d: 1, def: 0, open: 1 },
-          ovf: {
-            l: 'Overflow',
-            sel: [
-              ['clip', 'Clip'],
-              ['soft', 'Soft Clamp'],
-              ['wrap', 'Wrap Back'],
-            ],
-            def: 'clip',
-          },
-          band: {
-            l: 'Follow the bands',
-            tog: 1,
-            def: !0,
-            g: 'Transform',
-            n: 'On: the noise lines up with the bands (width = across them, height = along).',
-          },
-          rot: {
-            l: 'Rotation',
-            min: -360,
-            max: 360,
-            d: 1,
-            u: '°',
-            def: 0,
-            open: 1,
-            g: 'Transform',
-          },
-          size: { l: 'Scale', min: 10, max: 3e3, d: 0, u: 'px', def: 400, open: 1, g: 'Transform' },
-          sw: {
-            l: 'Scale Width',
-            min: 5,
-            max: 1e3,
-            d: 0,
-            u: '%',
-            def: 100,
-            open: 1,
-            g: 'Transform',
-          },
-          sh: {
-            l: 'Scale Height',
-            min: 5,
-            max: 1e3,
-            d: 0,
-            u: '%',
-            def: 100,
-            open: 1,
-            g: 'Transform',
-          },
-          ox: {
-            l: 'Offset X',
-            min: -3e3,
-            max: 3e3,
-            d: 0,
-            u: 'px',
-            def: 0,
-            open: 1,
-            g: 'Transform',
-          },
-          oy: {
-            l: 'Offset Y',
-            min: -3e3,
-            max: 3e3,
-            d: 0,
-            u: 'px',
-            def: 0,
-            open: 1,
-            g: 'Transform',
-          },
-          cx: { l: 'Complexity', min: 1, max: 10, d: 1, def: 6 },
-          si: { l: 'Sub Influence', min: 0, max: 100, d: 0, u: '%', def: 70, g: 'Sub Settings' },
-          ss: { l: 'Sub Scaling', min: 20, max: 100, d: 0, u: '%', def: 56, g: 'Sub Settings' },
-          sr: { l: 'Sub Rotation', min: -360, max: 360, d: 0, u: '°', def: 0, g: 'Sub Settings' },
-          ev: {
-            l: 'Evolution',
-            min: -720,
-            max: 720,
-            d: 0,
-            u: '°',
-            def: 0,
-            open: 1,
-            g: 'Evolution',
-          },
-          es: {
-            l: 'Evolution speed',
-            min: -720,
-            max: 720,
-            d: 0,
-            u: '°/s',
-            def: 45,
-            open: 1,
-            g: 'Evolution',
-            n: 'Turns the evolution while playing (or key Evolution).',
-          },
-          seed: { l: 'Random Seed', min: 0, max: 1e3, d: 0, def: 0, open: 1, g: 'Evolution' },
-          op: { l: 'Opacity', min: 0, max: 100, d: 0, u: '%', def: 50, g: 'Blend' },
-          blend: { l: 'Blending Mode', sel: b, def: 'linlight', g: 'Blend' },
-        },
-        pack(e, t, n) {
-          const o = S.fractal.P,
-            a = (e.rot * Math.PI) / 180,
-            r = Math.max(1, e.size);
-          t.set(
-            [
-              1,
-              M(o.ftype.sel, e.ftype),
-              M(o.ntype.sel, e.ntype),
-              M(b, e.blend),
-              e.con / 100,
-              e.bri / 100,
-              M(o.ovf.sel, e.ovf),
-              e.inv ? 1 : 0,
-              Math.cos(a),
-              Math.sin(a),
-              100 / (r * Math.max(1, e.sw)),
-              100 / (r * Math.max(1, e.sh)),
-              B(e.cx, 1, 10),
-              B(e.si, 0, 100) / 100,
-              100 / B(e.ss, 20, 100),
-              (e.sr * Math.PI) / 180,
-              e.ox,
-              e.oy,
-              (e.ev + e.es * Fn) / 360,
-              17.31 * (e.seed || 0),
-              B(e.op, 0, 100) / 100,
-              e.band ? 1 : 0,
-              0,
-              0,
-            ],
-            n,
-          );
-        },
-      },
-      turb: {
-        name: 'Turbulent Displace',
-        kind: 'warp',
-        note: 'Bends the bands with fractal noise.',
-        P: {
-          dt: {
-            l: 'Displacement',
-            sel: [
-              ['both', 'Turbulent'],
-              ['across', 'Across the bands'],
-              ['along', 'Along the bands'],
-              ['twist', 'Twist'],
-            ],
-            def: 'both',
-          },
-          amt: { l: 'Amount', min: 0, max: 400, d: 1, u: 'px', def: 60, open: 1 },
-          size: { l: 'Size', min: 10, max: 3e3, d: 0, u: 'px', def: 500, open: 1 },
-          cx: { l: 'Complexity', min: 1, max: 6, d: 1, def: 2 },
-          ox: { l: 'Offset X', min: -3e3, max: 3e3, d: 0, u: 'px', def: 0, open: 1 },
-          oy: { l: 'Offset Y', min: -3e3, max: 3e3, d: 0, u: 'px', def: 0, open: 1 },
-          ev: {
-            l: 'Evolution',
-            min: -720,
-            max: 720,
-            d: 0,
-            u: '°',
-            def: 0,
-            open: 1,
-            g: 'Evolution',
-          },
-          es: {
-            l: 'Evolution speed',
-            min: -720,
-            max: 720,
-            d: 0,
-            u: '°/s',
-            def: 45,
-            open: 1,
-            g: 'Evolution',
-            n: 'Runs while playing.',
-          },
-          seed: { l: 'Random Seed', min: 0, max: 1e3, d: 0, def: 0, open: 1, g: 'Evolution' },
-        },
-        pack(e, t, n) {
-          t.set(
-            [
-              2,
-              M(S.turb.P.dt.sel, e.dt),
-              B(e.cx, 1, 6),
-              e.amt,
-              1 / Math.max(1, e.size),
-              (e.ev + e.es * Fn) / 360,
-              17.31 * (e.seed || 0),
-              0,
-              e.ox,
-              e.oy,
-              0,
-              0,
-            ],
-            n,
-          );
-        },
-      },
-      wave: {
-        name: 'Wave Warp',
-        kind: 'warp',
-        note: 'Waves running through the bands.',
-        P: {
-          wt: {
-            l: 'Wave Type',
-            sel: [
-              ['sine', 'Sine'],
-              ['square', 'Square'],
-              ['tri', 'Triangle'],
-              ['saw', 'Sawtooth'],
-              ['noise', 'Smooth Noise'],
-            ],
-            def: 'sine',
-          },
-          ht: { l: 'Wave Height', min: 0, max: 400, d: 1, u: 'px', def: 25, open: 1 },
-          wd: { l: 'Wave Width', min: 10, max: 3e3, d: 0, u: 'px', def: 400, open: 1 },
-          band: {
-            l: 'Follow the bands',
-            tog: 1,
-            def: !0,
-            n:
-              'On: Direction is from the bands (90° = the waves run along them and push them sideways). Off: from the screen, as in AE (90° = they travel right and push up and down).',
-          },
-          dir: { l: 'Direction', min: -360, max: 360, d: 1, u: '°', def: 90, open: 1 },
-          spd: {
-            l: 'Wave Speed',
-            min: -10,
-            max: 10,
-            d: 2,
-            u: '/s',
-            def: 0.5,
-            open: 1,
-            n: 'Waves per second, while playing.',
-          },
-          ph: { l: 'Phase', min: -360, max: 360, d: 0, u: '°', def: 0, open: 1 },
-        },
-        pack(e, t, n) {
-          const o = (e.dir * Math.PI) / 180;
-          t.set(
-            [
-              3,
-              M(S.wave.P.wt.sel, e.wt),
-              e.ht,
-              1 / Math.max(1, e.wd),
-              Math.sin(o),
-              -Math.cos(o),
-              e.ph / 360 - e.spd * Fn,
-              e.band ? 1 : 0,
-            ],
-            n,
-          );
-        },
-      },
-      twirl: {
-        name: 'Twirl',
-        kind: 'warp',
-        note: 'Swirls the bands round a point.',
-        P: {
-          ang: { l: 'Angle', min: -1440, max: 1440, d: 1, u: '°', def: 120, open: 1 },
-          rad: { l: 'Twirl Radius', min: 10, max: 4e3, d: 0, u: 'px', def: 700, open: 1 },
-          cx: y(0, 'x'),
-          cy: y(0, 'y'),
-        },
-        pack(e, t, n) {
-          t.set([4, (e.ang * Math.PI) / 180, Math.max(1, e.rad), 0, e.cx, e.cy, 0, 0], n);
-        },
-      },
-      ripple: {
-        name: 'Ripple',
-        kind: 'warp',
-        note: 'Rings spreading out from a point.',
-        P: {
-          ht: { l: 'Wave Height', min: 0, max: 200, d: 1, u: 'px', def: 18, open: 1 },
-          wl: { l: 'Wave Width', min: 5, max: 2e3, d: 0, u: 'px', def: 160, open: 1 },
-          rad: {
-            l: 'Radius',
-            min: 10,
-            max: 6e3,
-            d: 0,
-            u: 'px',
-            def: 1400,
-            open: 1,
-            n: 'The rings fade out by here.',
-          },
-          spd: {
-            l: 'Wave Speed',
-            min: -10,
-            max: 10,
-            d: 2,
-            u: '/s',
-            def: 1,
-            open: 1,
-            n: 'Rings per second, while playing.',
-          },
-          ph: { l: 'Phase', min: -360, max: 360, d: 0, u: '°', def: 0, open: 1 },
-          cx: y(0, 'x'),
-          cy: y(0, 'y'),
-        },
-        pack(e, t, n) {
-          t.set(
-            [
-              5,
-              e.ht,
-              1 / Math.max(1, e.wl),
-              Math.max(1, e.rad),
-              e.cx,
-              e.cy,
-              e.ph / 360 - e.spd * Fn,
-              0,
-            ],
-            n,
-          );
-        },
-      },
-      poster: {
-        name: 'Posterize',
-        kind: 'look',
-        note: 'Steps the greys (so the displacement steps too).',
-        P: { lv: { l: 'Level', min: 2, max: 32, d: 0, def: 6 } },
-        pack(e, t, n) {
-          t.set([6, Math.round(B(e.lv, 2, 64)), 0, 0], n);
-        },
-      },
-      grain: {
-        name: 'Noise',
-        kind: 'look',
-        note: 'Grain on the map: a fine jitter in the displacement.',
-        P: {
-          amt: { l: 'Amount of Noise', min: 0, max: 100, d: 0, u: '%', def: 12 },
-          gs: { l: 'Grain size', min: 1, max: 60, d: 0, u: 'px', def: 3, open: 1 },
-          anim: { l: 'Animated', tog: 1, def: !0, n: 'A new grain every frame while playing.' },
-          seed: { l: 'Random Seed', min: 0, max: 1e3, d: 0, def: 0, open: 1 },
-        },
-        pack(e, t, n) {
-          t.set(
-            [
-              7,
-              B(e.amt, 0, 100) / 100,
-              Math.max(1, e.gs),
-              13.7 * (e.seed || 0) + (e.anim ? (Cn % 997) * 3.1 : 0),
-            ],
-            n,
-          );
-        },
-      },
-    };
-  function E(e, t) {
-    const n = {};
-    for (const [t, o] of Object.entries(S[e].P)) n[t] = o.def;
-    return { id: t, t: e, on: !0, v: n };
-  }
-  const w = (e, t) => {
-      const [, n, o] = e.split(':'),
-        a = ((t || K).p.fx || []).find((e) => e.id === n);
-      return !(!a || !S[a.t].P[o] || void 0 === S[a.t].P[o].min);
+    b = [['final'], ['shape'], ['map'], ['disp'], ['strokes'], ['mask'], ['vec']],
+    M = {
+      lbg: { s: 'shape' },
+      bOp: { s: 'bands' },
+      bAng: { s: 'bands' },
+      bScale: { s: 'bands' },
+      bOff: { s: 'bands' },
+      bDrift: { s: 'bands' },
+      bSoftH: { s: 'bands' },
+      bSoftV: { s: 'bands' },
+      bLo: { s: 'bands' },
+      bHi: { s: 'bands' },
+      bPhG: { s: 'bands' },
+      bPhB: { s: 'bands' },
+      mapW: { s: 'bands' },
+      mapH: { s: 'bands' },
+      mapX: { s: 'bands' },
+      mapY: { s: 'bands' },
+      dMaxH: { s: 'bands' },
+      dMaxV: { s: 'bands' },
+      rDepth: { s: 'bands' },
+      rIor: { s: 'bands' },
+      rBulge: { s: 'bands' },
+      rFlat: { s: 'bands' },
+      rValley: { s: 'bands' },
+      rShear: { s: 'bands' },
+      rDisp: { s: 'bands' },
+      rFrost: { s: 'bands' },
+      rEFrost: { s: 'bands' },
+      rHi: { s: 'bands' },
+      rHiPos: { s: 'bands' },
+      rHiW: { s: 'bands' },
+      rEdge: { s: 'bands' },
+      rShade: { s: 'bands' },
+      rShW: { s: 'bands' },
+      sWidth: { s: 'strokes' },
+      sGrad: { s: 'strokes' },
+      sOff: { s: 'strokes' },
+      sInt: { s: 'strokes' },
+      sChoke: { s: 'strokes' },
+      sSoft: { s: 'strokes' },
+      sFeather: { s: 'strokes' },
+      cInLo: { s: 'color' },
+      cInHi: { s: 'color' },
+      cInGam: { s: 'color' },
+      cRep: { s: 'color' },
+      cShift: { s: 'color' },
+      cBlend: { s: 'color' },
+      dither: { s: 'color' },
+      cMaskF: { s: 'color' },
+      cPh: { s: 'color' },
+      cPost: { s: 'color' },
+      ovOp: { s: 'shape' },
+      soOp: { s: 'strokes' },
+      soOff: { s: 'strokes' },
+      soBlur: { s: 'strokes' },
+      so2Op: { s: 'strokes' },
+      so2Off: { s: 'strokes' },
+      so2Blur: { s: 'strokes' },
+      cSmooth: { s: 'color' },
+      pOp: { s: 'post' },
+      pZoom: { s: 'post' },
+      cInDither: { s: 'color' },
     },
-    A = {
-      basic: [0.512, 0.517, 0.516, 0.501],
-      tsmooth: [0.861, 0.374, 0.485, 0.219],
-      tsharp: [0.767, 0.43, 0.501, 0.327],
-      strings: [0.214, 0.443, 0.374, 0.573],
-    },
-    O = [
-      ['final', 'Final'],
-      ['shape', 'Shape layer'],
-      ['map', 'Map'],
-      ['disp', 'Displaced'],
-      ['strokes', 'Strokes'],
-      ['mask', 'Stroke mask'],
-      ['vec', 'Vectors'],
-    ],
-    R = {
-      lbg: {
-        s: 'shape',
-        l: 'Layer background',
-        min: 0,
-        max: 1,
-        d: 2,
-        n: 'Grey under the shapes (0 = black, as on a black solid).',
-      },
-      bOp: {
-        s: 'bands',
-        l: 'Opacity',
-        min: 0,
-        max: 1,
-        d: 2,
-        open: 1,
-        n:
-          'Fades the bands in and out: 0 = the layer as it is under them, 1 = the full bands (their bend and their glass light). Key it for a smooth fade.',
-      },
-      bAng: { s: 'bands', l: 'Angle', min: -90, max: 90, d: 2, u: '°', open: 1 },
-      bScale: {
-        s: 'bands',
-        l: 'Scale',
-        min: 0.1,
-        max: 5,
-        d: 3,
-        open: 1,
-        n: 'Multiplies every band width (1 = the pattern below).',
-      },
-      bOff: { s: 'bands', l: 'Offset', min: -500, max: 500, d: 1, u: 'px', open: 1 },
-      bDrift: {
-        s: 'bands',
-        l: 'Drift',
-        min: -300,
-        max: 300,
-        d: 1,
-        u: 'px/s',
-        open: 1,
-        n: 'Slides the bands sideways while playing.',
-      },
-      bSoftH: { s: 'bands', l: 'Horizontal softness', min: 0, max: 40, d: 1, u: 'px', open: 1 },
-      bSoftV: { s: 'bands', l: 'Vertical softness', min: 0, max: 40, d: 1, u: 'px', open: 1 },
-      bLo: { s: 'bands', l: 'Black level', min: 0, max: 1, d: 2 },
-      bHi: { s: 'bands', l: 'White level', min: 0, max: 1, d: 2 },
-      bPhG: {
-        s: 'bands',
-        l: 'Green shift',
-        min: -1,
-        max: 1,
-        d: 3,
-        n: 'Moves the green channel along the pattern (then Red and Green displace differently).',
-      },
-      bPhB: { s: 'bands', l: 'Blue shift', min: -1, max: 1, d: 3 },
-      mapW: {
-        s: 'bands',
-        l: 'Map width',
-        min: 0,
-        max: 6e3,
-        d: 0,
-        u: 'px',
-        open: 1,
-        n: '0 = the composition size.',
-      },
-      mapH: { s: 'bands', l: 'Map height', min: 0, max: 6e3, d: 0, u: 'px', open: 1 },
-      mapX: { s: 'bands', l: 'Map X', min: -3e3, max: 3e3, d: 0, u: 'px', open: 1 },
-      mapY: { s: 'bands', l: 'Map Y', min: -3e3, max: 3e3, d: 0, u: 'px', open: 1 },
-      dMaxH: { s: 'bands', l: 'Max Horizontal Displacement', min: -300, max: 300, d: 1, open: 1 },
-      dMaxV: { s: 'bands', l: 'Max Vertical Displacement', min: -300, max: 300, d: 1, open: 1 },
-      rDepth: {
-        s: 'bands',
-        l: 'Depth',
-        min: -600,
-        max: 600,
-        d: 1,
-        u: 'px',
-        open: 1,
-        n:
-          'How far behind the glass the shape sits: the bend grows with it. + = each flute shows more of the shape (shrinks it, as on the RazorSense site); − = each flute zooms in.',
-      },
-      rIor: {
-        s: 'bands',
-        l: 'Index of refraction',
-        min: 1,
-        max: 2.5,
-        d: 3,
-        n:
-          '1 = no bend (air), 1.5 = glass, 2.4 = diamond. How hard a tilted surface bends the light.',
-      },
-      rBulge: {
-        s: 'bands',
-        l: 'Bulge',
-        min: 0,
-        max: 4,
-        d: 2,
-        open: 1,
-        n:
-          'How tall each flute is for its width: 0 = flat glass, 1 = a half cylinder, more = steeper sides.',
-      },
-      rFlat: {
-        s: 'bands',
-        l: 'Flat top',
-        min: 0,
-        max: 0.95,
-        d: 2,
-        n: 'Flat top profile only: how much of the flute is flat (only its sides bend).',
-      },
-      rValley: {
-        s: 'bands',
-        l: 'Valley rounding',
-        min: 0,
-        max: 0.5,
-        d: 3,
-        n:
-          'Rounds the crease where two flutes meet (part of the flute width): 0 = a sharp cut, more = a soft trough.',
-      },
-      rShear: {
-        s: 'bands',
-        l: 'Shear along',
-        min: -300,
-        max: 300,
-        d: 1,
-        u: 'px',
-        open: 1,
-        n:
-          'Each flute also shifts the shape along itself, more on one side than the other (the stepped / sawtooth ends).',
-      },
-      rDisp: {
-        s: 'bands',
-        l: 'Dispersion',
-        min: 0,
-        max: 0.3,
-        d: 3,
-        n:
-          'Red and blue bend by different amounts: colour fringes at the bent edges (each channel goes through the Colorama on its own).',
-      },
-      rFrost: {
-        s: 'bands',
-        l: 'Frost',
-        min: 0,
-        max: 80,
-        d: 1,
-        u: 'px',
-        open: 1,
-        n: 'Blurs what is seen through each flute, across it (frosted glass).',
-      },
-      rEFrost: {
-        s: 'bands',
-        l: 'Edge frost',
-        min: 0,
-        max: 80,
-        d: 1,
-        u: 'px',
-        open: 1,
-        n: 'Extra frost towards each flute’s sides, where the glass is steepest.',
-      },
-      rHi: {
-        s: 'bands',
-        l: 'Highlight',
-        min: 0,
-        max: 1,
-        d: 2,
-        n:
-          'A line of light along each flute (added to the brightness, so the Colorama colours it).',
-      },
-      rHiPos: {
-        s: 'bands',
-        l: 'Highlight place',
-        min: -1,
-        max: 1,
-        d: 2,
-        n:
-          'Where the light line sits across the flute: −1 = its left side, 0 = the middle, 1 = its right side.',
-      },
-      rHiW: {
-        s: 'bands',
-        l: 'Highlight width',
-        min: 0.01,
-        max: 1,
-        d: 2,
-        n: 'Part of the flute it covers.',
-      },
-      rEdge: {
-        s: 'bands',
-        l: 'Edge light',
-        min: 0,
-        max: 1,
-        d: 2,
-        n: 'The glass reflects more where it is steep (Fresnel): the flute sides brighten.',
-      },
-      rShade: {
-        s: 'bands',
-        l: 'Valley shadow',
-        min: 0,
-        max: 1,
-        d: 2,
-        n: 'Darkens the trough between flutes.',
-      },
-      rShW: {
-        s: 'bands',
-        l: 'Shadow width',
-        min: 0.01,
-        max: 1,
-        d: 2,
-        n: 'How far into the flute the shadow reaches.',
-      },
-      sWidth: { s: 'strokes', l: 'Width', min: 0, max: 80, d: 1, u: 'px', open: 1 },
-      sGrad: {
-        s: 'strokes',
-        l: 'Gradient',
-        min: 0,
-        max: 4,
-        d: 2,
-        n: '0 = solid stroke, 1 = linear fade across it, more = a sharper fade.',
-      },
-      sOff: { s: 'strokes', l: 'Offset', min: -40, max: 40, d: 1, u: 'px', open: 1 },
-      sInt: { s: 'strokes', l: 'Intensity', min: 0, max: 1, d: 2 },
-      sChoke: {
-        s: 'strokes',
-        l: 'Choke',
-        min: 0,
-        max: 1,
-        d: 2,
-        n: 'Shrinks the shape mask: strokes only where the blurred shape is above this.',
-      },
-      sSoft: { s: 'strokes', l: 'Mask softness', min: 0, max: 1, d: 2 },
-      sFeather: {
-        s: 'strokes',
-        l: 'Feather inwards',
-        min: 0,
-        max: 400,
-        d: 1,
-        u: 'px',
-        open: 1,
-        n:
-          'The strokes fade in from the shape’s edge over this distance, inside it only (0 = a hard edge).',
-      },
-      cInLo: { s: 'color', l: 'Input black', min: 0, max: 1, d: 2 },
-      cInHi: { s: 'color', l: 'Input white', min: 0, max: 1, d: 2 },
-      cInGam: { s: 'color', l: 'Input gamma', min: 0.1, max: 5, d: 2 },
-      cRep: {
-        s: 'color',
-        l: 'Stretch',
-        min: 0.1,
-        max: 8,
-        d: 2,
-        open: 1,
-        n:
-          '1 = black to white runs the whole line. More: the line runs out sooner and the brightest parts keep its last colour. Less: white stops partway along.',
-      },
-      cShift: {
-        s: 'color',
-        l: 'Offset',
-        min: -1,
-        max: 1,
-        d: 3,
-        open: 1,
-        n:
-          'Slides the line under the brightness (key it to move the colours). Past the ends the end colours hold.',
-      },
-      cBlend: { s: 'color', l: 'Blend With Original', min: 0, max: 1, d: 2 },
-      dither: {
-        s: 'color',
-        l: 'Dither',
-        min: 0,
-        max: 4,
-        d: 1,
-        u: '/255',
-        n: 'A little noise on the colours at the very end, so big soft gradients never band.',
-      },
-      cMaskF: {
-        s: 'color',
-        l: 'Mask feather',
-        min: 0,
-        max: 1500,
-        d: 0,
-        u: 'px',
-        open: 1,
-        n:
-          'How soft the mask’s edge is, on the final colours (a blurred outline, not a grey ramp through the colour line).',
-      },
-      cPh: {
-        s: 'color',
-        l: 'Phase Shift',
-        min: -3600,
-        max: 3600,
-        d: 1,
-        u: '°',
-        open: 1,
-        n:
-          'AE’s Phase Shift: turns the cycle under the brightness (360° = once round). Key it to make the colours travel.',
-      },
-      cPost: {
-        s: 'color',
-        l: 'Posterize',
-        min: 0,
-        max: 1024,
-        d: 0,
-        n:
-          'AE’s Interpolate Palette off: the cycle in this many steps, each the colour at its start (AE: 256). 0 = smooth.',
-      },
-      ovOp: {
-        s: 'shape',
-        l: 'Over the Colorama: opacity',
-        min: 0,
-        max: 1,
-        d: 3,
-        n:
-          'Fades everything drawn over the Colorama together, as one layer (AE: the opacity of a precomp above the glass).',
-      },
-      soOp: { s: 'strokes', l: 'Overlay opacity', min: 0, max: 1, d: 2 },
-      soOff: {
-        s: 'strokes',
-        l: 'Overlay offset',
-        min: -400,
-        max: 400,
-        d: 1,
-        u: 'px',
-        open: 1,
-        n: 'Slides the overlay across the bands (it repeats with them).',
-      },
-      soBlur: {
-        s: 'strokes',
-        l: 'Overlay softness',
-        min: 0,
-        max: 80,
-        d: 1,
-        u: 'px',
-        open: 1,
-        n: 'Blurs the overlay across the band (Gaussian blurriness).',
-      },
-      so2Op: { s: 'strokes', l: 'Overlay 2 opacity', min: 0, max: 1, d: 2 },
-      so2Off: { s: 'strokes', l: 'Overlay 2 offset', min: -400, max: 400, d: 1, u: 'px', open: 1 },
-      so2Blur: { s: 'strokes', l: 'Overlay 2 softness', min: 0, max: 80, d: 1, u: 'px', open: 1 },
-      cSmooth: {
-        s: 'color',
-        l: 'Line smoothing',
-        min: 0,
-        max: 0.3,
-        d: 3,
-        n:
-          'Blurs the colour line itself, so colours meet without a crease at each stop (creases read as bands inside the bands). Part of the line.',
-      },
-      pOp: { s: 'post', l: 'Opacity', min: 0, max: 1, d: 2, open: 1, n: '1 = as made, 0 = gone.' },
-      pZoom: {
-        s: 'post',
-        l: 'Zoom',
-        min: 0.05,
-        max: 4,
-        d: 3,
-        open: 1,
-        n:
-          'The whole comp scaled round its middle, as a camera would: shapes, blur, bands and displacement together, the colours as they are. 1 = as made. Keyable (ds, 2026-10-30).',
-      },
-      cInDither: {
-        s: 'color',
-        l: 'Input dither',
-        min: 0,
-        max: 4,
-        d: 2,
-        u: '/1000',
-        n:
-          'A little noise on the brightness before it goes through the line: breaks up contour steps where a small brightness change crosses a steep stretch of colour.',
-      },
-    },
-    T = {
+    y = {
       x: 0,
       y: 0,
       sx: 1,
@@ -880,82 +159,25 @@ export function* freshEngineSteps(
       vfps: 0,
       vPost: 0,
     },
-    k = {
-      shape: ['lvHi', 'ovClip'],
-      bands: [
-        'pattern',
-        'bSoftLink',
-        'bInv',
-        'dChH',
-        'dChV',
-        'dKeep',
-        'dBeh',
-        'dWrap',
-        'dExpand',
-        'dSpace',
-        'dFlip',
-        'fx',
-        'rOn',
-        'rProf',
-        'rLightShape',
-        'bAfter',
-        'mapBox',
-        'mapBoxOn',
-        'dClip',
-      ],
-      strokes: [
-        'sEdges',
-        'sSide',
-        'sBlend',
-        'sFollow',
-        'sInv',
-        'sMask',
-        'soOn',
-        'soStops',
-        'soBlend',
-        'sMaskOwn',
-        'so2On',
-        'so2Stops',
-        'so2Blend',
-        'soImg',
-        'soV',
-        'so2Img',
-        'so2V',
-      ],
-      color: [
-        'stops',
-        'cFrom',
-        'cInterp',
-        'cSpace',
-        'cOut',
-        'cBgCol',
-        'cLine',
-        'cHiP',
-        'cMode',
-        'cStraight',
-        'cMask',
-        'cMaskInv',
-      ],
-    },
-    F = (e) =>
-      e.startsWith('s:')
+    S = (t) =>
+      t.startsWith('s:')
         ? 'shape'
-        : e.startsWith('fx:')
+        : t.startsWith('fx:')
         ? 'bands'
-        : 'stops' === e
+        : 'stops' === t
         ? 'color'
-        : 'pattern' === e
+        : 'pattern' === t
         ? 'bands'
-        : 'cStraight' === e
+        : 'cStraight' === t
         ? 'color'
-        : R[e]
-        ? R[e].s
+        : M[t]
+        ? M[t].s
         : null,
-    C = [
+    E = [
       { w: 38.65, r: 26.1, lo: 0, hi: 1, pl: 1 },
       { w: 41.37, r: 26.1, lo: 0, hi: 0.46, pl: 1 },
     ],
-    P = [
+    R = [
       [0.126, '#f5f5f6'],
       [0.27, '#d8dcdd'],
       [0.328, '#eff4ef'],
@@ -965,49 +187,49 @@ export function* freshEngineSteps(
       [0.72, '#3251d8'],
       [0.981, '#7e7f85'],
     ],
-    B = (e, t, n) => Math.min(n, Math.max(t, e)),
-    I = (e, t) => {
-      const n = Math.pow(10, t);
-      return Math.round(e * n) / n;
+    O = (t, e, n) => Math.min(n, Math.max(e, t)),
+    T = (t, e) => {
+      const n = Math.pow(10, e);
+      return Math.round(t * n) / n;
     },
-    _ = (e) => (void 0 === e ? e : JSON.parse(JSON.stringify(e)));
-  function L(e, t, n) {
+    A = (t) => (void 0 === t ? t : JSON.parse(JSON.stringify(t)));
+  function w(t, e, n) {
     const o = n.length,
-      a = (4 / 3) * Math.tan(Math.PI / (2 * o)),
-      r = [];
+      r = (4 / 3) * Math.tan(Math.PI / (2 * o)),
+      a = [];
     for (let i = 0; i < o; i++) {
       const s = -Math.PI / 2 + (2 * i * Math.PI) / o,
         l = n[i],
-        u = Math.cos(s) * e * l,
-        c = Math.sin(s) * t * l,
-        f = -Math.sin(s) * e * l * a,
-        p = Math.cos(s) * t * l * a;
-      r.push({
-        x: I(u, 2),
-        y: I(c, 2),
-        ix: I(-f, 2),
-        iy: I(-p, 2),
-        ox: I(f, 2),
-        oy: I(p, 2),
+        u = Math.cos(s) * t * l,
+        c = Math.sin(s) * e * l,
+        f = -Math.sin(s) * t * l * r,
+        p = Math.cos(s) * e * l * r;
+      a.push({
+        x: T(u, 2),
+        y: T(c, 2),
+        ix: T(-f, 2),
+        iy: T(-p, 2),
+        ox: T(f, 2),
+        oy: T(p, 2),
         sm: !0,
         mir: 'both',
       });
     }
-    return r;
+    return a;
   }
-  function D(e, t) {
+  function F(t, e) {
     const n = [];
     for (let o = 0; o < 8; o++) {
-      const a = 'all' === t || ('odd' === t ? o % 2 == 0 : o % 2 == 1);
-      n.push(a && 'ramp' !== e, a && 'reset' !== e);
+      const r = 'all' === e || ('odd' === e ? o % 2 == 0 : o % 2 == 1);
+      n.push(r && 'ramp' !== t, r && 'reset' !== t);
     }
     return n;
   }
-  function U() {
-    const e = {
+  function C() {
+    const t = {
       lbg: 0,
       lvHi: !1,
-      pattern: _(C),
+      pattern: A(E),
       bAng: 14.95,
       bScale: 1,
       bOff: 0,
@@ -1060,7 +282,7 @@ export function* freshEngineSteps(
       cMaskOnly: !0,
       bOp: 1,
       bAfter: !!u,
-      sEdges: D('reset', 'all'),
+      sEdges: F('reset', 'all'),
       sSide: 'after',
       sBlend: 'screen',
       sFollow: !0,
@@ -1073,7 +295,7 @@ export function* freshEngineSteps(
       sSoft: 0.3,
       sMask: '',
       sFeather: 40,
-      stops: P.map(([e, t]) => ({ p: e, c: t })),
+      stops: R.map(([t, e]) => ({ p: t, c: e })),
       cFrom: 'int',
       cInLo: 0,
       cInHi: 1,
@@ -1124,35 +346,35 @@ export function* freshEngineSteps(
       so2Img: '',
       so2V: null,
     };
-    return Oe(e), e;
+    return vt(t), t;
   }
-  function N() {
-    const e = () => x.easy.slice();
+  function k() {
+    const t = () => x.easy.slice();
     return {
       's:s1:x': [
-        { t: 0, v: -350, e: e() },
-        { t: 3, v: 350, e: e() },
-        { t: 6, v: -350, e: e() },
+        { t: 0, v: -350, e: t() },
+        { t: 3, v: 350, e: t() },
+        { t: 6, v: -350, e: t() },
       ],
     };
   }
-  function G() {
+  function B() {
     return {
       v: 2,
       comp: { w: 3e3, h: 2e3 },
-      p: U(),
+      p: C(),
       en: { bands: !1, strokes: !1, color: !1 },
       shapes: [
-        H({
+        P({
           id: 's1',
           name: 'Shape 1',
           on: !0,
           x: 0,
           y: 150,
-          pts: L(700, 450, [1, 0.92, 1.06, 0.95, 1.03]),
+          pts: w(700, 450, [1, 0.92, 1.06, 0.95, 1.03]),
         }),
       ],
-      K: N(),
+      K: k(),
       tl: {
         dur: 6,
         loop: !0,
@@ -1179,345 +401,272 @@ export function* freshEngineSteps(
       nid: 2,
     };
   }
-  function H(e) {
-    for (const t in T) 'number' != typeof e[t] && (e[t] = T[t]);
-    ['solid', 'linear', 'radial'].includes(e.fill) || (e.fill = 'solid'),
-      void 0 === e.blink && (e.blink = !0),
-      !1 !== e.blink && (e.bv = e.bh),
-      ['normal', 'subtract', 'intersect', 'add', 'clip'].includes(e.blend) || (e.blend = 'normal'),
-      'string' != typeof e.matte && (e.matte = ''),
-      ['alpha', 'alphaInv', 'luma', 'lumaInv'].includes(e.mmode) || (e.mmode = 'alpha'),
-      (e.nb = !!e.nb),
-      (e.ov = !!e.ov),
-      ['add', 'clamp', 'scale', 'edges'].includes(e.gnm) || (e.gnm = 'edges'),
-      ['', 'uniform', 'squared', 'uanim', 'sanim'].includes(e.gnk) || (e.gnk = ''),
-      ['clip', 'wrapback', 'wrap'].includes(e.gov) || (e.gov = 'clip'),
-      'number' != typeof e.gq && (e.gq = 0),
-      'string' != typeof e.oc && (e.oc = '#ffffff'),
-      'string' != typeof e.vsrc && (e.vsrc = ''),
-      ['cycle', 'line', 'none'].includes(e.vmode) || (e.vmode = 'cycle'),
-      (e.cc = !!e.cc),
-      'string' != typeof e.isrc && (e.isrc = ''),
-      ['alpha', 'grey'].includes(e.imode) || (e.imode = 'alpha'),
-      Array.isArray(e.vstops) || (e.vstops = null),
-      'boolean' != typeof e.inComp && delete e.inComp,
-      void 0 === e.on && (e.on = !0),
-      (e.lock = !!e.lock),
-      e.name || (e.name = 'Shape');
-    for (const t of e.pts || [])
-      t.mir ||
-        (t.mir = t.sm
-          ? Math.abs(Math.hypot(t.ix, t.iy) - Math.hypot(t.ox, t.oy)) < 0.5
+  function P(t) {
+    for (const e in y) 'number' != typeof t[e] && (t[e] = y[e]);
+    ['solid', 'linear', 'radial'].includes(t.fill) || (t.fill = 'solid'),
+      void 0 === t.blink && (t.blink = !0),
+      !1 !== t.blink && (t.bv = t.bh),
+      ['normal', 'subtract', 'intersect', 'add', 'clip'].includes(t.blend) || (t.blend = 'normal'),
+      'string' != typeof t.matte && (t.matte = ''),
+      ['alpha', 'alphaInv', 'luma', 'lumaInv'].includes(t.mmode) || (t.mmode = 'alpha'),
+      (t.nb = !!t.nb),
+      (t.ov = !!t.ov),
+      ['add', 'clamp', 'scale', 'edges'].includes(t.gnm) || (t.gnm = 'edges'),
+      ['', 'uniform', 'squared', 'uanim', 'sanim'].includes(t.gnk) || (t.gnk = ''),
+      ['clip', 'wrapback', 'wrap'].includes(t.gov) || (t.gov = 'clip'),
+      'number' != typeof t.gq && (t.gq = 0),
+      'string' != typeof t.oc && (t.oc = '#ffffff'),
+      'string' != typeof t.vsrc && (t.vsrc = ''),
+      ['cycle', 'line', 'none'].includes(t.vmode) || (t.vmode = 'cycle'),
+      (t.cc = !!t.cc),
+      'string' != typeof t.isrc && (t.isrc = ''),
+      ['alpha', 'grey'].includes(t.imode) || (t.imode = 'alpha'),
+      Array.isArray(t.vstops) || (t.vstops = null),
+      'boolean' != typeof t.inComp && delete t.inComp,
+      void 0 === t.on && (t.on = !0),
+      (t.lock = !!t.lock),
+      t.name || (t.name = 'Shape');
+    for (const e of t.pts || [])
+      e.mir ||
+        (e.mir = e.sm
+          ? Math.abs(Math.hypot(e.ix, e.iy) - Math.hypot(e.ox, e.oy)) < 0.5
             ? 'both'
             : 'angle'
           : 'none');
-    return e;
+    return t;
   }
-  function V(e) {
-    const t = G();
-    if (!e || 'object' != typeof e) return t;
-    if (2 !== e.v) {
-      if (Array.isArray(e.shapes) && e.shapes.length) {
-        const n = t.comp.w / 1172,
-          o = (e) => ({
-            x: e.x * n,
-            y: e.y * n,
-            ix: e.ix * n,
-            iy: e.iy * n,
-            ox: e.ox * n,
-            oy: e.oy * n,
-            sm: !!e.sm,
-          });
-        (t.shapes = e.shapes
-          .filter((e) => e && e.id && Array.isArray(e.pts))
-          .map(H)
-          .map((e) => Object.assign(e, { x: e.x * n, y: e.y * n, pts: e.pts.map(o) }))),
-          (t.K = {});
-        for (const a in e.K || {}) {
-          if (!a.startsWith('s:') || !Array.isArray(e.K[a]) || !e.K[a].length) continue;
-          const r = a.split(':')[2];
-          t.K[a] = e.K[a].map((e) =>
-            Object.assign({}, e, {
-              v:
-                'path' === r && Array.isArray(e.v)
-                  ? e.v.map(o)
-                  : 'x' === r || 'y' === r
-                  ? e.v * n
-                  : e.v,
-            }),
-          );
-        }
-        (t.nid = e.nid || 2),
-          (t.ui.sel = t.shapes[0] ? t.shapes[0].id : null),
-          e.tl && Object.assign(t.tl, { dur: e.tl.dur || 6, loop: !1 !== e.tl.loop });
-      }
-      return t;
-    }
-    if ((e.p && void 0 === e.p.cLine && Oe(e.p, e.K), e.p && void 0 !== e.p.fAmt)) {
-      if (
-        (Array.isArray(e.p.fx) || (e.p.fx = []),
-        e.p.fAmt > 0 || (e.K && e.K.fAmt && e.K.fAmt.length))
-      ) {
-        const t = E('fractal', 'x1'),
-          n = +e.p.fScale || 600;
-        Object.assign(t.v, {
-          op: I(100 * e.p.fAmt, 1),
-          blend: 'linlight',
-          band: !0,
-          size: n,
-          sw: 25,
-          sh: 100,
-          cx: 4,
-          si: 50,
-          ss: 49,
-          es: I(360 * (+e.p.fSpeed || 0), 1),
-        }),
-          e.p.fx.unshift(t),
-          e.K &&
-            e.K.fAmt &&
-            (e.K['fx:x1:op'] = e.K.fAmt.map((e) => Object.assign({}, e, { v: I(100 * e.v, 1) })));
-      }
-      e.K && (delete e.K.fAmt, delete e.K.fScale, delete e.K.fSpeed),
-        delete e.p.fAmt,
-        delete e.p.fScale,
-        delete e.p.fSpeed;
-    }
+  function I(t) {
+    const e = B();
+    if (!t || 'object' != typeof t) return e;
+    if (2 !== t.v) return e;
     if (
-      (e.p &&
-        void 0 !== e.p.bSoft &&
-        ((e.p.bSoftH = e.p.bSoftV = e.p.bSoft),
-        (e.p.bSoftLink = !0),
-        e.K &&
-          e.K.bSoft &&
-          ((e.K.bSoftH = _(e.K.bSoft)), (e.K.bSoftV = _(e.K.bSoft)), delete e.K.bSoft),
-        delete e.p.bSoft),
-      e.p && void 0 !== e.p.blurH)
+      (t.p && void 0 === t.p.cLine && vt(t.p, t.K),
+      t.p &&
+        void 0 !== t.p.bSoft &&
+        ((t.p.bSoftH = t.p.bSoftV = t.p.bSoft),
+        (t.p.bSoftLink = !0),
+        t.K &&
+          t.K.bSoft &&
+          ((t.K.bSoftH = A(t.K.bSoft)), (t.K.bSoftV = A(t.K.bSoft)), delete t.K.bSoft),
+        delete t.p.bSoft),
+      t.p && void 0 !== t.p.blurH)
     ) {
-      const t = !1 !== e.p.blurLink;
-      for (const n of Array.isArray(e.shapes) ? e.shapes : [])
+      const e = !1 !== t.p.blurLink;
+      for (const n of Array.isArray(t.shapes) ? t.shapes : [])
         n &&
           void 0 === n.bh &&
-          ((n.bh = e.p.blurH), (n.bv = t ? e.p.blurH : e.p.blurV), (n.blink = t));
-      if (e.K)
-        for (const n of Array.isArray(e.shapes) ? e.shapes : [])
-          e.K.blurH && (e.K['s:' + n.id + ':bh'] = _(e.K.blurH)),
-            !t && e.K.blurV && (e.K['s:' + n.id + ':bv'] = _(e.K.blurV));
-      e.K && (delete e.K.blurH, delete e.K.blurV),
-        delete e.p.blurH,
-        delete e.p.blurV,
-        delete e.p.blurLink;
+          ((n.bh = t.p.blurH), (n.bv = e ? t.p.blurH : t.p.blurV), (n.blink = e));
+      if (t.K)
+        for (const n of Array.isArray(t.shapes) ? t.shapes : [])
+          t.K.blurH && (t.K['s:' + n.id + ':bh'] = A(t.K.blurH)),
+            !e && t.K.blurV && (t.K['s:' + n.id + ':bv'] = A(t.K.blurV));
+      t.K && (delete t.K.blurH, delete t.K.blurV),
+        delete t.p.blurH,
+        delete t.p.blurV,
+        delete t.p.blurLink;
     }
     const n = {
       v: 2,
-      comp: Object.assign({}, t.comp, e.comp || {}),
-      p: Object.assign({}, t.p, e.p || {}, e.p && !('cMaskOnly' in e.p) ? { cMaskOnly: !1 } : {}),
-      en: Object.assign({}, t.en, e.en || {}),
-      shapes: Array.isArray(e.shapes)
-        ? e.shapes.filter((e) => e && e.id && Array.isArray(e.pts)).map(H)
-        : t.shapes,
-      K: e.K && 'object' == typeof e.K ? e.K : {},
-      tl: Object.assign({}, t.tl, e.tl || {}),
-      view: Object.assign({}, t.view, e.view || {}),
-      ref: Object.assign({}, t.ref, e.ref || {}),
-      ui: Object.assign({}, t.ui, e.ui || {}),
-      pre: Object.assign({}, t.pre, e.pre || {}),
-      nid: e.nid || 2,
+      comp: Object.assign({}, e.comp, t.comp || {}),
+      p: Object.assign({}, e.p, t.p || {}, t.p && !('cMaskOnly' in t.p) ? { cMaskOnly: !1 } : {}),
+      en: Object.assign({}, e.en, t.en || {}),
+      shapes: Array.isArray(t.shapes)
+        ? t.shapes.filter((t) => t && t.id && Array.isArray(t.pts)).map(P)
+        : e.shapes,
+      K: t.K && 'object' == typeof t.K ? t.K : {},
+      tl: Object.assign({}, e.tl, t.tl || {}),
+      view: Object.assign({}, e.view, t.view || {}),
+      ref: Object.assign({}, e.ref, t.ref || {}),
+      ui: Object.assign({}, e.ui, t.ui || {}),
+      pre: Object.assign({}, e.pre, t.pre || {}),
+      nid: t.nid || 2,
     };
     for (
-      Array.isArray(e.stack) &&
-        e.stack.length &&
-        (n.stack = e.stack
-          .filter((e) => e && e.doc && 'object' == typeof e.doc)
-          .map((e, t) => ({
-            id: String(e.id || 'c' + (t + 2)),
-            name: String(e.name || 'Comp ' + (t + 2)).slice(0, 40),
-            on: !1 !== e.on,
-            op: B(null == e.op ? 1 : +e.op, 0, 1),
-            blend: m.includes(e.blend) ? e.blend : 'normal',
-            grp: e.grp ? String(e.grp).slice(0, 24) : void 0,
-            rc: e.rc ? String(e.rc).slice(0, 40) : void 0,
-            doc: V(Object.assign({}, e.doc, { stack: void 0, comp: n.comp })),
+      Array.isArray(t.stack) &&
+        t.stack.length &&
+        (n.stack = t.stack
+          .filter((t) => t && t.doc && 'object' == typeof t.doc)
+          .map((t, e) => ({
+            id: String(t.id || 'c' + (e + 2)),
+            name: String(t.name || 'Comp ' + (e + 2)).slice(0, 40),
+            on: !1 !== t.on,
+            op: O(null == t.op ? 1 : +t.op, 0, 1),
+            blend: m.includes(t.blend) ? t.blend : 'normal',
+            grp: t.grp ? String(t.grp).slice(0, 24) : void 0,
+            rc: t.rc ? String(t.rc).slice(0, 40) : void 0,
+            doc: I(Object.assign({}, t.doc, { stack: void 0, comp: n.comp })),
           }))),
         delete n.p.bCurve,
-        Array.isArray(n.p.sEdges) || (n.p.sEdges = D(n.p.sEdge || 'reset', n.p.sBands || 'all'));
+        Array.isArray(n.p.sEdges) || (n.p.sEdges = F(n.p.sEdge || 'reset', n.p.sBands || 'all'));
       n.p.sEdges.length < 16;
 
     )
       n.p.sEdges.push(n.p.sEdges.length % 2 == 0);
-    var o;
     delete n.p.sEdge,
       delete n.p.sBands,
       n.ui.band >= 0 || (n.ui.band = 0),
       (n.ui.topt = Object.assign({ rad: 0, sides: 6, star: 5, inner: 0.45 }, n.ui.topt || {})),
-      (Array.isArray(n.p.pattern) && n.p.pattern.length) || (n.p.pattern = _(C)),
-      (Array.isArray(n.p.stops) && n.p.stops.length) || (n.p.stops = t.p.stops),
-      (n.p.fx =
-        ((o = n.p.fx),
-        (Array.isArray(o) ? o : [])
-          .filter((e) => e && S[e.t] && e.id)
-          .slice(0, 8)
-          .map((e) => {
-            const t = E(e.t, String(e.id));
-            t.on = !1 !== e.on;
-            for (const n in t.v) e.v && void 0 !== e.v[n] && (t.v[n] = e.v[n]);
-            return t;
-          }))),
-      n.p.sMask && !n.shapes.some((e) => e.id === n.p.sMask) && (n.p.sMask = ''),
-      n.p.cMask && !n.shapes.some((e) => e.id === n.p.cMask) && (n.p.cMask = '');
-    for (const e of n.shapes)
-      !1 !== e.blink &&
-        n.K['s:' + e.id + ':bh'] &&
-        !n.K['s:' + e.id + ':bv'] &&
-        (n.K['s:' + e.id + ':bv'] = _(n.K['s:' + e.id + ':bh']));
-    for (const e of Object.keys(n.K)) {
-      const t = n.K[e],
-        o = F(e);
-      !(Array.isArray(t) && t.length && o) ||
-      (e.startsWith('s:') && !n.shapes.some((t) => t.id === e.split(':')[1])) ||
-      (e.startsWith('fx:') && !w(e, n))
-        ? delete n.K[e]
-        : t.sort((e, t) => e.t - t.t);
+      (Array.isArray(n.p.pattern) && n.p.pattern.length) || (n.p.pattern = A(E)),
+      (Array.isArray(n.p.stops) && n.p.stops.length) || (n.p.stops = e.p.stops),
+      (n.p.fx = []),
+      n.p.sMask && !n.shapes.some((t) => t.id === n.p.sMask) && (n.p.sMask = ''),
+      n.p.cMask && !n.shapes.some((t) => t.id === n.p.cMask) && (n.p.cMask = '');
+    for (const t of n.shapes)
+      !1 !== t.blink &&
+        n.K['s:' + t.id + ':bh'] &&
+        !n.K['s:' + t.id + ':bv'] &&
+        (n.K['s:' + t.id + ':bv'] = A(n.K['s:' + t.id + ':bh']));
+    for (const t of Object.keys(n.K)) {
+      const e = n.K[t],
+        o = S(t);
+      Array.isArray(e) &&
+      e.length &&
+      o &&
+      (!t.startsWith('s:') || n.shapes.some((e) => e.id === t.split(':')[1])) &&
+      !t.startsWith('fx:')
+        ? e.sort((t, e) => t.t - e.t)
+        : delete n.K[t];
     }
     return (
-      n.shapes.some((e) => e.id === n.ui.sel) || (n.ui.sel = n.shapes[0] ? n.shapes[0].id : null),
-      O.some((e) => e[0] === n.view.mode) || (n.view.mode = 'final'),
+      n.shapes.some((t) => t.id === n.ui.sel) || (n.ui.sel = n.shapes[0] ? n.shapes[0].id : null),
+      b.some((t) => t[0] === n.view.mode) || (n.view.mode = 'final'),
       g.includes(n.ui.page) || (n.ui.page = 'shape'),
       n.ui.shut || (n.ui.shut = {}),
       (n.ui.tlOpen && 'object' == typeof n.ui.tlOpen) || (n.ui.tlOpen = {}),
       (n.ui.tour = Object.assign({ welcomed: !1, tips: !0, seen: {} }, n.ui.tour || {})),
       n.ui.tour.seen || (n.ui.tour.seen = {}),
       (n.ui.ai = -1),
-      (n.tl.t = B(+n.tl.t || 0, 0, n.tl.dur)),
-      (n.comp.w = B(Math.round(+n.comp.w) || 3e3, 16, 8e3)),
-      (n.comp.h = B(Math.round(+n.comp.h) || 2e3, 16, 8e3)),
+      (n.tl.t = O(+n.tl.t || 0, 0, n.tl.dur)),
+      (n.comp.w = O(Math.round(+n.comp.w) || 3e3, 16, 8e3)),
+      (n.comp.h = O(Math.round(+n.comp.h) || 2e3, 16, 8e3)),
       n
     );
   }
-  let K = G();
-  function z(e, t) {
-    const n = e.length;
-    if (t <= e[0].t) return e[0].v;
-    if (t >= e[n - 1].t) return e[n - 1].v;
+  let _ = B();
+  function L(t, e) {
+    const n = t.length;
+    if (e <= t[0].t) return t[0].v;
+    if (e >= t[n - 1].t) return t[n - 1].v;
     let o = 0;
-    for (; e[o + 1].t <= t; ) o++;
-    const a = e[o],
-      r = e[o + 1];
-    if ('hold' === a.e) return a.v;
-    const i = r.t - a.t,
-      s = i > 0 ? (t - a.t) / i : 1,
-      l = Array.isArray(a.e) ? a.e : x.linear,
-      u = (function (e, t, n, o, a) {
-        if (a <= 0) return 0;
-        if (a >= 1) return 1;
-        if (e === t && n === o) return a;
-        const r = (e, t, n) => ((1 - 3 * t + 3 * e) * n + (3 * t - 6 * e)) * n * n + 3 * e * n;
+    for (; t[o + 1].t <= e; ) o++;
+    const r = t[o],
+      a = t[o + 1];
+    if ('hold' === r.e) return r.v;
+    const i = a.t - r.t,
+      s = i > 0 ? (e - r.t) / i : 1,
+      l = Array.isArray(r.e) ? r.e : x.linear,
+      u = (function (t, e, n, o, r) {
+        if (r <= 0) return 0;
+        if (r >= 1) return 1;
+        if (t === e && n === o) return r;
+        const a = (t, e, n) => ((1 - 3 * e + 3 * t) * n + (3 * e - 6 * t)) * n * n + 3 * t * n;
         let i = 0,
           s = 1,
-          l = a;
-        for (let t = 0; t < 32; t++) {
-          const t = r(e, n, l);
-          if (Math.abs(t - a) < 1e-6) break;
-          t < a ? (i = l) : (s = l), (l = (i + s) / 2);
+          l = r;
+        for (let e = 0; e < 32; e++) {
+          const e = a(t, n, l);
+          if (Math.abs(e - r) < 1e-6) break;
+          e < r ? (i = l) : (s = l), (l = (i + s) / 2);
         }
-        return r(t, o, l);
+        return a(e, o, l);
       })(l[0], l[1], l[2], l[3], s);
-    return Array.isArray(a.v)
-      ? ((e) =>
-          Array.isArray(e) &&
-          e.length > 0 &&
-          !!e[0] &&
-          'object' == typeof e[0] &&
-          'c' in e[0] &&
-          !('x' in e[0]))(a.v)
-        ? W(a.v, r.v, u)
-        : ((c = a.v),
+    return Array.isArray(r.v)
+      ? ((t) =>
+          Array.isArray(t) &&
+          t.length > 0 &&
+          !!t[0] &&
+          'object' == typeof t[0] &&
+          'c' in t[0] &&
+          !('x' in t[0]))(r.v)
+        ? U(r.v, a.v, u)
+        : ((c = r.v),
           Array.isArray(c) &&
           c.length > 0 &&
           c[0] &&
           'object' == typeof c[0] &&
           'w' in c[0] &&
           'lo' in c[0]
-            ? (function (e, t, n) {
-                return e.length !== t.length
+            ? (function (t, e, n) {
+                return t.length !== e.length
                   ? n < 1
-                    ? e
-                    : t
-                  : e.map((e, o) => {
-                      const a = t[o],
-                        r = Object.assign({}, e);
-                      for (const t of ['w', 'r', 'lo', 'hi', 'pl'])
-                        'number' == typeof e[t] &&
-                          'number' == typeof a[t] &&
-                          (r[t] = e[t] + (a[t] - e[t]) * n);
-                      return r;
+                    ? t
+                    : e
+                  : t.map((t, o) => {
+                      const r = e[o],
+                        a = Object.assign({}, t);
+                      for (const e of ['w', 'r', 'lo', 'hi', 'pl'])
+                        'number' == typeof t[e] &&
+                          'number' == typeof r[e] &&
+                          (a[e] = t[e] + (r[e] - t[e]) * n);
+                      return a;
                     });
-              })(a.v, r.v, u)
-            : (function (e, t, n) {
-                return e.length !== t.length
-                  ? e
-                  : e.map((e, o) => {
-                      const a = t[o];
+              })(r.v, a.v, u)
+            : (function (t, e, n) {
+                return t.length !== e.length
+                  ? t
+                  : t.map((t, o) => {
+                      const r = e[o];
                       return {
-                        x: e.x + (a.x - e.x) * n,
-                        y: e.y + (a.y - e.y) * n,
-                        ix: e.ix + (a.ix - e.ix) * n,
-                        iy: e.iy + (a.iy - e.iy) * n,
-                        ox: e.ox + (a.ox - e.ox) * n,
-                        oy: e.oy + (a.oy - e.oy) * n,
-                        sm: e.sm,
-                        mir: e.mir,
+                        x: t.x + (r.x - t.x) * n,
+                        y: t.y + (r.y - t.y) * n,
+                        ix: t.ix + (r.ix - t.ix) * n,
+                        iy: t.iy + (r.iy - t.iy) * n,
+                        ox: t.ox + (r.ox - t.ox) * n,
+                        oy: t.oy + (r.oy - t.oy) * n,
+                        sm: t.sm,
+                        mir: t.mir,
                       };
                     });
-              })(a.v, r.v, u))
-      : a.v + (r.v - a.v) * u;
+              })(r.v, a.v, u))
+      : r.v + (a.v - r.v) * u;
     var c;
   }
-  function X(e) {
-    const t = K.p,
-      n = 'cycle' === t.cMode,
-      o = e.map((e) => ({ p: B(+e.p || 0, 0, 1), c: q(e, n) })).sort((e, t) => e.p - t.p),
-      [a, r] = be(t),
-      i = o.map((e) => a(e.c));
-    return (e) => (n ? Ee : we)(o, i, r, t.cInterp, e).slice();
+  function D(t) {
+    const e = _.p,
+      n = 'cycle' === e.cMode,
+      o = t.map((t) => ({ p: O(+t.p || 0, 0, 1), c: H(t, n) })).sort((t, e) => t.p - e.p),
+      [r, a] = ct(e),
+      i = o.map((t) => r(t.c));
+    return (t) => (n ? ht : dt)(o, i, a, e.cInterp, t).slice();
   }
-  function W(e, t, n) {
-    if (e.length !== t.length) {
-      if (n <= 0) return e;
-      if (n >= 1) return t;
-      const o = e.slice().sort((e, t) => e.p - t.p),
-        a = t.slice().sort((e, t) => e.p - t.p),
-        r = X(o),
-        i = X(a),
-        s = 'cycle' === K.p.cMode,
-        l = (e) => Se(o, s, K.p.cInterp, e),
-        u = (e) => Se(a, s, K.p.cInterp, e),
-        c = (e, t, o, a, r) => {
-          const i = t.map((e, t) => e + (o[t] - e) * n),
-            s = Object.defineProperty({ p: I(e, 5), c: de(i) }, 'cf', { value: i });
-          return (a < 1 || r < 1) && (s.a = I(a + (r - a) * n, 4)), s;
+  function U(t, e, n) {
+    if (t.length !== e.length) {
+      if (n <= 0) return t;
+      if (n >= 1) return e;
+      const o = t.slice().sort((t, e) => t.p - e.p),
+        r = e.slice().sort((t, e) => t.p - e.p),
+        a = D(o),
+        i = D(r),
+        s = 'cycle' === _.p.cMode,
+        l = (t) => mt(o, s, _.p.cInterp, t),
+        u = (t) => mt(r, s, _.p.cInterp, t),
+        c = (t, e, o, r, a) => {
+          const i = e.map((t, e) => t + (o[e] - t) * n),
+            s = Object.defineProperty({ p: T(t, 5), c: it(i) }, 'cf', { value: i });
+          return (r < 1 || a < 1) && (s.a = T(r + (a - r) * n, 4)), s;
         };
-      return (function (e, t, n) {
-        const o = e.length,
-          a = t.length,
-          r = [],
+      return (function (t, e, n) {
+        const o = t.length,
+          r = e.length,
+          a = [],
           i = [];
-        for (let e = 0; e <= o; e++) r.push(new Float64Array(a + 1)), i.push(new Int8Array(a + 1));
-        for (let e = 1; e <= o; e++) (r[e][0] = e * n), (i[e][0] = 1);
-        for (let e = 1; e <= a; e++) (r[0][e] = e * n), (i[0][e] = 2);
+        for (let t = 0; t <= o; t++) a.push(new Float64Array(r + 1)), i.push(new Int8Array(r + 1));
+        for (let t = 1; t <= o; t++) (a[t][0] = t * n), (i[t][0] = 1);
+        for (let t = 1; t <= r; t++) (a[0][t] = t * n), (i[0][t] = 2);
         for (let s = 1; s <= o; s++)
-          for (let o = 1; o <= a; o++) {
-            const a = r[s - 1][o - 1] + Math.abs(e[s - 1].p - t[o - 1].p),
-              l = r[s - 1][o] + n,
-              u = r[s][o - 1] + n;
-            a <= l && a <= u
-              ? ((r[s][o] = a), (i[s][o] = 0))
+          for (let o = 1; o <= r; o++) {
+            const r = a[s - 1][o - 1] + Math.abs(t[s - 1].p - e[o - 1].p),
+              l = a[s - 1][o] + n,
+              u = a[s][o - 1] + n;
+            r <= l && r <= u
+              ? ((a[s][o] = r), (i[s][o] = 0))
               : l <= u
-              ? ((r[s][o] = l), (i[s][o] = 1))
-              : ((r[s][o] = u), (i[s][o] = 2));
+              ? ((a[s][o] = l), (i[s][o] = 1))
+              : ((a[s][o] = u), (i[s][o] = 2));
           }
         const s = [];
         let l = o,
-          u = a;
+          u = r;
         for (; l > 0 || u > 0; )
           l > 0 && u > 0 && 0 === i[l][u]
             ? (s.push([l - 1, u - 1]), l--, u--)
@@ -1525,624 +674,570 @@ export function* freshEngineSteps(
             ? (s.push([l - 1, -1]), l--)
             : (s.push([-1, u - 1]), u--);
         return s.reverse();
-      })(o, a, 0.12).map(([e, t]) =>
-        e >= 0 && t >= 0
-          ? c(o[e].p + (a[t].p - o[e].p) * n, q(o[e], !0), q(a[t], !0), Me(o[e]), Me(a[t]))
-          : t >= 0
-          ? c(a[t].p, r(a[t].p), q(a[t], !0), l(a[t].p), Me(a[t]))
-          : c(o[e].p, q(o[e], !0), i(o[e].p), Me(o[e]), u(o[e].p)),
+      })(o, r, 0.12).map(([t, e]) =>
+        t >= 0 && e >= 0
+          ? c(o[t].p + (r[e].p - o[t].p) * n, H(o[t], !0), H(r[e], !0), ft(o[t]), ft(r[e]))
+          : e >= 0
+          ? c(r[e].p, a(r[e].p), H(r[e], !0), l(r[e].p), ft(r[e]))
+          : c(o[t].p, H(o[t], !0), i(o[t].p), ft(o[t]), u(o[t].p)),
       );
     }
-    const o = e.map((e, t) => t).sort((t, n) => e[t].p - e[n].p || t - n),
-      a = t.map((e, t) => t).sort((e, n) => t[e].p - t[n].p || e - n),
-      r = [];
+    const o = t.map((t, e) => e).sort((e, n) => t[e].p - t[n].p || e - n),
+      r = e.map((t, e) => e).sort((t, n) => e[t].p - e[n].p || t - n),
+      a = [];
     return (
-      o.forEach((e, t) => {
-        r[e] = a[t];
+      o.forEach((t, e) => {
+        a[t] = r[e];
       }),
-      e.map((e, o) => {
-        const a = t[r[o]],
-          i = he(e.c),
-          s = he(a.c),
-          l = i.map((e, t) => e + (s[t] - e) * n),
-          u = Object.defineProperty({ p: I(e.p + (a.p - e.p) * n, 5), c: de(l) }, 'cf', {
+      t.map((t, o) => {
+        const r = e[a[o]],
+          i = at(t.c),
+          s = at(r.c),
+          l = i.map((t, e) => t + (s[e] - t) * n),
+          u = Object.defineProperty({ p: T(t.p + (r.p - t.p) * n, 5), c: it(l) }, 'cf', {
             value: l,
           });
-        return (Me(e) < 1 || Me(a) < 1) && (u.a = I(Me(e) + (Me(a) - Me(e)) * n, 4)), u;
+        return (ft(t) < 1 || ft(r) < 1) && (u.a = T(ft(t) + (ft(r) - ft(t)) * n, 4)), u;
       })
     );
   }
   yield, new Set();
-  const j = (e) => (e || []).map((e) => (e && Array.isArray(e.cf) ? e.cf.map((e) => I(e, 6)) : 0)),
-    q = (e, t) => (t && Array.isArray(e.cf) && de(e.cf) === de(he(e.c)) ? e.cf.slice() : he(e.c)),
-    Y = (e) => !(!K.K[e] || !K.K[e].length);
-  function $(e) {
-    const t = K.K[e];
-    return t && t.length
-      ? z(t, K.tl.t)
-      : (function (e) {
-          if (e.startsWith('s:')) {
-            const [, t, n] = e.split(':'),
-              o = ((e) => K.shapes.find((t) => t.id === e))(t);
+  const N = (t) => (t || []).map((t) => (t && Array.isArray(t.cf) ? t.cf.map((t) => T(t, 6)) : 0)),
+    H = (t, e) => (e && Array.isArray(t.cf) && it(t.cf) === it(at(t.c)) ? t.cf.slice() : at(t.c)),
+    V = (t) => !(!_.K[t] || !_.K[t].length);
+  function G(t) {
+    const e = _.K[t];
+    return e && e.length
+      ? L(e, _.tl.t)
+      : (function (t) {
+          if (t.startsWith('s:')) {
+            const [, e, n] = t.split(':'),
+              o = ((t) => _.shapes.find((e) => e.id === t))(e);
             return o ? ('path' === n ? o.pts : o[n]) : 0;
           }
-          if (e.startsWith('fx:')) {
-            const [, t, n] = e.split(':'),
-              o = ((e) => ((K.p && K.p.fx) || []).find((t) => t.id === e))(t);
-            return o ? o.v[n] : 0;
-          }
-          return K.p[e];
-        })(e);
+          return t.startsWith('fx:') ? 0 : _.p[t];
+        })(t);
   }
-  function Z() {
-    const e = Object.assign({}, K.p);
-    for (const t in R) K.K[t] && K.K[t].length && (e[t] = z(K.K[t], K.tl.t));
+  function X() {
+    const t = Object.assign({}, _.p);
+    for (const e in M) _.K[e] && _.K[e].length && (t[e] = L(_.K[e], _.tl.t));
     return (
-      Y('stops') && (e.stops = 'function' == typeof stopsView ? stopsView() : z(K.K.stops, K.tl.t)),
-      Y('pattern') && (e.pattern = z(K.K.pattern, K.tl.t)),
-      Y('cStraight') && (e.cStraight = z(K.K.cStraight, K.tl.t)),
-      (e.fx = (K.p.fx || []).map((e) => {
-        const t = Object.assign({}, e.v);
-        for (const n in t) {
-          const o = K.K['fx:' + e.id + ':' + n];
-          o && o.length && (t[n] = z(o, K.tl.t));
-        }
-        return { id: e.id, t: e.t, on: e.on, v: t };
-      })),
-      e
+      V('stops') && (t.stops = 'function' == typeof stopsView ? stopsView() : L(_.K.stops, _.tl.t)),
+      V('pattern') && (t.pattern = L(_.K.pattern, _.tl.t)),
+      V('cStraight') && (t.cStraight = L(_.K.cStraight, _.tl.t)),
+      t
     );
   }
-  function J(e) {
-    const t = (t) => 's:' + e.id + ':' + t,
+  function z(t) {
+    const e = (e) => 's:' + t.id + ':' + e,
       n = {
-        id: e.id,
-        on: e.on,
-        lock: !!e.lock,
-        fill: e.fill || 'solid',
-        blink: !1 !== e.blink,
-        blend: e.blend || 'normal',
-        matte: e.matte || '',
-        mmode: e.mmode || 'alpha',
-        pts: $(t('path')),
-        closed: !1 !== e.closed,
-        nb: !!e.nb,
-        gnm: e.gnm || 'edges',
-        gnk: e.gnk || '',
-        gov: e.gov || 'clip',
-        gq: +e.gq || 0,
-        ov: !!e.ov,
-        oc: e.oc || '#ffffff',
-        vsrc: e.vsrc || '',
-        vmode: e.vmode || 'cycle',
-        vstops: (e.vsrc && $(t('vstops'))) || null,
-        cc: !!e.cc,
-        isrc: e.isrc || '',
-        imode: 'grey' === e.imode ? 'grey' : 'alpha',
-        inComp: e.inComp,
+        id: t.id,
+        on: t.on,
+        lock: !!t.lock,
+        fill: t.fill || 'solid',
+        blink: !1 !== t.blink,
+        blend: t.blend || 'normal',
+        matte: t.matte || '',
+        mmode: t.mmode || 'alpha',
+        pts: G(e('path')),
+        closed: !1 !== t.closed,
+        nb: !!t.nb,
+        gnm: t.gnm || 'edges',
+        gnk: t.gnk || '',
+        gov: t.gov || 'clip',
+        gq: +t.gq || 0,
+        ov: !!t.ov,
+        oc: t.oc || '#ffffff',
+        vsrc: t.vsrc || '',
+        vmode: t.vmode || 'cycle',
+        vstops: (t.vsrc && G(e('vstops'))) || null,
+        cc: !!t.cc,
+        isrc: t.isrc || '',
+        imode: 'grey' === t.imode ? 'grey' : 'alpha',
+        inComp: t.inComp,
       };
-    for (const e in T) {
-      const o = $(t(e));
-      n[e] = 'number' == typeof o ? o : T[e];
+    for (const t in y) {
+      const o = G(e(t));
+      n[t] = 'number' == typeof o ? o : y[t];
     }
     return n;
   }
-  function Q(e, t, n) {
+  function K(t, e, n) {
     const o = 1 - n,
-      a = [e.x, e.y],
-      r = [e.x + e.ox, e.y + e.oy],
-      i = [t.x + t.ix, t.y + t.iy],
-      s = [t.x, t.y];
+      r = [t.x, t.y],
+      a = [t.x + t.ox, t.y + t.oy],
+      i = [e.x + e.ix, e.y + e.iy],
+      s = [e.x, e.y];
     return [0, 1].map(
-      (e) => o * o * o * a[e] + 3 * o * o * n * r[e] + 3 * o * n * n * i[e] + n * n * n * s[e],
+      (t) => o * o * o * r[t] + 3 * o * o * n * a[t] + 3 * o * n * n * i[t] + n * n * n * s[t],
     );
   }
-  function ee(e, t, n, o, a) {
-    const r = (2 * Math.PI * n) / Math.max(0.2, o),
-      i = 1.618 * a;
-    return e.map((e, n) => {
+  function W(t, e, n, o, r) {
+    const a = (2 * Math.PI * n) / Math.max(0.2, o),
+      i = 1.618 * r;
+    return t.map((t, n) => {
       const o = i + 2.39996 * n,
-        a = t * (0.7 * Math.sin(r + o) + 0.3 * Math.sin(2 * r + 1.7 * o)),
-        s = t * (0.7 * Math.cos(r + 1.3 * o) + 0.3 * Math.sin(2 * r + 0.9 * o + 1));
-      return Object.assign({}, e, { x: e.x + a, y: e.y + s });
+        r = e * (0.7 * Math.sin(a + o) + 0.3 * Math.sin(2 * a + 1.7 * o)),
+        s = e * (0.7 * Math.cos(a + 1.3 * o) + 0.3 * Math.sin(2 * a + 0.9 * o + 1));
+      return Object.assign({}, t, { x: t.x + r, y: t.y + s });
     });
   }
-  function te(e, t) {
-    if (!(e.brA > 0.01 || e.alP > 0.001 || e.alD > 0.01 || e.alB > 0.01 || e.psA > 0.01)) return e;
-    const n = Object.assign({}, e),
-      o = (2 * Math.PI * t * (e.alSp ?? 1)) / Math.max(0.2, e.brP),
-      a = 1.618 * e.brSd;
+  function j(t, e) {
+    if (!(t.brA > 0.01 || t.alP > 0.001 || t.alD > 0.01 || t.alB > 0.01 || t.psA > 0.01)) return t;
+    const n = Object.assign({}, t),
+      o = (2 * Math.PI * e * (t.alSp ?? 1)) / Math.max(0.2, t.brP),
+      r = 1.618 * t.brSd;
     if (
-      (e.alP > 0.001 && (n.s = e.s * (1 + (e.alP / 100) * Math.sin(o + 0.9 * a))),
-      e.alD > 0.01 &&
-        ((n.x = e.x + e.alD * Math.sin(o + 1.3 * a)),
-        (n.y = e.y + 0.6 * e.alD * Math.sin(2 * o + 2.1 * a))),
-      e.alB > 0.01)
+      (t.alP > 0.001 && (n.s = t.s * (1 + (t.alP / 100) * Math.sin(o + 0.9 * r))),
+      t.alD > 0.01 &&
+        ((n.x = t.x + t.alD * Math.sin(o + 1.3 * r)),
+        (n.y = t.y + 0.6 * t.alD * Math.sin(2 * o + 2.1 * r))),
+      t.alB > 0.01)
     ) {
-      const t = e.alB * Math.sin(o + 0.5 * a + 1);
-      (n.bh = Math.max(0, e.bh + t)), (n.bv = Math.max(0, e.bv + t));
+      const e = t.alB * Math.sin(o + 0.5 * r + 1);
+      (n.bh = Math.max(0, t.bh + e)), (n.bv = Math.max(0, t.bv + e));
     }
     return (
-      e.psA > 0.01 &&
-        e.pts &&
-        e.pts.length > 1 &&
-        (n.pts = ee(e.pts, e.psA, t * (e.psSp ?? 1), e.brP, e.brSd)),
-      e.brA > 0.01 &&
-        (n.pts = (function (e, t) {
-          const n = e.pts,
+      t.psA > 0.01 &&
+        t.pts &&
+        t.pts.length > 1 &&
+        (n.pts = W(t.pts, t.psA, e * (t.psSp ?? 1), t.brP, t.brSd)),
+      t.brA > 0.01 &&
+        (n.pts = (function (t, e) {
+          const n = t.pts,
             o = n.length;
-          if (o < 2 || !1 === e.closed) return n;
-          const a = Math.max(1, Math.ceil(64 / o)),
-            r = [];
-          for (let e = 0; e < o; e++)
-            for (let t = 0; t < a; t++) r.push(Q(n[e], n[(e + 1) % o], t / a));
+          if (o < 2 || !1 === t.closed) return n;
+          const r = Math.max(1, Math.ceil(64 / o)),
+            a = [];
+          for (let t = 0; t < o; t++)
+            for (let e = 0; e < r; e++) a.push(K(n[t], n[(t + 1) % o], e / r));
           let i = 0,
             s = 0;
-          for (const e of r) (i += e[0]), (s += e[1]);
-          (i /= r.length), (s /= r.length);
-          const l = e.brA,
-            u = (2 * Math.PI * t) / Math.max(0.2, e.brP),
-            c = Math.max(1, Math.round(e.brL)),
-            f = 1.618 * e.brSd;
-          return r.map(([e, t]) => {
-            const n = e - i,
-              o = t - s,
-              a = Math.hypot(n, o) || 1,
-              r = Math.atan2(o, n),
+          for (const t of a) (i += t[0]), (s += t[1]);
+          (i /= a.length), (s /= a.length);
+          const l = t.brA,
+            u = (2 * Math.PI * e) / Math.max(0.2, t.brP),
+            c = Math.max(1, Math.round(t.brL)),
+            f = 1.618 * t.brSd;
+          return a.map(([t, e]) => {
+            const n = t - i,
+              o = e - s,
+              r = Math.hypot(n, o) || 1,
+              a = Math.atan2(o, n),
               p =
                 l *
-                (0.55 * Math.sin(c * r + f + u) +
-                  0.3 * Math.sin((c + 1) * r + 2.3 * f - 2 * u) +
+                (0.55 * Math.sin(c * a + f + u) +
+                  0.3 * Math.sin((c + 1) * a + 2.3 * f - 2 * u) +
                   0.25 * Math.sin(u + 0.7 * f)),
-              m = Math.max(0.05, (a + p) / a);
+              m = Math.max(0.05, (r + p) / r);
             return { x: i + n * m, y: s + o * m, ix: 0, iy: 0, ox: 0, oy: 0, sm: !1, mir: 'none' };
           });
-        })(Object.assign({}, e, { pts: n.pts }), t * (e.brSp ?? 1))),
+        })(Object.assign({}, t, { pts: n.pts }), e * (t.brSp ?? 1))),
       n
     );
   }
-  const ne = { ofs: 0, t: 0, end: !1 };
-  function oe() {
-    return K.tl.t !== ne.t && ((ne.ofs = 0), (ne.t = K.tl.t), (ne.end = !1)), K.tl.t + ne.ofs;
+  const Y = { ofs: 0, t: 0, end: !1 };
+  function q() {
+    return _.tl.t !== Y.t && ((Y.ofs = 0), (Y.t = _.tl.t), (Y.end = !1)), _.tl.t + Y.ofs;
   }
-  function ae(e) {
-    (ne.t = K.tl.t), (ne.ofs = e - K.tl.t);
+  function $(t) {
+    (Y.t = _.tl.t), (Y.ofs = t - _.tl.t);
   }
-  function re(e) {
-    const t = ((e.r || 0) * Math.PI) / 180,
-      n = Math.cos(t),
-      o = Math.sin(t),
-      a = e.s ?? 1,
-      r = e.sx ?? 1,
-      i = e.sy ?? 1,
-      s = e.ax || 0,
-      l = e.ay || 0,
-      u = Math.tan((B(e.sk || 0, -85, 85) * Math.PI) / 180),
-      c = ((e.ska || 0) * Math.PI) / 180,
+  function Z(t) {
+    const e = ((t.r || 0) * Math.PI) / 180,
+      n = Math.cos(e),
+      o = Math.sin(e),
+      r = t.s ?? 1,
+      a = t.sx ?? 1,
+      i = t.sy ?? 1,
+      s = t.ax || 0,
+      l = t.ay || 0,
+      u = Math.tan((O(t.sk || 0, -85, 85) * Math.PI) / 180),
+      c = ((t.ska || 0) * Math.PI) / 180,
       f = Math.cos(c),
       p = Math.sin(c),
-      m = K.comp.w / 2 + (e.x || 0),
-      h = K.comp.h / 2 + (e.y || 0),
-      d = (e) => (Math.abs(e) < 1e-6 ? (e < 0 ? -1e-6 : 1e-6) : e),
-      x = (e, t) => {
-        if (((e *= a), (t *= a), u)) {
-          const n = -e * p + t * f,
-            o = e * f + t * p + u * n;
-          (e = o * f - n * p), (t = o * p + n * f);
+      m = _.comp.w / 2 + (t.x || 0),
+      h = _.comp.h / 2 + (t.y || 0),
+      d = (t) => (Math.abs(t) < 1e-6 ? (t < 0 ? -1e-6 : 1e-6) : t),
+      x = (t, e) => {
+        if (((t *= r), (e *= r), u)) {
+          const n = -t * p + e * f,
+            o = t * f + e * p + u * n;
+          (t = o * f - n * p), (e = o * p + n * f);
         }
-        return [e * n - t * o, e * o + t * n];
+        return [t * n - e * o, t * o + e * n];
       },
-      v = (e, t) => {
-        let r = e * n + t * o,
-          i = -e * o + t * n;
+      v = (t, e) => {
+        let a = t * n + e * o,
+          i = -t * o + e * n;
         if (u) {
-          const e = -r * p + i * f,
-            t = r * f + i * p - u * e;
-          (r = t * f - e * p), (i = t * p + e * f);
+          const t = -a * p + i * f,
+            e = a * f + i * p - u * t;
+          (a = e * f - t * p), (i = e * p + t * f);
         }
-        return [r / d(a), i / d(a)];
+        return [a / d(r), i / d(r)];
       };
     return {
-      map: (e, t) => {
-        const n = x((e - s) * r, (t - l) * i);
+      map: (t, e) => {
+        const n = x((t - s) * a, (e - l) * i);
         return [m + n[0], h + n[1]];
       },
       fwd: x,
       inv: v,
       ox: m,
       oy: h,
-      fx: r,
+      fx: a,
       fy: i,
       ax: s,
       ay: l,
-      toLocal: (e, t) => {
-        const n = v(e - m, t - h);
-        return [n[0] / d(r) + s, n[1] / d(i) + l];
+      toLocal: (t, e) => {
+        const n = v(t - m, e - h);
+        return [n[0] / d(a) + s, n[1] / d(i) + l];
       },
     };
   }
-  function ie(e, t) {
+  function J(t, e) {
     let n = 1e9,
       o = 1e9,
-      a = -1e9,
-      r = -1e9;
-    const i = e ? e.length : 0,
-      s = (e, t) => {
-        e < n && (n = e), e > a && (a = e), t < o && (o = t), t > r && (r = t);
+      r = -1e9,
+      a = -1e9;
+    const i = t ? t.length : 0,
+      s = (t, e) => {
+        t < n && (n = t), t > r && (r = t), e < o && (o = e), e > a && (a = e);
       };
     if (!i) return [0, 0, 0, 0];
-    for (const t of e) s(t.x, t.y);
-    const l = i < 2 ? 0 : !1 !== t ? i : i - 1;
-    for (let t = 0; t < l; t++) {
-      const n = e[t],
-        o = e[(t + 1) % i];
-      for (let e = 1; e < 12; e++) {
-        const t = e / 12,
-          a = 1 - t;
+    for (const e of t) s(e.x, e.y);
+    const l = i < 2 ? 0 : !1 !== e ? i : i - 1;
+    for (let e = 0; e < l; e++) {
+      const n = t[e],
+        o = t[(e + 1) % i];
+      for (let t = 1; t < 12; t++) {
+        const e = t / 12,
+          r = 1 - e;
         s(
-          a * a * a * n.x +
-            3 * a * a * t * (n.x + n.ox) +
-            3 * a * t * t * (o.x + o.ix) +
-            t * t * t * o.x,
-          a * a * a * n.y +
-            3 * a * a * t * (n.y + n.oy) +
-            3 * a * t * t * (o.y + o.iy) +
-            t * t * t * o.y,
+          r * r * r * n.x +
+            3 * r * r * e * (n.x + n.ox) +
+            3 * r * e * e * (o.x + o.ix) +
+            e * e * e * o.x,
+          r * r * r * n.y +
+            3 * r * r * e * (n.y + n.oy) +
+            3 * r * e * e * (o.y + o.iy) +
+            e * e * e * o.y,
         );
       }
     }
-    return [n, o, a, r];
+    return [n, o, r, a];
   }
-  function se(e, t, n) {
-    if (!e || !e.length) return '';
-    const o = (e, t) => {
-      const o = n(e, t);
+  function Q(t, e, n) {
+    if (!t || !t.length) return '';
+    const o = (t, e) => {
+      const o = n(t, e);
       return o[0].toFixed(2) + ' ' + o[1].toFixed(2);
     };
-    let a = 'M' + o(e[0].x, e[0].y);
-    const r = e.length,
-      i = t ? r : r - 1;
-    for (let t = 0; t < i; t++) {
-      const n = e[t],
-        i = e[(t + 1) % r];
-      a += 'C' + o(n.x + n.ox, n.y + n.oy) + ' ' + o(i.x + i.ix, i.y + i.iy) + ' ' + o(i.x, i.y);
+    let r = 'M' + o(t[0].x, t[0].y);
+    const a = t.length,
+      i = e ? a : a - 1;
+    for (let e = 0; e < i; e++) {
+      const n = t[e],
+        i = t[(e + 1) % a];
+      r += 'C' + o(n.x + n.ox, n.y + n.oy) + ' ' + o(i.x + i.ix, i.y + i.iy) + ' ' + o(i.x, i.y);
     }
-    return t ? a + 'Z' : a;
+    return e ? r + 'Z' : r;
   }
-  const le = { i: 0, root: null },
-    ue = () => (0 === le.i ? K : le.root || K);
-  function ce(e) {
-    return { name: e, ls: 'rzs2:' + e, savedAt: 0, timer: 0, pending: !1, ok: null };
+  const tt = { i: 0, root: null },
+    et = () => (0 === tt.i ? _ : tt.root || _);
+  function nt(t) {
+    return { name: t, ls: 'rzs2:' + t, savedAt: 0, timer: 0, pending: !1, ok: null };
   }
-  function fe(e, t) {
-    const n = t || K,
-      o = { p: {}, K: {} };
-    for (const t of ((e) =>
-      Object.keys(R)
-        .filter((t) => R[t].s === e)
-        .concat(k[e]))(e))
-      o.p[t] = _(n.p[t]);
-    for (const t in n.K) F(t) === e && (o.K[t] = _(n.K[t]));
-    return 'shape' === e && (o.shapes = _(n.shapes)), o;
-  }
-  ce(f),
-    ce(p),
-    ce(c + 'projects'),
+  nt(f),
+    nt(p),
+    nt(c + 'projects'),
     (() => {
       try {
-        const e = new URLSearchParams(l);
-        return e.has('player')
+        const t = new URLSearchParams(l);
+        return t.has('player')
           ? {
-              name: e.get('player') || '',
-              ui: '0' !== e.get('ui'),
-              loop: '1' === e.get('loop'),
-              wait: '1' === e.get('wait'),
+              name: t.get('player') || '',
+              ui: '0' !== t.get('ui'),
+              loop: '1' === t.get('loop'),
+              wait: '1' === t.get('wait'),
             }
           : null;
-      } catch (e) {
+      } catch (t) {
         return null;
       }
-    })(),
-    (function () {
-      const e = G();
-      fe('shape', e), fe('bands', e), fe('strokes', e), fe('color', e);
-    })(),
-    yield;
-  const pe = (e) => (e <= 0.04045 ? e / 12.92 : Math.pow((e + 0.055) / 1.055, 2.4)),
-    me = (e) => (e <= 0.0031308 ? 12.92 * e : 1.055 * Math.pow(e, 1 / 2.4) - 0.055);
-  function he(e) {
-    3 === (e = String(e || '#000').replace('#', '')).length &&
-      (e = e
+    })();
+  const ot = (t) => (t <= 0.04045 ? t / 12.92 : Math.pow((t + 0.055) / 1.055, 2.4)),
+    rt = (t) => (t <= 0.0031308 ? 12.92 * t : 1.055 * Math.pow(t, 1 / 2.4) - 0.055);
+  function at(t) {
+    3 === (t = String(t || '#000').replace('#', '')).length &&
+      (t = t
         .split('')
-        .map((e) => e + e)
+        .map((t) => t + t)
         .join(''));
-    const t = parseInt(e.slice(0, 6), 16) || 0;
-    return [((t >> 16) & 255) / 255, ((t >> 8) & 255) / 255, (255 & t) / 255];
+    const e = parseInt(t.slice(0, 6), 16) || 0;
+    return [((e >> 16) & 255) / 255, ((e >> 8) & 255) / 255, (255 & e) / 255];
   }
-  function de(e) {
+  function it(t) {
     return (
       '#' +
-      e
-        .map((e) =>
-          Math.round(255 * B(e, 0, 1))
+      t
+        .map((t) =>
+          Math.round(255 * O(t, 0, 1))
             .toString(16)
             .padStart(2, '0'),
         )
         .join('')
     );
   }
-  function xe(e) {
-    const t = pe(e[0]),
-      n = pe(e[1]),
-      o = pe(e[2]),
-      a = Math.cbrt(0.4122214708 * t + 0.5363325363 * n + 0.0514459929 * o),
-      r = Math.cbrt(0.2119034982 * t + 0.6806995451 * n + 0.1073969566 * o),
-      i = Math.cbrt(0.0883024619 * t + 0.2817188376 * n + 0.6299787005 * o);
+  function st(t) {
+    const e = ot(t[0]),
+      n = ot(t[1]),
+      o = ot(t[2]),
+      r = Math.cbrt(0.4122214708 * e + 0.5363325363 * n + 0.0514459929 * o),
+      a = Math.cbrt(0.2119034982 * e + 0.6806995451 * n + 0.1073969566 * o),
+      i = Math.cbrt(0.0883024619 * e + 0.2817188376 * n + 0.6299787005 * o);
     return [
-      0.2104542553 * a + 0.793617785 * r - 0.0040720468 * i,
-      1.9779984951 * a - 2.428592205 * r + 0.4505937099 * i,
-      0.0259040371 * a + 0.7827717662 * r - 0.808675766 * i,
+      0.2104542553 * r + 0.793617785 * a - 0.0040720468 * i,
+      1.9779984951 * r - 2.428592205 * a + 0.4505937099 * i,
+      0.0259040371 * r + 0.7827717662 * a - 0.808675766 * i,
     ];
   }
-  function ve(e) {
-    const t = e[0] + 0.3963377774 * e[1] + 0.2158037573 * e[2],
-      n = e[0] - 0.1055613458 * e[1] - 0.0638541728 * e[2],
-      o = e[0] - 0.0894841775 * e[1] - 1.291485548 * e[2],
-      a = t * t * t,
-      r = n * n * n,
+  function lt(t) {
+    const e = t[0] + 0.3963377774 * t[1] + 0.2158037573 * t[2],
+      n = t[0] - 0.1055613458 * t[1] - 0.0638541728 * t[2],
+      o = t[0] - 0.0894841775 * t[1] - 1.291485548 * t[2],
+      r = e * e * e,
+      a = n * n * n,
       i = o * o * o;
     return [
-      me(B(4.0767416621 * a - 3.3077115913 * r + 0.2309699292 * i, 0, 1)),
-      me(B(-1.2684380046 * a + 2.6097574011 * r - 0.3413193965 * i, 0, 1)),
-      me(B(-0.0041960863 * a - 0.7034186147 * r + 1.707614701 * i, 0, 1)),
+      rt(O(4.0767416621 * r - 3.3077115913 * a + 0.2309699292 * i, 0, 1)),
+      rt(O(-1.2684380046 * r + 2.6097574011 * a - 0.3413193965 * i, 0, 1)),
+      rt(O(-0.0041960863 * r - 0.7034186147 * a + 1.707614701 * i, 0, 1)),
     ];
   }
-  let ge = new Uint8Array(4096);
-  function be(e) {
+  let ut = new Uint8Array(4096);
+  function ct(t) {
     return [
-      'oklab' === e.cSpace ? xe : 'linear' === e.cSpace ? (e) => e.map(pe) : (e) => e,
-      'oklab' === e.cSpace
-        ? ve
-        : 'linear' === e.cSpace
-        ? (e) => e.map((e) => me(B(e, 0, 1)))
-        : (e) => e,
+      'oklab' === t.cSpace ? st : 'linear' === t.cSpace ? (t) => t.map(ot) : (t) => t,
+      'oklab' === t.cSpace
+        ? lt
+        : 'linear' === t.cSpace
+        ? (t) => t.map((t) => rt(O(t, 0, 1)))
+        : (t) => t,
     ];
   }
-  const Me = (e) => (e && null != e.a && isFinite(+e.a) ? B(+e.a, 0, 1) : 1),
-    ye = (e, t, n) => {
-      const o = Me(e),
-        a = Me(t);
-      if (o === a) return n;
-      const r = o * (1 - n),
-        i = a * n;
-      return r + i > 1e-6 ? i / (r + i) : n;
+  const ft = (t) => (t && null != t.a && isFinite(+t.a) ? O(+t.a, 0, 1) : 1),
+    pt = (t, e, n) => {
+      const o = ft(t),
+        r = ft(e);
+      if (o === r) return n;
+      const a = o * (1 - n),
+        i = r * n;
+      return a + i > 1e-6 ? i / (a + i) : n;
     };
-  function Se(e, t, n, o) {
-    const a = e.length;
-    if (!a) return 1;
-    if (1 === a) return Me(e[0]);
-    if (t) {
+  function mt(t, e, n, o) {
+    const r = t.length;
+    if (!r) return 1;
+    if (1 === r) return ft(t[0]);
+    if (e) {
       o = ((o % 1) + 1) % 1;
-      let t = -1;
-      for (let n = 0; n < a; n++) e[n].p <= o && (t = n);
-      const r = t < 0 ? a - 1 : t,
-        i = (r + 1) % a,
-        s = t < 0 ? e[a - 1].p - 1 : e[r].p,
-        l = 0 === i && t >= 0 ? e[0].p + 1 : e[i].p;
-      if (!n) return Me(e[r]);
-      const u = l > s ? B((o - s) / (l - s), 0, 1) : 0;
-      return Me(e[r]) + (Me(e[i]) - Me(e[r])) * u;
+      let e = -1;
+      for (let n = 0; n < r; n++) t[n].p <= o && (e = n);
+      const a = e < 0 ? r - 1 : e,
+        i = (a + 1) % r,
+        s = e < 0 ? t[r - 1].p - 1 : t[a].p,
+        l = 0 === i && e >= 0 ? t[0].p + 1 : t[i].p;
+      if (!n) return ft(t[a]);
+      const u = l > s ? O((o - s) / (l - s), 0, 1) : 0;
+      return ft(t[a]) + (ft(t[i]) - ft(t[a])) * u;
     }
-    if (o <= e[0].p) return Me(e[0]);
-    if (o >= e[a - 1].p) return Me(e[a - 1]);
-    let r = 0;
-    for (let t = 0; t < a - 1; t++) e[t].p <= o && (r = t);
-    if (!n) return Me(e[r]);
-    const i = e[r].p,
-      s = e[r + 1].p,
-      l = s > i ? B((o - i) / (s - i), 0, 1) : 0;
-    return Me(e[r]) + (Me(e[r + 1]) - Me(e[r])) * l;
+    if (o <= t[0].p) return ft(t[0]);
+    if (o >= t[r - 1].p) return ft(t[r - 1]);
+    let a = 0;
+    for (let e = 0; e < r - 1; e++) t[e].p <= o && (a = e);
+    if (!n) return ft(t[a]);
+    const i = t[a].p,
+      s = t[a + 1].p,
+      l = s > i ? O((o - i) / (s - i), 0, 1) : 0;
+    return ft(t[a]) + (ft(t[a + 1]) - ft(t[a])) * l;
   }
-  function Ee(e, t, n, o, a) {
-    const r = e.length;
-    if (1 === r) return e[0].c;
-    a = ((a % 1) + 1) % 1;
+  function ht(t, e, n, o, r) {
+    const a = t.length;
+    if (1 === a) return t[0].c;
+    r = ((r % 1) + 1) % 1;
     let i = -1;
-    for (let t = 0; t < r; t++) e[t].p <= a && (i = t);
-    const s = i < 0 ? r - 1 : i,
-      l = (s + 1) % r,
-      u = i < 0 ? e[r - 1].p - 1 : e[s].p,
-      c = 0 === l && i >= 0 ? e[0].p + 1 : e[l].p;
-    if (!o) return e[s].c;
-    const f = ye(e[s], e[l], c > u ? B((a - u) / (c - u), 0, 1) : 0);
-    return n(t[s].map((e, n) => e + (t[l][n] - e) * f));
+    for (let e = 0; e < a; e++) t[e].p <= r && (i = e);
+    const s = i < 0 ? a - 1 : i,
+      l = (s + 1) % a,
+      u = i < 0 ? t[a - 1].p - 1 : t[s].p,
+      c = 0 === l && i >= 0 ? t[0].p + 1 : t[l].p;
+    if (!o) return t[s].c;
+    const f = pt(t[s], t[l], c > u ? O((r - u) / (c - u), 0, 1) : 0);
+    return n(e[s].map((t, n) => t + (e[l][n] - t) * f));
   }
-  function we(e, t, n, o, a) {
-    const r = e.length;
-    if (1 === r || a <= e[0].p) return e[0].c;
-    if (a >= e[r - 1].p) return e[r - 1].c;
+  function dt(t, e, n, o, r) {
+    const a = t.length;
+    if (1 === a || r <= t[0].p) return t[0].c;
+    if (r >= t[a - 1].p) return t[a - 1].c;
     let i = 0;
-    for (let t = 0; t < r - 1; t++) e[t].p <= a && (i = t);
-    if (!o) return e[i].c;
-    const s = e[i].p,
-      l = e[i + 1].p,
-      u = ye(e[i], e[i + 1], l > s ? B((a - s) / (l - s), 0, 1) : 0);
-    return n(t[i].map((e, n) => e + (t[i + 1][n] - e) * u));
+    for (let e = 0; e < a - 1; e++) t[e].p <= r && (i = e);
+    if (!o) return t[i].c;
+    const s = t[i].p,
+      l = t[i + 1].p,
+      u = pt(t[i], t[i + 1], l > s ? O((r - s) / (l - s), 0, 1) : 0);
+    return n(e[i].map((t, n) => t + (e[i + 1][n] - t) * u));
   }
-  let Ae = null;
-  function Oe(e, t) {
-    const n = Math.max(0.01, +e.cRep || 1),
-      o = (+e.cShift || 0) / 360,
-      a = o + n,
-      r = t && ((t.cShift && t.cShift.length) || (t.cRep && t.cRep.length)),
-      i = (Array.isArray(e.stops) && e.stops.length ? e.stops : P.map(([e, t]) => ({ p: e, c: t })))
-        .map((e) => ({ p: (((+e.p || 0) % 1) + 1) % 1, c: de(he(e.c)) }))
-        .sort((e, t) => e.p - t.p),
+  let xt = null;
+  function vt(t, e) {
+    const n = Math.max(0.01, +t.cRep || 1),
+      o = (+t.cShift || 0) / 360,
+      r = o + n,
+      a = e && ((e.cShift && e.cShift.length) || (e.cRep && e.cRep.length)),
+      i = (Array.isArray(t.stops) && t.stops.length ? t.stops : R.map(([t, e]) => ({ p: t, c: e })))
+        .map((t) => ({ p: (((+t.p || 0) % 1) + 1) % 1, c: it(at(t.c)) }))
+        .sort((t, e) => t.p - e.p),
       s = [];
-    for (let e = Math.floor(o) - 1; e <= Math.ceil(a) + 1; e++)
-      for (const t of i) {
-        const r = t.p + e;
-        r > o + 1e-4 && r < a - 1e-4 && s.push({ p: I((r - o) / n, 4), c: t.c });
+    for (let t = Math.floor(o) - 1; t <= Math.ceil(r) + 1; t++)
+      for (const e of i) {
+        const a = e.p + t;
+        a > o + 1e-4 && a < r - 1e-4 && s.push({ p: T((a - o) / n, 4), c: e.c });
       }
-    if (!r && s.length + 2 <= 16) {
-      const [t, n] = be(e),
-        r = i.map((e) => ({ p: e.p, c: he(e.c) })),
-        l = r.length,
+    if (!a && s.length + 2 <= 16) {
+      const [e, n] = ct(t),
+        a = i.map((t) => ({ p: t.p, c: at(t.c) })),
+        l = a.length,
         u = (o) => {
-          const a = ((o % 1) + 1) % 1;
-          if (1 === l) return r[0].c;
+          const r = ((o % 1) + 1) % 1;
+          if (1 === l) return a[0].c;
           let i = -1;
-          for (let e = 0; e < l; e++) r[e].p <= a && (i = e);
+          for (let t = 0; t < l; t++) a[t].p <= r && (i = t);
           const [s, u, c, f] =
             -1 === i
-              ? [l - 1, 0, r[l - 1].p - 1, r[0].p]
+              ? [l - 1, 0, a[l - 1].p - 1, a[0].p]
               : i === l - 1
-              ? [l - 1, 0, r[l - 1].p, r[0].p + 1]
-              : [i, i + 1, r[i].p, r[i + 1].p];
-          if (!e.cInterp) return r[s].c;
-          const p = f > c ? B((a - c) / (f - c), 0, 1) : 0,
-            m = t(r[s].c),
-            h = t(r[u].c);
-          return n(m.map((e, t) => e + (h[t] - e) * p));
+              ? [l - 1, 0, a[l - 1].p, a[0].p + 1]
+              : [i, i + 1, a[i].p, a[i + 1].p];
+          if (!t.cInterp) return a[s].c;
+          const p = f > c ? O((r - c) / (f - c), 0, 1) : 0,
+            m = e(a[s].c),
+            h = e(a[u].c);
+          return n(m.map((t, e) => t + (h[e] - t) * p));
         };
-      (!s.length || s[0].p > 0.001) && s.unshift({ p: 0, c: de(u(o)) }),
-        s[s.length - 1].p < 0.999 && s.push({ p: 1, c: de(u(a - 1e-9)) }),
-        (e.stops = s),
-        (e.cRep = 1),
-        (e.cShift = 0);
+      (!s.length || s[0].p > 0.001) && s.unshift({ p: 0, c: it(u(o)) }),
+        s[s.length - 1].p < 0.999 && s.push({ p: 1, c: it(u(r - 1e-9)) }),
+        (t.stops = s),
+        (t.cRep = 1),
+        (t.cShift = 0);
     } else {
-      const a = Math.round(o + n / 2 - 0.5);
-      if (((e.stops = i), (e.cShift = I(o - a, 4)), t && Array.isArray(t.cShift)))
-        for (const e of t.cShift) e.v = I(e.v / 360 - a, 4);
+      const r = Math.round(o + n / 2 - 0.5);
+      if (((t.stops = i), (t.cShift = T(o - r, 4)), e && Array.isArray(e.cShift)))
+        for (const t of e.cShift) t.v = T(t.v / 360 - r, 4);
     }
-    t && delete t.cDrift, delete e.cDrift, (e.cLine = !0);
+    e && delete e.cDrift, delete t.cDrift, (t.cLine = !0);
   }
-  const Re =
+  const gt =
       '#version 300 es\nvoid main(){ vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2)); gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }',
-    Te =
-      "#version 300 es\nprecision highp float;\nuniform sampler2D uT;\nuniform vec4 uSrc;\nuniform vec2 uSrcSize;\nuniform int uCubic;\nuniform sampler2D uM;\nuniform int uMat;\nuniform vec4 uMSrc;\nuniform vec2 uMSize;\nuniform int uMCubic;\nuniform vec4 uDst;\nuniform vec2 uDstSize;\n// r3 (razorsensation2): grain = AE's Noise Alpha (uniform random, Original Alpha: 1 add 2 clamp 3 scale 4 edges); a layer's own colour cycle\nuniform float uGAmt;\nuniform int uGMode;\nuniform float uGSeed;\nuniform float uGOp;\nuniform int uLineOn;\nuniform sampler2D uLine;\nuniform float uLRep;\nuniform float uLPh;\nuniform int uLCyc;\nuniform float uLvK;   // r4 (lvHi): the shape's level / its 8-bit raster level (1 = as rastered)\nuniform float uLPost;   // r3+: AE's Interpolate Palette off: the phase in this many steps (256); 0 = smooth\n// r3: sHiP (exact fills): a solid shape is rastered as white coverage and its colour and opacity are applied here, in float (an\n// 8-bit canvas stepped a fade or a keyed grey 1/255 at a time); the same for its track matte\nuniform int uFillOn;\nuniform vec4 uFill;\nuniform int uMFillOn;\nuniform vec4 uMFill;\nout vec4 o;\nuint ghash(uvec3 v) { v = v * 1664525u + 1013904223u; v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y; v ^= v >> 16u; v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y; return v.x; }\nfloat grnd(ivec2 p, float s) { return float(ghash(uvec3(uvec2(p), uint(s))) >> 8) * (1.0 / 16777216.0); }\nvec4 bsp(sampler2D t, vec2 uv, vec2 sz) {\n  vec2 st = uv * sz - 0.5, i = floor(st), f = st - i, f2 = f * f, f3 = f2 * f;\n  vec2 w0 = (1.0 - 3.0 * f + 3.0 * f2 - f3) / 6.0, w1 = (4.0 - 6.0 * f2 + 3.0 * f3) / 6.0, w2 = (1.0 + 3.0 * f + 3.0 * f2 - 3.0 * f3) / 6.0, w3 = f3 / 6.0;\n  vec2 g0 = w0 + w1, g1 = w2 + w3, t0 = (i - 0.5 + w1 / g0) / sz, t1 = (i + 1.5 + w3 / g1) / sz;\n  return g0.y * (g0.x * textureLod(t, vec2(t0.x, t0.y), 0.0) + g1.x * textureLod(t, vec2(t1.x, t0.y), 0.0))\n       + g1.y * (g0.x * textureLod(t, vec2(t0.x, t1.y), 0.0) + g1.x * textureLod(t, vec2(t1.x, t1.y), 0.0));\n}\nvec4 layer(sampler2D t, vec4 r, vec2 sz, int cub, vec2 c) {\n  vec2 uv = (c - r.xy) / r.zw;\n  if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) return vec4(0.0);\n  return cub == 1 ? bsp(t, uv, sz) : textureLod(t, uv, 0.0);\n}\nvoid main() {\n  vec2 c = uDst.xy + gl_FragCoord.xy / uDstSize * uDst.zw;\n  o = layer(uT, uSrc, uSrcSize, uCubic, c);\n  o.rgb *= uLvK;\n  if (uFillOn == 1) o = vec4(o.rgb * uFill.rgb, o.a) * uFill.a;\n  if (uLineOn == 1 && o.a > 1e-5) {   // r3: the layer's brightness through its own colour cycle (AE Colorama on that layer)\n    vec3 cs = clamp(o.rgb / o.a, 0.0, 1.0); float I = dot(cs, vec3(0.299, 0.587, 0.114)), y = I * uLRep + uLPh, ph = uLCyc == 1 ? fract(y) : clamp(y, 0.0, 1.0);\n    if (uLPost > 0.5) ph = floor(ph * uLPost) / uLPost;\n    o = vec4(textureLod(uLine, vec2((ph * 1023.0 + 0.5) / 1024.0, 0.5), 0.0).rgb * o.a, o.a);\n  }\n  if (uGAmt > 0.0) {   // r3: grain on the coverage\n    float op = max(uGOp, 1e-5), a = clamp(o.a / op, 0.0, 1.0), v = 2.0 * grnd(ivec2(floor(c + 65536.0)), uGSeed) - 1.0, na;   // on the coverage before the opacity (AE: effects, then opacity)\n    if (uGMode == 1) na = a + v * uGAmt; else if (uGMode == 2) na = a > 0.0 ? a + v * uGAmt : 0.0; else if (uGMode == 3) na = a + v * uGAmt * a; else na = a + v * uGAmt * 4.0 * a * (1.0 - a);\n    na = clamp(na, 0.0, 1.0) * op; o = o.a > 1e-6 ? vec4(o.rgb / o.a * na, na) : vec4(0.0);\n  }\n  if (uMat > 0) {   // 1 alpha, 2 alpha inverted, 3 luma, 4 luma inverted (the matte is premultiplied grey, so luma over black = r)\n    vec4 m = layer(uM, uMSrc, uMSize, uMCubic, c);\n    if (uMFillOn == 1) m = vec4(m.rgb * uMFill.rgb, m.a) * uMFill.a;\n    float v = uMat <= 2 ? m.a : m.r;\n    if (uMat == 2 || uMat == 4) v = 1.0 - v;\n    o *= clamp(v, 0.0, 1.0);\n  }\n}",
-    ke = (() => {
-      const e = Te.indexOf('  if (uGAmt > 0.0) {   // r3: grain on the coverage'),
-        t = Te.indexOf('  if (uMat > 0) {'),
-        n = 'uniform float uGOp;\n',
-        o = 'out vec4 o;\n';
-      if (e < 0 || t < e || Te.indexOf(n) < 0 || Te.indexOf(o) < 0)
-        throw new Error('FS_COMP_AE: FS_COMP changed');
-      return (
-        Te.slice(0, e) +
-        "  vec2 luv = (c - uSrc.xy) / uSrc.zw;\n  if (uGAmt > 0.0 && luv.x >= 0.0 && luv.y >= 0.0 && luv.x <= 1.0 && luv.y <= 1.0) {   // within the layer's box (AE's buffer)\n    float op = max(uGOp, 1e-5), a = clamp(o.a / op, 0.0, 1.0), na;   // on the coverage before the opacity (AE: effects, then opacity)\n    if (a < uGA0) a = 0.0;   // below half of AE's alpha level (8 / 16 bpc): none (a blur's far tail gets no Clamp grain)\n    vec2 fp = uDst.zw / uDstSize;   // comp px per texel\n    if (fp.x <= 1.0001 && fp.y <= 1.0001) na = grainA(a, aeV(ivec2(floor(c))));   // 1:1 or finer: the comp px this texel is in (Razorman's texel index from the comp's top-left)\n    else {   // coarser: the mean over the comp px it covers (up to 4 x 4), as AE's full-size render seen smaller\n      ivec2 N = ivec2(clamp(ceil(fp), 1.0, 4.0)); na = 0.0;\n      for (int j = 0; j < 4; j++) { if (j >= N.y) break; for (int i = 0; i < 4; i++) { if (i >= N.x) break; na += grainA(a, aeV(ivec2(floor(c + fp * ((vec2(i, j) + 0.5) / vec2(N) - 0.5))))); } }\n      na /= float(N.x * N.y);\n    }\n    na *= op; o = vec4((o.a > 1e-6 ? o.rgb / o.a : vec3(0.0)) * na, na);   // straight colour kept (none: black, as AE's Add on clear pixels)\n  }\n" +
-        Te.slice(t)
-      )
-        .replace(
-          n,
-          n +
-            "uniform int uGKind;   // Noise: 1 Uniform Random, 2 Squared Random, 4 Uniform Animation, 5 Squared Animation\nuniform int uGOvf;    // Overflow: 1 Clip, 2 Wrap Back, 3 Wrap\nuniform int uGSeedI;  // from Random Seed (whole degrees), 977 for the animated kinds\nuniform float uGPh;   // Noise Phase in revolutions (animated kinds)\nuniform int uGCyc;    // Cycle Noise: revolutions, 0 = off\nuniform float uGA0;   // half of AE's alpha level (8 / 16 bpc; 0 = float)\n",
-        )
-        .replace(
-          o,
-          o +
-            "// AE Noise Alpha's field, bit for bit Razorman's (fx.js hsh / rnd / field): one value per pixel p, field k, seed\nuint aeHash(uvec4 v) { uint h = v.x * 0x8da6b343u ^ v.y * 0xd8163841u ^ v.z * 0xcb1ab31fu ^ v.w * 0x9e3779b9u; h ^= h >> 16; h *= 0x7feb352du; h ^= h >> 15; h *= 0x846ca68bu; h ^= h >> 16; return h; }\nfloat aeField(ivec2 p, int k) { if (uGCyc > 0) k = ((k % uGCyc) + uGCyc) % uGCyc; return float(aeHash(uvec4(uvec3(ivec3(p, k)), uint(uGSeedI))) >> 8) * (1.0 / 16777216.0); }\n// one grain value (-1..1) at comp px q (the animated kinds: fields a revolution apart, eased, contrast kept)\nfloat aeV(ivec2 q) {\n  float n;\n  if (uGKind >= 4) { float k = floor(uGPh), t = uGPh - k, e = t * t * (3.0 - 2.0 * t); n = 0.5 + (mix(aeField(q, int(k)), aeField(q, int(k) + 1), e) - 0.5) / sqrt((1.0 - e) * (1.0 - e) + e * e); }\n  else n = aeField(q, 0);\n  float v = 2.0 * n - 1.0; return (uGKind == 2 || uGKind == 5) ? v * abs(v) : v;\n}\n// the new coverage: Original Alpha (1 Add, 2 Clamp, 3 Scale, 4 Edges), then Overflow\nfloat grainA(float a, float v) {\n  float na;\n  if (uGMode == 1) na = a + v * uGAmt; else if (uGMode == 2) na = a > 0.0 ? a + v * uGAmt : 0.0; else if (uGMode == 3) na = a + v * uGAmt * a; else na = a + v * uGAmt * 4.0 * a * (1.0 - a);\n  if (uGOvf == 2) { float w = mod(na, 2.0); na = w > 1.0 ? 2.0 - w : w; } else if (uGOvf == 3) { if (na < 0.0 || na > 1.0) na = fract(na); }\n  return clamp(na, 0.0, 1.0);\n}\n",
-        );
-    })(),
-    Fe =
+    bt =
       '#version 300 es\nprecision highp float;\nprecision highp int;\nuniform sampler2D uSrc;\nuniform sampler2D uLut;\nuniform sampler2D uClip;\nuniform int uClipOn;\nuniform sampler2D uNB;\nuniform int uNBOn;\nuniform sampler2D uOV;\nuniform int uOVOn;\nuniform float uOVOp;\nuniform vec4 uOVClip;\nuniform int uSOOn;\nuniform sampler2D uSOT0;\nuniform sampler2D uSOT1;\nuniform vec4 uSOV0;\nuniform vec4 uSOV1;\nuniform vec2 uSOOff;\nuniform vec2 uSOOp;\nuniform ivec2 uSOBlend;\nuniform ivec2 uSOL;\nuniform int uCycle;\nuniform int uCMOn;\nuniform sampler2D uCM;\nuniform vec4 uCMRect;\nuniform float uCMOp;\nuniform sampler2D uFree;\nuniform int uFreeOn;\nuniform int uCMInv;\nuniform vec2 uView;\nuniform vec2 uOrig;\nuniform float uZ;\nuniform vec2 uComp;\nuniform vec4 uRast;\nuniform vec2 uSrcSize;\nuniform int uCubic;\nuniform float uLbg;\nuniform vec3 uPaste;\nuniform float uPCum[9];\nuniform float uPInt[9];\nuniform float uPR[8];\nuniform float uPLo[8];\nuniform float uPHi[8];\nuniform float uPPl[8];\nuniform int uPN;\nuniform float uPer;\nuniform float uPTot;\nuniform float uCenter;\nuniform float uHalf;\nuniform float uPix;\nuniform vec2 uAcross;\nuniform vec2 uAlong;\nuniform float uBOff;\nuniform float uBLo;\nuniform float uBHi;\nuniform int uBInv;\nuniform vec2 uBPh;\nuniform vec4 uMap;\nuniform int uBeh;\nuniform int uMBox;\nuniform vec4 uMBoxR;\nuniform float uMBoxE;\nuniform int uDClip;\nuniform int uBands;\nuniform int uChH;\nuniform int uChV;\nuniform int uWrap;\nuniform int uSpace;\nuniform float uMaxH;\nuniform float uMaxV;\nuniform float uFlip;\nuniform int uAfter;\nuniform float uBOp;\nuniform float uInDither;\nuniform float uSMOp;\nuniform int uStrokes;\nuniform float uSEM[16];\nuniform int uSSide;\nuniform int uSBlend;\nuniform int uSFollow;\nuniform int uSInv;\nuniform float uSW;\nuniform float uSGrad;\nuniform float uSOff;\nuniform float uSInt;\nuniform float uSChoke;\nuniform float uSSoft;\nuniform sampler2D uSMask;\nuniform int uSMaskOn;\nuniform int uSMFeather;\nuniform vec4 uSMRect;\nuniform int uColor;\nuniform int uFrom;\nuniform int uOut;\nuniform float uPhase;\nuniform float uRep;\nuniform float uPost;\nuniform float uInLo;\nuniform float uInHi;\nuniform float uInGam;\nuniform float uBlend;\nuniform vec3 uBgCol;\nuniform float uDither;\nuniform float uSeed;\nuniform int uStraight;\nuniform float uStraightK;\nuniform int uAlphaOut;\nout vec4 o;\nuint hash(uvec2 v) {\nv = v * 1664525u + 1013904223u;\nv.x += v.y * 1664525u; v.y += v.x * 1664525u; v ^= v >> 16u;\nv.x += v.y * 1664525u; v.y += v.x * 1664525u; v ^= v >> 16u;\nreturn v.x ^ v.y;\n}\nfloat rnd(vec2 p, float s) { return float(hash(uvec2(p) + uvec2(uint(s) * 7919u, uint(s) * 104729u)) & 0xffffffu) / 16777216.0; }\nfloat h3(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }\nfloat vnoise(vec3 p) {\nvec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);\nfloat a = mix(mix(h3(i), h3(i + vec3(1, 0, 0)), f.x), mix(h3(i + vec3(0, 1, 0)), h3(i + vec3(1, 1, 0)), f.x), f.y);\nfloat b = mix(mix(h3(i + vec3(0, 0, 1)), h3(i + vec3(1, 0, 1)), f.x), mix(h3(i + vec3(0, 1, 1)), h3(i + vec3(1, 1, 1)), f.x), f.y);\nreturn mix(a, b, f.z);\n}\nfloat fbm(vec3 p) { float s = 0.0, a = 0.5; for (int k = 0; k < 4; k++) { s += a * vnoise(p); p = p * 2.03 + 17.1; a *= 0.5; } return s / 0.9375; }\nfloat bandInt(int i, float f) {\nfloat r = uPR[i], lo = uPLo[i], hi = uPHi[i];\nif (f < r) { float t = max(f, 0.0) / r; return r * (lo * t + (hi - lo) * t * t * 0.5); }\nreturn r * (lo + hi) * 0.5 + (f - r) * uPPl[i];\n}\nfloat F(float u) {\nfloat k = floor(u / uPer), f = u - k * uPer;\nint i = 0;\nfor (int j = 1; j < 8; j++) { if (j >= uPN) break; if (f >= uPCum[j]) i = j; }\nreturn k * uPTot + uPInt[i] + bandInt(i, f - uPCum[i]);\n}\nfloat pat(float u) { return (F(u + uHalf) - F(u - uHalf)) / (2.0 * uHalf); }\nvec4 bandMap(vec2 c, out float inMap, out float uu, out float w) {\ninMap = 1.0; uu = 0.0; w = 0.0;\nvec2 m;\nif (uBeh == 1) m = c / uComp * uMap.zw;\nelse {\nm = c - uMap.xy;\nif (uBeh == 2) m = mod(m, uMap.zw);\nelse if (m.x < 0.0 || m.y < 0.0 || m.x > uMap.z || m.y > uMap.w) { inMap = 0.0; }\n}\nvec2 q = m - 0.5 * uMap.zw;\nfloat u0 = dot(q, uAcross), u = u0 + uBOff;\nw = dot(q, uAlong);\nuu = u - floor(u / uPer) * uPer;\nif (inMap < 0.5) return vec4(0.5, 0.5, 0.5, 0.0);\nif (uMBox == 1 && (u0 < uMBoxR.x - uMBoxE || u0 > uMBoxR.y + uMBoxE || w < uMBoxR.z - uMBoxE || w > uMBoxR.w + uMBoxE)) return vec4(0.0);\nvec3 v = vec3(pat(uu), pat(uu + uBPh.x * uPer), pat(uu + uBPh.y * uPer));\nif (uBInv == 1) v = 1.0 - v;\nv = mix(vec3(uBLo), vec3(uBHi), v);\nreturn vec4(v, 1.0);\n}\nfloat chan(vec4 m, int c) {\nif (c == 0) return m.r;\nif (c == 1) return m.g;\nif (c == 2) return m.b;\nif (c == 3) return m.a;\nif (c == 4) return dot(m.rgb, vec3(0.299, 0.587, 0.114));\nfloat mx = max(max(m.r, m.g), m.b), mn = min(min(m.r, m.g), m.b), d = mx - mn;\nif (c == 5) { if (d < 1e-5) return 0.0; float h = mx == m.r ? mod((m.g - m.b) / d, 6.0) : (mx == m.g ? (m.b - m.r) / d + 2.0 : (m.r - m.g) / d + 4.0); return h / 6.0; }\nif (c == 6) return 0.5 * (mx + mn);\nif (c == 7) { float l = 0.5 * (mx + mn); return d < 1e-5 ? 0.0 : d / max(1.0 - abs(2.0 * l - 1.0), 1e-5); }\nif (c == 8) return 1.0;\nreturn 0.5;\n}\nfloat centreOf(int c) { return (c == 0 || c == 1 || c == 2 || c == 4 || c == 6) ? uCenter : 0.5; }\nfloat strokeAt(float uu) {\nfloat best = 0.0, aa = uPix;\nfor (int i = 0; i < 8; i++) {\nif (i >= uPN) break;\nfor (int e = 0; e < 2; e++) {\nif (uSEM[i * 2 + e] < 0.5) continue;\nfloat ep = uPCum[i] + (e == 1 ? uPR[i] : 0.0);\nfloat dd = uu - ep; dd -= uPer * floor(dd / uPer + 0.5);\nfloat s = dd - uSOff, x, inner = 1.0;\nif (uSSide == 0) x = abs(s);\nelse if (uSSide == 1) { x = max(s, 0.0); inner = smoothstep(-aa, aa, s); }\nelse { x = max(-s, 0.0); inner = smoothstep(-aa, aa, -s); }\nfloat W = max(uSW, 1e-3);\nfloat prof = (uSGrad <= 0.001 ? 1.0 : pow(clamp(1.0 - x / W, 0.0, 1.0), uSGrad)) * (1.0 - smoothstep(W - aa, W + aa, x)) * inner;\nbest = max(best, prof);\n}\n}\nreturn best;\n}\nvec4 accAt(sampler2D t, vec2 s) { vec2 uv = (s - uRast.xy) / uRast.zw; if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) return vec4(0.0); return textureLod(t, uv, 0.0); }\nvec2 gC;\nvec4 clipAt(vec2 s) {\nvec2 uv = (s - uRast.xy) / uRast.zw;\nif (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) return vec4(0.0);\nreturn textureLod(uClip, uv, 0.0);\n}\nvec4 srcAt0(vec2 uv) {\nif (uCubic == 0) return textureLod(uSrc, uv, 0.0);\nvec2 st = uv * uSrcSize - 0.5, i = floor(st), f = st - i, f2 = f * f, f3 = f2 * f;\nvec2 w0 = (1.0 - 3.0 * f + 3.0 * f2 - f3) / 6.0, w1 = (4.0 - 6.0 * f2 + 3.0 * f3) / 6.0, w2 = (1.0 + 3.0 * f + 3.0 * f2 - 3.0 * f3) / 6.0, w3 = f3 / 6.0;\nvec2 g0 = w0 + w1, g1 = w2 + w3, t0 = (i - 0.5 + w1 / g0) / uSrcSize, t1 = (i + 1.5 + w3 / g1) / uSrcSize;\nreturn g0.y * (g0.x * textureLod(uSrc, vec2(t0.x, t0.y), 0.0) + g1.x * textureLod(uSrc, vec2(t1.x, t0.y), 0.0))\n+ g1.y * (g0.x * textureLod(uSrc, vec2(t0.x, t1.y), 0.0) + g1.x * textureLod(uSrc, vec2(t1.x, t1.y), 0.0));\n}\nvec4 srcAt(vec2 s) {\nvec2 uv = (s - uRast.xy) / uRast.zw;\nif (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) return vec4(0.0);\nfloat ck = 1.0;\nif (uDClip == 1) {\nvec2 e0 = s / (2.0 * uPix) + 0.5, e1 = (uComp - s) / (2.0 * uPix) + 0.5;\nck = clamp(e0.x, 0.0, 1.0) * clamp(e0.y, 0.0, 1.0) * clamp(e1.x, 0.0, 1.0) * clamp(e1.y, 0.0, 1.0);\nif (ck <= 0.0) return vec4(0.0);\n}\nreturn ck * srcAt0(uv);\n}\nvec3 lutAt(float ph) { return textureLod(uLut, vec2((ph * 1023.0 + 0.5) / 1024.0, 0.5), 0.0).rgb; }\nfloat lutA(float ph) { return textureLod(uLut, vec2((ph * 1023.0 + 0.5) / 1024.0, 0.5), 0.0).a; }\nfloat inX(float x, float nz) { x = clamp((x + nz - uInLo) / max(uInHi - uInLo, 1e-5), 0.0, 1.0); float y = pow(x, uInGam) * uRep + uPhase; y = uCycle == 1 ? fract(y) : clamp(y, 0.0, 1.0); return uPost > 0.5 ? floor(y * uPost) / uPost : y; }\nfloat gInNoise;\nvec4 readAt(vec2 p, float st) {\nif (uWrap == 1) p = mod(p, uComp);\nvec4 sh = srcAt(p);\nif (uNBOn == 1) { vec4 nb = accAt(uNB, gC); sh = nb + sh * (1.0 - nb.a); }\nfloat a = sh.a, I = mix(sh.r + uLbg * (1.0 - a), a > 1e-5 ? sh.r / a : 0.0, uStraightK), A = a;\nif (uStrokes == 1 && st > 0.0) {\nif (uSBlend == 0) I = 1.0 - (1.0 - I) * (1.0 - st);\nelse if (uSBlend == 1) I = min(I + st, 1.0);\nelse if (uSBlend == 2) I = max(I, st);\nelse I = I * (1.0 - st);\nif (uSBlend != 3) A = max(A, st);\n}\nif (uAfter == 0 || uColor == 0) return vec4(vec3(I), A);\nfloat x = uFrom == 0 ? I : (uFrom == 1 ? A : 0.0);\nfloat ph0 = inX(x, gInNoise), la = lutA(ph0);\nvec3 col = mix(lutAt(ph0), vec3(I), uBlend);\nif (uOut == 0) { A *= la; col = uAlphaOut == 1 ? col * clamp(A, 0.0, 1.0) : mix(uBgCol, col, clamp(A, 0.0, 1.0)); }\nelse col = mix(uBgCol, col, la);\nreturn vec4(col, A);\n}\nvoid main() {\nvec2 dp = vec2(gl_FragCoord.x, uView.y - gl_FragCoord.y);\nvec2 c = (dp - uOrig) / uZ;\nif (c.x < 0.0 || c.y < 0.0 || c.x > uComp.x || c.y > uComp.y) { o = uAlphaOut == 1 ? vec4(0.0) : vec4(uPaste, 1.0); return; }\nvec2 fc = gl_FragCoord.xy;\ngC = c;\ngInNoise = uInDither > 0.0 ? (rnd(fc, uSeed + 3.0) + rnd(fc + 57.0, uSeed + 11.0) - 1.0) * (uInDither / 1000.0) : 0.0;\nfloat inMap, uu, w;\nvec4 m = bandMap(c, inMap, uu, w);\nvec2 d = vec2(0.0);\nif (uBands == 1 && inMap > 0.5) {\nfloat h = uChH == 10 ? 0.0 : (chan(m, uChH) - centreOf(uChH)) * 2.0 * uMaxH;\nfloat v = uChV == 10 ? 0.0 : (chan(m, uChV) - centreOf(uChV)) * 2.0 * uMaxV;\nd = (uSpace == 1 ? uAcross * h + uAlong * v : vec2(h, v)) * uFlip;\n}\nvec2 s = c + d;\nif (uWrap == 1) s = mod(s, uComp);\nvec4 sh = srcAt(s);\nfloat a = sh.a;\nfloat st = 0.0, mk = 0.0;\nbool needStroke = uStrokes == 1 || uSOOn == 1;\nif (needStroke) {\nif (uSMaskOn == 1) {\nvec2 mp = uSFollow == 1 ? s : c, uv = (mp - uSMRect.xy) / uSMRect.zw;\nfloat ma = (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) ? 0.0 : textureLod(uSMask, uv, 0.0).a;\nmk = (uSMFeather == 1 ? smoothstep(0.5, 0.977, ma) : ma) * uSMOp;\n} else {\nfloat am = uSFollow == 1 ? a : srcAt(c).a;\nfloat h2 = max(uSSoft * 0.5, 1e-3);\nmk = smoothstep(uSChoke - h2, uSChoke + h2, am);\n}\nif (uSInv == 1) mk = 1.0 - mk;\nst = strokeAt(uu) * mk * uSInt;\n}\nvec3 RGB, AL;\n{ vec4 r1 = readAt(s, st); RGB = r1.rgb; AL = vec3(r1.a); }\nif (uBOp < 0.999 && uBands == 1 && inMap > 0.5) { vec4 r0 = readAt(c, st); RGB = mix(r0.rgb, RGB, uBOp); AL = mix(vec3(r0.a), AL, uBOp); }\nbool after = uAfter == 1 && uColor == 1;\nvec3 col; float oa = 1.0;\nfloat I = RGB.g + 0.0, A = AL.g;\nif (after) {\ncol = RGB;\nif (uOut == 0 && uAlphaOut == 1) { oa = clamp(A, 0.0, 1.0); col = RGB / max(oa, 1e-5); }\n}\nelse if (uColor == 1) {\nvec3 X = uFrom == 0 ? RGB : (uFrom == 1 ? AL : vec3(0.0));\nvec3 ph = vec3(inX(X.r, gInNoise), inX(X.g, gInNoise), inX(X.b, gInNoise));\ncol = (abs(ph.r - ph.g) + abs(ph.b - ph.g) < 1e-6) ? lutAt(ph.g) : vec3(lutAt(ph.r).r, lutAt(ph.g).g, lutAt(ph.b).b);\ncol = mix(col, RGB, uBlend);\nfloat la = lutA(ph.g);\nif (uOut == 0) { if (uAlphaOut == 1) oa = clamp(A, 0.0, 1.0) * la; else col = mix(uBgCol, col, clamp(AL, 0.0, 1.0) * la); }\nelse col = mix(uBgCol, col, la);\n} else { col = RGB; if (uAlphaOut == 1) oa = clamp(A, 0.0, 1.0); else if (uStraight == 1) col = mix(uBgCol, RGB, clamp(AL, 0.0, 1.0)); }\nif (uOVOn == 1 || uSOOn == 1) {\nvec3 P = uAlphaOut == 1 ? col * oa : col; float pa = oa;\nif (uOVOn == 1 && (uOVClip.z <= 0.0 || (c.x >= uOVClip.x && c.y >= uOVClip.y && c.x < uOVClip.x + uOVClip.z && c.y < uOVClip.y + uOVClip.w))) { vec4 ov = accAt(uOV, c) * uOVOp; P = ov.rgb + P * (1.0 - ov.a); pa = ov.a + pa * (1.0 - ov.a); }\nfor (int k = 0; k < 2; k++) {\nif (uSOL[k] == 0) continue;\nvec4 V = k == 0 ? uSOV0 : uSOV1; float v = 0.5;\nif (V.y > V.x) { v = (w - V.x) / (V.y - V.x); if (v < -0.002 || v > 1.002) continue; }\nif (V.w > V.z) { float ua = dot(c - 0.5 * uComp, uAcross); if (ua < V.z || ua > V.w) continue; }\nvec2 tuv = vec2(mod(uu + uSOOff[k], uPer) / uPer, v);\nvec4 t = k == 0 ? textureLod(uSOT0, tuv, 0.0) : textureLod(uSOT1, tuv, 0.0);\nfloat kk = clamp(mk * uSOOp[k], 0.0, 1.0), sa = t.a * kk;\nif (sa <= 1e-6) continue;\nvec3 cs = t.rgb / max(t.a, 1e-5), cb = pa > 1e-5 ? P / pa : vec3(0.0), r; int bm = uSOBlend[k];\nfloat lb = dot(cb, vec3(0.3, 0.59, 0.11)), ls = dot(cs, vec3(0.3, 0.59, 0.11));\nif (bm == 1) r = 1.0 - (1.0 - cb) * (1.0 - cs); else if (bm == 2) r = min(cb + cs, 1.0); else if (bm == 3) r = max(cb, cs); else if (bm == 4) r = cb * cs; else if (bm == 5) r = ls < lb ? cs : cb; else r = cs;\nP = sa * (cs * (1.0 - pa) + pa * r) + P * (1.0 - sa); pa = sa + pa * (1.0 - sa);\n}\nif (uAlphaOut == 1) { oa = pa; col = pa > 1e-5 ? P / pa : vec3(0.0); } else col = P;\n}\nif (uClipOn == 1) { float ca = clamp(clipAt(c).a, 0.0, 1.0); if (uAlphaOut == 1) oa *= ca; else col = mix(uBgCol, col, ca); }\nif (uCMOn == 1) {\nvec2 mv = (c - uCMRect.xy) / uCMRect.zw; float mm = (mv.x < 0.0 || mv.y < 0.0 || mv.x > 1.0 || mv.y > 1.0) ? 0.0 : textureLod(uCM, mv, 0.0).a;\nmm = clamp(mm * uCMOp, 0.0, 1.0); if (uCMInv == 1) mm = 1.0 - mm;\nif (uFreeOn == 1) mm = max(mm, clamp(accAt(uFree, c).a, 0.0, 1.0));\nif (uAlphaOut == 1) oa *= mm; else col = mix(uBgCol, col, mm);\n}\ncol += (rnd(fc, uSeed) + rnd(fc + 101.0, uSeed + 7.0) - 1.0) * (uDither / 255.0);\no = vec4(clamp(col, 0.0, 1.0) * oa, oa);\n}',
-    Ce = __host.canvas,
-    Pe = __host.box,
-    Be = !!(__EXP && __EXP.opts && __EXP.opts.alpha);
-  let Ie = null,
-    _e = null,
-    Le = !1;
-  const De = document.createElement('canvas'),
-    Ue = De.getContext('2d');
-  function Ne(e, t, n) {
-    const o = Ie.createProgram(),
-      a = Ie.createShader(Ie.VERTEX_SHADER),
-      r = Ie.createShader(Ie.FRAGMENT_SHADER);
-    Ie.shaderSource(a, e),
-      Ie.compileShader(a),
-      Ie.shaderSource(r, t),
-      Ie.compileShader(r),
-      Ie.attachShader(o, a),
-      Ie.attachShader(o, r),
-      n && n.forEach((e, t) => Ie.bindAttribLocation(o, t, e)),
-      Ie.linkProgram(o);
-    const i = Ie.fenceSync(Ie.SYNC_GPU_COMMANDS_COMPLETE, 0);
-    return Ie.flush(), { p: o, u: null, v: a, f: r, t0: performance.now(), fence: i };
+    Mt = __host.canvas,
+    yt = __host.box,
+    St = !!(__EXP && __EXP.opts && __EXP.opts.alpha);
+  let Et = null,
+    Rt = null,
+    Ot = !1;
+  const Tt = document.createElement('canvas'),
+    At = Tt.getContext('2d');
+  function wt(t, e, n) {
+    const o = Et.createProgram(),
+      r = Et.createShader(Et.VERTEX_SHADER),
+      a = Et.createShader(Et.FRAGMENT_SHADER);
+    Et.shaderSource(r, t),
+      Et.compileShader(r),
+      Et.shaderSource(a, e),
+      Et.compileShader(a),
+      Et.attachShader(o, r),
+      Et.attachShader(o, a),
+      n && n.forEach((t, e) => Et.bindAttribLocation(o, e, t)),
+      Et.linkProgram(o);
+    const i = Et.fenceSync(Et.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    return Et.flush(), { p: o, u: null, v: r, f: a, t0: performance.now(), fence: i };
   }
-  function Ge(e) {
-    return Ne(Re, e);
+  function Ft(t) {
+    return wt(gt, t);
   }
-  function He(e, t) {
-    if (e.u) return !0;
-    if (_e.par && !Ie.getProgramParameter(e.p, _e.par.COMPLETION_STATUS_KHR)) return !1;
-    if (!_e.par) {
-      const t = performance.now() - e.t0;
-      if (t < 150) return !1;
-      if (e.fence && t < 4e3 && Ie.getSyncParameter(e.fence, Ie.SYNC_STATUS) !== Ie.SIGNALED)
+  function Ct(t, e) {
+    if (t.u) return !0;
+    if (Rt.par && !Et.getProgramParameter(t.p, Rt.par.COMPLETION_STATUS_KHR)) return !1;
+    if (!Rt.par) {
+      const e = performance.now() - t.t0;
+      if (e < 150) return !1;
+      if (t.fence && e < 4e3 && Et.getSyncParameter(t.fence, Et.SYNC_STATUS) !== Et.SIGNALED)
         return !1;
     }
     if (
-      (e.fence && (Ie.deleteSync(e.fence), (e.fence = null)),
-      !Ie.getProgramParameter(e.p, Ie.LINK_STATUS))
+      (t.fence && (Et.deleteSync(t.fence), (t.fence = null)),
+      !Et.getProgramParameter(t.p, Et.LINK_STATUS))
     )
       throw new Error(
-        Ie.getShaderInfoLog(e.f) || Ie.getShaderInfoLog(e.v) || Ie.getProgramInfoLog(e.p),
+        Et.getShaderInfoLog(t.f) || Et.getShaderInfoLog(t.v) || Et.getProgramInfoLog(t.p),
       );
     const n = {};
-    if (t) for (const o of t) n[o] = Ie.getUniformLocation(e.p, o);
+    if (e) for (const o of e) n[o] = Et.getUniformLocation(t.p, o);
     else {
-      const t = Ie.getProgramParameter(e.p, Ie.ACTIVE_UNIFORMS);
-      for (let o = 0; o < t; o++) {
-        const t = Ie.getActiveUniform(e.p, o);
-        n[t.name.replace(/\[0\]$/, '')] = Ie.getUniformLocation(e.p, t.name);
+      const e = Et.getProgramParameter(t.p, Et.ACTIVE_UNIFORMS);
+      for (let o = 0; o < e; o++) {
+        const e = Et.getActiveUniform(t.p, o);
+        n[e.name.replace(/\[0\]$/, '')] = Et.getUniformLocation(t.p, e.name);
       }
     }
-    return (e.u = n), !0;
+    return (t.u = n), !0;
   }
-  function Ve(e) {
-    const t = Ie.createTexture();
+  function kt(t) {
+    const e = Et.createTexture();
     return (
-      Ie.bindTexture(Ie.TEXTURE_2D, t),
-      Ie.texParameteri(Ie.TEXTURE_2D, Ie.TEXTURE_MIN_FILTER, Ie.LINEAR),
-      Ie.texParameteri(Ie.TEXTURE_2D, Ie.TEXTURE_MAG_FILTER, Ie.LINEAR),
-      Ie.texParameteri(Ie.TEXTURE_2D, Ie.TEXTURE_WRAP_S, e || Ie.CLAMP_TO_EDGE),
-      Ie.texParameteri(Ie.TEXTURE_2D, Ie.TEXTURE_WRAP_T, Ie.CLAMP_TO_EDGE),
-      t
+      Et.bindTexture(Et.TEXTURE_2D, e),
+      Et.texParameteri(Et.TEXTURE_2D, Et.TEXTURE_MIN_FILTER, Et.LINEAR),
+      Et.texParameteri(Et.TEXTURE_2D, Et.TEXTURE_MAG_FILTER, Et.LINEAR),
+      Et.texParameteri(Et.TEXTURE_2D, Et.TEXTURE_WRAP_S, t || Et.CLAMP_TO_EDGE),
+      Et.texParameteri(Et.TEXTURE_2D, Et.TEXTURE_WRAP_T, Et.CLAMP_TO_EDGE),
+      e
     );
   }
-  function Ke(e, t) {
-    const n = Ve();
-    Ie.texImage2D(
-      Ie.TEXTURE_2D,
+  function Bt(t, e) {
+    const n = kt();
+    Et.texImage2D(
+      Et.TEXTURE_2D,
       0,
-      _e.half ? Ie.RGBA16F : Ie.RGBA8,
-      e,
+      Rt.half ? Et.RGBA16F : Et.RGBA8,
       t,
+      e,
       0,
-      Ie.RGBA,
-      _e.half ? Ie.HALF_FLOAT : Ie.UNSIGNED_BYTE,
+      Et.RGBA,
+      Rt.half ? Et.HALF_FLOAT : Et.UNSIGNED_BYTE,
       null,
     );
-    const o = Ie.createFramebuffer();
-    Ie.bindFramebuffer(Ie.FRAMEBUFFER, o),
-      Ie.framebufferTexture2D(Ie.FRAMEBUFFER, Ie.COLOR_ATTACHMENT0, Ie.TEXTURE_2D, n, 0);
-    const a =
-      _e.fbOk === _e.half || Ie.checkFramebufferStatus(Ie.FRAMEBUFFER) === Ie.FRAMEBUFFER_COMPLETE;
+    const o = Et.createFramebuffer();
+    Et.bindFramebuffer(Et.FRAMEBUFFER, o),
+      Et.framebufferTexture2D(Et.FRAMEBUFFER, Et.COLOR_ATTACHMENT0, Et.TEXTURE_2D, n, 0);
+    const r =
+      Rt.fbOk === Rt.half || Et.checkFramebufferStatus(Et.FRAMEBUFFER) === Et.FRAMEBUFFER_COMPLETE;
     return (
-      a && (_e.fbOk = _e.half),
-      Ie.bindFramebuffer(Ie.FRAMEBUFFER, null),
-      !a && _e.half
-        ? (Ie.deleteFramebuffer(o), Ie.deleteTexture(n), (_e.half = !1), Ke(e, t))
-        : { t: n, f: o, w: e, h: t }
+      r && (Rt.fbOk = Rt.half),
+      Et.bindFramebuffer(Et.FRAMEBUFFER, null),
+      !r && Rt.half
+        ? (Et.deleteFramebuffer(o), Et.deleteTexture(n), (Rt.half = !1), Bt(t, e))
+        : { t: n, f: o, w: t, h: e }
     );
   }
-  function ze(e, t, n) {
-    const o = _e[e];
-    return o && o.w === t && o.h === n ? o : (o && Gt(o), (_e[e] = Ht(t, n) || Ke(t, n)));
+  function Pt(t, e, n) {
+    const o = Rt[t];
+    return o && o.w === e && o.h === n ? o : (o && Te(o), (Rt[t] = Ae(e, n) || Bt(e, n)));
   }
-  function Xe() {
+  function It() {
     if (
-      ((Ie = Ce.getContext('webgl2', {
-        alpha: Be,
+      ((Et = Mt.getContext('webgl2', {
+        alpha: St,
         antialias: !1,
         depth: !1,
         stencil: !1,
@@ -2150,478 +1245,464 @@ export function* freshEngineSteps(
         preserveDrawingBuffer: !1,
         powerPreference: 'low-power',
       })),
-      !Ie)
+      !Et)
     )
       return !1;
     {
-      const e = Ie.getExtension('WEBGL_debug_renderer_info');
-      r = /Direct3D|D3D1[01]/i.test(e ? String(Ie.getParameter(e.UNMASKED_RENDERER_WEBGL)) : '');
+      const t = Et.getExtension('WEBGL_debug_renderer_info');
+      a = /Direct3D|D3D1[01]/i.test(t ? String(Et.getParameter(t.UNMASKED_RENDERER_WEBGL)) : '');
     }
-    (_e = {
-      par: Ie.getExtension('KHR_parallel_shader_compile'),
-      half: !!Ie.getExtension('EXT_color_buffer_float'),
-      vao: Ie.createVertexArray(),
-      pMain: r && dn && Ie.getExtension('KHR_parallel_shader_compile') ? bn(Fe) : Ge(Fe),
-      pBlur: Ge(
+    (Rt = {
+      par: Et.getExtension('KHR_parallel_shader_compile'),
+      half: !!Et.getExtension('EXT_color_buffer_float'),
+      vao: Et.createVertexArray(),
+      pMain: a && tn && Et.getExtension('KHR_parallel_shader_compile') ? rn(bt) : Ft(bt),
+      pBlur: Ft(
         '#version 300 es\nprecision highp float;\nuniform sampler2D uT;\nuniform vec2 uTexel;\nuniform vec2 uDir;\nuniform float uOff[24];\nuniform float uW[24];\nuniform int uN;\nout vec4 o;\nvec4 S(vec2 uv) { return (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) ? vec4(0.0) : textureLod(uT, uv, 0.0); }\nvoid main() {\nvec2 uv = gl_FragCoord.xy * uTexel;\nvec4 a = S(uv) * uW[0];\nfor (int i = 1; i < 24; i++) { if (i >= uN) break; vec2 d = uDir * uOff[i] * uTexel; a += (S(uv + d) + S(uv - d)) * uW[i]; }\no = a;\n}',
       ),
-      pComp: Ge(Te),
-      pCompAE: Ge(ke),
-      pLayer: Ge(_n),
-      pFill: Ge(cn),
-      lut: Ve(),
+      pComp: Ft(
+        '#version 300 es\nprecision highp float;\nuniform sampler2D uT;\nuniform vec4 uSrc;\nuniform vec2 uSrcSize;\nuniform int uCubic;\nuniform sampler2D uM;\nuniform int uMat;\nuniform vec4 uMSrc;\nuniform vec2 uMSize;\nuniform int uMCubic;\nuniform vec4 uDst;\nuniform vec2 uDstSize;\nuniform float uGAmt;\nuniform int uGMode;\nuniform float uGSeed;\nuniform float uGOp;\nuniform int uLineOn;\nuniform sampler2D uLine;\nuniform float uLRep;\nuniform float uLPh;\nuniform int uLCyc;\nuniform float uLvK;\nuniform float uLPost;\nuniform int uFillOn;\nuniform vec4 uFill;\nuniform int uMFillOn;\nuniform vec4 uMFill;\nout vec4 o;\nuint ghash(uvec3 v) { v = v * 1664525u + 1013904223u; v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y; v ^= v >> 16u; v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y; return v.x; }\nfloat grnd(ivec2 p, float s) { return float(ghash(uvec3(uvec2(p), uint(s))) >> 8) * (1.0 / 16777216.0); }\nvec4 bsp(sampler2D t, vec2 uv, vec2 sz) {\nvec2 st = uv * sz - 0.5, i = floor(st), f = st - i, f2 = f * f, f3 = f2 * f;\nvec2 w0 = (1.0 - 3.0 * f + 3.0 * f2 - f3) / 6.0, w1 = (4.0 - 6.0 * f2 + 3.0 * f3) / 6.0, w2 = (1.0 + 3.0 * f + 3.0 * f2 - 3.0 * f3) / 6.0, w3 = f3 / 6.0;\nvec2 g0 = w0 + w1, g1 = w2 + w3, t0 = (i - 0.5 + w1 / g0) / sz, t1 = (i + 1.5 + w3 / g1) / sz;\nreturn g0.y * (g0.x * textureLod(t, vec2(t0.x, t0.y), 0.0) + g1.x * textureLod(t, vec2(t1.x, t0.y), 0.0))\n+ g1.y * (g0.x * textureLod(t, vec2(t0.x, t1.y), 0.0) + g1.x * textureLod(t, vec2(t1.x, t1.y), 0.0));\n}\nvec4 layer(sampler2D t, vec4 r, vec2 sz, int cub, vec2 c) {\nvec2 uv = (c - r.xy) / r.zw;\nif (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) return vec4(0.0);\nreturn cub == 1 ? bsp(t, uv, sz) : textureLod(t, uv, 0.0);\n}\nvoid main() {\nvec2 c = uDst.xy + gl_FragCoord.xy / uDstSize * uDst.zw;\no = layer(uT, uSrc, uSrcSize, uCubic, c);\no.rgb *= uLvK;\nif (uFillOn == 1) o = vec4(o.rgb * uFill.rgb, o.a) * uFill.a;\nif (uLineOn == 1 && o.a > 1e-5) {\nvec3 cs = clamp(o.rgb / o.a, 0.0, 1.0); float I = dot(cs, vec3(0.299, 0.587, 0.114)), y = I * uLRep + uLPh, ph = uLCyc == 1 ? fract(y) : clamp(y, 0.0, 1.0);\nif (uLPost > 0.5) ph = floor(ph * uLPost) / uLPost;\no = vec4(textureLod(uLine, vec2((ph * 1023.0 + 0.5) / 1024.0, 0.5), 0.0).rgb * o.a, o.a);\n}\nif (uGAmt > 0.0) {\nfloat op = max(uGOp, 1e-5), a = clamp(o.a / op, 0.0, 1.0), v = 2.0 * grnd(ivec2(floor(c + 65536.0)), uGSeed) - 1.0, na;\nif (uGMode == 1) na = a + v * uGAmt; else if (uGMode == 2) na = a > 0.0 ? a + v * uGAmt : 0.0; else if (uGMode == 3) na = a + v * uGAmt * a; else na = a + v * uGAmt * 4.0 * a * (1.0 - a);\nna = clamp(na, 0.0, 1.0) * op; o = o.a > 1e-6 ? vec4(o.rgb / o.a * na, na) : vec4(0.0);\n}\nif (uMat > 0) {\nvec4 m = layer(uM, uMSrc, uMSize, uMCubic, c);\nif (uMFillOn == 1) m = vec4(m.rgb * uMFill.rgb, m.a) * uMFill.a;\nfloat v = uMat <= 2 ? m.a : m.r;\nif (uMat == 2 || uMat == 4) v = 1.0 - v;\no *= clamp(v, 0.0, 1.0);\n}\n}',
+      ),
+      pLayer: Ft(Mn),
+      pFill: Ft(qe),
+      lut: kt(),
       ACC: null,
       layers: new Map(),
     }),
-      Ie.bindVertexArray(_e.vao),
-      kt && Zt(),
-      (bt = ''),
-      (_e.accSig = ''),
-      (_e.clipSig = '');
-    for (const e of vt) (e.sig = ''), (e.tex = null), (e.ok = !1);
-    return Ln.clear(), (Un = null), !0;
+      Et.bindVertexArray(Rt.vao),
+      de && De(),
+      (ae = ''),
+      (Rt.accSig = ''),
+      (Rt.clipSig = '');
+    for (const t of oe) (t.sig = ''), (t.tex = null), (t.ok = !1);
+    return yn.clear(), (En = null), !0;
   }
   document.createElement('canvas').getContext('2d'),
-    Ce.addEventListener('webglcontextlost', (e) => {
-      e.preventDefault(), (Le = !0);
+    Mt.addEventListener('webglcontextlost', (t) => {
+      t.preventDefault(), (Ot = !0);
     }),
-    Ce.addEventListener('webglcontextrestored', () => {
+    Mt.addEventListener('webglcontextrestored', () => {
       try {
-        Xe(),
-          (Le = !1),
-          jn(),
+        It(),
+          (Ot = !1),
+          Bn(),
           (function () {
-            const e = Bn.frames,
-              t = performance.now() + 1e4,
+            const t = gn.frames,
+              e = performance.now() + 1e4,
               n = () => {
-                if (!(o || Le || Bn.frames > e || performance.now() > t)) {
+                if (!(o || Ot || gn.frames > t || performance.now() > e)) {
                   try {
-                    zn();
-                  } catch (e) {}
+                    Fn();
+                  } catch (t) {}
                   requestAnimationFrame(n);
                 }
               };
             requestAnimationFrame(n);
           })();
-      } catch (e) {
+      } catch (t) {
         !(function () {
-          const e = __host.msg;
-          (e.textContent = 'The GPU context could not be restored. Reload the page.'),
-            (e.style.display = 'flex');
+          const t = __host.msg;
+          (t.textContent = 'The GPU context could not be restored. Reload the page.'),
+            (t.style.display = 'flex');
         })();
       }
     });
-  const We = new Map();
-  function je(e, t, n) {
-    const o = e.u[t];
-    o && Ie.uniform1f(o, n);
+  const _t = new Map();
+  function Lt(t, e, n) {
+    const o = t.u[e];
+    o && Et.uniform1f(o, n);
   }
-  function qe(e, t, n, o) {
-    const a = e.u[t];
-    a && Ie.uniform2f(a, n, o);
+  function Dt(t, e, n, o) {
+    const r = t.u[e];
+    r && Et.uniform2f(r, n, o);
   }
-  function Ye(e, t, n) {
-    const o = e.u[t];
-    o && Ie.uniform3f(o, n[0], n[1], n[2]);
+  function Ut(t, e, n) {
+    const o = t.u[e];
+    o && Et.uniform3f(o, n[0], n[1], n[2]);
   }
-  function $e(e, t, n, o, a, r) {
-    const i = e.u[t];
-    i && Ie.uniform4f(i, n, o, a, r);
+  function Nt(t, e, n, o, r, a) {
+    const i = t.u[e];
+    i && Et.uniform4f(i, n, o, r, a);
   }
-  function Ze(e, t, n) {
-    const o = e.u[t];
-    o && Ie.uniform1i(o, n);
+  function Ht(t, e, n) {
+    const o = t.u[e];
+    o && Et.uniform1i(o, n);
   }
-  function Je(e, t, n, o) {
-    const a = e.u[t];
-    if (!a) return;
-    const r = new Float32Array(o);
-    for (let e = 0; e < Math.min(o, n.length); e++) r[e] = n[e];
-    Ie.uniform1fv(a, r);
+  function Vt(t, e, n, o) {
+    const r = t.u[e];
+    if (!r) return;
+    const a = new Float32Array(o);
+    for (let t = 0; t < Math.min(o, n.length); t++) a[t] = n[t];
+    Et.uniform1fv(r, a);
   }
-  function Qe(e, t, n, o, a) {
-    const r = _e.pBlur,
-      i = (function (e) {
-        const t = e.toFixed(3);
-        if (We.has(t)) return We.get(t);
-        const n = Math.max(1, Math.min(46, Math.ceil(3 * e))),
+  function Gt(t, e, n, o, r) {
+    const a = Rt.pBlur,
+      i = (function (t) {
+        const e = t.toFixed(3);
+        if (_t.has(e)) return _t.get(e);
+        const n = Math.max(1, Math.min(46, Math.ceil(3 * t))),
           o = [];
-        let a = 0;
-        for (let t = 0; t <= n; t++)
-          (o[t] = Math.exp((-t * t) / (2 * e * e))), (a += t ? 2 * o[t] : o[t]);
-        for (let e = 0; e <= n; e++) o[e] /= a;
-        const r = new Float32Array(24),
+        let r = 0;
+        for (let e = 0; e <= n; e++)
+          (o[e] = Math.exp((-e * e) / (2 * t * t))), (r += e ? 2 * o[e] : o[e]);
+        for (let t = 0; t <= n; t++) o[t] /= r;
+        const a = new Float32Array(24),
           i = new Float32Array(24);
         let s = 1;
         i[0] = o[0];
-        for (let e = 1; e <= n && s < 24; e += 2) {
-          const t = o[e],
-            a = e + 1 <= n ? o[e + 1] : 0,
-            l = t + a;
-          (r[s] = l > 0 ? (e * t + (e + 1) * a) / l : e), (i[s] = l), s++;
+        for (let t = 1; t <= n && s < 24; t += 2) {
+          const e = o[t],
+            r = t + 1 <= n ? o[t + 1] : 0,
+            l = e + r;
+          (a[s] = l > 0 ? (t * e + (t + 1) * r) / l : t), (i[s] = l), s++;
         }
-        const l = { off: r, wt: i, n: s };
-        return We.size > 64 && We.clear(), We.set(t, l), l;
+        const l = { off: a, wt: i, n: s };
+        return _t.size > 64 && _t.clear(), _t.set(e, l), l;
       })(o);
-    Ie.bindFramebuffer(Ie.FRAMEBUFFER, t.f),
-      Ie.viewport(0, 0, t.w, t.h),
-      a &&
-        (Ie.disable(Ie.SCISSOR_TEST),
-        Ie.clearColor(0, 0, 0, 0),
-        Ie.clear(Ie.COLOR_BUFFER_BIT),
-        Ie.enable(Ie.SCISSOR_TEST),
-        Ie.scissor(a[0], a[1], a[2], a[3])),
-      Ie.useProgram(r.p),
-      Ie.activeTexture(Ie.TEXTURE0),
-      Ie.bindTexture(Ie.TEXTURE_2D, e),
-      Ze(r, 'uT', 0),
-      qe(r, 'uTexel', 1 / t.w, 1 / t.h),
-      qe(r, 'uDir', n[0], n[1]),
-      Ze(r, 'uN', i.n),
-      r.u.uOff && Ie.uniform1fv(r.u.uOff, i.off),
-      r.u.uW && Ie.uniform1fv(r.u.uW, i.wt),
-      Ie.drawArrays(Ie.TRIANGLES, 0, 3),
-      a && Ie.disable(Ie.SCISSOR_TEST);
+    Et.bindFramebuffer(Et.FRAMEBUFFER, e.f),
+      Et.viewport(0, 0, e.w, e.h),
+      r &&
+        (Et.disable(Et.SCISSOR_TEST),
+        Et.clearColor(0, 0, 0, 0),
+        Et.clear(Et.COLOR_BUFFER_BIT),
+        Et.enable(Et.SCISSOR_TEST),
+        Et.scissor(r[0], r[1], r[2], r[3])),
+      Et.useProgram(a.p),
+      Et.activeTexture(Et.TEXTURE0),
+      Et.bindTexture(Et.TEXTURE_2D, t),
+      Ht(a, 'uT', 0),
+      Dt(a, 'uTexel', 1 / e.w, 1 / e.h),
+      Dt(a, 'uDir', n[0], n[1]),
+      Ht(a, 'uN', i.n),
+      a.u.uOff && Et.uniform1fv(a.u.uOff, i.off),
+      a.u.uW && Et.uniform1fv(a.u.uW, i.wt),
+      Et.drawArrays(Et.TRIANGLES, 0, 3),
+      r && Et.disable(Et.SCISSOR_TEST);
   }
-  const et = new Map();
-  function tt(e) {
-    let t = et.get(e);
-    if (t) return t;
+  const Xt = new Map();
+  function zt(t) {
+    let e = Xt.get(t);
+    if (e) return e;
     const n = document.createElement('video');
     return (
       (n.muted = !0),
       (n.playsInline = !0),
       (n.preload = 'auto'),
       (n.loop = !1),
-      (t = { v: n, ok: !1 }),
-      et.set(e, t),
-      fetch(e)
-        .then((e) => {
-          if (!e.ok) throw new Error(e.status);
-          return e.blob();
+      (e = { v: n, ok: !1 }),
+      Xt.set(t, e),
+      fetch(t)
+        .then((t) => {
+          if (!t.ok) throw new Error(t.status);
+          return t.blob();
         })
         .then((o) => {
-          et.get(e) === t && ((t.url = URL.createObjectURL(o)), (n.src = t.url));
+          Xt.get(t) === e && ((e.url = URL.createObjectURL(o)), (n.src = e.url));
         })
         .catch(() => {
-          et.get(e) === t && (n.src = e);
+          Xt.get(t) === e && (n.src = t);
         }),
       n.addEventListener('loadeddata', () => {
-        (t.ok = !0), jn();
+        (e.ok = !0), Bn();
       }),
-      n.addEventListener('seeked', () => jn()),
+      n.addEventListener('seeked', () => Bn()),
       n.addEventListener('error', () => {
-        t.bad = !0;
+        e.bad = !0;
       }),
-      t
+      e
     );
   }
-  const nt = (e) => {
-    const t = et.get(e);
-    return !(!(t && t.ok && t.v.readyState >= 2) || t.v.seeking);
+  const Kt = (t) => {
+    const e = Xt.get(t);
+    return !(!(e && e.ok && e.v.readyState >= 2) || e.v.seeking);
   };
-  function ot(e, t) {
-    const n = K.tl.t,
-      o = +e.vA || 0,
-      a = +e.vB || 0,
-      r = +e.vfps || 0;
-    if (r > 0) {
-      const e = a > o + 0.001 ? a - o : t,
-        i = B((n - o) / Math.max(e, 1e-6), 0, 1) * t,
-        s = B(i, 0, Math.max(0, t - 0.5 / r));
+  function Wt(t, e) {
+    const n = _.tl.t,
+      o = +t.vA || 0,
+      r = +t.vB || 0,
+      a = +t.vfps || 0;
+    if (a > 0) {
+      const t = r > o + 0.001 ? r - o : e,
+        i = O((n - o) / Math.max(t, 1e-6), 0, 1) * e,
+        s = O(i, 0, Math.max(0, e - 0.5 / a));
       return {
-        t: Math.min((Math.floor(s * r + 1e-4) + 0.5) / r, Math.max(0, t - 0.001)),
-        rate: t / Math.max(e, 1e-6),
-        live: n > o && n < o + e,
-        tol: 0.25 / r,
+        t: Math.min((Math.floor(s * a + 1e-4) + 0.5) / a, Math.max(0, e - 0.001)),
+        rate: e / Math.max(t, 1e-6),
+        live: n > o && n < o + t,
+        tol: 0.25 / a,
       };
     }
-    const i = Math.max(0, t - 1 / 120);
-    return a > o + 0.001
+    const i = Math.max(0, e - 1 / 120);
+    return r > o + 0.001
       ? {
-          t: B(B((n - o) / (a - o), 0, 1) * t + 1e-5, 0, i),
-          rate: t / (a - o),
-          live: n > o && n < a,
+          t: O(O((n - o) / (r - o), 0, 1) * e + 1e-5, 0, i),
+          rate: e / (r - o),
+          live: n > o && n < r,
         }
-      : { t: B(n - o + 1e-5, 0, i), rate: 1, live: n > o && n < o + t };
+      : { t: O(n - o + 1e-5, 0, i), rate: 1, live: n > o && n < o + e };
   }
-  const at = new Set();
-  function rt() {
-    for (const [e, t] of et)
-      at.has(e) ||
-        (t.v.pause(),
-        t.v.removeAttribute('src'),
-        t.v.load(),
-        t.url && URL.revokeObjectURL(t.url),
-        et.delete(e));
+  const jt = new Set();
+  function Yt() {
+    for (const [t, e] of Xt)
+      jt.has(t) ||
+        (e.v.pause(),
+        e.v.removeAttribute('src'),
+        e.v.load(),
+        e.url && URL.revokeObjectURL(e.url),
+        Xt.delete(t));
   }
-  function it(e, t) {
-    const n = JSON.stringify([t.vstops, t.vmode, 'cycle' === t.vmode ? j(t.vstops) : 0]);
-    if (e.lineSig === n) return e.line;
-    (e.lineSig = n), e.line || (e.line = Ve());
-    const o = (t.vstops || [])
-        .map((e) => ({ p: B(+e.p || 0, 0, 1), c: q(e, 'cycle' === t.vmode) }))
-        .sort((e, t) => e.p - t.p),
-      a = (e) => e,
-      r = o.map((e) => e.c),
+  function qt(t, e) {
+    const n = JSON.stringify([e.vstops, e.vmode, 'cycle' === e.vmode ? N(e.vstops) : 0]);
+    if (t.lineSig === n) return t.line;
+    (t.lineSig = n), t.line || (t.line = kt());
+    const o = (e.vstops || [])
+        .map((t) => ({ p: O(+t.p || 0, 0, 1), c: H(t, 'cycle' === e.vmode) }))
+        .sort((t, e) => t.p - e.p),
+      r = (t) => t,
+      a = o.map((t) => t.c),
       i = new Uint8Array(4096);
-    for (let e = 0; e < d; e++) {
-      const n = o.length ? ('cycle' === t.vmode ? Ee : we)(o, r, a, !0, e / 1023) : [1, 1, 1];
-      for (let t = 0; t < 3; t++) i[4 * e + t] = Math.round(255 * B(n[t], 0, 1));
-      i[4 * e + 3] = 255;
+    for (let t = 0; t < d; t++) {
+      const n = o.length ? ('cycle' === e.vmode ? ht : dt)(o, a, r, !0, t / 1023) : [1, 1, 1];
+      for (let e = 0; e < 3; e++) i[4 * t + e] = Math.round(255 * O(n[e], 0, 1));
+      i[4 * t + 3] = 255;
     }
     return (
-      Ie.bindTexture(Ie.TEXTURE_2D, e.line),
-      Ie.texImage2D(Ie.TEXTURE_2D, 0, Ie.RGBA8, d, 1, 0, Ie.RGBA, Ie.UNSIGNED_BYTE, i),
-      e.line
+      Et.bindTexture(Et.TEXTURE_2D, t.line),
+      Et.texImage2D(Et.TEXTURE_2D, 0, Et.RGBA8, d, 1, 0, Et.RGBA, Et.UNSIGNED_BYTE, i),
+      t.line
     );
   }
-  const st = new Map();
-  const lt = (e) => {
-    const t = e
-      ? (function (e) {
-          let t = st.get(e);
-          if (t) return t;
+  const $t = new Map();
+  const Zt = (t) => {
+    const e = t
+      ? (function (t) {
+          let e = $t.get(t);
+          if (e) return e;
           const n = new Image();
           return (
-            (t = { im: n, ok: !1, grey: null }),
-            st.set(e, t),
+            (e = { im: n, ok: !1, grey: null }),
+            $t.set(t, e),
             (n.onload = () => {
-              (t.ok = !0), jn();
+              (e.ok = !0), Bn();
             }),
             (n.onerror = () => {
-              t.bad = !0;
+              e.bad = !0;
             }),
-            (n.src = ((e) => (h && h.assets && h.assets[e]) || e)(e)),
-            t
+            (n.src = ((t) => (h && h.assets && h.assets[t]) || t)(t)),
+            e
           );
-        })(e)
+        })(t)
       : null;
-    return !(!t || !t.ok);
+    return !(!e || !e.ok);
   };
-  function ut(e, t, n, o, a) {
-    const r = a ? t : n,
-      i = r / o,
-      s = new Float32Array(4 * (a ? o * n : t * o));
+  function Jt(t, e, n, o, r) {
+    const a = r ? e : n,
+      i = a / o,
+      s = new Float32Array(4 * (r ? o * n : e * o));
     for (let l = 0; l < o; l++) {
       const u = l * i,
         c = u + i,
         f = Math.floor(u),
-        p = Math.min(r, Math.ceil(c));
-      for (let r = f; r < p; r++) {
-        const f = (Math.min(c, r + 1) - Math.max(u, r)) / i;
+        p = Math.min(a, Math.ceil(c));
+      for (let a = f; a < p; a++) {
+        const f = (Math.min(c, a + 1) - Math.max(u, a)) / i;
         if (!(f <= 0))
-          if (a)
-            for (let a = 0; a < n; a++) {
-              const n = 4 * (a * t + r),
-                i = 4 * (a * o + l);
-              (s[i] += e[n] * f),
-                (s[i + 1] += e[n + 1] * f),
-                (s[i + 2] += e[n + 2] * f),
-                (s[i + 3] += e[n + 3] * f);
+          if (r)
+            for (let r = 0; r < n; r++) {
+              const n = 4 * (r * e + a),
+                i = 4 * (r * o + l);
+              (s[i] += t[n] * f),
+                (s[i + 1] += t[n + 1] * f),
+                (s[i + 2] += t[n + 2] * f),
+                (s[i + 3] += t[n + 3] * f);
             }
           else
-            for (let n = 0; n < t; n++) {
-              const o = 4 * (r * t + n),
-                a = 4 * (l * t + n);
-              (s[a] += e[o] * f),
-                (s[a + 1] += e[o + 1] * f),
-                (s[a + 2] += e[o + 2] * f),
-                (s[a + 3] += e[o + 3] * f);
+            for (let n = 0; n < e; n++) {
+              const o = 4 * (a * e + n),
+                r = 4 * (l * e + n);
+              (s[r] += t[o] * f),
+                (s[r + 1] += t[o + 1] * f),
+                (s[r + 2] += t[o + 2] * f),
+                (s[r + 3] += t[o + 3] * f);
             }
       }
     }
     return s;
   }
-  const ct = (e) => !!(e.vsrc && 'none' !== e.vmode && e.vstops && e.vstops.length),
-    ft = { add: 1, clamp: 2, scale: 3, edges: 4 },
-    pt = (e) => {
-      let t = 2166136261;
-      for (const n of String(e)) t = Math.imul(t ^ n.charCodeAt(0), 16777619);
-      return (t >>> 0) % 9973;
+  const Qt = (t) => !!(t.vsrc && 'none' !== t.vmode && t.vstops && t.vstops.length),
+    te = { add: 1, clamp: 2, scale: 3, edges: 4 },
+    ee = (t) => {
+      let e = 2166136261;
+      for (const n of String(t)) e = Math.imul(e ^ n.charCodeAt(0), 16777619);
+      return (e >>> 0) % 9973;
     },
-    mt = { uniform: 1, squared: 2, uanim: 4, sanim: 5 },
-    ht = { clip: 1, wrapback: 2, wrap: 3 };
-  function dt(e) {
-    const t = mt[e.gnk] || 0,
-      n = +e.gsd || 0,
-      o = t >= 4;
-    return {
-      kind: t,
-      ovf: ht[e.gov] || 1,
-      ph: o ? n / 360 : 0,
-      cyc: o ? Math.max(0, Math.round(+e.gcy || 0)) : 0,
-      seed: o ? 977 : ((2654435761 * Math.floor(n)) >>> 0) & 2147483647,
-      a0: +e.gq > 0 ? 0.5 / +e.gq : 0,
-    };
-  }
-  const xt = 1024,
-    vt = [
+    ne = 1024,
+    oe = [
       { sig: '', tex: null, ok: !1 },
       { sig: '', tex: null, ok: !1 },
     ];
-  function gt(e, t, n) {
-    const o = t ? 'so2' : 'so',
-      a = e[o + 'Img'],
-      r = vt[t],
-      i = a
-        ? 'img:' + a.length + ':' + a.slice(-96)
-        : JSON.stringify([e[o + 'Stops'], e[o + 'Blur'], n]);
-    if (i === r.sig) return r.ok ? r.tex : null;
-    if (((r.sig = i), (r.ok = !1), r.tex || (r.tex = Ve()), a)) {
-      const e = new Image();
+  function re(t, e, n) {
+    const o = e ? 'so2' : 'so',
+      r = t[o + 'Img'],
+      a = oe[e],
+      i = r
+        ? 'img:' + r.length + ':' + r.slice(-96)
+        : JSON.stringify([t[o + 'Stops'], t[o + 'Blur'], n]);
+    if (i === a.sig) return a.ok ? a.tex : null;
+    if (((a.sig = i), (a.ok = !1), a.tex || (a.tex = kt()), r)) {
+      const t = new Image();
       return (
-        (e.onload = () => {
-          var t;
-          r.sig === i &&
-            ((t = e),
-            Ie.bindTexture(Ie.TEXTURE_2D, r.tex),
-            Ie.pixelStorei(Ie.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !0),
-            Ie.texImage2D(Ie.TEXTURE_2D, 0, Ie.RGBA, Ie.RGBA, Ie.UNSIGNED_BYTE, t),
-            Ie.pixelStorei(Ie.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !1),
-            Ie.texParameteri(Ie.TEXTURE_2D, Ie.TEXTURE_WRAP_S, Ie.REPEAT),
-            Ie.texParameteri(Ie.TEXTURE_2D, Ie.TEXTURE_WRAP_T, Ie.CLAMP_TO_EDGE),
-            (r.ok = !0),
-            jn());
+        (t.onload = () => {
+          var e;
+          a.sig === i &&
+            ((e = t),
+            Et.bindTexture(Et.TEXTURE_2D, a.tex),
+            Et.pixelStorei(Et.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !0),
+            Et.texImage2D(Et.TEXTURE_2D, 0, Et.RGBA, Et.RGBA, Et.UNSIGNED_BYTE, e),
+            Et.pixelStorei(Et.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !1),
+            Et.texParameteri(Et.TEXTURE_2D, Et.TEXTURE_WRAP_S, Et.REPEAT),
+            Et.texParameteri(Et.TEXTURE_2D, Et.TEXTURE_WRAP_T, Et.CLAMP_TO_EDGE),
+            (a.ok = !0),
+            Bn());
         }),
-        (e.src = a),
+        (t.src = r),
         null
       );
     }
-    const s = (e[o + 'Stops'] || [])
-        .map((e) => ({ p: B(+e.p || 0, 0, 1), c: he(e.c), a: null == e.a ? 1 : B(+e.a, 0, 1) }))
-        .sort((e, t) => e.p - t.p),
-      l = new Uint8Array(4 * xt);
+    const s = (t[o + 'Stops'] || [])
+        .map((t) => ({ p: O(+t.p || 0, 0, 1), c: at(t.c), a: null == t.a ? 1 : O(+t.a, 0, 1) }))
+        .sort((t, e) => t.p - e.p),
+      l = new Uint8Array(4 * ne);
     if (s.length) {
-      const t = s.map((e) => [e.c[0] * e.a, e.c[1] * e.a, e.c[2] * e.a, e.a]),
-        a = (e) => e,
-        r = [];
-      for (let e = 0; e < xt; e++)
-        r.push(
-          we(
-            s.map((e, n) => ({ p: e.p, c: t[n] })),
-            t,
-            a,
+      const e = s.map((t) => [t.c[0] * t.a, t.c[1] * t.a, t.c[2] * t.a, t.a]),
+        r = (t) => t,
+        a = [];
+      for (let t = 0; t < ne; t++)
+        a.push(
+          dt(
+            s.map((t, n) => ({ p: t.p, c: e[n] })),
+            e,
+            r,
             !0,
-            (e + 0.5) / xt,
+            (t + 0.5) / ne,
           ),
         );
-      const i = ((0.5 * Math.max(0, +e[o + 'Blur'] || 0)) / Math.max(n, 0.001)) * xt;
-      let u = r;
+      const i = ((0.5 * Math.max(0, +t[o + 'Blur'] || 0)) / Math.max(n, 0.001)) * ne;
+      let u = a;
       if (i > 0.3) {
-        const e = Math.min(xt, Math.ceil(3 * i)),
-          t = [];
+        const t = Math.min(ne, Math.ceil(3 * i)),
+          e = [];
         let n = 0;
-        for (let o = -e; o <= e; o++) {
-          const e = Math.exp(-0.5 * (o / i) ** 2);
-          t.push(e), (n += e);
+        for (let o = -t; o <= t; o++) {
+          const t = Math.exp(-0.5 * (o / i) ** 2);
+          e.push(t), (n += t);
         }
-        u = r.map((o, a) => {
+        u = a.map((o, r) => {
           const i = [0, 0, 0, 0];
-          for (let o = -e; o <= e; o++) {
-            const s = r[(((a + o) % xt) + xt) % xt],
-              l = t[o + e] / n;
-            for (let e = 0; e < 4; e++) i[e] += s[e] * l;
+          for (let o = -t; o <= t; o++) {
+            const s = a[(((r + o) % ne) + ne) % ne],
+              l = e[o + t] / n;
+            for (let t = 0; t < 4; t++) i[t] += s[t] * l;
           }
           return i;
         });
       }
-      for (let e = 0; e < xt; e++)
-        for (let t = 0; t < 4; t++) l[4 * e + t] = Math.round(255 * B(u[e][t], 0, 1));
+      for (let t = 0; t < ne; t++)
+        for (let e = 0; e < 4; e++) l[4 * t + e] = Math.round(255 * O(u[t][e], 0, 1));
     }
     return (
-      Ie.bindTexture(Ie.TEXTURE_2D, r.tex),
-      Ie.texImage2D(Ie.TEXTURE_2D, 0, Ie.RGBA8, xt, 1, 0, Ie.RGBA, Ie.UNSIGNED_BYTE, l),
-      Ie.texParameteri(Ie.TEXTURE_2D, Ie.TEXTURE_WRAP_S, Ie.REPEAT),
-      (r.ok = !0),
-      r.tex
+      Et.bindTexture(Et.TEXTURE_2D, a.tex),
+      Et.texImage2D(Et.TEXTURE_2D, 0, Et.RGBA8, ne, 1, 0, Et.RGBA, Et.UNSIGNED_BYTE, l),
+      Et.texParameteri(Et.TEXTURE_2D, Et.TEXTURE_WRAP_S, Et.REPEAT),
+      (a.ok = !0),
+      a.tex
     );
   }
-  let bt = '';
-  const Mt = { rw: 0, rh: 0, raster: 0, blur: 0, layers: 0 };
-  function yt(e, t, n, o) {
-    const a = e[t];
-    return a && a.w === n && a.h === o ? a : (a && Gt(a), (e[t] = Ht(n, o) || Ke(n, o)));
+  let ae = '';
+  const ie = { rw: 0, rh: 0, raster: 0, blur: 0, layers: 0 };
+  function se(t, e, n, o) {
+    const r = t[e];
+    return r && r.w === n && r.h === o ? r : (r && Te(r), (t[e] = Ae(n, o) || Bt(n, o)));
   }
-  function St(e) {
-    const t = _e.layers.get(e);
-    if (t) {
-      Ie.deleteTexture(t.raw), t.g && Ie.deleteTexture(t.g.t), t.line && Ie.deleteTexture(t.line);
-      for (const e of ['A', 'B']) t[e] && (Ie.deleteTexture(t[e].t), Ie.deleteFramebuffer(t[e].f));
-      _e.layers.delete(e);
+  function le(t) {
+    const e = Rt.layers.get(t);
+    if (e) {
+      Et.deleteTexture(e.raw), e.g && Et.deleteTexture(e.g.t), e.line && Et.deleteTexture(e.line);
+      for (const t of ['A', 'B']) e[t] && (Et.deleteTexture(e[t].t), Et.deleteFramebuffer(e[t].f));
+      Rt.layers.delete(t);
     }
   }
-  const Et = (e) =>
-      !(!K.p.sHiP || e.vsrc || 'solid' !== (e.fill || 'solid') || (e.isrc && 'grey' === e.imode)),
-    wt = (e) => {
-      const t = e.lv ?? 1,
-        n = e.ov ? he(e.oc) : [t, t, t];
+  const ue = (t) =>
+      !(!_.p.sHiP || t.vsrc || 'solid' !== (t.fill || 'solid') || (t.isrc && 'grey' === t.imode)),
+    ce = (t) => {
+      const e = t.lv ?? 1,
+        n = t.ov ? at(t.oc) : [e, e, e];
       return [
-        B(+n[0] || 0, 0, 1),
-        B(+n[1] || 0, 0, 1),
-        B(+n[2] || 0, 0, 1),
-        B(+(e.op ?? 1) || 0, 0, 1),
+        O(+n[0] || 0, 0, 1),
+        O(+n[1] || 0, 0, 1),
+        O(+n[2] || 0, 0, 1),
+        O(+(t.op ?? 1) || 0, 0, 1),
       ];
     };
-  const At = (e, t) => ('boolean' == typeof e.inComp ? !e.inComp : !!t.dExpand);
-  function Ot(e, t, n, o) {
-    const a = K.comp.w,
-      r = K.comp.h,
-      i = At(e, t),
-      s = 0.5 * Math.max(0, e.bh),
-      l = 0.5 * Math.max(0, e.bv),
-      u = Bt(s * n > 5 ? (s * n) / 5 : 1),
-      c = Bt(l * n > 5 ? (l * n) / 5 : 1),
-      f = It(i ? Math.ceil(3 * s + o + 4) : 0),
-      p = It(i ? Math.ceil(3 * l + o + 4) : 0);
+  const fe = (t, e) => ('boolean' == typeof t.inComp ? !t.inComp : !!e.dExpand);
+  function pe(t, e, n, o) {
+    const r = _.comp.w,
+      a = _.comp.h,
+      i = fe(t, e),
+      s = 0.5 * Math.max(0, t.bh),
+      l = 0.5 * Math.max(0, t.bv),
+      u = be(s * n > 5 ? (s * n) / 5 : 1),
+      c = be(l * n > 5 ? (l * n) / 5 : 1),
+      f = Me(i ? Math.ceil(3 * s + o + 4) : 0),
+      p = Me(i ? Math.ceil(3 * l + o + 4) : 0);
     let m = n / u,
       h = n / c,
-      d = Math.max(8, Math.ceil((a + 2 * f) * m)),
-      x = Math.max(8, Math.ceil((r + 2 * p) * h));
+      d = Math.max(8, Math.ceil((r + 2 * f) * m)),
+      x = Math.max(8, Math.ceil((a + 2 * p) * h));
     d > 4096 && ((m *= 4096 / d), (d = 4096)), x > 4096 && ((h *= 4096 / x), (x = 4096));
     const v = [-f, -p, d / m, x / h],
-      g = (function (e, t, n, o, a, r) {
-        if ((!Ct && !rn) || !e.pts || e.pts.length < 2) return null;
-        const i = ie(e.pts, !0),
-          s = re(e);
+      g = (function (t, e, n, o, r, a) {
+        if ((!ve && !Ke) || !t.pts || t.pts.length < 2) return null;
+        const i = J(t.pts, !0),
+          s = Z(t);
         let l = 1e9,
           u = 1e9,
           c = -1e9,
           f = -1e9;
-        for (const e of [
+        for (const t of [
           [i[0], i[1]],
           [i[2], i[1]],
           [i[0], i[3]],
           [i[2], i[3]],
         ]) {
-          const t = s.map(e[0], e[1]);
-          (l = Math.min(l, t[0])),
-            (u = Math.min(u, t[1])),
-            (c = Math.max(c, t[0])),
-            (f = Math.max(f, t[1]));
+          const e = s.map(t[0], t[1]);
+          (l = Math.min(l, e[0])),
+            (u = Math.min(u, e[1])),
+            (c = Math.max(c, e[0])),
+            (f = Math.max(f, e[1]));
         }
-        (r && !e.cc) ||
+        (a && !t.cc) ||
           ((l = Math.max(l, 0)),
           (u = Math.max(u, 0)),
-          (c = Math.min(c, K.comp.w)),
-          (f = Math.min(f, K.comp.h)));
-        const p = 3 * t + 4 / o + 2,
-          m = 3 * n + 4 / a + 2;
+          (c = Math.min(c, _.comp.w)),
+          (f = Math.min(f, _.comp.h)));
+        const p = 3 * e + 4 / o + 2,
+          m = 3 * n + 4 / r + 2;
         return [l - p, u - m, c + p, f + m];
-      })(e, s, l, m, h, i),
-      b = Dt
-        ? (function (e, t, n, o, a, r, i) {
-            const s = Dt,
-              l = Ut(s[0], s[2], e[0], t, o, r + 8 / t + 4),
-              u = Ut(s[1], s[3], e[1], n, a, i + 8 / n + 4);
-            return 0 === l[0] && l[1] === o && 0 === u[0] && u[1] === a
+      })(t, s, l, m, h, i),
+      b = Ee
+        ? (function (t, e, n, o, r, a, i) {
+            const s = Ee,
+              l = Re(s[0], s[2], t[0], e, o, a + 8 / e + 4),
+              u = Re(s[1], s[3], t[1], n, r, i + 8 / n + 4);
+            return 0 === l[0] && l[1] === o && 0 === u[0] && u[1] === r
               ? null
-              : { x0: e[0] + l[0] / t, y0: e[1] + u[0] / n, rw: l[1], rh: u[1] };
+              : { x0: t[0] + l[0] / e, y0: t[1] + u[0] / n, rw: l[1], rh: u[1] };
           })(v, m, h, d, x, 3 * s, 3 * l)
         : null;
     return b
       ? {
-          s: e,
+          s: t,
           sH: s,
           sV: l,
           kx: m,
@@ -2635,7 +1716,7 @@ export function* freshEngineSteps(
           cb: g,
         }
       : {
-          s: e,
+          s: t,
           sH: s,
           sV: l,
           kx: m,
@@ -2649,267 +1730,267 @@ export function* freshEngineSteps(
           cb: g,
         };
   }
-  function Rt(e, t, n) {
-    const o = K.comp.w,
-      a = K.comp.h,
-      r = At(e, n);
+  function me(t, e, n) {
+    const o = _.comp.w,
+      r = _.comp.h,
+      a = fe(t, n);
     return JSON.stringify([
-      t.rw,
-      t.rh,
-      t.kx,
-      t.ky,
-      t.padX,
-      t.padY,
-      r,
-      o,
+      e.rw,
+      e.rh,
+      e.kx,
+      e.ky,
+      e.padX,
+      e.padY,
       a,
-      e.x,
-      e.y,
-      e.sx,
-      e.sy,
-      e.s,
-      e.r,
-      e.sk,
-      e.ska,
-      e.ax,
-      e.ay,
-      e.fill,
-      Et(e) ? 'hi' : e.lv,
-      e.lv2,
-      e.ga,
-      e.gs,
-      Et(e) ? 1 : e.op,
-      e.gc > 0 ? [e.gc, I(e.gp + e.gv * oe(), 4)] : 0,
-      e.pts,
-      e.ov && !Et(e) ? e.oc : 0,
-      e.vsrc ? [e.vsrc, e._vt, nt(e.vsrc)] : 0,
-      e.cc ? 1 : 0,
-      e.isrc ? [e.isrc.length, e.isrc.slice(-48), e.imode, lt(e.isrc)] : 0,
+      o,
+      r,
+      t.x,
+      t.y,
+      t.sx,
+      t.sy,
+      t.s,
+      t.r,
+      t.sk,
+      t.ska,
+      t.ax,
+      t.ay,
+      t.fill,
+      ue(t) ? 'hi' : t.lv,
+      t.lv2,
+      t.ga,
+      t.gs,
+      ue(t) ? 1 : t.op,
+      t.gc > 0 ? [t.gc, T(t.gp + t.gv * q(), 4)] : 0,
+      t.pts,
+      t.ov && !ue(t) ? t.oc : 0,
+      t.vsrc ? [t.vsrc, t._vt, Kt(t.vsrc)] : 0,
+      t.cc ? 1 : 0,
+      t.isrc ? [t.isrc.length, t.isrc.slice(-48), t.imode, Zt(t.isrc)] : 0,
     ]);
   }
-  const Tt = Object.assign({}, __EXP && __EXP.opts, __GPU),
-    kt = !!Tt.gpuRaster && !/[?&]gpu=0/.test(l),
-    Ft = !!Tt.accTrim && !/[?&]trim=0/.test(l),
-    Ct = !!Tt.scissor && !/[?&]scissor=0/.test(l),
-    Pt = !!Tt.stableSizes && !/[?&]stable=0/.test(l),
-    Bt = (e) => (Pt && e > 1 ? Math.max(1, 2 ** (Math.floor(4 * Math.log2(e) + 1e-9) / 4)) : e),
-    It = (e) => (Pt && e > 0 ? 128 * Math.ceil(e / 128) : e),
-    _t = (e) => (Pt && e > 0 ? 2 ** (Math.ceil(4 * Math.log2(e) - 1e-9) / 4) : e),
-    Lt = !!Tt.view && !/[?&]view=0/.test(l);
-  let Dt = null;
-  function Ut(e, t, n, o, a, r) {
-    let i = Math.max(0, Math.floor((e - r - n) * o)),
-      s = Math.min(a, Math.ceil((t + r - n) * o));
+  const he = Object.assign({}, __EXP && __EXP.opts, __GPU),
+    de = !!he.gpuRaster && !/[?&]gpu=0/.test(l),
+    xe = !!he.accTrim && !/[?&]trim=0/.test(l),
+    ve = !!he.scissor && !/[?&]scissor=0/.test(l),
+    ge = !!he.stableSizes && !/[?&]stable=0/.test(l),
+    be = (t) => (ge && t > 1 ? Math.max(1, 2 ** (Math.floor(4 * Math.log2(t) + 1e-9) / 4)) : t),
+    Me = (t) => (ge && t > 0 ? 128 * Math.ceil(t / 128) : t),
+    ye = (t) => (ge && t > 0 ? 2 ** (Math.ceil(4 * Math.log2(t) - 1e-9) / 4) : t),
+    Se = !!he.view && !/[?&]view=0/.test(l);
+  let Ee = null;
+  function Re(t, e, n, o, r, a) {
+    let i = Math.max(0, Math.floor((t - a - n) * o)),
+      s = Math.min(r, Math.ceil((e + a - n) * o));
     return (
-      s - i < 8 && ((s = Math.min(a, Math.max(s, i + 8))), (i = Math.max(0, s - 8))), [i, s - i]
+      s - i < 8 && ((s = Math.min(r, Math.max(s, i + 8))), (i = Math.max(0, s - 8))), [i, s - i]
     );
   }
-  const Nt = 24e6;
-  function Gt(e) {
-    if (!Pt) return Ie.deleteTexture(e.t), void Ie.deleteFramebuffer(e.f);
-    const t = _e.pool || (_e.pool = { list: [], bytes: 0 });
+  const Oe = 24e6;
+  function Te(t) {
+    if (!ge) return Et.deleteTexture(t.t), void Et.deleteFramebuffer(t.f);
+    const e = Rt.pool || (Rt.pool = { list: [], bytes: 0 });
     for (
-      e.b = e.w * e.h * (_e.half ? 8 : 4), t.list.push(e), t.bytes += e.b;
-      t.bytes > Nt && t.list.length;
+      t.b = t.w * t.h * (Rt.half ? 8 : 4), e.list.push(t), e.bytes += t.b;
+      e.bytes > Oe && e.list.length;
 
     ) {
-      const e = t.list.shift();
-      (t.bytes -= e.b), Ie.deleteTexture(e.t), Ie.deleteFramebuffer(e.f);
+      const t = e.list.shift();
+      (e.bytes -= t.b), Et.deleteTexture(t.t), Et.deleteFramebuffer(t.f);
     }
   }
-  function Ht(e, t) {
-    const n = _e.pool,
-      o = n ? n.list.findIndex((n) => n.w === e && n.h === t) : -1;
+  function Ae(t, e) {
+    const n = Rt.pool,
+      o = n ? n.list.findIndex((n) => n.w === t && n.h === e) : -1;
     if (o < 0) return null;
-    const a = n.list.splice(o, 1)[0];
-    return (n.bytes -= a.b), a;
+    const r = n.list.splice(o, 1)[0];
+    return (n.bytes -= r.b), r;
   }
-  const Vt = 1024,
-    Kt = 0.1,
-    zt = (e) =>
-      kt &&
-      !e.vsrc &&
-      !e.isrc &&
-      'solid' === (e.fill || 'solid') &&
+  const we = 1024,
+    Fe = 0.1,
+    Ce = (t) =>
+      de &&
+      !t.vsrc &&
+      !t.isrc &&
+      'solid' === (t.fill || 'solid') &&
       (function () {
-        const e = Zt();
-        return He(e.fill, Yt) && He(e.cvx, Yt);
+        const t = De();
+        return Ct(t.fill, _e) && Ct(t.cvx, _e);
       })(),
-    Xt =
+    ke =
       '\nuniform vec4 uCol, uClip;\nuniform vec2 uOff;\nuniform int uClipOn;\nout vec4 o;\nfloat clipCov(vec2 p) {\nreturn uClipOn == 1 ? clamp(min(min(p.x - uClip.x, uClip.z - p.x), min(p.y - uClip.y, uClip.w - p.y)) + 0.5, 0.0, 1.0) : 1.0;\n}',
-    Wt =
+    Be =
       '#version 300 es\nin vec2 aP;\nin vec4 aE;\nuniform vec2 uOff, uSize;\nflat out vec4 vE;\nvoid main() { vE = aE; gl_Position = vec4((aP - uOff) / uSize * 2.0 - 1.0, 0.0, 1.0); }',
-    jt = `#version 300 es\nprecision highp float;${Xt}\nvoid main() { o = uCol * clipCov(gl_FragCoord.xy + uOff); }`,
-    qt = `#version 300 es\nprecision highp float;${Xt}\nflat in vec4 vE;\nvoid main() { vec2 p = gl_FragCoord.xy + uOff; o = uCol * clamp(dot(p - vE.xy, vE.zw) + 0.5, 0.0, 1.0) * clipCov(p); }`,
-    Yt = ['uOff', 'uSize', 'uCol', 'uClip', 'uClipOn'];
-  function $t(e) {
-    return Ne(Wt, e, ['aP', 'aE']);
+    Pe = `#version 300 es\nprecision highp float;${ke}\nvoid main() { o = uCol * clipCov(gl_FragCoord.xy + uOff); }`,
+    Ie = `#version 300 es\nprecision highp float;${ke}\nflat in vec4 vE;\nvoid main() { vec2 p = gl_FragCoord.xy + uOff; o = uCol * clamp(dot(p - vE.xy, vE.zw) + 0.5, 0.0, 1.0) * clipCov(p); }`,
+    _e = ['uOff', 'uSize', 'uCol', 'uClip', 'uClipOn'];
+  function Le(t) {
+    return wt(Be, t, ['aP', 'aE']);
   }
-  function Zt() {
-    if (_e.gr) return _e.gr;
-    const e = Ie.createVertexArray(),
-      t = Ie.createBuffer();
-    Ie.bindVertexArray(e),
-      Ie.bindBuffer(Ie.ARRAY_BUFFER, t),
-      Ie.enableVertexAttribArray(0),
-      Ie.vertexAttribPointer(0, 2, Ie.FLOAT, !1, 24, 0),
-      Ie.enableVertexAttribArray(1),
-      Ie.vertexAttribPointer(1, 4, Ie.FLOAT, !1, 24, 8),
-      Ie.bindVertexArray(_e.vao);
-    const n = Math.min(+new URLSearchParams(l).get('msaa') || 4, Ie.getParameter(Ie.MAX_SAMPLES));
-    return (_e.gr = {
-      fill: $t(jt),
-      cvx: $t(qt),
-      vao: e,
-      buf: t,
+  function De() {
+    if (Rt.gr) return Rt.gr;
+    const t = Et.createVertexArray(),
+      e = Et.createBuffer();
+    Et.bindVertexArray(t),
+      Et.bindBuffer(Et.ARRAY_BUFFER, e),
+      Et.enableVertexAttribArray(0),
+      Et.vertexAttribPointer(0, 2, Et.FLOAT, !1, 24, 0),
+      Et.enableVertexAttribArray(1),
+      Et.vertexAttribPointer(1, 4, Et.FLOAT, !1, 24, 8),
+      Et.bindVertexArray(Rt.vao);
+    const n = Math.min(+new URLSearchParams(l).get('msaa') || 4, Et.getParameter(Et.MAX_SAMPLES));
+    return (Rt.gr = {
+      fill: Le(Pe),
+      cvx: Le(Ie),
+      vao: t,
+      buf: e,
       ns: n,
       bk: new Map(),
-      rfb: Ie.createFramebuffer(),
+      rfb: Et.createFramebuffer(),
       pts: new Float32Array(4096),
       vtx: new Float32Array(8192),
     });
   }
-  function Jt(e, t) {
+  function Ue(t, e) {
     let n = 64;
-    for (; n < t && n < Vt; ) n *= 2;
-    let o = e.bk.get(n);
+    for (; n < e && n < we; ) n *= 2;
+    let o = t.bk.get(n);
     if (o) return o;
-    const a = (e, t) => {
-      const o = Ie.createRenderbuffer();
+    const r = (t, e) => {
+      const o = Et.createRenderbuffer();
       return (
-        Ie.bindRenderbuffer(Ie.RENDERBUFFER, o),
-        e
-          ? Ie.renderbufferStorageMultisample(Ie.RENDERBUFFER, e, t, n, n)
-          : Ie.renderbufferStorage(Ie.RENDERBUFFER, t, n, n),
+        Et.bindRenderbuffer(Et.RENDERBUFFER, o),
+        t
+          ? Et.renderbufferStorageMultisample(Et.RENDERBUFFER, t, e, n, n)
+          : Et.renderbufferStorage(Et.RENDERBUFFER, e, n, n),
         o
       );
     };
     return (
       (o = {
         n,
-        fb: Ie.createFramebuffer(),
-        xfb: Ie.createFramebuffer(),
-        c: a(e.ns, Ie.RGBA8),
-        s: a(e.ns, Ie.DEPTH24_STENCIL8),
-        x: a(0, Ie.RGBA8),
+        fb: Et.createFramebuffer(),
+        xfb: Et.createFramebuffer(),
+        c: r(t.ns, Et.RGBA8),
+        s: r(t.ns, Et.DEPTH24_STENCIL8),
+        x: r(0, Et.RGBA8),
       }),
-      Ie.bindFramebuffer(Ie.FRAMEBUFFER, o.fb),
-      Ie.framebufferRenderbuffer(Ie.FRAMEBUFFER, Ie.COLOR_ATTACHMENT0, Ie.RENDERBUFFER, o.c),
-      Ie.framebufferRenderbuffer(Ie.FRAMEBUFFER, Ie.DEPTH_STENCIL_ATTACHMENT, Ie.RENDERBUFFER, o.s),
-      Ie.bindFramebuffer(Ie.FRAMEBUFFER, o.xfb),
-      Ie.framebufferRenderbuffer(Ie.FRAMEBUFFER, Ie.COLOR_ATTACHMENT0, Ie.RENDERBUFFER, o.x),
-      e.bk.set(n, o),
+      Et.bindFramebuffer(Et.FRAMEBUFFER, o.fb),
+      Et.framebufferRenderbuffer(Et.FRAMEBUFFER, Et.COLOR_ATTACHMENT0, Et.RENDERBUFFER, o.c),
+      Et.framebufferRenderbuffer(Et.FRAMEBUFFER, Et.DEPTH_STENCIL_ATTACHMENT, Et.RENDERBUFFER, o.s),
+      Et.bindFramebuffer(Et.FRAMEBUFFER, o.xfb),
+      Et.framebufferRenderbuffer(Et.FRAMEBUFFER, Et.COLOR_ATTACHMENT0, Et.RENDERBUFFER, o.x),
+      t.bk.set(n, o),
       o
     );
   }
-  const Qt = () => _e.gr.rfb;
-  function en(e, t, n, o, a, r) {
-    Ie.useProgram(e.p);
-    const i = e.u;
-    Ie.uniform4f(i.uCol, t[0], t[1], t[2], t[3]),
-      Ie.uniform1i(i.uClipOn, n ? 1 : 0),
-      Ie.uniform4f(i.uClip, o[0], o[1], o[2], o[3]),
-      Ie.uniform2f(i.uOff, a[0], a[1]),
-      Ie.uniform2f(i.uSize, r[0], r[1]);
+  const Ne = () => Rt.gr.rfb;
+  function He(t, e, n, o, r, a) {
+    Et.useProgram(t.p);
+    const i = t.u;
+    Et.uniform4f(i.uCol, e[0], e[1], e[2], e[3]),
+      Et.uniform1i(i.uClipOn, n ? 1 : 0),
+      Et.uniform4f(i.uClip, o[0], o[1], o[2], o[3]),
+      Et.uniform2f(i.uOff, r[0], r[1]),
+      Et.uniform2f(i.uSize, a[0], a[1]);
   }
-  function tn(e, t) {
-    Ie.bindVertexArray(e.vao),
-      Ie.bindBuffer(Ie.ARRAY_BUFFER, e.buf),
-      Ie.bufferData(Ie.ARRAY_BUFFER, e.vtx.subarray(0, 6 * t), Ie.STREAM_DRAW);
+  function Ve(t, e) {
+    Et.bindVertexArray(t.vao),
+      Et.bindBuffer(Et.ARRAY_BUFFER, t.buf),
+      Et.bufferData(Et.ARRAY_BUFFER, t.vtx.subarray(0, 6 * e), Et.STREAM_DRAW);
   }
-  function nn(e, t) {
+  function Ge(t, e) {
     return (
-      e.vtx.length < 6 * t && (e.vtx = new Float32Array(Math.max(6 * t, 2 * e.vtx.length))), e.vtx
+      t.vtx.length < 6 * e && (t.vtx = new Float32Array(Math.max(6 * e, 2 * t.vtx.length))), t.vtx
     );
   }
-  function on(e, t, n, o, a, r, i) {
-    let s = t.cb;
-    if (!s || o || 'intersect' === e.blend) return void Ie.disable(Ie.SCISSOR_TEST);
+  function Xe(t, e, n, o, r, a, i) {
+    let s = e.cb;
+    if (!s || o || 'intersect' === t.blend) return void Et.disable(Et.SCISSOR_TEST);
     n &&
       n.cb &&
-      'alphaInv' !== e.mmode &&
-      'lumaInv' !== e.mmode &&
+      'alphaInv' !== t.mmode &&
+      'lumaInv' !== t.mmode &&
       (s = [
         Math.max(s[0], n.cb[0]),
         Math.max(s[1], n.cb[1]),
         Math.min(s[2], n.cb[2]),
         Math.min(s[3], n.cb[3]),
       ]);
-    const l = Math.max(0, Math.floor(((s[0] - a[0]) / a[2]) * r)),
-      u = Math.min(r, Math.ceil(((s[2] - a[0]) / a[2]) * r)),
-      c = Math.max(0, Math.floor(((s[1] - a[1]) / a[3]) * i)),
-      f = Math.min(i, Math.ceil(((s[3] - a[1]) / a[3]) * i));
-    Ie.enable(Ie.SCISSOR_TEST), Ie.scissor(l, c, Math.max(0, u - l), Math.max(0, f - c));
+    const l = Math.max(0, Math.floor(((s[0] - r[0]) / r[2]) * a)),
+      u = Math.min(a, Math.ceil(((s[2] - r[0]) / r[2]) * a)),
+      c = Math.max(0, Math.floor(((s[1] - r[1]) / r[3]) * i)),
+      f = Math.min(i, Math.ceil(((s[3] - r[1]) / r[3]) * i));
+    Et.enable(Et.SCISSOR_TEST), Et.scissor(l, c, Math.max(0, u - l), Math.max(0, f - c));
   }
-  function an(e, t, n, o) {
-    const a = e[2 * n] - e[2 * t],
-      r = e[2 * n + 1] - e[2 * t + 1],
-      i = Math.hypot(a, r) || 1;
-    return [(-r / i) * o, (a / i) * o];
+  function ze(t, e, n, o) {
+    const r = t[2 * n] - t[2 * e],
+      a = t[2 * n + 1] - t[2 * e + 1],
+      i = Math.hypot(r, a) || 1;
+    return [(-a / i) * o, (r / i) * o];
   }
-  const rn = !!Tt.box && !/[?&]box=0/.test(l),
-    sn = !!Tt.blurBox && !/[?&]blurbox=0/.test(l);
-  function ln(e) {
-    const t = e.cb;
-    if (!sn || !t) return null;
-    const n = Math.max(0, Math.floor((t[0] - e.rect[0]) * e.kx)),
-      o = Math.min(e.rw, Math.ceil((t[2] - e.rect[0]) * e.kx)),
-      a = Math.max(0, Math.floor((t[1] - e.rect[1]) * e.ky)),
-      r = Math.min(e.rh, Math.ceil((t[3] - e.rect[1]) * e.ky));
-    return o <= n || r <= a || (o - n) * (r - a) > 0.8 * e.rw * e.rh ? null : [n, a, o - n, r - a];
+  const Ke = !!he.box && !/[?&]box=0/.test(l),
+    We = !!he.blurBox && !/[?&]blurbox=0/.test(l);
+  function je(t) {
+    const e = t.cb;
+    if (!We || !e) return null;
+    const n = Math.max(0, Math.floor((e[0] - t.rect[0]) * t.kx)),
+      o = Math.min(t.rw, Math.ceil((e[2] - t.rect[0]) * t.kx)),
+      r = Math.max(0, Math.floor((e[1] - t.rect[1]) * t.ky)),
+      a = Math.min(t.rh, Math.ceil((e[3] - t.rect[1]) * t.ky));
+    return o <= n || a <= r || (o - n) * (a - r) > 0.8 * t.rw * t.rh ? null : [n, r, o - n, a - r];
   }
-  function un(e, t, n, o) {
-    let a = null;
-    const r = (e) => {
-      a = a
-        ? [Math.min(a[0], e[0]), Math.min(a[1], e[1]), Math.max(a[2], e[2]), Math.max(a[3], e[3])]
-        : e.slice();
+  function Ye(t, e, n, o) {
+    let r = null;
+    const a = (t) => {
+      r = r
+        ? [Math.min(r[0], t[0]), Math.min(r[1], t[1]), Math.max(r[2], t[2]), Math.max(r[3], t[3])]
+        : t.slice();
     };
-    for (const o of t) {
-      const t = e.get(o.id);
-      if (!t) continue;
-      let a = t.cb;
+    for (const o of e) {
+      const e = t.get(o.id);
+      if (!e) continue;
+      let r = e.cb;
       const i = 'clip' === o.blend ? null : n(o),
-        s = i && e.get(i.id);
+        s = i && t.get(i.id);
       if (
         (s &&
           s.cb &&
           'alphaInv' !== o.mmode &&
           'lumaInv' !== o.mmode &&
-          (a = a
+          (r = r
             ? [
-                Math.max(a[0], s.cb[0]),
-                Math.max(a[1], s.cb[1]),
-                Math.min(a[2], s.cb[2]),
-                Math.min(a[3], s.cb[3]),
+                Math.max(r[0], s.cb[0]),
+                Math.max(r[1], s.cb[1]),
+                Math.min(r[2], s.cb[2]),
+                Math.min(r[3], s.cb[3]),
               ]
             : s.cb),
-        !a)
+        !r)
       )
-        return (fn.unknown = o.id), null;
-      a[2] > a[0] && a[3] > a[1] && r(a),
-        fn.trace && fn.trace.push([o.id, s ? i.id : '', a.map(Math.round)]);
+        return ($e.unknown = o.id), null;
+      r[2] > r[0] && r[3] > r[1] && a(r),
+        $e.trace && $e.trace.push([o.id, s ? i.id : '', r.map(Math.round)]);
     }
     if (o && !o.empty) {
-      if (!o.cb) return (fn.unknown = 'strokes mask'), null;
-      r(o.cb), fn.trace && fn.trace.push(['strokes mask', '', o.cb.map(Math.round)]);
+      if (!o.cb) return ($e.unknown = 'strokes mask'), null;
+      a(o.cb), $e.trace && $e.trace.push(['strokes mask', '', o.cb.map(Math.round)]);
     }
-    return a || [0, 0, 0, 0];
+    return r || [0, 0, 0, 0];
   }
-  const cn =
+  const qe =
       '#version 300 es\nprecision highp float;\nuniform sampler2D uE;\nuniform vec2 uView, uOrig, uComp;\nuniform float uZ;\nuniform int uAlphaOut;\nuniform vec3 uPaste;\nout vec4 o;\nvoid main() {\nvec2 dp = vec2(gl_FragCoord.x, uView.y - gl_FragCoord.y), c = (dp - uOrig) / uZ;\nif (c.x < 0.0 || c.y < 0.0 || c.x > uComp.x || c.y > uComp.y) { o = uAlphaOut == 1 ? vec4(0.0) : vec4(uPaste, 1.0); return; }\no = texelFetch(uE, ivec2(0), 0);\n}',
-    fn = { box: 0 };
-  let pn = null,
-    mn = null;
-  const hn = (e, t) => {
-      if (!(e[2] > 0 && e[3] > 0)) return t.slice();
+    $e = { box: 0 };
+  let Ze = null,
+    Je = null;
+  const Qe = (t, e) => {
       if (!(t[2] > 0 && t[3] > 0)) return e.slice();
-      const n = Math.min(e[0], t[0]),
-        o = Math.min(e[1], t[1]);
-      return [n, o, Math.max(e[0] + e[2], t[0] + t[2]) - n, Math.max(e[1] + e[3], t[1] + t[3]) - o];
+      if (!(e[2] > 0 && e[3] > 0)) return t.slice();
+      const n = Math.min(t[0], e[0]),
+        o = Math.min(t[1], e[1]);
+      return [n, o, Math.max(t[0] + t[2], e[0] + e[2]) - n, Math.max(t[1] + t[3], e[1] + e[3]) - o];
     },
-    dn = !!Tt.spec && !/[?&]spec=0/.test(l),
-    xn = [
+    tn = !!he.spec && !/[?&]spec=0/.test(l),
+    en = [
       'uniform1f',
       'uniform2f',
       'uniform3f',
@@ -2922,19 +2003,19 @@ export function* freshEngineSteps(
       'uniform4fv',
       'uniform1iv',
     ],
-    vn = { on: !1, calls: [], gl: null },
-    gn = { miss: !0 };
-  function bn(e) {
-    const t = {};
-    for (const n of e.matchAll(/^uniform\s+(?:(?:lowp|mediump|highp)\s+)?\w+\s+([^;]+);/gm))
-      for (const e of n[1].split(',')) {
-        const n = e.trim().replace(/\[.*$/, '');
-        n && (t[n] = { standIn: n });
+    nn = { on: !1, calls: [], gl: null },
+    on = { miss: !0 };
+  function rn(t) {
+    const e = {};
+    for (const n of t.matchAll(/^uniform\s+(?:(?:lowp|mediump|highp)\s+)?\w+\s+([^;]+);/gm))
+      for (const t of n[1].split(',')) {
+        const n = t.trim().replace(/\[.*$/, '');
+        n && (e[n] = { standIn: n });
       }
-    return { p: null, u: t, standIn: !0 };
+    return { p: null, u: e, standIn: !0 };
   }
-  const Mn = (e) =>
-    e
+  const an = (t) =>
+    t
       .replace(/^(precision highp int;)$/m, '$1\nuniform int uLoop0;')
       .replace(
         /for \(int (\w+) = (\d+); \1 < (\d+); \1\+\+\)/g,
@@ -2944,32 +2025,32 @@ export function* freshEngineSteps(
         /for \(int (\w+) = (\d+); \1 >= 0; \1--\)/g,
         'for (int $1 = $2 + uLoop0; $1 >= 0; $1--)',
       );
-  function yn(e, t) {
-    t && !_e.pMainLoops && (_e.pMainLoops = Ge(Mn(Fe)));
-    const n = _e.pMainLoops;
-    if (!n || !He(n)) throw ((fn.misses = (fn.misses || 0) + 1), gn);
-    Ie.useProgram(n.p);
-    for (const [e, t, o] of vn.calls) {
-      const a = _e.spec.names.get(t),
-        r = a && n.u[a];
-      r && Ie[e](r, ...o);
+  function sn(t, e) {
+    e && !Rt.pMainLoops && (Rt.pMainLoops = Ft(an(bt)));
+    const n = Rt.pMainLoops;
+    if (!n || !Ct(n)) throw (($e.misses = ($e.misses || 0) + 1), on);
+    Et.useProgram(n.p);
+    for (const [t, e, o] of nn.calls) {
+      const r = Rt.spec.names.get(e),
+        a = r && n.u[r];
+      a && Et[t](a, ...o);
     }
     return n;
   }
-  const Sn = /^u(ClipOn|NBOn|OVOn|SOOn|SOBlend|SOL|Cycle|CMOn|FreeOn|CMInv|Cubic|PN|BInv|FxN|Beh|MBox|DClip|Bands|ChH|ChV|Wrap|Space|ROn|RProf|RLightShape|After|Strokes|SSide|SBlend|SFollow|SInv|SMaskOn|SMFeather|Color|From|Out|Mode|Straight|AlphaOut)$/;
-  function En(e, t, n, o, a) {
-    const r = K.comp.w,
-      i = K.comp.h,
-      s = (function (e) {
-        let t = _e.layers.get(e);
+  const ln = /^u(ClipOn|NBOn|OVOn|SOOn|SOBlend|SOL|Cycle|CMOn|FreeOn|CMInv|Cubic|PN|BInv|FxN|Beh|MBox|DClip|Bands|ChH|ChV|Wrap|Space|ROn|RProf|RLightShape|After|Strokes|SSide|SBlend|SFollow|SInv|SMaskOn|SMFeather|Color|From|Out|Mode|Straight|AlphaOut)$/;
+  function un(t, e, n, o, r) {
+    const a = _.comp.w,
+      i = _.comp.h,
+      s = (function (t) {
+        let e = Rt.layers.get(t);
         return (
-          t || ((t = { raw: Ve(), A: null, B: null, rs: '', bs: '', ver: 0 }), _e.layers.set(e, t)),
-          t
+          e || ((e = { raw: kt(), A: null, B: null, rs: '', bs: '', ver: 0 }), Rt.layers.set(t, e)),
+          e
         );
-      })(e),
-      l = At(t, o),
+      })(t),
+      l = fe(e, o),
       u =
-        a ||
+        r ||
         JSON.stringify([
           n.rw,
           n.rh,
@@ -2978,83 +2059,83 @@ export function* freshEngineSteps(
           n.padX,
           n.padY,
           l,
-          r,
+          a,
           i,
-          t.x,
-          t.y,
-          t.sx,
-          t.sy,
-          t.s,
-          t.r,
-          t.sk,
-          t.ska,
-          t.ax,
-          t.ay,
-          t.fill,
-          Et(t) ? 'hi' : t.lv,
-          t.lv2,
-          t.ga,
-          t.gs,
-          Et(t) ? 1 : t.op,
-          t.gc > 0 ? [t.gc, I(t.gp + t.gv * oe(), 4)] : 0,
-          t.pts,
-          t.ov && !Et(t) ? t.oc : 0,
-          t.vsrc ? [t.vsrc, t._vt, nt(t.vsrc)] : 0,
-          t.cc ? 1 : 0,
-          t.isrc ? [t.isrc.length, t.isrc.slice(-48), t.imode, lt(t.isrc)] : 0,
+          e.x,
+          e.y,
+          e.sx,
+          e.sy,
+          e.s,
+          e.r,
+          e.sk,
+          e.ska,
+          e.ax,
+          e.ay,
+          e.fill,
+          ue(e) ? 'hi' : e.lv,
+          e.lv2,
+          e.ga,
+          e.gs,
+          ue(e) ? 1 : e.op,
+          e.gc > 0 ? [e.gc, T(e.gp + e.gv * q(), 4)] : 0,
+          e.pts,
+          e.ov && !ue(e) ? e.oc : 0,
+          e.vsrc ? [e.vsrc, e._vt, Kt(e.vsrc)] : 0,
+          e.cc ? 1 : 0,
+          e.isrc ? [e.isrc.length, e.isrc.slice(-48), e.imode, Zt(e.isrc)] : 0,
         ]);
     u !== s.rs &&
       ((s.rs = u),
       (s.bs = ''),
       s.ver++,
-      Mt.raster++,
-      zt(t)
-        ? (s.src = (function (e, t, n, o) {
-            const a = Zt(),
-              r = (function (e, t) {
-                let n = e.g;
+      ie.raster++,
+      Ce(e)
+        ? (s.src = (function (t, e, n, o) {
+            const r = De(),
+              a = (function (t, e) {
+                let n = t.g;
                 return (
-                  (n && n.w === t.rw && n.h === t.rh) ||
-                    (n && Ie.deleteTexture(n.t),
-                    (n = e.g = { t: Ve(), w: t.rw, h: t.rh }),
-                    Ie.texImage2D(
-                      Ie.TEXTURE_2D,
+                  (n && n.w === e.rw && n.h === e.rh) ||
+                    (n && Et.deleteTexture(n.t),
+                    (n = t.g = { t: kt(), w: e.rw, h: e.rh }),
+                    Et.texImage2D(
+                      Et.TEXTURE_2D,
                       0,
-                      Ie.RGBA8,
-                      t.rw,
-                      t.rh,
+                      Et.RGBA8,
+                      e.rw,
+                      e.rh,
                       0,
-                      Ie.RGBA,
-                      Ie.UNSIGNED_BYTE,
+                      Et.RGBA,
+                      Et.UNSIGNED_BYTE,
                       null,
                     )),
-                  Ie.bindFramebuffer(Ie.FRAMEBUFFER, Qt()),
-                  Ie.framebufferTexture2D(
-                    Ie.FRAMEBUFFER,
-                    Ie.COLOR_ATTACHMENT0,
-                    Ie.TEXTURE_2D,
+                  Et.bindFramebuffer(Et.FRAMEBUFFER, Ne()),
+                  Et.framebufferTexture2D(
+                    Et.FRAMEBUFFER,
+                    Et.COLOR_ATTACHMENT0,
+                    Et.TEXTURE_2D,
                     n.t,
                     0,
                   ),
                   n
                 );
-              })(n, t),
-              i = !o || e.cc,
-              s = K.comp.w,
-              l = K.comp.h,
-              u = [t.padX * t.kx, t.padY * t.ky, (s + t.padX) * t.kx, (l + t.padY) * t.ky],
-              c = (function (e, t, n) {
-                const o = re(e),
-                  a = o.map(0, 0),
-                  r = o.fwd(o.fx, 0),
+              })(n, e),
+              i = !o || t.cc,
+              s = _.comp.w,
+              l = _.comp.h,
+              u = [e.padX * e.kx, e.padY * e.ky, (s + e.padX) * e.kx, (l + e.padY) * e.ky],
+              c = (function (t, e, n) {
+                const o = Z(t),
+                  r = o.map(0, 0),
+                  a = o.fwd(o.fx, 0),
                   i = o.fwd(0, o.fy),
-                  s = t.padX * t.kx,
-                  l = t.padY * t.ky,
-                  u = (e, n) => [
-                    t.kx * (a[0] + r[0] * e + i[0] * n) + s,
-                    t.ky * (a[1] + r[1] * e + i[1] * n) + l,
+                  s = e.padX * e.kx,
+                  l = e.padY * e.ky,
+                  u = (t, n) => [
+                    e.kx * (r[0] + a[0] * t + i[0] * n) + s,
+                    e.ky * (r[1] + a[1] * t + i[1] * n) + l,
                   ],
-                  c = e.pts,
+                  c = t.pts,
                   f = c.length;
                 let p = n.pts,
                   m = 0,
@@ -3062,46 +2143,46 @@ export function* freshEngineSteps(
                   d = 1e9,
                   x = -1e9,
                   v = -1e9;
-                const g = (e, t) => {
+                const g = (t, e) => {
                     if (
-                      !(m >= 2 && Math.abs(e - p[m - 2]) < 1e-4 && Math.abs(t - p[m - 1]) < 1e-4)
+                      !(m >= 2 && Math.abs(t - p[m - 2]) < 1e-4 && Math.abs(e - p[m - 1]) < 1e-4)
                     ) {
                       if (m + 2 > p.length) {
-                        const e = new Float32Array(2 * p.length);
-                        e.set(p), (p = n.pts = e);
+                        const t = new Float32Array(2 * p.length);
+                        t.set(p), (p = n.pts = t);
                       }
-                      (p[m++] = e),
-                        (p[m++] = t),
-                        e < h && (h = e),
-                        e > x && (x = e),
-                        t < d && (d = t),
-                        t > v && (v = t);
+                      (p[m++] = t),
+                        (p[m++] = e),
+                        t < h && (h = t),
+                        t > x && (x = t),
+                        e < d && (d = e),
+                        e > v && (v = e);
                     }
                   },
                   b = u(c[0].x, c[0].y);
                 g(b[0], b[1]);
-                for (let e = 0; e < f; e++) {
-                  const t = c[e],
-                    n = c[(e + 1) % f],
-                    o = u(t.x, t.y),
-                    a = u(t.x + (t.ox || 0), t.y + (t.oy || 0)),
-                    r = u(n.x + (n.ix || 0), n.y + (n.iy || 0)),
+                for (let t = 0; t < f; t++) {
+                  const e = c[t],
+                    n = c[(t + 1) % f],
+                    o = u(e.x, e.y),
+                    r = u(e.x + (e.ox || 0), e.y + (e.oy || 0)),
+                    a = u(n.x + (n.ix || 0), n.y + (n.iy || 0)),
                     i = u(n.x, n.y),
                     s = Math.max(
-                      Math.hypot(o[0] - 2 * a[0] + r[0], o[1] - 2 * a[1] + r[1]),
-                      Math.hypot(a[0] - 2 * r[0] + i[0], a[1] - 2 * r[1] + i[1]),
+                      Math.hypot(o[0] - 2 * r[0] + a[0], o[1] - 2 * r[1] + a[1]),
+                      Math.hypot(r[0] - 2 * a[0] + i[0], r[1] - 2 * a[1] + i[1]),
                     ),
-                    l = Math.max(1, Math.min(256, Math.ceil(Math.sqrt((0.75 * s) / Kt))));
-                  for (let e = 1; e <= l; e++) {
-                    const t = e / l,
-                      n = 1 - t,
+                    l = Math.max(1, Math.min(256, Math.ceil(Math.sqrt((0.75 * s) / Fe))));
+                  for (let t = 1; t <= l; t++) {
+                    const e = t / l,
+                      n = 1 - e,
                       s = n * n * n,
-                      u = 3 * n * n * t,
-                      c = 3 * n * t * t,
-                      f = t * t * t;
+                      u = 3 * n * n * e,
+                      c = 3 * n * e * e,
+                      f = e * e * e;
                     g(
-                      s * o[0] + u * a[0] + c * r[0] + f * i[0],
-                      s * o[1] + u * a[1] + c * r[1] + f * i[1],
+                      s * o[0] + u * r[0] + c * a[0] + f * i[0],
+                      s * o[1] + u * r[1] + c * a[1] + f * i[1],
                     );
                   }
                 }
@@ -3113,19 +2194,19 @@ export function* freshEngineSteps(
                 let y = 0,
                   S = 0,
                   E = M >= 3;
-                for (let e = 0; e < M && E; e++) {
-                  const t = 2 * e,
-                    n = ((e + 1) % M) * 2,
-                    o = ((e + 2) % M) * 2,
-                    a = p[n] - p[t],
-                    r = p[n + 1] - p[t + 1],
+                for (let t = 0; t < M && E; t++) {
+                  const e = 2 * t,
+                    n = ((t + 1) % M) * 2,
+                    o = ((t + 2) % M) * 2,
+                    r = p[n] - p[e],
+                    a = p[n + 1] - p[e + 1],
                     i = p[o] - p[n],
                     s = p[o + 1] - p[n + 1],
-                    l = a * s - r * i,
-                    u = a * i + r * s;
-                  if (Math.abs(l) > 1e-9 * (Math.hypot(a, r) * Math.hypot(i, s) + 1e-12)) {
-                    const e = Math.sign(l);
-                    y && e !== y && (E = !1), (y = y || e);
+                    l = r * s - a * i,
+                    u = r * i + a * s;
+                  if (Math.abs(l) > 1e-9 * (Math.hypot(r, a) * Math.hypot(i, s) + 1e-12)) {
+                    const t = Math.sign(l);
+                    y && t !== y && (E = !1), (y = y || t);
                   }
                   S += Math.atan2(l, u);
                 }
@@ -3133,45 +2214,45 @@ export function* freshEngineSteps(
                   E && Math.abs(Math.abs(S) - 2 * Math.PI) > 0.01 && (E = !1),
                   { n: M, box: [h, d, x, v], convex: E, sgn: y }
                 );
-              })(e, t, a),
-              f = a.pts,
-              p = Et(e),
-              m = p ? 1 : B(+e.op || 0, 0, 1),
-              h = Math.round(255 * B(+e.lv || 0, 0, 1)) / 255,
-              d = p ? [1, 1, 1] : e.ov ? he(e.oc) : [h, h, h],
+              })(t, e, r),
+              f = r.pts,
+              p = ue(t),
+              m = p ? 1 : O(+t.op || 0, 0, 1),
+              h = Math.round(255 * O(+t.lv || 0, 0, 1)) / 255,
+              d = p ? [1, 1, 1] : t.ov ? at(t.oc) : [h, h, h],
               x = [d[0] * m, d[1] * m, d[2] * m, m];
-            if ((Ie.disable(Ie.BLEND), Ie.clearColor(0, 0, 0, 0), c.n < 3))
-              return Ie.clear(Ie.COLOR_BUFFER_BIT), Ie.bindFramebuffer(Ie.FRAMEBUFFER, null), r.t;
+            if ((Et.disable(Et.BLEND), Et.clearColor(0, 0, 0, 0), c.n < 3))
+              return Et.clear(Et.COLOR_BUFFER_BIT), Et.bindFramebuffer(Et.FRAMEBUFFER, null), a.t;
             if (c.convex) {
-              let e = 0,
+              let t = 0,
                 n = 0;
-              for (let t = 0; t < c.n; t++) (e += f[2 * t]), (n += f[2 * t + 1]);
-              (e /= c.n), (n /= c.n);
-              const o = nn(a, 3 * c.n),
-                r = [];
-              for (let e = 0; e < c.n; e++) {
-                const t = (e + c.n - 1) % c.n,
-                  n = (e + 1) % c.n,
-                  o = an(f, t, e, c.sgn),
-                  a = an(f, e, n, c.sgn);
-                let i = -(o[0] + a[0]),
-                  s = -(o[1] + a[1]);
+              for (let e = 0; e < c.n; e++) (t += f[2 * e]), (n += f[2 * e + 1]);
+              (t /= c.n), (n /= c.n);
+              const o = Ge(r, 3 * c.n),
+                a = [];
+              for (let t = 0; t < c.n; t++) {
+                const e = (t + c.n - 1) % c.n,
+                  n = (t + 1) % c.n,
+                  o = ze(f, e, t, c.sgn),
+                  r = ze(f, t, n, c.sgn);
+                let i = -(o[0] + r[0]),
+                  s = -(o[1] + r[1]);
                 const l = i * i + s * s;
                 if (l > 1e-12) {
-                  const e = Math.min(4, 2 / l);
-                  (i *= e), (s *= e);
+                  const t = Math.min(4, 2 / l);
+                  (i *= t), (s *= t);
                 } else (i = -o[0]), (s = -o[1]);
-                r.push(f[2 * e] + i, f[2 * e + 1] + s);
+                a.push(f[2 * t] + i, f[2 * t + 1] + s);
               }
               let s = 0;
-              for (let t = 0; t < c.n; t++) {
-                const a = (t + 1) % c.n,
-                  i = an(f, t, a, c.sgn),
-                  l = [f[2 * t], f[2 * t + 1], i[0], i[1]];
+              for (let e = 0; e < c.n; e++) {
+                const r = (e + 1) % c.n,
+                  i = ze(f, e, r, c.sgn),
+                  l = [f[2 * e], f[2 * e + 1], i[0], i[1]];
                 for (const i of [
-                  [e, n],
-                  [r[2 * t], r[2 * t + 1]],
-                  [r[2 * a], r[2 * a + 1]],
+                  [t, n],
+                  [a[2 * e], a[2 * e + 1]],
+                  [a[2 * r], a[2 * r + 1]],
                 ])
                   (o[s++] = i[0]),
                     (o[s++] = i[1]),
@@ -3180,205 +2261,205 @@ export function* freshEngineSteps(
                     (o[s++] = l[2]),
                     (o[s++] = l[3]);
               }
-              tn(a, 3 * c.n),
-                Ie.viewport(0, 0, t.rw, t.rh),
-                Ie.clear(Ie.COLOR_BUFFER_BIT),
-                en(a.cvx, x, i, u, [0, 0], [t.rw, t.rh]),
-                Ie.drawArrays(Ie.TRIANGLES, 0, 3 * c.n);
+              Ve(r, 3 * c.n),
+                Et.viewport(0, 0, e.rw, e.rh),
+                Et.clear(Et.COLOR_BUFFER_BIT),
+                He(r.cvx, x, i, u, [0, 0], [e.rw, e.rh]),
+                Et.drawArrays(Et.TRIANGLES, 0, 3 * c.n);
             } else {
-              const e = nn(a, c.n);
-              for (let t = 0; t < c.n; t++)
-                (e[6 * t] = f[2 * t]),
-                  (e[6 * t + 1] = f[2 * t + 1]),
-                  (e[6 * t + 2] = e[6 * t + 3] = e[6 * t + 4] = e[6 * t + 5] = 0);
-              tn(a, c.n);
+              const t = Ge(r, c.n);
+              for (let e = 0; e < c.n; e++)
+                (t[6 * e] = f[2 * e]),
+                  (t[6 * e + 1] = f[2 * e + 1]),
+                  (t[6 * e + 2] = t[6 * e + 3] = t[6 * e + 4] = t[6 * e + 5] = 0);
+              Ve(r, c.n);
               const n =
-                t.rw <= Vt &&
-                t.rh <= Vt &&
+                e.rw <= we &&
+                e.rh <= we &&
                 !(
-                  sn &&
-                  (Math.min(t.rw, Math.ceil(c.box[2]) + 1) -
+                  We &&
+                  (Math.min(e.rw, Math.ceil(c.box[2]) + 1) -
                     Math.max(0, Math.floor(c.box[0]) - 1)) *
-                    (Math.min(t.rh, Math.ceil(c.box[3]) + 1) -
+                    (Math.min(e.rh, Math.ceil(c.box[3]) + 1) -
                       Math.max(0, Math.floor(c.box[1]) - 1)) <
-                    0.5 * t.rw * t.rh
+                    0.5 * e.rw * e.rh
                 );
               let o = 0,
                 s = 0,
-                l = t.rw,
-                p = t.rh;
+                l = e.rw,
+                p = e.rh;
               n ||
-                (Ie.clear(Ie.COLOR_BUFFER_BIT),
+                (Et.clear(Et.COLOR_BUFFER_BIT),
                 (o = Math.max(0, Math.floor(c.box[0]) - 1)),
                 (s = Math.max(0, Math.floor(c.box[1]) - 1)),
-                (l = Math.min(t.rw, Math.ceil(c.box[2]) + 1)),
-                (p = Math.min(t.rh, Math.ceil(c.box[3]) + 1)),
+                (l = Math.min(e.rw, Math.ceil(c.box[2]) + 1)),
+                (p = Math.min(e.rh, Math.ceil(c.box[3]) + 1)),
                 i &&
                   ((o = Math.max(o, Math.floor(u[0]))),
                   (s = Math.max(s, Math.floor(u[1]))),
                   (l = Math.min(l, Math.ceil(u[2]))),
                   (p = Math.min(p, Math.ceil(u[3]))))),
-                Ie.enable(Ie.STENCIL_TEST),
-                Ie.stencilMask(255),
-                Ie.clearStencil(0);
-              for (let e = s; e < p; e += Vt)
-                for (let t = o; t < l; t += Vt) {
-                  const o = Math.min(Vt, l - t),
-                    s = Math.min(Vt, p - e),
-                    f = Jt(a, Math.max(o, s));
-                  Ie.bindFramebuffer(Ie.FRAMEBUFFER, f.fb),
-                    Ie.viewport(0, 0, o, s),
-                    Ie.clear(Ie.COLOR_BUFFER_BIT | Ie.STENCIL_BUFFER_BIT),
-                    en(a.fill, x, i, u, [t, e], [o, s]),
-                    Ie.colorMask(!1, !1, !1, !1),
-                    Ie.stencilFunc(Ie.ALWAYS, 0, 255),
-                    Ie.stencilOpSeparate(Ie.FRONT, Ie.KEEP, Ie.KEEP, Ie.INCR_WRAP),
-                    Ie.stencilOpSeparate(Ie.BACK, Ie.KEEP, Ie.KEEP, Ie.DECR_WRAP),
-                    Ie.drawArrays(Ie.TRIANGLE_FAN, 0, c.n),
-                    Ie.colorMask(!0, !0, !0, !0),
-                    Ie.stencilFunc(Ie.NOTEQUAL, 0, 255),
-                    Ie.stencilOp(Ie.KEEP, Ie.KEEP, Ie.KEEP),
-                    Ie.drawArrays(Ie.TRIANGLE_FAN, 0, c.n),
-                    Ie.bindFramebuffer(Ie.READ_FRAMEBUFFER, f.fb),
+                Et.enable(Et.STENCIL_TEST),
+                Et.stencilMask(255),
+                Et.clearStencil(0);
+              for (let t = s; t < p; t += we)
+                for (let e = o; e < l; e += we) {
+                  const o = Math.min(we, l - e),
+                    s = Math.min(we, p - t),
+                    f = Ue(r, Math.max(o, s));
+                  Et.bindFramebuffer(Et.FRAMEBUFFER, f.fb),
+                    Et.viewport(0, 0, o, s),
+                    Et.clear(Et.COLOR_BUFFER_BIT | Et.STENCIL_BUFFER_BIT),
+                    He(r.fill, x, i, u, [e, t], [o, s]),
+                    Et.colorMask(!1, !1, !1, !1),
+                    Et.stencilFunc(Et.ALWAYS, 0, 255),
+                    Et.stencilOpSeparate(Et.FRONT, Et.KEEP, Et.KEEP, Et.INCR_WRAP),
+                    Et.stencilOpSeparate(Et.BACK, Et.KEEP, Et.KEEP, Et.DECR_WRAP),
+                    Et.drawArrays(Et.TRIANGLE_FAN, 0, c.n),
+                    Et.colorMask(!0, !0, !0, !0),
+                    Et.stencilFunc(Et.NOTEQUAL, 0, 255),
+                    Et.stencilOp(Et.KEEP, Et.KEEP, Et.KEEP),
+                    Et.drawArrays(Et.TRIANGLE_FAN, 0, c.n),
+                    Et.bindFramebuffer(Et.READ_FRAMEBUFFER, f.fb),
                     n
-                      ? (Ie.bindFramebuffer(Ie.DRAW_FRAMEBUFFER, a.rfb),
-                        Ie.blitFramebuffer(0, 0, o, s, 0, 0, o, s, Ie.COLOR_BUFFER_BIT, Ie.NEAREST))
-                      : (Ie.bindFramebuffer(Ie.DRAW_FRAMEBUFFER, f.xfb),
-                        Ie.blitFramebuffer(0, 0, o, s, 0, 0, o, s, Ie.COLOR_BUFFER_BIT, Ie.NEAREST),
-                        Ie.bindFramebuffer(Ie.READ_FRAMEBUFFER, f.xfb),
-                        Ie.bindTexture(Ie.TEXTURE_2D, r.t),
-                        Ie.copyTexSubImage2D(Ie.TEXTURE_2D, 0, t, e, 0, 0, o, s));
+                      ? (Et.bindFramebuffer(Et.DRAW_FRAMEBUFFER, r.rfb),
+                        Et.blitFramebuffer(0, 0, o, s, 0, 0, o, s, Et.COLOR_BUFFER_BIT, Et.NEAREST))
+                      : (Et.bindFramebuffer(Et.DRAW_FRAMEBUFFER, f.xfb),
+                        Et.blitFramebuffer(0, 0, o, s, 0, 0, o, s, Et.COLOR_BUFFER_BIT, Et.NEAREST),
+                        Et.bindFramebuffer(Et.READ_FRAMEBUFFER, f.xfb),
+                        Et.bindTexture(Et.TEXTURE_2D, a.t),
+                        Et.copyTexSubImage2D(Et.TEXTURE_2D, 0, e, t, 0, 0, o, s));
                 }
-              Ie.disable(Ie.STENCIL_TEST);
+              Et.disable(Et.STENCIL_TEST);
             }
-            return Ie.bindVertexArray(_e.vao), Ie.bindFramebuffer(Ie.FRAMEBUFFER, null), r.t;
-          })(t, n, s, l))
-        : ((function (e, t, n, o) {
-            const a = K.comp.w,
-              r = K.comp.h;
-            De.width !== t.rw || De.height !== t.rh
-              ? ((De.width = t.rw), (De.height = t.rh))
-              : (Ue.setTransform(1, 0, 0, 1, 0, 0), Ue.clearRect(0, 0, t.rw, t.rh)),
-              Ue.setTransform(t.kx, 0, 0, t.ky, t.padX * t.kx, t.padY * t.ky);
-            const i = !o || e.cc;
-            i && (Ue.save(), Ue.beginPath(), Ue.rect(0, 0, a, r), Ue.clip()), Ue.save();
+            return Et.bindVertexArray(Rt.vao), Et.bindFramebuffer(Et.FRAMEBUFFER, null), a.t;
+          })(e, n, s, l))
+        : ((function (t, e, n, o) {
+            const r = _.comp.w,
+              a = _.comp.h;
+            Tt.width !== e.rw || Tt.height !== e.rh
+              ? ((Tt.width = e.rw), (Tt.height = e.rh))
+              : (At.setTransform(1, 0, 0, 1, 0, 0), At.clearRect(0, 0, e.rw, e.rh)),
+              At.setTransform(e.kx, 0, 0, e.ky, e.padX * e.kx, e.padY * e.ky);
+            const i = !o || t.cc;
+            i && (At.save(), At.beginPath(), At.rect(0, 0, r, a), At.clip()), At.save();
             {
-              const t = re(e),
-                n = t.map(0, 0),
-                o = t.fwd(t.fx, 0),
-                a = t.fwd(0, t.fy);
-              Ue.transform(o[0], o[1], a[0], a[1], n[0], n[1]);
+              const e = Z(t),
+                n = e.map(0, 0),
+                o = e.fwd(e.fx, 0),
+                r = e.fwd(0, e.fy);
+              At.transform(o[0], o[1], r[0], r[1], n[0], n[1]);
             }
-            const s = Et(e);
-            Ue.globalAlpha = s ? 1 : B(e.op, 0, 1);
-            const l = e.vsrc ? et.get(e.vsrc) : null;
-            if (l && nt(e.vsrc)) {
-              const [t, n, o, a] = ie(e.pts, e.closed);
-              Ue.clip(new Path2D(se(e.pts, !0, (e, t) => [e, t]))),
-                e.ov || (Ue.filter = 'grayscale(1)'),
-                Ue.drawImage(l.v, t, n, o - t, a - n),
-                (Ue.filter = 'none');
-            } else if (e.isrc && !e.vsrc) {
-              if (lt(e.isrc)) {
-                const [t, n, o, a] = ie(e.pts, e.closed),
-                  r = st.get(e.isrc),
-                  i = Ue.getTransform(),
-                  l = r.im.naturalWidth || 1,
-                  u = r.im.naturalHeight || 1,
-                  c = (Math.hypot(i.a, i.b) * Math.abs(o - t)) / l,
-                  f = (Math.hypot(i.c, i.d) * Math.abs(a - n)) / u;
-                (4 === e.pts.length &&
-                  e.pts.every(
-                    (e) =>
-                      !e.ix &&
-                      !e.iy &&
-                      !e.ox &&
-                      !e.oy &&
-                      (Math.abs(e.x - t) < 1e-6 || Math.abs(e.x - o) < 1e-6) &&
-                      (Math.abs(e.y - n) < 1e-6 || Math.abs(e.y - a) < 1e-6),
+            const s = ue(t);
+            At.globalAlpha = s ? 1 : O(t.op, 0, 1);
+            const l = t.vsrc ? Xt.get(t.vsrc) : null;
+            if (l && Kt(t.vsrc)) {
+              const [e, n, o, r] = J(t.pts, t.closed);
+              At.clip(new Path2D(Q(t.pts, !0, (t, e) => [t, e]))),
+                t.ov || (At.filter = 'grayscale(1)'),
+                At.drawImage(l.v, e, n, o - e, r - n),
+                (At.filter = 'none');
+            } else if (t.isrc && !t.vsrc) {
+              if (Zt(t.isrc)) {
+                const [e, n, o, r] = J(t.pts, t.closed),
+                  a = $t.get(t.isrc),
+                  i = At.getTransform(),
+                  l = a.im.naturalWidth || 1,
+                  u = a.im.naturalHeight || 1,
+                  c = (Math.hypot(i.a, i.b) * Math.abs(o - e)) / l,
+                  f = (Math.hypot(i.c, i.d) * Math.abs(r - n)) / u;
+                (4 === t.pts.length &&
+                  t.pts.every(
+                    (t) =>
+                      !t.ix &&
+                      !t.iy &&
+                      !t.ox &&
+                      !t.oy &&
+                      (Math.abs(t.x - e) < 1e-6 || Math.abs(t.x - o) < 1e-6) &&
+                      (Math.abs(t.y - n) < 1e-6 || Math.abs(t.y - r) < 1e-6),
                   )) ||
-                  Ue.clip(new Path2D(se(e.pts, !0, (e, t) => [e, t])));
-                const p = o - t,
-                  m = a - n,
-                  h = (function (e, t, n, o) {
-                    const a = t.naturalWidth || t.width,
-                      r = t.naturalHeight || t.height,
-                      i = n > 0 && n < 1 ? Math.max(1, Math.round(a * n)) : a,
-                      s = o > 0 && o < 1 ? Math.max(1, Math.round(r * o)) : r,
-                      l = t === e.im ? 'c' : 'g',
+                  At.clip(new Path2D(Q(t.pts, !0, (t, e) => [t, e])));
+                const p = o - e,
+                  m = r - n,
+                  h = (function (t, e, n, o) {
+                    const r = e.naturalWidth || e.width,
+                      a = e.naturalHeight || e.height,
+                      i = n > 0 && n < 1 ? Math.max(1, Math.round(r * n)) : r,
+                      s = o > 0 && o < 1 ? Math.max(1, Math.round(a * o)) : a,
+                      l = e === t.im ? 'c' : 'g',
                       u = l + i + 'x' + s;
-                    e.mip || (e.mip = new Map());
-                    let c = e.mip.get(u);
+                    t.mip || (t.mip = new Map());
+                    let c = t.mip.get(u);
                     if (c) return c;
-                    e.px || (e.px = new Map());
+                    t.px || (t.px = new Map());
                     const f = (n, o) => {
                         const i = l + n + ',' + o;
-                        let s = e.px.get(i);
+                        let s = t.px.get(i);
                         if (s) return s;
                         if (n || o) {
-                          const e = n ? f(n - 1, o) : f(n, o - 1);
-                          if (!e) return null;
+                          const t = n ? f(n - 1, o) : f(n, o - 1);
+                          if (!t) return null;
                           s = n
                             ? {
-                                F: ut(e.F, e.w, e.h, Math.max(1, Math.ceil(e.w / 2)), !0),
-                                w: Math.max(1, Math.ceil(e.w / 2)),
-                                h: e.h,
+                                F: Jt(t.F, t.w, t.h, Math.max(1, Math.ceil(t.w / 2)), !0),
+                                w: Math.max(1, Math.ceil(t.w / 2)),
+                                h: t.h,
                               }
                             : {
-                                F: ut(e.F, e.w, e.h, Math.max(1, Math.ceil(e.h / 2)), !1),
-                                w: e.w,
-                                h: Math.max(1, Math.ceil(e.h / 2)),
+                                F: Jt(t.F, t.w, t.h, Math.max(1, Math.ceil(t.h / 2)), !1),
+                                w: t.w,
+                                h: Math.max(1, Math.ceil(t.h / 2)),
                               };
                         } else {
-                          const e = document.createElement('canvas');
-                          (e.width = a), (e.height = r);
-                          const n = e.getContext('2d', { willReadFrequently: !0 });
+                          const t = document.createElement('canvas');
+                          (t.width = r), (t.height = a);
+                          const n = t.getContext('2d', { willReadFrequently: !0 });
                           let o;
-                          n.drawImage(t, 0, 0);
+                          n.drawImage(e, 0, 0);
                           try {
-                            o = n.getImageData(0, 0, a, r).data;
-                          } catch (e) {
+                            o = n.getImageData(0, 0, r, a).data;
+                          } catch (t) {
                             return null;
                           }
-                          const i = new Float32Array(a * r * 4);
-                          for (let e = 0; e < o.length; e += 4) {
-                            const t = o[e + 3] / 255;
-                            (i[e] = (o[e] / 255) * t),
-                              (i[e + 1] = (o[e + 1] / 255) * t),
-                              (i[e + 2] = (o[e + 2] / 255) * t),
-                              (i[e + 3] = t);
+                          const i = new Float32Array(r * a * 4);
+                          for (let t = 0; t < o.length; t += 4) {
+                            const e = o[t + 3] / 255;
+                            (i[t] = (o[t] / 255) * e),
+                              (i[t + 1] = (o[t + 1] / 255) * e),
+                              (i[t + 2] = (o[t + 2] / 255) * e),
+                              (i[t + 3] = e);
                           }
-                          s = { F: i, w: a, h: r };
+                          s = { F: i, w: r, h: a };
                         }
-                        return e.px.set(i, s), s;
+                        return t.px.set(i, s), s;
                       },
                       p = f(
-                        i < a ? Math.max(0, Math.floor(Math.log2(a / i))) : 0,
-                        s < r ? Math.max(0, Math.floor(Math.log2(r / s))) : 0,
+                        i < r ? Math.max(0, Math.floor(Math.log2(r / i))) : 0,
+                        s < a ? Math.max(0, Math.floor(Math.log2(a / s))) : 0,
                       );
-                    if (!p) return { c: t, x: 0, y: 0, w: a, h: r, ex: 0, ey: 0 };
+                    if (!p) return { c: e, x: 0, y: 0, w: r, h: a, ex: 0, ey: 0 };
                     let m = p.F,
                       h = p.w,
                       d = p.h;
-                    i !== h && ((m = ut(m, h, d, i, !0)), (h = i)),
-                      s !== d && ((m = ut(m, h, d, s, !1)), (d = s));
-                    const x = i !== a ? 1 : 0,
-                      v = s !== r ? 1 : 0,
+                    i !== h && ((m = Jt(m, h, d, i, !0)), (h = i)),
+                      s !== d && ((m = Jt(m, h, d, s, !1)), (d = s));
+                    const x = i !== r ? 1 : 0,
+                      v = s !== a ? 1 : 0,
                       g = document.createElement('canvas');
                     (g.width = h + 2), (g.height = d + 2);
                     const b = g.getContext('2d'),
                       M = b.createImageData(h + 2, d + 2),
                       y = M.data;
-                    for (let e = 0; e < d + 2; e++)
-                      for (let t = 0; t < h + 2; t++) {
-                        if ((x && (0 === t || t === h + 1)) || (v && (0 === e || e === d + 1)))
+                    for (let t = 0; t < d + 2; t++)
+                      for (let e = 0; e < h + 2; e++) {
+                        if ((x && (0 === e || e === h + 1)) || (v && (0 === t || t === d + 1)))
                           continue;
-                        const n = 4 * (B(e - 1, 0, d - 1) * h + B(t - 1, 0, h - 1)),
-                          o = 4 * (e * (h + 2) + t),
-                          a = m[n + 3];
-                        if (((y[o + 3] = Math.round(255 * B(a, 0, 1))), a > 1e-6))
-                          for (let e = 0; e < 3; e++)
-                            y[o + e] = Math.round(255 * B(m[n + e] / a, 0, 1));
+                        const n = 4 * (O(t - 1, 0, d - 1) * h + O(e - 1, 0, h - 1)),
+                          o = 4 * (t * (h + 2) + e),
+                          r = m[n + 3];
+                        if (((y[o + 3] = Math.round(255 * O(r, 0, 1))), r > 1e-6))
+                          for (let t = 0; t < 3; t++)
+                            y[o + t] = Math.round(255 * O(m[n + t] / r, 0, 1));
                       }
                     return (
                       b.putImageData(M, 0, 0),
@@ -3391,263 +2472,262 @@ export function* freshEngineSteps(
                         ex: x / h,
                         ey: v / d,
                       }),
-                      e.mip.size > 8 && e.mip.clear(),
-                      e.mip.set(u, c),
+                      t.mip.size > 8 && t.mip.clear(),
+                      t.mip.set(u, c),
                       c
                     );
                   })(
-                    r,
-                    'grey' !== e.imode || e.ov
-                      ? r.im
-                      : (function (e) {
-                          if (e.grey) return e.grey;
-                          const t = e.im.naturalWidth,
-                            n = e.im.naturalHeight,
+                    a,
+                    'grey' !== t.imode || t.ov
+                      ? a.im
+                      : (function (t) {
+                          if (t.grey) return t.grey;
+                          const e = t.im.naturalWidth,
+                            n = t.im.naturalHeight,
                             o = document.createElement('canvas');
-                          (o.width = t), (o.height = n);
-                          const a = o.getContext('2d', { willReadFrequently: !0 });
-                          a.drawImage(e.im, 0, 0);
+                          (o.width = e), (o.height = n);
+                          const r = o.getContext('2d', { willReadFrequently: !0 });
+                          r.drawImage(t.im, 0, 0);
                           try {
-                            const e = a.getImageData(0, 0, t, n),
-                              o = e.data;
-                            for (let e = 0; e < o.length; e += 4) {
-                              const t = Math.round(
-                                0.299 * o[e] + 0.587 * o[e + 1] + 0.114 * o[e + 2],
+                            const t = r.getImageData(0, 0, e, n),
+                              o = t.data;
+                            for (let t = 0; t < o.length; t += 4) {
+                              const e = Math.round(
+                                0.299 * o[t] + 0.587 * o[t + 1] + 0.114 * o[t + 2],
                               );
-                              o[e] = o[e + 1] = o[e + 2] = t;
+                              o[t] = o[t + 1] = o[t + 2] = e;
                             }
-                            a.putImageData(e, 0, 0);
+                            r.putImageData(t, 0, 0);
                           } catch (o) {
-                            (a.filter = 'grayscale(1)'),
-                              a.clearRect(0, 0, t, n),
-                              a.drawImage(e.im, 0, 0);
+                            (r.filter = 'grayscale(1)'),
+                              r.clearRect(0, 0, e, n),
+                              r.drawImage(t.im, 0, 0);
                           }
-                          return (e.grey = o);
-                        })(r),
+                          return (t.grey = o);
+                        })(a),
                     c,
                     f,
                   );
-                Ue.drawImage(
+                At.drawImage(
                   h.c,
                   h.x,
                   h.y,
                   h.w,
                   h.h,
-                  t - h.ex * p,
+                  e - h.ex * p,
                   n - h.ey * m,
                   p * (1 + 2 * h.ex),
                   m * (1 + 2 * h.ey),
                 ),
-                  'grey' !== e.imode &&
-                    ((Ue.globalCompositeOperation = 'source-in'),
-                    (Ue.globalAlpha = 1),
-                    (Ue.fillStyle = s ? '#ffffff' : e.ov ? e.oc : kn(Ue, e)),
-                    Ue.fillRect(t - Math.abs(p), n - Math.abs(m), 3 * p, 3 * m));
+                  'grey' !== t.imode &&
+                    ((At.globalCompositeOperation = 'source-in'),
+                    (At.globalAlpha = 1),
+                    (At.fillStyle = s ? '#ffffff' : t.ov ? t.oc : dn(At, t)),
+                    At.fillRect(e - Math.abs(p), n - Math.abs(m), 3 * p, 3 * m));
               }
             } else
-              e.vsrc ||
-                ((Ue.fillStyle = s ? '#ffffff' : e.ov ? e.oc : kn(Ue, e)),
-                Ue.fill(new Path2D(se(e.pts, !0, (e, t) => [e, t]))));
-            Ue.restore(),
-              i && Ue.restore(),
-              Ie.bindTexture(Ie.TEXTURE_2D, n),
-              Ie.pixelStorei(Ie.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !0),
-              Ie.texImage2D(Ie.TEXTURE_2D, 0, Ie.RGBA, Ie.RGBA, Ie.UNSIGNED_BYTE, De),
-              Ie.pixelStorei(Ie.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !1);
-          })(t, n, s.raw, l),
+              t.vsrc ||
+                ((At.fillStyle = s ? '#ffffff' : t.ov ? t.oc : dn(At, t)),
+                At.fill(new Path2D(Q(t.pts, !0, (t, e) => [t, e]))));
+            At.restore(),
+              i && At.restore(),
+              Et.bindTexture(Et.TEXTURE_2D, n),
+              Et.pixelStorei(Et.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !0),
+              Et.texImage2D(Et.TEXTURE_2D, 0, Et.RGBA, Et.RGBA, Et.UNSIGNED_BYTE, Tt),
+              Et.pixelStorei(Et.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !1);
+          })(e, n, s.raw, l),
           (s.src = s.raw)));
     const c = n.sH * n.kx,
       f = n.sV * n.ky;
     if (c > 0 || f > 0) {
-      const e = yt(s, 'B', n.rw, n.rh),
-        t = u + '|' + c.toFixed(4) + '|' + f.toFixed(4);
-      if (t !== s.bs)
-        if (((s.bs = t), s.ver++, Mt.blur++, c > 0 && f > 0)) {
-          const t = Pt ? Ht(n.rw, n.rh) || Ke(n.rw, n.rh) : yt(s, 'A', n.rw, n.rh),
-            o = ln(n);
-          Qe(s.src || s.raw, t, [1, 0], c, o), Qe(t.t, e, [0, 1], f, o), Pt && Gt(t);
+      const t = se(s, 'B', n.rw, n.rh),
+        e = u + '|' + c.toFixed(4) + '|' + f.toFixed(4);
+      if (e !== s.bs)
+        if (((s.bs = e), s.ver++, ie.blur++, c > 0 && f > 0)) {
+          const e = ge ? Ae(n.rw, n.rh) || Bt(n.rw, n.rh) : se(s, 'A', n.rw, n.rh),
+            o = je(n);
+          Gt(s.src || s.raw, e, [1, 0], c, o), Gt(e.t, t, [0, 1], f, o), ge && Te(e);
         } else
-          c > 0 ? Qe(s.src || s.raw, e, [1, 0], c, ln(n)) : Qe(s.src || s.raw, e, [0, 1], f, ln(n));
-      n.tex = e.t;
+          c > 0 ? Gt(s.src || s.raw, t, [1, 0], c, je(n)) : Gt(s.src || s.raw, t, [0, 1], f, je(n));
+      n.tex = t.t;
     } else s.bs && ((s.bs = ''), s.ver++), (n.tex = s.src || s.raw);
     return (n.ver = s.ver), n;
   }
-  const wn = {
+  const cn = {
       normal: ['ONE', 'ONE_MINUS_SRC_ALPHA'],
       subtract: ['ZERO', 'ONE_MINUS_SRC_ALPHA'],
       intersect: ['ZERO', 'SRC_ALPHA'],
       add: ['ONE', 'ONE'],
     },
-    An = { alpha: 1, alphaInv: 2, luma: 3, lumaInv: 4 };
-  function On(e) {
-    const t = Math.max(1.0001, (+e.rIor || 1.5) + Math.abs(+e.rDisp || 0)),
-      n = Math.min(3, Math.tan(Math.PI / 2 - Math.asin(1 / t)));
+    fn = { alpha: 1, alphaInv: 2, luma: 3, lumaInv: 4 };
+  function pn(t) {
+    const e = Math.max(1.0001, (+t.rIor || 1.5) + Math.abs(+t.rDisp || 0)),
+      n = Math.min(3, Math.tan(Math.PI / 2 - Math.asin(1 / e)));
     return (
-      Math.abs(+e.rDepth || 0) * ((+e.rBulge || 0) > 0 ? n : 0) +
-      2 * ((+e.rFrost || 0) + (+e.rEFrost || 0)) +
-      Math.abs(+e.rShear || 0)
+      Math.abs(+t.rDepth || 0) * ((+t.rBulge || 0) > 0 ? n : 0) +
+      2 * ((+t.rFrost || 0) + (+t.rEFrost || 0)) +
+      Math.abs(+t.rShear || 0)
     );
   }
-  const Rn = (e) => {
-    if (!K.p.lvHi || Et(e) || !e || 'solid' !== e.fill || e.ov || e.vsrc || 'number' != typeof e.lv)
+  const mn = (t) => {
+    if (!_.p.lvHi || ue(t) || !t || 'solid' !== t.fill || t.ov || t.vsrc || 'number' != typeof t.lv)
       return 1;
-    const t = B(e.lv, 0, 1),
-      n = Math.round(255 * t);
-    return n > 0 ? (255 * t) / n : 1;
+    const e = O(t.lv, 0, 1),
+      n = Math.round(255 * e);
+    return n > 0 ? (255 * e) / n : 1;
   };
-  const Tn = (e) => {
-    const t = Math.round(255 * B(e, 0, 1));
-    return 'rgb(' + t + ',' + t + ',' + t + ')';
+  const hn = (t) => {
+    const e = Math.round(255 * O(t, 0, 1));
+    return 'rgb(' + e + ',' + e + ',' + e + ')';
   };
-  function kn(e, t) {
-    if ('linear' !== t.fill && 'radial' !== t.fill) return Tn(t.lv);
-    const [n, o, a, r] = ie(t.pts, t.closed),
-      i = (n + a) / 2,
-      s = (o + r) / 2,
-      l = Math.max(0.001, (a - n) / 2),
-      u = Math.max(0.001, (r - o) / 2);
+  function dn(t, e) {
+    if ('linear' !== e.fill && 'radial' !== e.fill) return hn(e.lv);
+    const [n, o, r, a] = J(e.pts, e.closed),
+      i = (n + r) / 2,
+      s = (o + a) / 2,
+      l = Math.max(0.001, (r - n) / 2),
+      u = Math.max(0.001, (a - o) / 2);
     let c;
-    if ('linear' === t.fill) {
-      const n = (t.ga * Math.PI) / 180,
+    if ('linear' === e.fill) {
+      const n = (e.ga * Math.PI) / 180,
         o = Math.cos(n),
-        a = Math.sin(n),
-        r = Math.max(0.001, (Math.abs(l * o) + Math.abs(u * a)) * t.gs);
-      c = e.createLinearGradient(i - o * r, s - a * r, i + o * r, s + a * r);
-    } else c = e.createRadialGradient(i, s, 0, i, s, Math.max(0.001, Math.hypot(l, u) * t.gs));
-    if (t.gc > 0) {
-      const e = t.gp + t.gv * oe();
+        r = Math.sin(n),
+        a = Math.max(0.001, (Math.abs(l * o) + Math.abs(u * r)) * e.gs);
+      c = t.createLinearGradient(i - o * a, s - r * a, i + o * a, s + r * a);
+    } else c = t.createRadialGradient(i, s, 0, i, s, Math.max(0.001, Math.hypot(l, u) * e.gs));
+    if (e.gc > 0) {
+      const t = e.gp + e.gv * q();
       for (let n = 0; n <= 48; n++) {
         const o = n / 48,
-          a = 0.5 + 0.5 * Math.cos(2 * Math.PI * (o * t.gc - e));
-        c.addColorStop(o, Tn(t.lv2 + (t.lv - t.lv2) * a));
+          r = 0.5 + 0.5 * Math.cos(2 * Math.PI * (o * e.gc - t));
+        c.addColorStop(o, hn(e.lv2 + (e.lv - e.lv2) * r));
       }
-    } else c.addColorStop(0, Tn(t.lv)), c.addColorStop(1, Tn(t.lv2));
+    } else c.addColorStop(0, hn(e.lv)), c.addColorStop(1, hn(e.lv2));
     return c;
   }
-  let Fn = 0,
-    Cn = 0;
-  const Pn = new Float32Array(192),
-    Bn = { frames: 0, cpu: 0, t: performance.now() };
-  function In(e, t) {
+  let xn = 0,
+    vn = 0;
+  const gn = { frames: 0, cpu: 0, t: performance.now() };
+  function bn(t, e) {
     const n = performance.now(),
-      o = Z(),
-      a = K.shapes.map(J).map((e) => te(e, oe()));
-    !(function (e) {
-      const t = at;
-      for (const n of e) {
+      o = X(),
+      r = _.shapes.map(z).map((t) => j(t, q()));
+    !(function (t) {
+      const e = jt;
+      for (const n of t) {
         if (!n.vsrc || !n.on) continue;
-        t.add(n.vsrc);
-        const e = tt(n.vsrc),
-          o = e.v;
-        if (!(e.ok && o.duration > 0)) continue;
-        const a = ot(n, o.duration),
-          r = (K.tl.speed || 1) * a.rate;
-        if (K.tl.play && a.live) {
+        e.add(n.vsrc);
+        const t = zt(n.vsrc),
+          o = t.v;
+        if (!(t.ok && o.duration > 0)) continue;
+        const r = Wt(n, o.duration),
+          a = (_.tl.speed || 1) * r.rate;
+        if (_.tl.play && r.live) {
           if (
-            (Math.abs(o.playbackRate - r) > 0.001 && (o.playbackRate = B(r, 0.0625, 16)), o.paused)
+            (Math.abs(o.playbackRate - a) > 0.001 && (o.playbackRate = O(a, 0.0625, 16)), o.paused)
           ) {
             try {
-              o.currentTime = a.t;
-            } catch (e) {}
+              o.currentTime = r.t;
+            } catch (t) {}
             o.play().catch(() => {});
-          } else if (Math.abs(o.currentTime - a.t) > 0.15)
+          } else if (Math.abs(o.currentTime - r.t) > 0.15)
             try {
-              o.currentTime = a.t;
-            } catch (e) {}
+              o.currentTime = r.t;
+            } catch (t) {}
         } else if (
-          (o.paused || o.pause(), Math.abs(o.currentTime - a.t) > (a.tol || 1 / 96) && !o.seeking)
+          (o.paused || o.pause(), Math.abs(o.currentTime - r.t) > (r.tol || 1 / 96) && !o.seeking)
         )
           try {
-            o.currentTime = a.t;
-          } catch (e) {}
+            o.currentTime = r.t;
+          } catch (t) {}
         n._vt = Math.round(240 * o.currentTime);
       }
-    })(a);
+    })(r);
     const i = +o.pZoom > 0 ? +o.pZoom : 1,
-      s = Ce.width / Math.max(1, Xn.w),
-      l = Xn.z * i * s,
-      u = (function (e, t, n) {
-        const o = K.comp.w,
-          a = K.comp.h,
-          r = K.en.bands ? (e.rOn ? On(e) : Math.max(Math.abs(e.dMaxH), Math.abs(e.dMaxV))) : 0;
-        Dt = Lt
-          ? (function (e, t, n) {
-              const o = +e.pZoom > 0 ? +e.pZoom : 1,
-                a = Xn.z * o;
-              if (!(a > 0 && Xn.w > 0 && Xn.h > 0)) return null;
-              const r = Xn.ox + (K.comp.w * Xn.z * (1 - o)) / 2,
-                i = Xn.oy + (K.comp.h * Xn.z * (1 - o)) / 2,
+      s = Mt.width / Math.max(1, Cn.w),
+      l = Cn.z * i * s,
+      u = (function (t, e, n) {
+        const o = _.comp.w,
+          r = _.comp.h,
+          a = _.en.bands ? (t.rOn ? pn(t) : Math.max(Math.abs(t.dMaxH), Math.abs(t.dMaxV))) : 0;
+        Ee = Se
+          ? (function (t, e, n) {
+              const o = +t.pZoom > 0 ? +t.pZoom : 1,
+                r = Cn.z * o;
+              if (!(r > 0 && Cn.w > 0 && Cn.h > 0)) return null;
+              const a = Cn.ox + (_.comp.w * Cn.z * (1 - o)) / 2,
+                i = Cn.oy + (_.comp.h * Cn.z * (1 - o)) / 2,
                 s =
-                  (K.en.bands
-                    ? e.rOn
-                      ? t
-                      : Math.max(t, Math.hypot(+e.dMaxH || 0, +e.dMaxV || 0))
+                  (_.en.bands
+                    ? t.rOn
+                      ? e
+                      : Math.max(e, Math.hypot(+t.dMaxH || 0, +t.dMaxV || 0))
                     : 0) +
                   8 / Math.max(n, 1e-4) +
                   32;
-              return [-r / a - s, -i / a - s, (Xn.w - r) / a + s, (Xn.h - i) / a + s];
-            })(e, r, n)
+              return [-a / r - s, -i / r - s, (Cn.w - a) / r + s, (Cn.h - i) / r + s];
+            })(t, a, n)
           : null;
-        const i = (e) =>
-            e &&
-            e.op > 0 &&
-            e.pts &&
-            e.pts.length >= 2 &&
-            Math.abs(e.s * e.sx) > 1e-6 &&
-            Math.abs(e.s * e.sy) > 1e-6,
-          s = new Map(t.map((e) => [e.id, e])),
-          l = t.filter(
-            (e) =>
-              e.on &&
-              i(e) &&
-              !((e) => {
-                if (!e.matte || e.matte === e.id || 'clip' === e.blend) return !1;
-                const t = s.get(e.matte);
-                return !!t && !i(t) && 'alphaInv' !== e.mmode && 'lumaInv' !== e.mmode;
-              })(e),
+        const i = (t) =>
+            t &&
+            t.op > 0 &&
+            t.pts &&
+            t.pts.length >= 2 &&
+            Math.abs(t.s * t.sx) > 1e-6 &&
+            Math.abs(t.s * t.sy) > 1e-6,
+          s = new Map(e.map((t) => [t.id, t])),
+          l = e.filter(
+            (t) =>
+              t.on &&
+              i(t) &&
+              !((t) => {
+                if (!t.matte || t.matte === t.id || 'clip' === t.blend) return !1;
+                const e = s.get(t.matte);
+                return !!e && !i(e) && 'alphaInv' !== t.mmode && 'lumaInv' !== t.mmode;
+              })(t),
           ),
-          u = (e) => (e.matte && e.matte !== e.id && i(s.get(e.matte)) ? s.get(e.matte) : null),
+          u = (t) => (t.matte && t.matte !== t.id && i(s.get(t.matte)) ? s.get(t.matte) : null),
           c = new Set(
-            t
-              .filter((e) => e.on)
+            e
+              .filter((t) => t.on)
               .map(u)
               .filter(Boolean)
-              .map((e) => e.id),
+              .map((t) => t.id),
           ),
-          f = l.filter((e) => !c.has(e.id) && 'clip' !== e.blend),
-          p = l.filter((e) => !c.has(e.id) && 'clip' === e.blend),
+          f = l.filter((t) => !c.has(t.id) && 'clip' !== t.blend),
+          p = l.filter((t) => !c.has(t.id) && 'clip' === t.blend),
           m = new Map();
-        for (const e of [...f, ...p]) {
-          m.set(e.id, e);
-          const t = u(e);
-          t && 'clip' !== e.blend && m.set(t.id, t);
+        for (const t of [...f, ...p]) {
+          m.set(t.id, t);
+          const e = u(t);
+          e && 'clip' !== t.blend && m.set(e.id, e);
         }
         const h = new Map();
         {
-          const t = new Map();
+          const e = new Map();
           for (const o of m.values()) {
-            const a = Ot(o, e, n, r),
-              i = Rt(o, a, e),
-              s = i + '|' + (a.sH * a.kx).toFixed(4) + '|' + (a.sV * a.ky).toFixed(4),
-              l = t.get(s);
+            const r = pe(o, t, n, a),
+              i = me(o, r, t),
+              s = i + '|' + (r.sH * r.kx).toFixed(4) + '|' + (r.sV * r.ky).toFixed(4),
+              l = e.get(s);
             if (l) {
-              h.set(o.id, Object.assign(a, { tex: l.L.tex, ver: l.id + '#' + l.L.ver }));
+              h.set(o.id, Object.assign(r, { tex: l.L.tex, ver: l.id + '#' + l.L.ver }));
               continue;
             }
-            const u = En(o.id, o, a, e, i);
-            h.set(o.id, u), t.set(s, { id: o.id, L: u });
+            const u = un(o.id, o, r, t, i);
+            h.set(o.id, u), e.set(s, { id: o.id, L: u });
           }
         }
         let d = null,
           x = null;
         const v = new Set(m.keys()),
           g =
-            e.sMask &&
-            (K.en.strokes ||
-              'strokes' === K.view.mode ||
-              'mask' === K.view.mode ||
-              (K.en.color && (e.soOn || e.so2On)))
-              ? s.get(e.sMask)
+            t.sMask &&
+            (_.en.strokes ||
+              'strokes' === _.view.mode ||
+              'mask' === _.view.mode ||
+              (_.en.color && (t.soOn || t.so2On)))
+              ? s.get(t.sMask)
               : null;
         if (
           g &&
@@ -3656,9 +2736,9 @@ export function* freshEngineSteps(
           Math.abs(g.s * g.sx) > 1e-6 &&
           Math.abs(g.s * g.sy) > 1e-6
         ) {
-          const o = !!e.sMaskOwn,
-            a = o ? 0 : Math.max(0, +e.sFeather || 0),
-            s = Object.assign({}, g, o ? {} : { bh: a, bv: a }, {
+          const o = !!t.sMaskOwn,
+            r = o ? 0 : Math.max(0, +t.sFeather || 0),
+            s = Object.assign({}, g, o ? {} : { bh: r, bv: r }, {
               op: 1,
               fill: 'solid',
               lv: 1,
@@ -3666,21 +2746,21 @@ export function* freshEngineSteps(
               vsrc: '',
               gn: 0,
             }),
-            l = En('smask', s, Ot(s, e, n, r), e);
+            l = un('smask', s, pe(s, t, n, a), t);
           v.add('smask');
           const c = u(g),
-            f = t.findIndex((e) => e.id === g.id),
-            p = t.slice(f + 1).filter((e) => e.on && i(e) && 'subtract' === e.blend);
+            f = e.findIndex((t) => t.id === g.id),
+            p = e.slice(f + 1).filter((t) => t.on && i(t) && 'subtract' === t.blend);
           if (c || p.length) {
-            for (const t of [c, ...p])
-              t && (v.add(t.id), h.has(t.id) || h.set(t.id, En(t.id, t, Ot(t, e, n, r), e)));
+            for (const e of [c, ...p])
+              e && (v.add(e.id), h.has(e.id) || h.set(e.id, un(e.id, e, pe(e, t, n, a), t)));
             h.set('smask', l),
               (x = [{ id: 'smask', blend: 'normal', matte: c ? c.id : '', mmode: g.mmode }, ...p]),
-              (d = { feather: a > 0, op: B(g.op, 0, 1), cb: l.cb });
-          } else d = { tex: l.tex, rect: l.rect, feather: a > 0, op: B(g.op, 0, 1), cb: l.cb };
+              (d = { feather: r > 0, op: O(g.op, 0, 1), cb: l.cb });
+          } else d = { tex: l.tex, rect: l.rect, feather: r > 0, op: O(g.op, 0, 1), cb: l.cb };
         } else g && (d = { empty: !0, feather: !1, op: 0 });
         let b = null;
-        const M = e.cMask && K.en.color ? s.get(e.cMask) : null;
+        const M = t.cMask && _.en.color ? s.get(t.cMask) : null;
         if (
           M &&
           M.pts &&
@@ -3688,10 +2768,10 @@ export function* freshEngineSteps(
           Math.abs(M.s * M.sx) > 1e-6 &&
           Math.abs(M.s * M.sy) > 1e-6
         ) {
-          const t = Math.max(0, +e.cMaskF || 0),
+          const e = Math.max(0, +t.cMaskF || 0),
             o = Object.assign({}, M, {
-              bh: t,
-              bv: t,
+              bh: e,
+              bv: e,
               op: 1,
               fill: 'solid',
               lv: 1,
@@ -3701,232 +2781,223 @@ export function* freshEngineSteps(
               matte: '',
               imode: 'alpha',
             }),
-            a = En('cmask', o, Ot(o, e, n, 0), e);
-          v.add('cmask'), (b = { tex: a.tex, rect: a.rect, op: B(M.op, 0, 1), cb: a.cb });
+            r = un('cmask', o, pe(o, t, n, 0), t);
+          v.add('cmask'), (b = { tex: r.tex, rect: r.rect, op: O(M.op, 0, 1), cb: r.cb });
         } else M && (b = { empty: !0 });
-        for (const e of [..._e.layers.keys()]) v.has(e) || St(e);
+        for (const t of [...Rt.layers.keys()]) v.has(t) || le(t);
         let y = 0,
           S = 0,
           E = 0,
-          w = 0,
-          A = o,
-          O = a;
-        for (const e of h.values()) {
-          const t = e.full || e.rect;
-          (y = Math.max(y, e.kx)),
-            (S = Math.max(S, e.ky)),
-            (E = Math.min(E, t[0])),
-            (w = Math.min(w, t[1])),
-            (A = Math.max(A, t[0] + t[2])),
-            (O = Math.max(O, t[1] + t[3]));
+          R = 0,
+          T = o,
+          A = r;
+        for (const t of h.values()) {
+          const e = t.full || t.rect;
+          (y = Math.max(y, t.kx)),
+            (S = Math.max(S, t.ky)),
+            (E = Math.min(E, e[0])),
+            (R = Math.min(R, e[1])),
+            (T = Math.max(T, e[0] + e[2])),
+            (A = Math.max(A, e[1] + e[3]));
         }
-        h.size || (y = S = Math.min(n, 0.05));
-        const R = [...f, ...p].some((e) => e.gnk && (+e.gn || 0) > 0);
-        if ((R && ((y = Math.max(y, n)), (S = Math.max(S, n))), R || e.accTrim || Ft)) {
-          const t = K.en.bands ? (e.rOn ? r : Math.hypot(+e.dMaxH || 0, +e.dMaxV || 0)) : 0,
-            n = Pt ? 32 * Math.ceil((t + 3 / y + 2) / 32) : t + 3 / y + 2,
-            i = Pt ? 32 * Math.ceil((t + 3 / S + 2) / 32) : t + 3 / S + 2;
-          (A = Math.min(A, o + n)),
-            (O = Math.min(O, a + i)),
+        if ((h.size || (y = S = Math.min(n, 0.05)), t.accTrim || xe)) {
+          const e = _.en.bands ? (t.rOn ? a : Math.hypot(+t.dMaxH || 0, +t.dMaxV || 0)) : 0,
+            n = ge ? 32 * Math.ceil((e + 3 / y + 2) / 32) : e + 3 / y + 2,
+            i = ge ? 32 * Math.ceil((e + 3 / S + 2) / 32) : e + 3 / S + 2;
+          (T = Math.min(T, o + n)),
+            (A = Math.min(A, r + i)),
             (E += Math.max(0, Math.floor((-n - E) * y)) / y),
-            (w += Math.max(0, Math.floor((-i - w) * S)) / S);
+            (R += Math.max(0, Math.floor((-i - R) * S)) / S);
         }
-        let T = Math.max(8, Math.ceil((A - E) * y)),
-          k = Math.max(8, Math.ceil((O - w) * S));
+        let w = Math.max(8, Math.ceil((T - E) * y)),
+          F = Math.max(8, Math.ceil((A - R) * S));
         if (
-          (T > 4096 && ((y *= 4096 / T), (T = 4096)), k > 4096 && ((S *= 4096 / k), (k = 4096)), Dt)
+          (w > 4096 && ((y *= 4096 / w), (w = 4096)), F > 4096 && ((S *= 4096 / F), (F = 4096)), Ee)
         ) {
-          const e = Ut(Dt[0], Dt[2], E, y, T, 3 / y + 2),
-            t = Ut(Dt[1], Dt[3], w, S, k, 3 / S + 2);
-          (E += e[0] / y), (w += t[0] / S), (T = e[1]), (k = t[1]);
+          const t = Re(Ee[0], Ee[2], E, y, w, 3 / y + 2),
+            e = Re(Ee[1], Ee[3], R, S, F, 3 / S + 2);
+          (E += t[0] / y), (R += e[0] / S), (w = t[1]), (F = e[1]);
         }
-        Dt = null;
-        const F = [E, w, T / y, k / S],
-          C = ze('ACC', T, k),
-          P = (e, t, n) => {
+        Ee = null;
+        const C = [E, R, w / y, F / S],
+          k = Pt('ACC', w, F),
+          B = (t, e, n) => {
             const o = JSON.stringify([
-              T,
-              k,
+              w,
               F,
-              e.map((e) => {
-                const t = h.get(e.id),
-                  n = u(e);
+              C,
+              t.map((t) => {
+                const e = h.get(t.id),
+                  n = u(t);
                 return [
-                  e.id,
-                  t.ver,
-                  e.blend,
+                  t.id,
+                  e.ver,
+                  t.blend,
                   n ? n.id : '',
                   n ? h.get(n.id).ver : 0,
-                  e.mmode,
-                  e.gn || 0,
-                  e.gnm,
-                  e.gnk ? [e.gnk, e.gov, e.gsd, e.gcy, e.gq] : 0,
-                  ct(e)
+                  t.mmode,
+                  t.gn || 0,
+                  t.gnm,
+                  t.gnk ? [t.gnk, t.gov, t.gsd, t.gcy, t.gq] : 0,
+                  Qt(t)
                     ? [
-                        e.vstops,
-                        e.vmode,
-                        e.vRep,
-                        e.vPh,
-                        e.vPost || 0,
-                        'cycle' === e.vmode ? j(e.vstops) : 0,
+                        t.vstops,
+                        t.vmode,
+                        t.vRep,
+                        t.vPh,
+                        t.vPost || 0,
+                        'cycle' === t.vmode ? N(t.vstops) : 0,
                       ]
                     : 0,
-                  Rn(e),
-                  Et(e) ? wt(e) : 0,
-                  n && Et(n) ? wt(n) : 0,
+                  mn(t),
+                  ue(t) ? ce(t) : 0,
+                  n && ue(n) ? ce(n) : 0,
                 ];
               }),
             ]);
-            if (o === _e[n]) return;
+            if (o === Rt[n]) return;
             if (
-              ((_e[n] = o),
-              Ie.bindFramebuffer(Ie.FRAMEBUFFER, t.f),
-              Ie.viewport(0, 0, T, k),
-              Ie.clearColor(0, 0, 0, 0),
-              Ie.clear(Ie.COLOR_BUFFER_BIT),
-              !e.length)
+              ((Rt[n] = o),
+              Et.bindFramebuffer(Et.FRAMEBUFFER, e.f),
+              Et.viewport(0, 0, w, F),
+              Et.clearColor(0, 0, 0, 0),
+              Et.clear(Et.COLOR_BUFFER_BIT),
+              !t.length)
             )
               return;
-            let a = null;
-            Ie.enable(Ie.BLEND);
-            const r = (e) => {
-              a !== e &&
-                ((a = e),
-                Ie.useProgram(a.p),
-                $e(a, 'uDst', F[0], F[1], F[2], F[3]),
-                qe(a, 'uDstSize', T, k),
-                Ze(a, 'uT', 0),
-                Ze(a, 'uM', 1));
+            let r = null;
+            Et.enable(Et.BLEND);
+            const a = (t) => {
+              r !== t &&
+                ((r = t),
+                Et.useProgram(r.p),
+                Nt(r, 'uDst', C[0], C[1], C[2], C[3]),
+                Dt(r, 'uDstSize', w, F),
+                Ht(r, 'uT', 0),
+                Ht(r, 'uM', 1));
             };
-            for (const t of e) {
-              const e = t.gnk && (+t.gn || 0) > 0 ? dt(t) : null;
-              r(e && He(_e.pCompAE) ? _e.pCompAE : _e.pComp);
-              const n = h.get(t.id),
-                o = 'clip' === t.blend ? null : u(t),
-                i = wn[t.blend] || wn.normal;
+            for (const e of t) {
+              const t = null;
+              a(Rt.pComp);
+              const n = h.get(e.id),
+                o = 'clip' === e.blend ? null : u(e),
+                i = cn[e.blend] || cn.normal;
               if (
-                (Ie.blendFunc(Ie[i[0]], Ie[i[1]]),
-                Ie.activeTexture(Ie.TEXTURE0),
-                Ie.bindTexture(Ie.TEXTURE_2D, n.tex),
-                $e(a, 'uSrc', n.rect[0], n.rect[1], n.rect[2], n.rect[3]),
-                qe(a, 'uSrcSize', n.rw, n.rh),
-                Ze(a, 'uCubic', n.kx < 0.99 * y || n.ky < 0.99 * S ? 1 : 0),
+                (Et.blendFunc(Et[i[0]], Et[i[1]]),
+                Et.activeTexture(Et.TEXTURE0),
+                Et.bindTexture(Et.TEXTURE_2D, n.tex),
+                Nt(r, 'uSrc', n.rect[0], n.rect[1], n.rect[2], n.rect[3]),
+                Dt(r, 'uSrcSize', n.rw, n.rh),
+                Ht(r, 'uCubic', n.kx < 0.99 * y || n.ky < 0.99 * S ? 1 : 0),
                 o)
               ) {
-                const e = h.get(o.id);
-                Ie.activeTexture(Ie.TEXTURE1),
-                  Ie.bindTexture(Ie.TEXTURE_2D, e.tex),
-                  Ze(a, 'uMat', An[t.mmode] || 1),
-                  $e(a, 'uMSrc', e.rect[0], e.rect[1], e.rect[2], e.rect[3]),
-                  qe(a, 'uMSize', e.rw, e.rh),
-                  Ze(a, 'uMCubic', e.kx < 0.99 * y || e.ky < 0.99 * S ? 1 : 0);
+                const t = h.get(o.id);
+                Et.activeTexture(Et.TEXTURE1),
+                  Et.bindTexture(Et.TEXTURE_2D, t.tex),
+                  Ht(r, 'uMat', fn[e.mmode] || 1),
+                  Nt(r, 'uMSrc', t.rect[0], t.rect[1], t.rect[2], t.rect[3]),
+                  Dt(r, 'uMSize', t.rw, t.rh),
+                  Ht(r, 'uMCubic', t.kx < 0.99 * y || t.ky < 0.99 * S ? 1 : 0);
               } else
-                Ze(a, 'uMat', 0),
-                  Ie.activeTexture(Ie.TEXTURE1),
-                  Ie.bindTexture(Ie.TEXTURE_2D, n.tex);
+                Ht(r, 'uMat', 0),
+                  Et.activeTexture(Et.TEXTURE1),
+                  Et.bindTexture(Et.TEXTURE_2D, n.tex);
               {
-                const e = Et(t) ? wt(t) : null,
-                  n = o && Et(o) ? wt(o) : null;
-                Ze(a, 'uFillOn', e ? 1 : 0),
-                  e && $e(a, 'uFill', e[0], e[1], e[2], e[3]),
-                  Ze(a, 'uMFillOn', n ? 1 : 0),
-                  n && $e(a, 'uMFill', n[0], n[1], n[2], n[3]);
+                const t = ue(e) ? ce(e) : null,
+                  n = o && ue(o) ? ce(o) : null;
+                Ht(r, 'uFillOn', t ? 1 : 0),
+                  t && Nt(r, 'uFill', t[0], t[1], t[2], t[3]),
+                  Ht(r, 'uMFillOn', n ? 1 : 0),
+                  n && Nt(r, 'uMFill', n[0], n[1], n[2], n[3]);
               }
-              je(a, 'uGAmt', Math.max(0, +t.gn || 0) / 100),
-                Ze(a, 'uGMode', ft[t.gnm] || 4),
-                je(a, 'uGSeed', pt(t.id)),
-                je(a, 'uGOp', B(+t.op || 0, 0, 1)),
-                je(a, 'uLvK', Rn(t)),
-                e &&
-                  (Ze(a, 'uGKind', e.kind),
-                  Ze(a, 'uGOvf', e.ovf),
-                  Ze(a, 'uGSeedI', e.seed),
-                  je(a, 'uGPh', e.ph),
-                  Ze(a, 'uGCyc', e.cyc),
-                  je(a, 'uGA0', e.a0));
-              const s = ct(t) && _e.layers.has(t.id);
-              Ze(a, 'uLineOn', s ? 1 : 0),
-                Ze(a, 'uLine', 2),
-                Ie.activeTexture(Ie.TEXTURE2),
-                Ie.bindTexture(Ie.TEXTURE_2D, s ? it(_e.layers.get(t.id), t) : _e.lut),
-                je(a, 'uLRep', +t.vRep || 0),
-                je(a, 'uLPh', (+t.vPh || 0) / 360),
-                Ze(a, 'uLCyc', 'cycle' === t.vmode ? 1 : 0),
-                je(a, 'uLPost', Math.max(0, Math.round(+t.vPost || 0))),
-                Ct && on(t, n, o ? h.get(o.id) : null, e, F, T, k),
-                Ie.drawArrays(Ie.TRIANGLES, 0, 3);
+              Lt(r, 'uGAmt', Math.max(0, +e.gn || 0) / 100),
+                Ht(r, 'uGMode', te[e.gnm] || 4),
+                Lt(r, 'uGSeed', ee(e.id)),
+                Lt(r, 'uGOp', O(+e.op || 0, 0, 1)),
+                Lt(r, 'uLvK', mn(e));
+              const s = Qt(e) && Rt.layers.has(e.id);
+              Ht(r, 'uLineOn', s ? 1 : 0),
+                Ht(r, 'uLine', 2),
+                Et.activeTexture(Et.TEXTURE2),
+                Et.bindTexture(Et.TEXTURE_2D, s ? qt(Rt.layers.get(e.id), e) : Rt.lut),
+                Lt(r, 'uLRep', +e.vRep || 0),
+                Lt(r, 'uLPh', (+e.vPh || 0) / 360),
+                Ht(r, 'uLCyc', 'cycle' === e.vmode ? 1 : 0),
+                Lt(r, 'uLPost', Math.max(0, Math.round(+e.vPost || 0))),
+                ve && Xe(e, n, o ? h.get(o.id) : null, t, C, w, F),
+                Et.drawArrays(Et.TRIANGLES, 0, 3);
             }
-            Ie.disable(Ie.SCISSOR_TEST),
-              Ie.disable(Ie.BLEND),
-              Ie.blendFunc(Ie.ONE, Ie.ONE_MINUS_SRC_ALPHA);
+            Et.disable(Et.SCISSOR_TEST),
+              Et.disable(Et.BLEND),
+              Et.blendFunc(Et.ONE, Et.ONE_MINUS_SRC_ALPHA);
           },
-          I = K.en.bands,
-          _ = f.filter((e) => e.ov),
-          L = I ? f.filter((e) => !e.ov && e.nb) : [];
-        P(
-          f.filter((e) => !(e.ov || (I && e.nb))),
-          C,
+          P = _.en.bands,
+          I = f.filter((t) => t.ov),
+          L = P ? f.filter((t) => !t.ov && t.nb) : [];
+        B(
+          f.filter((t) => !(t.ov || (P && t.nb))),
+          k,
           'accSig',
         );
         let D = null,
           U = null;
         if (L.length) {
-          const e = ze('ACCNB', T, k);
-          P(L, e, 'nbSig'), (D = e.t);
-        } else _e.nbSig = '';
-        if (_.length) {
-          const e = ze('ACCOV', T, k);
-          P(_, e, 'ovSig'), (U = e.t);
-        } else _e.ovSig = '';
-        let N = null;
+          const t = Pt('ACCNB', w, F);
+          B(L, t, 'nbSig'), (D = t.t);
+        } else Rt.nbSig = '';
+        if (I.length) {
+          const t = Pt('ACCOV', w, F);
+          B(I, t, 'ovSig'), (U = t.t);
+        } else Rt.ovSig = '';
+        let H = null;
         if (p.length) {
-          const e = ze('CLIP', T, k);
-          P(p, e, 'clipSig'), (N = e.t);
-        } else _e.clipSig = '';
+          const t = Pt('CLIP', w, F);
+          B(p, t, 'clipSig'), (H = t.t);
+        } else Rt.clipSig = '';
         if (x) {
-          const e = ze('SMASK', T, k);
-          P(x, e, 'smaskSig'), (d.tex = e.t), (d.rect = F);
-        } else _e.smaskSig = '';
-        let G = null;
-        if (b && !b.empty && e.cMaskOnly && e.cMask) {
-          const n = t.findIndex((t) => t.id === e.cMask),
+          const t = Pt('SMASK', w, F);
+          B(x, t, 'smaskSig'), (d.tex = t.t), (d.rect = C);
+        } else Rt.smaskSig = '';
+        let V = null;
+        if (b && !b.empty && t.cMaskOnly && t.cMask) {
+          const n = e.findIndex((e) => e.id === t.cMask),
             o = l.filter(
               (o) =>
-                t.indexOf(o) > n &&
+                e.indexOf(o) > n &&
                 !c.has(o.id) &&
                 'clip' !== o.blend &&
-                (u(o) || {}).id !== e.cMask,
+                (u(o) || {}).id !== t.cMask,
             ),
-            a = ze('FREE', T, k);
-          P(o, a, 'freeSig'), (G = a.t);
-        } else _e.freeSig = '';
+            r = Pt('FREE', w, F);
+          B(o, r, 'freeSig'), (V = r.t);
+        } else Rt.freeSig = '';
         return (
-          (Mt.rw = T),
-          (Mt.rh = k),
-          (Mt.layers = h.size),
-          (Mt.ov = _.map((e) => e.id + (u(e) ? '>' + u(e).id : '')).join(' ')),
-          (Mt.nb = L.length),
+          (ie.rw = w),
+          (ie.rh = F),
+          (ie.layers = h.size),
+          (ie.ov = I.map((t) => t.id + (u(t) ? '>' + u(t).id : '')).join(' ')),
+          (ie.nb = L.length),
           {
-            cbox: rn ? un(h, [...f, ...p], u, d) : null,
-            tex: C.t,
-            clipTex: N,
+            cbox: Ke ? Ye(h, [...f, ...p], u, d) : null,
+            tex: k.t,
+            clipTex: H,
             nbTex: D,
             ovTex: U,
             smask: d,
             cmask: b,
-            freeTex: G,
-            w: T,
-            h: k,
-            rect: F,
+            freeTex: V,
+            w,
+            h: F,
+            rect: C,
             cubic: n > 1.01 * y || n > 1.01 * S ? 1 : 0,
           }
         );
       })(
         o,
-        a,
-        'object' == typeof Yn && Yn && +Yn.srcBudget > 0
-          ? Math.min(_t(l), Math.sqrt(+Yn.srcBudget / (K.comp.w * K.comp.h)))
-          : _t(l),
+        r,
+        'object' == typeof In && In && +In.srcBudget > 0
+          ? Math.min(ye(l), Math.sqrt(+In.srcBudget / (_.comp.w * _.comp.h)))
+          : ye(l),
       ),
       c = !1 !== o.cHiP,
       f = JSON.stringify([
@@ -3936,197 +3007,176 @@ export function* freshEngineSteps(
         +o.cSmooth || 0,
         c,
         o.cMode,
-        'cycle' === o.cMode ? j(o.stops) : 0,
+        'cycle' === o.cMode ? N(o.stops) : 0,
       ]);
-    if (f !== bt) {
-      bt = f;
-      const e = (function (e) {
-        const t = e.stops
-            .map((t) => ({ p: B(+t.p || 0, 0, 1), c: q(t, 'cycle' === e.cMode), a: Me(t) }))
-            .sort((e, t) => e.p - t.p),
-          [n, o] = be(e),
-          a = t.map((e) => n(e.c)),
-          r = new Uint8Array(4096),
+    if (f !== ae) {
+      ae = f;
+      const t = (function (t) {
+        const e = t.stops
+            .map((e) => ({ p: O(+e.p || 0, 0, 1), c: H(e, 'cycle' === t.cMode), a: ft(e) }))
+            .sort((t, e) => t.p - e.p),
+          [n, o] = ct(t),
+          r = e.map((t) => n(t.c)),
+          a = new Uint8Array(4096),
           i = new Float32Array(4096),
-          s = 'cycle' === e.cMode,
+          s = 'cycle' === t.cMode,
           l = [],
           u = [];
         for (let n = 0; n < d; n++)
-          l.push((s ? Ee : we)(t, a, o, e.cInterp, n / 1023)),
-            u.push(Se(t, s, e.cInterp, n / 1023));
+          l.push((s ? ht : dt)(e, r, o, t.cInterp, n / 1023)),
+            u.push(mt(e, s, t.cInterp, n / 1023));
         let c = u;
-        const f = 1023 * Math.max(0, +e.cSmooth || 0);
+        const f = 1023 * Math.max(0, +t.cSmooth || 0);
         let p = l;
-        if (f > 0.5 && !1 !== e.cInterp) {
-          const e = l.map((e) => n(e)),
-            t = Math.ceil(3 * f),
-            a = [];
-          let r = 0;
-          for (let e = -t; e <= t; e++) {
-            const t = Math.exp(-0.5 * (e / f) ** 2);
-            a.push(t), (r += t);
+        if (f > 0.5 && !1 !== t.cInterp) {
+          const t = l.map((t) => n(t)),
+            e = Math.ceil(3 * f),
+            r = [];
+          let a = 0;
+          for (let t = -e; t <= e; t++) {
+            const e = Math.exp(-0.5 * (t / f) ** 2);
+            r.push(e), (a += e);
           }
-          u.some((e) => e < 1) &&
-            (c = u.map((e, n) => {
+          u.some((t) => t < 1) &&
+            (c = u.map((t, n) => {
               let o = 0;
-              for (let e = -t; e <= t; e++)
-                o += (u[s ? (((n + e) % 1023) + d - 1) % 1023 : B(n + e, 0, 1023)] * a[e + t]) / r;
+              for (let t = -e; t <= e; t++)
+                o += (u[s ? (((n + t) % 1023) + d - 1) % 1023 : O(n + t, 0, 1023)] * r[t + e]) / a;
               return o;
             })),
-            (p = e.map((n, i) => {
+            (p = t.map((n, i) => {
               const l = [0, 0, 0];
-              for (let n = -t; n <= t; n++) {
-                const o = e[s ? (((i + n) % 1023) + d - 1) % 1023 : B(i + n, 0, 1023)],
-                  u = a[n + t] / r;
+              for (let n = -e; n <= e; n++) {
+                const o = t[s ? (((i + n) % 1023) + d - 1) % 1023 : O(i + n, 0, 1023)],
+                  u = r[n + e] / a;
                 (l[0] += o[0] * u), (l[1] += o[1] * u), (l[2] += o[2] * u);
               }
               return o(l);
             }));
         }
-        for (let e = 0; e < d; e++) {
-          const t = p[e];
+        for (let t = 0; t < d; t++) {
+          const e = p[t];
           for (let n = 0; n < 3; n++) {
-            const o = B(t[n], 0, 1);
-            (r[4 * e + n] = Math.round(255 * o)), (i[4 * e + n] = o);
+            const o = O(e[n], 0, 1);
+            (a[4 * t + n] = Math.round(255 * o)), (i[4 * t + n] = o);
           }
-          const n = B(c[e], 0, 1);
-          (r[4 * e + 3] = Math.round(255 * n)), (i[4 * e + 3] = n);
+          const n = O(c[t], 0, 1);
+          (a[4 * t + 3] = Math.round(255 * n)), (i[4 * t + 3] = n);
         }
-        return (ge = r), (Ae = i), r;
+        return (ut = a), (xt = i), a;
       })(o);
-      Ie.bindTexture(Ie.TEXTURE_2D, _e.lut),
+      Et.bindTexture(Et.TEXTURE_2D, Rt.lut),
         c
-          ? Ie.texImage2D(Ie.TEXTURE_2D, 0, Ie.RGBA16F, d, 1, 0, Ie.RGBA, Ie.FLOAT, Ae)
-          : Ie.texImage2D(Ie.TEXTURE_2D, 0, Ie.RGBA8, d, 1, 0, Ie.RGBA, Ie.UNSIGNED_BYTE, e);
+          ? Et.texImage2D(Et.TEXTURE_2D, 0, Et.RGBA16F, d, 1, 0, Et.RGBA, Et.FLOAT, xt)
+          : Et.texImage2D(Et.TEXTURE_2D, 0, Et.RGBA8, d, 1, 0, Et.RGBA, Et.UNSIGNED_BYTE, t);
     }
-    const p = _e.pMain;
+    const p = Rt.pMain;
     if (
       ((function () {
-        if (dn) {
-          if (vn.gl !== Ie) {
-            vn.gl = Ie;
-            for (const e of xn) {
-              const t = Ie[e].bind(Ie);
-              Ie[e] = (n, ...o) => (
-                vn.on && vn.calls.push([e, n, o]), n && n.standIn ? void 0 : t(n, ...o)
+        if (tn) {
+          if (nn.gl !== Et) {
+            nn.gl = Et;
+            for (const t of en) {
+              const e = Et[t].bind(Et);
+              Et[t] = (n, ...o) => (
+                nn.on && nn.calls.push([t, n, o]), n && n.standIn ? void 0 : e(n, ...o)
               );
             }
           }
-          (vn.calls.length = 0), (vn.on = !0);
+          (nn.calls.length = 0), (nn.on = !0);
         }
       })(),
-      Ie.bindFramebuffer(Ie.FRAMEBUFFER, e ? e.f : null),
-      Ie.viewport(0, 0, Ce.width, Ce.height),
-      Ie.useProgram(p.p),
-      Ie.activeTexture(Ie.TEXTURE0),
-      Ie.bindTexture(Ie.TEXTURE_2D, u.tex),
-      Ze(p, 'uSrc', 0),
-      Ie.activeTexture(Ie.TEXTURE1),
-      Ie.bindTexture(Ie.TEXTURE_2D, _e.lut),
-      Ze(p, 'uLut', 1),
-      Ie.activeTexture(Ie.TEXTURE2),
-      Ie.bindTexture(Ie.TEXTURE_2D, u.clipTex || u.tex),
-      Ze(p, 'uClip', 2),
-      Ze(p, 'uClipOn', u.clipTex ? 1 : 0),
-      Ie.activeTexture(Ie.TEXTURE3),
-      Ie.bindTexture(Ie.TEXTURE_2D, u.smask && !u.smask.empty ? u.smask.tex : u.tex),
-      Ze(p, 'uSMask', 3),
-      Ze(p, 'uSMaskOn', u.smask ? 1 : 0),
+      Et.bindFramebuffer(Et.FRAMEBUFFER, t ? t.f : null),
+      Et.viewport(0, 0, Mt.width, Mt.height),
+      Et.useProgram(p.p),
+      Et.activeTexture(Et.TEXTURE0),
+      Et.bindTexture(Et.TEXTURE_2D, u.tex),
+      Ht(p, 'uSrc', 0),
+      Et.activeTexture(Et.TEXTURE1),
+      Et.bindTexture(Et.TEXTURE_2D, Rt.lut),
+      Ht(p, 'uLut', 1),
+      Et.activeTexture(Et.TEXTURE2),
+      Et.bindTexture(Et.TEXTURE_2D, u.clipTex || u.tex),
+      Ht(p, 'uClip', 2),
+      Ht(p, 'uClipOn', u.clipTex ? 1 : 0),
+      Et.activeTexture(Et.TEXTURE3),
+      Et.bindTexture(Et.TEXTURE_2D, u.smask && !u.smask.empty ? u.smask.tex : u.tex),
+      Ht(p, 'uSMask', 3),
+      Ht(p, 'uSMaskOn', u.smask ? 1 : 0),
       u.smask && u.smask.empty)
     )
-      $e(p, 'uSMRect', -1e6, -1e6, 1, 1);
+      Nt(p, 'uSMRect', -1e6, -1e6, 1, 1);
     else if (u.smask) {
-      const e = u.smask.rect;
-      $e(p, 'uSMRect', e[0], e[1], e[2], e[3]), Ze(p, 'uSMFeather', u.smask.feather ? 1 : 0);
+      const t = u.smask.rect;
+      Nt(p, 'uSMRect', t[0], t[1], t[2], t[3]), Ht(p, 'uSMFeather', u.smask.feather ? 1 : 0);
     }
-    Ie.activeTexture(Ie.TEXTURE4),
-      Ie.bindTexture(Ie.TEXTURE_2D, u.nbTex || u.tex),
-      Ze(p, 'uNB', 4),
-      Ze(p, 'uNBOn', u.nbTex ? 1 : 0),
-      Ie.activeTexture(Ie.TEXTURE5),
-      Ie.bindTexture(Ie.TEXTURE_2D, u.ovTex || u.tex),
-      Ze(p, 'uOV', 5),
-      Ze(p, 'uOVOn', u.ovTex && K.en.color ? 1 : 0),
-      je(p, 'uOVOp', null == o.ovOp ? 1 : B(+o.ovOp, 0, 1));
+    Et.activeTexture(Et.TEXTURE4),
+      Et.bindTexture(Et.TEXTURE_2D, u.nbTex || u.tex),
+      Ht(p, 'uNB', 4),
+      Ht(p, 'uNBOn', u.nbTex ? 1 : 0),
+      Et.activeTexture(Et.TEXTURE5),
+      Et.bindTexture(Et.TEXTURE_2D, u.ovTex || u.tex),
+      Ht(p, 'uOV', 5),
+      Ht(p, 'uOVOn', u.ovTex && _.en.color ? 1 : 0),
+      Lt(p, 'uOVOp', null == o.ovOp ? 1 : O(+o.ovOp, 0, 1));
     {
-      const e = o.ovClip,
-        t = e && !1 !== e.on && +e.w > 0 && +e.h > 0;
-      $e(p, 'uOVClip', (t && +e.x) || 0, (t && +e.y) || 0, t ? +e.w : 0, t ? +e.h : 0);
+      const t = o.ovClip,
+        e = t && !1 !== t.on && +t.w > 0 && +t.h > 0;
+      Nt(p, 'uOVClip', (e && +t.x) || 0, (e && +t.y) || 0, e ? +t.w : 0, e ? +t.h : 0);
     }
-    je(p, 'uSMOp', u.smask && null != u.smask.op ? u.smask.op : 1),
-      qe(p, 'uView', Ce.width, Ce.height),
-      qe(
+    Lt(p, 'uSMOp', u.smask && null != u.smask.op ? u.smask.op : 1),
+      Dt(p, 'uView', Mt.width, Mt.height),
+      Dt(
         p,
         'uOrig',
-        (Xn.ox + (K.comp.w * Xn.z * (1 - i)) / 2) * s,
-        (Xn.oy + (K.comp.h * Xn.z * (1 - i)) / 2) * s,
+        (Cn.ox + (_.comp.w * Cn.z * (1 - i)) / 2) * s,
+        (Cn.oy + (_.comp.h * Cn.z * (1 - i)) / 2) * s,
       ),
-      je(p, 'uZ', l),
-      qe(p, 'uComp', K.comp.w, K.comp.h),
-      $e(p, 'uRast', u.rect[0], u.rect[1], u.rect[2], u.rect[3]),
-      qe(p, 'uSrcSize', u.w, u.h),
-      Ze(p, 'uCubic', u.cubic),
-      je(p, 'uLbg', o.lbg),
-      Ye(p, 'uPaste', __EXP ? he(o.cBgCol) : [10 / 255, 10 / 255, 10 / 255]),
-      Ze(p, 'uAlphaOut', t ? 1 : 0),
-      Ze(p, 'uStraight', +o.cStraight >= 0.5 ? 1 : 0),
-      je(p, 'uStraightK', B(+o.cStraight || 0, 0, 1));
-    const m = (function (e) {
-        const t = (e.pattern || C).slice(0, 8),
-          n = Math.max(0.01, e.bScale || 1),
+      Lt(p, 'uZ', l),
+      Dt(p, 'uComp', _.comp.w, _.comp.h),
+      Nt(p, 'uRast', u.rect[0], u.rect[1], u.rect[2], u.rect[3]),
+      Dt(p, 'uSrcSize', u.w, u.h),
+      Ht(p, 'uCubic', u.cubic),
+      Lt(p, 'uLbg', o.lbg),
+      Ut(p, 'uPaste', __EXP ? at(o.cBgCol) : [10 / 255, 10 / 255, 10 / 255]),
+      Ht(p, 'uAlphaOut', e ? 1 : 0),
+      Ht(p, 'uStraight', +o.cStraight >= 0.5 ? 1 : 0),
+      Lt(p, 'uStraightK', O(+o.cStraight || 0, 0, 1));
+    const m = (function (t) {
+        const e = (t.pattern || E).slice(0, 8),
+          n = Math.max(0.01, t.bScale || 1),
           o = [0],
-          a = [0],
-          r = [],
+          r = [0],
+          a = [],
           i = [],
           s = [],
           l = [],
           u = [];
-        for (const e of t) {
-          const t = Math.max(0.5, (+e.w || 1) * n),
-            c = B((+e.r || 0) * n, 1e-4, t),
-            f = +e.lo || 0,
-            p = null == e.hi ? 1 : +e.hi,
-            m = null == e.pl ? 1 : +e.pl;
-          r.push(t),
+        for (const t of e) {
+          const e = Math.max(0.5, (+t.w || 1) * n),
+            c = O((+t.r || 0) * n, 1e-4, e),
+            f = +t.lo || 0,
+            p = null == t.hi ? 1 : +t.hi,
+            m = null == t.pl ? 1 : +t.pl;
+          a.push(e),
             i.push(c),
             s.push(f),
             l.push(p),
             u.push(m),
-            o.push(o[o.length - 1] + t),
-            a.push(a[a.length - 1] + c * (f + (p - f) / 2) + (t - c) * m);
+            o.push(o[o.length - 1] + e),
+            r.push(r[r.length - 1] + c * (f + (p - f) / 2) + (e - c) * m);
         }
         const c = o[o.length - 1],
-          f = a[a.length - 1];
+          f = r[r.length - 1];
         let p = f / c;
         return (
-          e.bInv && (p = 1 - p),
-          (p = (e.bLo ?? 0) + ((e.bHi ?? 1) - (e.bLo ?? 0)) * p),
-          (p = (function (e, t) {
-            for (const n of t.fx || []) {
-              if (!n.on || 'fractal' !== n.t) continue;
-              const t = n.v,
-                o = (A[t.ftype] || A.basic)[M(S.fractal.P.ntype.sel, t.ntype)];
-              let a = B(((o - 0.5) * t.con) / 100 + 0.5 + t.bri / 100, 0, 1);
-              t.inv && (a = 1 - a);
-              const r = {
-                normal: a,
-                add: e + a,
-                mul: e * a,
-                screen: 1 - (1 - e) * (1 - a),
-                overlay: e < 0.5 ? 2 * e * a : 1 - 2 * (1 - e) * (1 - a),
-                soft: (1 - 2 * a) * e * e + 2 * a * e,
-                linlight: e + 2 * a - 1,
-                diff: Math.abs(e - a),
-              }[t.blend];
-              e = B(e + ((B(r ?? a, 0, 1) - e) * B(t.op, 0, 100)) / 100, 0, 1);
-            }
-            return e;
-          })(p, e)),
+          t.bInv && (p = 1 - p),
+          (p = (t.bLo ?? 0) + ((t.bHi ?? 1) - (t.bLo ?? 0)) * p),
           {
-            n: t.length,
+            n: e.length,
             cum: o,
-            ints: a,
-            W: r,
+            ints: r,
+            W: a,
             R: i,
             LO: s,
             HI: l,
@@ -4139,132 +3189,117 @@ export function* freshEngineSteps(
         );
       })(o),
       h = 1 / Math.max(l, 1e-4);
-    Je(p, 'uPCum', m.cum, 9),
-      Je(p, 'uPInt', m.ints, 9),
-      Je(p, 'uPR', m.R, 8),
-      Je(p, 'uPLo', m.LO, 8),
-      Je(p, 'uPHi', m.HI, 8),
-      Je(p, 'uPPl', m.PL, 8),
-      Ze(p, 'uPN', m.n),
-      je(p, 'uPer', m.per),
-      je(p, 'uPTot', m.tot),
-      je(p, 'uCenter', o.dKeep ? m.mean : 0.5);
+    Vt(p, 'uPCum', m.cum, 9),
+      Vt(p, 'uPInt', m.ints, 9),
+      Vt(p, 'uPR', m.R, 8),
+      Vt(p, 'uPLo', m.LO, 8),
+      Vt(p, 'uPHi', m.HI, 8),
+      Vt(p, 'uPPl', m.PL, 8),
+      Ht(p, 'uPN', m.n),
+      Lt(p, 'uPer', m.per),
+      Lt(p, 'uPTot', m.tot),
+      Lt(p, 'uCenter', o.dKeep ? m.mean : 0.5);
     {
-      const e = (o.bAng * Math.PI) / 180,
-        t = Math.hypot(o.bSoftH * Math.cos(e), o.bSoftV * Math.sin(e));
-      je(p, 'uHalf', Math.max(0.5 * t, 0.5 * h));
+      const t = (o.bAng * Math.PI) / 180,
+        e = Math.hypot(o.bSoftH * Math.cos(t), o.bSoftV * Math.sin(t));
+      Lt(p, 'uHalf', Math.max(0.5 * e, 0.5 * h));
     }
-    je(p, 'uPix', 0.5 * h);
+    Lt(p, 'uPix', 0.5 * h);
     const x = (o.bAng * Math.PI) / 180;
-    qe(p, 'uAcross', Math.cos(x), Math.sin(x)),
-      qe(p, 'uAlong', -Math.sin(x), Math.cos(x)),
-      je(p, 'uBOff', o.bOff + o.bDrift * Fn),
-      je(p, 'uBLo', o.bLo),
-      je(p, 'uBHi', o.bHi),
-      Ze(p, 'uBInv', o.bInv ? 1 : 0),
-      qe(p, 'uBPh', o.bPhG, o.bPhB);
+    Dt(p, 'uAcross', Math.cos(x), Math.sin(x)),
+      Dt(p, 'uAlong', -Math.sin(x), Math.cos(x)),
+      Lt(p, 'uBOff', o.bOff + o.bDrift * xn),
+      Lt(p, 'uBLo', o.bLo),
+      Lt(p, 'uBHi', o.bHi),
+      Ht(p, 'uBInv', o.bInv ? 1 : 0),
+      Dt(p, 'uBPh', o.bPhG, o.bPhB);
+    const g = o.mapW > 0 ? o.mapW : _.comp.w,
+      b = o.mapH > 0 ? o.mapH : _.comp.h;
+    Nt(p, 'uMap', _.comp.w / 2 + o.mapX - g / 2, _.comp.h / 2 + o.mapY - b / 2, g, b),
+      Ht(p, 'uBeh', 'stretch' === o.dBeh ? 1 : 'tile' === o.dBeh ? 2 : 0),
+      Ht(p, 'uDClip', o.dClip ? 1 : 0);
     {
-      const e = (o.fx || []).filter((e) => e.on && S[e.t]).slice(0, 8);
-      Pn.fill(0),
-        e.forEach((e, t) => S[e.t].pack(e.v, Pn, 24 * t)),
-        Ze(p, 'uFxN', e.length),
-        p.u.uFx && Ie.uniform4fv(p.u.uFx, Pn);
+      const t = o.mapBoxOn && Array.isArray(o.mapBox) && 4 === o.mapBox.length ? o.mapBox : null;
+      Ht(p, 'uMBox', t ? 1 : 0),
+        Nt(p, 'uMBoxR', t ? +t[0] : 0, t ? +t[1] : 0, t ? +t[2] : 0, t ? +t[3] : 0),
+        Lt(p, 'uMBoxE', 0.5 * h * (Math.abs(Math.cos(x)) + Math.abs(Math.sin(x))) * 0.999);
     }
-    const g = o.mapW > 0 ? o.mapW : K.comp.w,
-      b = o.mapH > 0 ? o.mapH : K.comp.h;
-    $e(p, 'uMap', K.comp.w / 2 + o.mapX - g / 2, K.comp.h / 2 + o.mapY - b / 2, g, b),
-      Ze(p, 'uBeh', 'stretch' === o.dBeh ? 1 : 'tile' === o.dBeh ? 2 : 0),
-      Ze(p, 'uDClip', o.dClip ? 1 : 0);
-    {
-      const e = o.mapBoxOn && Array.isArray(o.mapBox) && 4 === o.mapBox.length ? o.mapBox : null;
-      Ze(p, 'uMBox', e ? 1 : 0),
-        $e(p, 'uMBoxR', e ? +e[0] : 0, e ? +e[1] : 0, e ? +e[2] : 0, e ? +e[3] : 0),
-        je(p, 'uMBoxE', 0.5 * h * (Math.abs(Math.cos(x)) + Math.abs(Math.sin(x))) * 0.999);
-    }
-    Ze(p, 'uBands', K.en.bands ? 1 : 0),
-      Ze(p, 'uChH', v[o.dChH] ?? 0),
-      Ze(p, 'uChV', v[o.dChV] ?? 1),
-      Ze(p, 'uWrap', o.dWrap ? 1 : 0),
-      Ze(p, 'uSpace', 'band' === o.dSpace ? 1 : 0),
-      je(p, 'uMaxH', o.dMaxH),
-      je(p, 'uMaxV', o.dMaxV),
-      je(p, 'uFlip', o.dFlip ? -1 : 1),
-      Ze(p, 'uStrokes', K.en.strokes ? 1 : 0),
-      Je(
+    Ht(p, 'uBands', _.en.bands ? 1 : 0),
+      Ht(p, 'uChH', v[o.dChH] ?? 0),
+      Ht(p, 'uChV', v[o.dChV] ?? 1),
+      Ht(p, 'uWrap', o.dWrap ? 1 : 0),
+      Ht(p, 'uSpace', 'band' === o.dSpace ? 1 : 0),
+      Lt(p, 'uMaxH', o.dMaxH),
+      Lt(p, 'uMaxV', o.dMaxV),
+      Lt(p, 'uFlip', o.dFlip ? -1 : 1),
+      Ht(p, 'uStrokes', _.en.strokes ? 1 : 0),
+      Vt(
         p,
         'uSEM',
-        (o.sEdges || []).map((e) => (e ? 1 : 0)),
+        (o.sEdges || []).map((t) => (t ? 1 : 0)),
         16,
       ),
-      Ze(p, 'uSSide', 'after' === o.sSide ? 1 : 'before' === o.sSide ? 2 : 0),
-      Ze(p, 'uSBlend', { screen: 0, add: 1, lighten: 2, darken: 3 }[o.sBlend] ?? 0),
-      Ze(p, 'uSFollow', o.sFollow ? 1 : 0),
-      Ze(p, 'uSInv', o.sInv ? 1 : 0),
-      je(p, 'uSW', o.sWidth),
-      je(p, 'uSGrad', o.sGrad),
-      je(p, 'uSOff', o.sOff),
-      je(p, 'uSInt', o.sInt),
-      je(p, 'uSChoke', o.sChoke),
-      je(p, 'uSSoft', o.sSoft),
-      Ze(p, 'uColor', K.en.color ? 1 : 0),
-      Ze(p, 'uFrom', 'alpha' === o.cFrom ? 1 : 'zero' === o.cFrom ? 2 : 0),
-      Ze(p, 'uOut', 'opaque' === o.cOut ? 1 : 0),
-      je(p, 'uPhase', (+o.cShift || 0) + ('cycle' === o.cMode ? (+o.cPh || 0) / 360 : 0)),
-      je(p, 'uRep', o.cRep),
-      Ze(p, 'uCycle', 'cycle' === o.cMode ? 1 : 0),
-      je(p, 'uPost', Math.max(0, Math.round(+o.cPost || 0)));
+      Ht(p, 'uSSide', 'after' === o.sSide ? 1 : 'before' === o.sSide ? 2 : 0),
+      Ht(p, 'uSBlend', { screen: 0, add: 1, lighten: 2, darken: 3 }[o.sBlend] ?? 0),
+      Ht(p, 'uSFollow', o.sFollow ? 1 : 0),
+      Ht(p, 'uSInv', o.sInv ? 1 : 0),
+      Lt(p, 'uSW', o.sWidth),
+      Lt(p, 'uSGrad', o.sGrad),
+      Lt(p, 'uSOff', o.sOff),
+      Lt(p, 'uSInt', o.sInt),
+      Lt(p, 'uSChoke', o.sChoke),
+      Lt(p, 'uSSoft', o.sSoft),
+      Ht(p, 'uColor', _.en.color ? 1 : 0),
+      Ht(p, 'uFrom', 'alpha' === o.cFrom ? 1 : 'zero' === o.cFrom ? 2 : 0),
+      Ht(p, 'uOut', 'opaque' === o.cOut ? 1 : 0),
+      Lt(p, 'uPhase', (+o.cShift || 0) + ('cycle' === o.cMode ? (+o.cPh || 0) / 360 : 0)),
+      Lt(p, 'uRep', o.cRep),
+      Ht(p, 'uCycle', 'cycle' === o.cMode ? 1 : 0),
+      Lt(p, 'uPost', Math.max(0, Math.round(+o.cPost || 0)));
     {
-      const e = [o.soOn, o.so2On].map((e) => (e && K.en.color ? 1 : 0));
-      for (let t = 0; t < 2; t++) {
-        const n = e[t] ? gt(o, t, m.per) : null;
-        n || (e[t] = 0),
-          Ie.activeTexture(t ? Ie.TEXTURE7 : Ie.TEXTURE6),
-          Ie.bindTexture(Ie.TEXTURE_2D, n || _e.lut);
-      }
-      Ze(p, 'uSOT0', 6),
-        Ze(p, 'uSOT1', 7),
-        Ze(p, 'uSOOn', e[0] || e[1] ? 1 : 0),
-        p.u.uSOL && Ie.uniform2i(p.u.uSOL, e[0], e[1]);
+      const t = [o.soOn, o.so2On].map((t) => (t && _.en.color ? 1 : 0));
       for (let e = 0; e < 2; e++) {
-        const t = e ? 'so2' : 'so',
-          n = Array.isArray(o[t + 'V']) ? o[t + 'V'] : [],
-          a = !!o[t + 'Img'];
-        $e(
+        const n = t[e] ? re(o, e, m.per) : null;
+        n || (t[e] = 0),
+          Et.activeTexture(e ? Et.TEXTURE7 : Et.TEXTURE6),
+          Et.bindTexture(Et.TEXTURE_2D, n || Rt.lut);
+      }
+      Ht(p, 'uSOT0', 6),
+        Ht(p, 'uSOT1', 7),
+        Ht(p, 'uSOOn', t[0] || t[1] ? 1 : 0),
+        p.u.uSOL && Et.uniform2i(p.u.uSOL, t[0], t[1]);
+      for (let t = 0; t < 2; t++) {
+        const e = t ? 'so2' : 'so',
+          n = Array.isArray(o[e + 'V']) ? o[e + 'V'] : [],
+          r = !!o[e + 'Img'];
+        Nt(
           p,
-          'uSOV' + e,
-          a && n[1] > n[0] ? n[0] : 0,
-          a && n[1] > n[0] ? n[1] : 0,
+          'uSOV' + t,
+          r && n[1] > n[0] ? n[0] : 0,
+          r && n[1] > n[0] ? n[1] : 0,
           n[3] > n[2] ? n[2] : 0,
           n[3] > n[2] ? n[3] : 0,
         );
       }
-      qe(p, 'uSOOff', +o.soOff || 0, +o.so2Off || 0),
-        qe(p, 'uSOOp', B(+o.soOp, 0, 1), B(+o.so2Op, 0, 1));
-      const t = { normal: 0, screen: 1, add: 2, lighten: 3, multiply: 4, darkerColor: 5 };
-      p.u.uSOBlend && Ie.uniform2i(p.u.uSOBlend, t[o.soBlend] ?? 1, t[o.so2Blend] ?? 1);
+      Dt(p, 'uSOOff', +o.soOff || 0, +o.so2Off || 0),
+        Dt(p, 'uSOOp', O(+o.soOp, 0, 1), O(+o.so2Op, 0, 1));
+      const e = { normal: 0, screen: 1, add: 2, lighten: 3, multiply: 4, darkerColor: 5 };
+      p.u.uSOBlend && Et.uniform2i(p.u.uSOBlend, e[o.soBlend] ?? 1, e[o.so2Blend] ?? 1);
     }
-    je(p, 'uInLo', o.cInLo),
-      je(p, 'uInHi', o.cInHi),
-      je(p, 'uInGam', Math.max(0.01, o.cInGam)),
-      je(p, 'uBlend', o.cBlend),
-      Ye(p, 'uBgCol', he(o.cBgCol)),
-      Ze(
-        p,
-        'uMode',
-        Math.max(
-          0,
-          O.findIndex((e) => e[0] === K.view.mode),
-        ),
-      ),
-      je(p, 'uDither', o.dither),
-      je(p, 'uSeed', K.tl.play ? Cn % 997 : 0),
-      je(p, 'uInDither', +o.cInDither || 0),
-      Ze(p, 'uROn', o.rOn ? 1 : 0),
-      Ze(p, 'uRProf', { round: 0, soft: 1, ridge: 2, flat: 3 }[o.rProf] ?? 0),
-      Ze(p, 'uRLightShape', !1 !== o.rLightShape ? 1 : 0),
-      Ze(p, 'uAfter', o.bAfter ? 1 : 0),
-      je(p, 'uBOp', null == o.bOp ? 1 : B(+o.bOp, 0, 1));
-    for (const [e, t] of [
+    Lt(p, 'uInLo', o.cInLo),
+      Lt(p, 'uInHi', o.cInHi),
+      Lt(p, 'uInGam', Math.max(0.01, o.cInGam)),
+      Lt(p, 'uBlend', o.cBlend),
+      Ut(p, 'uBgCol', at(o.cBgCol)),
+      Lt(p, 'uDither', o.dither),
+      Lt(p, 'uSeed', _.tl.play ? vn % 997 : 0),
+      Lt(p, 'uInDither', +o.cInDither || 0),
+      Ht(p, 'uROn', o.rOn ? 1 : 0),
+      Ht(p, 'uRProf', { round: 0, soft: 1, ridge: 2, flat: 3 }[o.rProf] ?? 0),
+      Ht(p, 'uRLightShape', !1 !== o.rLightShape ? 1 : 0),
+      Ht(p, 'uAfter', o.bAfter ? 1 : 0),
+      Lt(p, 'uBOp', null == o.bOp ? 1 : O(+o.bOp, 0, 1));
+    for (const [t, e] of [
       ['uRDepth', 'rDepth'],
       ['uRIor', 'rIor'],
       ['uRBulge', 'rBulge'],
@@ -4281,87 +3316,87 @@ export function* freshEngineSteps(
       ['uRShade', 'rShade'],
       ['uRShW', 'rShW'],
     ])
-      je(p, e, +o[t] || 0);
-    Ie.activeTexture(Ie.TEXTURE9),
-      Ie.bindTexture(Ie.TEXTURE_2D, u.freeTex || u.tex),
-      Ze(p, 'uFree', 9),
-      Ze(p, 'uFreeOn', u.freeTex ? 1 : 0);
+      Lt(p, t, +o[e] || 0);
+    Et.activeTexture(Et.TEXTURE9),
+      Et.bindTexture(Et.TEXTURE_2D, u.freeTex || u.tex),
+      Ht(p, 'uFree', 9),
+      Ht(p, 'uFreeOn', u.freeTex ? 1 : 0);
     {
-      const e = u.cmask;
-      Ie.activeTexture(Ie.TEXTURE8),
-        Ie.bindTexture(Ie.TEXTURE_2D, e && !e.empty ? e.tex : u.tex),
-        Ze(p, 'uCM', 8),
-        Ze(p, 'uCMOn', e ? 1 : 0),
-        e && !e.empty
-          ? $e(p, 'uCMRect', e.rect[0], e.rect[1], e.rect[2], e.rect[3])
-          : $e(p, 'uCMRect', -1e6, -1e6, 1, 1),
-        je(p, 'uCMOp', e && !e.empty ? e.op : 0),
-        Ze(p, 'uCMInv', o.cMaskInv ? 1 : 0),
-        Ie.activeTexture(Ie.TEXTURE0);
+      const t = u.cmask;
+      Et.activeTexture(Et.TEXTURE8),
+        Et.bindTexture(Et.TEXTURE_2D, t && !t.empty ? t.tex : u.tex),
+        Ht(p, 'uCM', 8),
+        Ht(p, 'uCMOn', t ? 1 : 0),
+        t && !t.empty
+          ? Nt(p, 'uCMRect', t.rect[0], t.rect[1], t.rect[2], t.rect[3])
+          : Nt(p, 'uCMRect', -1e6, -1e6, 1, 1),
+        Lt(p, 'uCMOp', t && !t.empty ? t.op : 0),
+        Ht(p, 'uCMInv', o.cMaskInv ? 1 : 0),
+        Et.activeTexture(Et.TEXTURE0);
     }
-    !(function (e, t, n, o, a, r, i, s, l) {
-      const u = Ce.width,
-        c = Ce.height,
-        f = K.comp.w,
-        p = K.comp.h,
-        m = () => Ie.drawArrays(Ie.TRIANGLES, 0, 3);
-      let h = t.cbox;
-      const d = t.cmask;
+    !(function (t, e, n, o, r, a, i, s, l) {
+      const u = Mt.width,
+        c = Mt.height,
+        f = _.comp.w,
+        p = _.comp.h,
+        m = () => Et.drawArrays(Et.TRIANGLES, 0, 3);
+      let h = e.cbox;
+      const d = e.cmask;
       h &&
         d &&
         !d.empty &&
         d.cb &&
         !n.cMaskInv &&
-        !t.freeTex &&
+        !e.freeTex &&
         (h = [
           Math.max(h[0], d.cb[0]),
           Math.max(h[1], d.cb[1]),
           Math.min(h[2], d.cb[2]),
           Math.min(h[3], d.cb[3]),
         ]),
-        (pn = null);
-      const x = rn
+        (Ze = null);
+      const x = Ke
         ? h
-          ? 'final' !== K.view.mode
+          ? 'final' !== _.view.mode
             ? 'view'
             : n.cMaskInv
             ? 'cmask inverted'
-            : (n.fx || []).some((e) => e && e.on)
+            : (n.fx || []).some((t) => t && t.on)
             ? 'warps'
-            : K.en.strokes && (n.sInv || +n.sChoke - 0.5 * (+n.sSoft || 0) <= 0)
+            : _.en.strokes && (n.sInv || +n.sChoke - 0.5 * (+n.sSoft || 0) <= 0)
             ? 'strokes'
             : n.rOn && !1 === n.rLightShape
             ? 'glass light'
             : ''
           : 'no box'
         : 'off';
-      if (x) return (fn[x] = (fn[x] || 0) + 1), m();
+      if (x) return ($e[x] = ($e[x] || 0) + 1), m();
       const v =
-          (K.en.bands ? (n.rOn ? On(n) : Math.hypot(+n.dMaxH || 0, +n.dMaxV || 0)) : 0) +
+          (_.en.bands ? (n.rOn ? pn(n) : Math.hypot(+n.dMaxH || 0, +n.dMaxV || 0)) : 0) +
           16 / o +
           16,
         g = h[0] - v,
         b = h[1] - v,
         M = h[2] + v,
         y = h[3] + v,
-        S = Math.max(0, Math.floor(g * o + a)),
-        E = Math.min(u, Math.ceil(M * o + a)),
-        w = Math.max(0, Math.floor(c - (y * o + r))),
-        A = Math.min(c, Math.ceil(c - (b * o + r)));
-      if (Math.max(0, E - S) * Math.max(0, A - w) > 0.85 * u * c)
-        return (fn.big = (fn.big || 0) + 1), (fn.lastBox = [S, w, E, A, u, c]), m();
+        S = Math.max(0, Math.floor(g * o + r)),
+        E = Math.min(u, Math.ceil(M * o + r)),
+        R = Math.max(0, Math.floor(c - (y * o + a))),
+        O = Math.min(c, Math.ceil(c - (b * o + a)));
+      if (Math.max(0, E - S) * Math.max(0, O - R) > 0.85 * u * c)
+        return ($e.big = ($e.big || 0) + 1), ($e.lastBox = [S, R, E, O, u, c]), m();
       if (s && 'opaque' !== n.cOut)
         return (
-          Ie.clearColor(0, 0, 0, 0),
-          Ie.clear(Ie.COLOR_BUFFER_BIT),
-          Ie.enable(Ie.SCISSOR_TEST),
-          Ie.scissor(S, w, Math.max(0, E - S), Math.max(0, A - w)),
+          Et.clearColor(0, 0, 0, 0),
+          Et.clear(Et.COLOR_BUFFER_BIT),
+          Et.enable(Et.SCISSOR_TEST),
+          Et.scissor(S, R, Math.max(0, E - S), Math.max(0, O - R)),
           m(),
-          Ie.disable(Ie.SCISSOR_TEST),
-          i && (pn = { T: i, box: [S, w, Math.max(0, E - S), Math.max(0, A - w)] }),
-          void (fn.clear = (fn.clear || 0) + 1)
+          Et.disable(Et.SCISSOR_TEST),
+          i && (Ze = { T: i, box: [S, R, Math.max(0, E - S), Math.max(0, O - R)] }),
+          void ($e.clear = ($e.clear || 0) + 1)
         );
-      const O = [
+      const T = [
         [1, 1],
         [f - 1, 1],
         [1, p - 1],
@@ -4370,129 +3405,129 @@ export function* freshEngineSteps(
         [f / 2, p - 1],
         [1, p / 2],
         [f - 1, p / 2],
-      ].find((e) => e[0] < g || e[0] > M || e[1] < b || e[1] > y);
-      if (!O) return m();
-      _e.grE ||
-        (Ie.activeTexture(Ie.TEXTURE10), (_e.grE = Ke(1, 1)), Ie.activeTexture(Ie.TEXTURE0));
-      const R = _e.grE;
-      Ie.bindFramebuffer(Ie.FRAMEBUFFER, R.f),
-        Ie.viewport(0, 0, 1, 1),
-        Ie.uniform2f(e.u.uOrig, 0.5 - O[0] * o, c - 0.5 - O[1] * o),
+      ].find((t) => t[0] < g || t[0] > M || t[1] < b || t[1] > y);
+      if (!T) return m();
+      Rt.grE ||
+        (Et.activeTexture(Et.TEXTURE10), (Rt.grE = Bt(1, 1)), Et.activeTexture(Et.TEXTURE0));
+      const A = Rt.grE;
+      Et.bindFramebuffer(Et.FRAMEBUFFER, A.f),
+        Et.viewport(0, 0, 1, 1),
+        Et.uniform2f(t.u.uOrig, 0.5 - T[0] * o, c - 0.5 - T[1] * o),
         m(),
-        Ie.uniform2f(e.u.uOrig, a, r);
-      const T = _e.pFill;
-      Ie.bindFramebuffer(Ie.FRAMEBUFFER, i ? i.f : null),
-        Ie.viewport(0, 0, u, c),
-        Ie.useProgram(T.p),
-        Ie.activeTexture(Ie.TEXTURE10),
-        Ie.bindTexture(Ie.TEXTURE_2D, R.t),
-        Ze(T, 'uE', 10),
-        Ie.activeTexture(Ie.TEXTURE0),
-        qe(T, 'uView', u, c),
-        qe(T, 'uOrig', a, r),
-        qe(T, 'uComp', f, p),
-        je(T, 'uZ', o),
-        Ze(T, 'uAlphaOut', s ? 1 : 0),
-        Ye(T, 'uPaste', l),
+        Et.uniform2f(t.u.uOrig, r, a);
+      const w = Rt.pFill;
+      Et.bindFramebuffer(Et.FRAMEBUFFER, i ? i.f : null),
+        Et.viewport(0, 0, u, c),
+        Et.useProgram(w.p),
+        Et.activeTexture(Et.TEXTURE10),
+        Et.bindTexture(Et.TEXTURE_2D, A.t),
+        Ht(w, 'uE', 10),
+        Et.activeTexture(Et.TEXTURE0),
+        Dt(w, 'uView', u, c),
+        Dt(w, 'uOrig', r, a),
+        Dt(w, 'uComp', f, p),
+        Lt(w, 'uZ', o),
+        Ht(w, 'uAlphaOut', s ? 1 : 0),
+        Ut(w, 'uPaste', l),
         m(),
-        Ie.useProgram(e.p),
-        Ie.enable(Ie.SCISSOR_TEST),
-        Ie.scissor(S, w, Math.max(0, E - S), Math.max(0, A - w)),
+        Et.useProgram(t.p),
+        Et.enable(Et.SCISSOR_TEST),
+        Et.scissor(S, R, Math.max(0, E - S), Math.max(0, O - R)),
         m(),
-        Ie.disable(Ie.SCISSOR_TEST),
-        fn.box++;
+        Et.disable(Et.SCISSOR_TEST),
+        $e.box++;
     })(
-      (function (e) {
-        if (!e.standIn && (!dn || !_e.par || r)) return e;
-        vn.on = !1;
-        const t =
-            _e.spec ||
-            (_e.spec = {
-              names: new Map(Object.entries(e.u).map(([e, t]) => [t, e])),
+      (function (t) {
+        if (!t.standIn && (!tn || !Rt.par || a)) return t;
+        nn.on = !1;
+        const e =
+            Rt.spec ||
+            (Rt.spec = {
+              names: new Map(Object.entries(t.u).map(([t, e]) => [e, t])),
               progs: new Map(),
-              ext: Ie.getExtension('KHR_parallel_shader_compile'),
+              ext: Et.getExtension('KHR_parallel_shader_compile'),
             }),
           n = {};
-        for (const [e, o, a] of vn.calls) {
-          const r = t.names.get(o);
-          !r || ('uniform1i' !== e && 'uniform2i' !== e) || (n[r] = a);
+        for (const [t, o, r] of nn.calls) {
+          const a = e.names.get(o);
+          !a || ('uniform1i' !== t && 'uniform2i' !== t) || (n[a] = r);
         }
         const o = Object.keys(n)
-            .filter((e) => Sn.test(e))
+            .filter((t) => ln.test(t))
             .sort(),
-          a = o.map((e) => e + '=' + n[e].join(',')).join(';');
-        let i = t.progs.get(a);
+          r = o.map((t) => t + '=' + n[t].join(',')).join(';');
+        let i = e.progs.get(r);
         if (!i) {
-          let e = Fe;
-          for (const t of o) {
-            const o = n[t];
-            e = e.replace(
-              new RegExp('^uniform (int|ivec2) ' + t + ';', 'm'),
+          let t = bt;
+          for (const e of o) {
+            const o = n[e];
+            t = t.replace(
+              new RegExp('^uniform (int|ivec2) ' + e + ';', 'm'),
               o.length > 1
-                ? `const ivec2 ${t} = ivec2(${0 | o[0]}, ${0 | o[1]});`
-                : `const int ${t} = ${0 | o[0]};`,
+                ? `const ivec2 ${e} = ivec2(${0 | o[0]}, ${0 | o[1]});`
+                : `const int ${e} = ${0 | o[0]};`,
             );
           }
-          const r = Ie.createProgram(),
-            s = Ie.createShader(Ie.VERTEX_SHADER),
-            l = Ie.createShader(Ie.FRAGMENT_SHADER);
-          Ie.shaderSource(s, Re),
-            Ie.shaderSource(l, e),
-            Ie.compileShader(s),
-            Ie.compileShader(l),
-            Ie.attachShader(r, s),
-            Ie.attachShader(r, l),
-            Ie.linkProgram(r),
-            (i = { p: r, vs: s, fs: l, ready: !1, bad: !1, t0: performance.now() }),
-            t.progs.set(a, i),
-            (fn.compiles = (fn.compiles || 0) + 1);
+          const a = Et.createProgram(),
+            s = Et.createShader(Et.VERTEX_SHADER),
+            l = Et.createShader(Et.FRAGMENT_SHADER);
+          Et.shaderSource(s, gt),
+            Et.shaderSource(l, t),
+            Et.compileShader(s),
+            Et.compileShader(l),
+            Et.attachShader(a, s),
+            Et.attachShader(a, l),
+            Et.linkProgram(a),
+            (i = { p: a, vs: s, fs: l, ready: !1, bad: !1, t0: performance.now() }),
+            e.progs.set(r, i),
+            ($e.compiles = ($e.compiles || 0) + 1);
         }
         if (!i.ready && !i.bad) {
-          if (t.ext && !Ie.getProgramParameter(i.p, t.ext.COMPLETION_STATUS_KHR))
-            return (fn.waits = (fn.waits || 0) + 1), e.standIn ? yn(0, !1) : e;
-          if (!t.ext && performance.now() - i.t0 < 150) return (fn.waits = (fn.waits || 0) + 1), e;
-          if (!Ie.getProgramParameter(i.p, Ie.LINK_STATUS))
+          if (e.ext && !Et.getProgramParameter(i.p, e.ext.COMPLETION_STATUS_KHR))
+            return ($e.waits = ($e.waits || 0) + 1), t.standIn ? sn(0, !1) : t;
+          if (!e.ext && performance.now() - i.t0 < 150) return ($e.waits = ($e.waits || 0) + 1), t;
+          if (!Et.getProgramParameter(i.p, Et.LINK_STATUS))
             return (
               (i.bad = !0),
               console.warn(
                 'spec main pass:',
-                Ie.getShaderInfoLog(i.fs) || Ie.getProgramInfoLog(i.p),
+                Et.getShaderInfoLog(i.fs) || Et.getProgramInfoLog(i.p),
               ),
-              e.standIn ? yn(0, !0) : e
+              t.standIn ? sn(0, !0) : t
             );
           i.u = {};
-          const n = Ie.getProgramParameter(i.p, Ie.ACTIVE_UNIFORMS);
-          for (let e = 0; e < n; e++) {
-            const t = Ie.getActiveUniform(i.p, e);
-            i.u[t.name.replace(/\[0\]$/, '')] = Ie.getUniformLocation(i.p, t.name);
+          const n = Et.getProgramParameter(i.p, Et.ACTIVE_UNIFORMS);
+          for (let t = 0; t < n; t++) {
+            const e = Et.getActiveUniform(i.p, t);
+            i.u[e.name.replace(/\[0\]$/, '')] = Et.getUniformLocation(i.p, e.name);
           }
           i.ready = !0;
         }
-        if (i.bad) return e.standIn ? yn(0, !0) : e;
-        Ie.useProgram(i.p);
-        for (const [e, n, o] of vn.calls) {
-          const a = t.names.get(n),
-            r = a && i.u[a];
-          r && Ie[e](r, ...o);
+        if (i.bad) return t.standIn ? sn(0, !0) : t;
+        Et.useProgram(i.p);
+        for (const [t, n, o] of nn.calls) {
+          const r = e.names.get(n),
+            a = r && i.u[r];
+          a && Et[t](a, ...o);
         }
-        return (fn.spec = (fn.spec || 0) + 1), i;
+        return ($e.spec = ($e.spec || 0) + 1), i;
       })(p),
       u,
       o,
       l,
-      (Xn.ox + (K.comp.w * Xn.z * (1 - i)) / 2) * s,
-      (Xn.oy + (K.comp.h * Xn.z * (1 - i)) / 2) * s,
-      e,
+      (Cn.ox + (_.comp.w * Cn.z * (1 - i)) / 2) * s,
+      (Cn.oy + (_.comp.h * Cn.z * (1 - i)) / 2) * s,
       t,
-      __EXP ? he(o.cBgCol) : [10 / 255, 10 / 255, 10 / 255],
+      e,
+      __EXP ? at(o.cBgCol) : [10 / 255, 10 / 255, 10 / 255],
     ),
-      (Bn.cpu = performance.now() - n),
-      Bn.frames++;
+      (gn.cpu = performance.now() - n),
+      gn.frames++;
   }
-  const _n =
+  const Mn =
       '#version 300 es\nprecision highp float;\nuniform sampler2D uT;\nuniform float uOp;\nout vec4 o;\nvoid main() { o = texelFetch(uT, ivec2(gl_FragCoord.xy), 0) * uOp; }',
-    Ln = new Map(),
-    Dn = [
+    yn = new Map(),
+    Sn = [
       'layers',
       'ACC',
       'ACCNB',
@@ -4508,18 +3543,18 @@ export function* freshEngineSteps(
       'freeSig',
       'lut',
     ];
-  let Un = null;
-  function Nn(e) {
-    if (Un && Un.id === e) return;
-    if (Un) {
-      for (const e of Dn) Un[e] = _e[e];
-      (Un.lutSig = bt), (Un.SOT = [vt[0], vt[1]]);
+  let En = null;
+  function Rn(t) {
+    if (En && En.id === t) return;
+    if (En) {
+      for (const t of Sn) En[t] = Rt[t];
+      (En.lutSig = ae), (En.SOT = [oe[0], oe[1]]);
     }
-    let t = Ln.get(e);
-    if (!t) {
-      if (Un)
-        t = {
-          id: e,
+    let e = yn.get(t);
+    if (!e) {
+      if (En)
+        e = {
+          id: t,
           layers: new Map(),
           ACC: null,
           ACCNB: null,
@@ -4533,7 +3568,7 @@ export function* freshEngineSteps(
           ovSig: '',
           clipSig: '',
           smaskSig: '',
-          lut: Ve(),
+          lut: kt(),
           lutSig: '',
           SOT: [
             { sig: '', tex: null, ok: !1 },
@@ -4541,746 +3576,746 @@ export function* freshEngineSteps(
           ],
         };
       else {
-        t = { id: e };
-        for (const e of Dn) t[e] = _e[e];
-        (t.lutSig = bt), (t.SOT = [vt[0], vt[1]]);
+        e = { id: t };
+        for (const t of Sn) e[t] = Rt[t];
+        (e.lutSig = ae), (e.SOT = [oe[0], oe[1]]);
       }
-      Ln.set(e, t);
+      yn.set(t, e);
     }
-    for (const e of Dn) _e[e] = t[e];
-    (bt = t.lutSig), (vt[0] = t.SOT[0]), (vt[1] = t.SOT[1]), (Un = t);
+    for (const t of Sn) Rt[t] = e[t];
+    (ae = e.lutSig), (oe[0] = e.SOT[0]), (oe[1] = e.SOT[1]), (En = e);
   }
-  function Gn(e) {
-    for (const t of e.layers.values()) {
-      Ie.deleteTexture(t.raw), t.g && Ie.deleteTexture(t.g.t), t.line && Ie.deleteTexture(t.line);
-      for (const e of ['A', 'B']) t[e] && (Ie.deleteTexture(t[e].t), Ie.deleteFramebuffer(t[e].f));
+  function On(t) {
+    for (const e of t.layers.values()) {
+      Et.deleteTexture(e.raw), e.g && Et.deleteTexture(e.g.t), e.line && Et.deleteTexture(e.line);
+      for (const t of ['A', 'B']) e[t] && (Et.deleteTexture(e[t].t), Et.deleteFramebuffer(e[t].f));
     }
-    for (const t of ['ACC', 'ACCNB', 'ACCOV', 'CLIP', 'SMASK', 'FREE'])
-      e[t] && (Ie.deleteTexture(e[t].t), Ie.deleteFramebuffer(e[t].f));
-    e.lut && Ie.deleteTexture(e.lut);
-    for (const t of e.SOT) t.tex && Ie.deleteTexture(t.tex);
-    const t = _e['COMP_' + e.id];
-    t && (Ie.deleteTexture(t.t), Ie.deleteFramebuffer(t.f), delete _e['COMP_' + e.id]);
+    for (const e of ['ACC', 'ACCNB', 'ACCOV', 'CLIP', 'SMASK', 'FREE'])
+      t[e] && (Et.deleteTexture(t[e].t), Et.deleteFramebuffer(t[e].f));
+    t.lut && Et.deleteTexture(t.lut);
+    for (const e of t.SOT) e.tex && Et.deleteTexture(e.tex);
+    const e = Rt['COMP_' + t.id];
+    e && (Et.deleteTexture(e.t), Et.deleteFramebuffer(e.f), delete Rt['COMP_' + t.id]);
   }
-  const Hn = {
+  const Tn = {
     normal: ['ONE', 'ONE_MINUS_SRC_ALPHA'],
     screen: ['ONE', 'ONE_MINUS_SRC_COLOR'],
     add: ['ONE', 'ONE'],
     multiply: ['DST_COLOR', 'ONE_MINUS_SRC_ALPHA'],
   };
-  function Vn(e, t, n, o) {
-    const a = _e.pLayer,
-      r = Hn[n] || Hn.normal;
-    Ie.bindFramebuffer(Ie.FRAMEBUFFER, o ? o.f : null),
-      Ie.viewport(0, 0, o ? o.w : Ce.width, o ? o.h : Ce.height),
-      Ie.useProgram(a.p),
-      Ie.activeTexture(Ie.TEXTURE0),
-      Ie.bindTexture(Ie.TEXTURE_2D, e.t),
-      Ze(a, 'uT', 0),
-      je(a, 'uOp', B(t, 0, 1));
-    let i = pn && pn.T === e ? pn.box : null;
-    (pn = null),
-      o && mn && mn.T === o
-        ? (mn.box = i && mn.box ? hn(mn.box, i) : null)
-        : !o && mn && mn.T === e && ((i = mn.box), (mn = null)),
-      i && (Ie.enable(Ie.SCISSOR_TEST), Ie.scissor(i[0], i[1], i[2], i[3])),
-      Ie.enable(Ie.BLEND),
-      Ie.blendFunc(Ie[r[0]], Ie[r[1]]),
-      Ie.drawArrays(Ie.TRIANGLES, 0, 3),
-      Ie.disable(Ie.BLEND),
-      Ie.blendFunc(Ie.ONE, Ie.ONE_MINUS_SRC_ALPHA),
-      i && Ie.disable(Ie.SCISSOR_TEST);
+  function An(t, e, n, o) {
+    const r = Rt.pLayer,
+      a = Tn[n] || Tn.normal;
+    Et.bindFramebuffer(Et.FRAMEBUFFER, o ? o.f : null),
+      Et.viewport(0, 0, o ? o.w : Mt.width, o ? o.h : Mt.height),
+      Et.useProgram(r.p),
+      Et.activeTexture(Et.TEXTURE0),
+      Et.bindTexture(Et.TEXTURE_2D, t.t),
+      Ht(r, 'uT', 0),
+      Lt(r, 'uOp', O(e, 0, 1));
+    let i = Ze && Ze.T === t ? Ze.box : null;
+    (Ze = null),
+      o && Je && Je.T === o
+        ? (Je.box = i && Je.box ? Qe(Je.box, i) : null)
+        : !o && Je && Je.T === t && ((i = Je.box), (Je = null)),
+      i && (Et.enable(Et.SCISSOR_TEST), Et.scissor(i[0], i[1], i[2], i[3])),
+      Et.enable(Et.BLEND),
+      Et.blendFunc(Et[a[0]], Et[a[1]]),
+      Et.drawArrays(Et.TRIANGLES, 0, 3),
+      Et.disable(Et.BLEND),
+      Et.blendFunc(Et.ONE, Et.ONE_MINUS_SRC_ALPHA),
+      i && Et.disable(Et.SCISSOR_TEST);
   }
-  const Kn = new Set();
-  function zn() {
+  const wn = new Set();
+  function Fn() {
     try {
       !(function () {
-        if (!Ie || Le) return;
-        if (!(He(_e.pMain) && He(_e.pBlur) && He(_e.pComp) && He(_e.pLayer) && He(_e.pFill)))
+        if (!Et || Ot) return;
+        if (!(Ct(Rt.pMain) && Ct(Rt.pBlur) && Ct(Rt.pComp) && Ct(Rt.pLayer) && Ct(Rt.pFill)))
           return void (
-            _e.wait ||
-            (_e.wait = requestAnimationFrame(() => {
-              if (((_e.wait = 0), !o))
+            Rt.wait ||
+            (Rt.wait = requestAnimationFrame(() => {
+              if (((Rt.wait = 0), !o))
                 try {
-                  zn();
-                } catch (e) {
-                  console.error(e);
+                  Fn();
+                } catch (t) {
+                  console.error(t);
                 }
             }))
           );
-        at.clear();
-        const e = (function () {
-            const e = ue(),
-              t = (e) => e._live || {},
+        jt.clear();
+        const t = (function () {
+            const t = et(),
+              e = (t) => t._live || {},
               n = [
                 {
                   id: 'root',
-                  doc: e,
-                  op: t(e).op ?? 1,
+                  doc: t,
+                  op: e(t).op ?? 1,
                   blend: 'normal',
                   g: 'main',
-                  pt: t(e).pt,
-                  pu: t(e).pu,
+                  pt: e(t).pt,
+                  pu: e(t).pu,
                 },
               ];
-            for (const o of e.stack || [])
+            for (const o of t.stack || [])
               !1 !== o.on &&
                 n.push({
                   id: o.id,
                   doc: o.doc,
-                  op: o.op * (t(o).op ?? 1),
+                  op: o.op * (e(o).op ?? 1),
                   blend: o.blend,
-                  t: t(o).t,
-                  al: t(o).al,
+                  t: e(o).t,
+                  al: e(o).al,
                   g: o.grp || 'main',
                   rc: o.rc,
-                  pt: t(o).pt,
-                  pu: t(o).pu,
+                  pt: e(o).pt,
+                  pu: e(o).pu,
                 });
             return n;
           })(),
-          t = (le.i > 0 && ue().stack && (ue().stack[le.i - 1] || {}).id) || 'root',
-          n = (e) => {
-            const t = e.K && e.K.pOp,
-              n = t && t.length ? z(t, e.tl.t) : e.p.pOp;
-            return null != n && isFinite(+n) ? B(+n, 0, 1) : 1;
+          e = (tt.i > 0 && et().stack && (et().stack[tt.i - 1] || {}).id) || 'root',
+          n = (t) => {
+            const e = t.K && t.K.pOp,
+              n = e && e.length ? L(e, t.tl.t) : t.p.pOp;
+            return null != n && isFinite(+n) ? O(+n, 0, 1) : 1;
           };
-        let a = 1;
-        if (e.length <= 1 || 'final' !== K.view.mode)
-          Nn(e.length > 1 ? t : 'root'),
-            In(null, Be),
-            'final' === K.view.mode && e.length <= 1 && (a = n(K));
+        let r = 1;
+        if (t.length <= 1 || 'final' !== _.view.mode)
+          Rn(t.length > 1 ? e : 'root'),
+            bn(null, St),
+            'final' === _.view.mode && t.length <= 1 && (r = n(_));
         else {
-          const t = K,
-            o = K.tl.t,
-            r = K.tl.play,
-            i = e.some((e, t) => t > 0 && 'under' === e.blend),
+          const e = _,
+            o = _.tl.t,
+            a = _.tl.play,
+            i = t.some((t, e) => e > 0 && 'under' === t.blend),
             s = [];
           let l = null,
             u = null;
-          const c = ue()._groups || {},
-            f = (e) => (c[e] && null != c[e].op ? B(+c[e].op, 0, 1) : 1),
-            p = e.some((e) => e.g && 'main' !== e.g) || f('main') < 0.9995,
-            m = B(+e[0].op, 0, 1),
+          const c = et()._groups || {},
+            f = (t) => (c[t] && null != c[t].op ? O(+c[t].op, 0, 1) : 1),
+            p = t.some((t) => t.g && 'main' !== t.g) || f('main') < 0.9995,
+            m = O(+t[0].op, 0, 1),
             h = i || m < 0.9995 || p,
-            d = oe(),
-            x = Xn.ox,
-            v = Xn.oy;
+            d = q(),
+            x = Cn.ox,
+            v = Cn.oy;
           if (p) {
-            const i = (e, n, a) => {
-              const i = e.doc,
+            const i = (t, n, r) => {
+              const i = t.doc,
                 s = i.view.mode,
-                l = null != e.t && isFinite(e.t),
-                u = n > 0 && null != e.al && isFinite(e.al);
-              K = i;
+                l = null != t.t && isFinite(t.t),
+                u = n > 0 && null != t.al && isFinite(t.al);
+              _ = i;
               try {
-                K !== t &&
-                  ((K.tl.t = l ? B(+e.t, 0, K.tl.dur) : o),
-                  (K.tl.play = r),
-                  (K.view.mode = 'final')),
-                  (ne.t = K.tl.t),
-                  (ne.ofs = (u ? +e.al : d) - K.tl.t),
-                  Nn(e.rc || e.id),
-                  oo(e);
-                const n = c[e.g || 'main'];
-                return (Xn.ox = x + ((n && n.dx) || 0)), (Xn.oy = v + ((n && n.dy) || 0)), a();
+                _ !== e &&
+                  ((_.tl.t = l ? O(+t.t, 0, _.tl.dur) : o),
+                  (_.tl.play = a),
+                  (_.view.mode = 'final')),
+                  (Y.t = _.tl.t),
+                  (Y.ofs = (u ? +t.al : d) - _.tl.t),
+                  Rn(t.rc || t.id),
+                  Gn(t);
+                const n = c[t.g || 'main'];
+                return (Cn.ox = x + ((n && n.dx) || 0)), (Cn.oy = v + ((n && n.dy) || 0)), r();
               } finally {
-                (i.view.mode = s), (K = t);
+                (i.view.mode = s), (_ = e);
               }
             };
-            a = n(t);
-            const s = he(t.p.cBgCol || '#ffffff'),
+            r = n(e);
+            const s = at(e.p.cBgCol || '#ffffff'),
               l = ['main'];
-            for (const t of e) t.g && !l.includes(t.g) && l.push(t.g);
+            for (const e of t) e.g && !l.includes(e.g) && l.push(e.g);
             const u = l
-                .map((t) => ({
-                  n: t,
-                  go: f(t),
-                  gb: (c[t] && c[t].blend) || 'normal',
-                  m: e.map((e, t) => [e, t]).filter(([e]) => (e.g || 'main') === t),
+                .map((e) => ({
+                  n: e,
+                  go: f(e),
+                  gb: (c[e] && c[e].blend) || 'normal',
+                  m: t.map((t, e) => [t, e]).filter(([t]) => (t.g || 'main') === e),
                 }))
-                .filter((e) => e.go > 1e-4),
+                .filter((t) => t.go > 1e-4),
               p =
                 1 === u.length && u[0].go >= 0.9995 && ('add' === u[0].gb || 'normal' === u[0].gb),
-              h = () => ze('COMP_SCR', Ce.width, Ce.height),
-              g = (e, t) => {
-                Ie.bindFramebuffer(Ie.FRAMEBUFFER, e ? e.f : null),
-                  Ie.viewport(0, 0, Ce.width, Ce.height),
-                  t && Ie.clearColor(s[0], s[1], s[2], 1),
-                  Ie.clear(Ie.COLOR_BUFFER_BIT),
-                  Ie.clearColor(0, 0, 0, 0);
+              h = () => Pt('COMP_SCR', Mt.width, Mt.height),
+              g = (t, e) => {
+                Et.bindFramebuffer(Et.FRAMEBUFFER, t ? t.f : null),
+                  Et.viewport(0, 0, Mt.width, Mt.height),
+                  e && Et.clearColor(s[0], s[1], s[2], 1),
+                  Et.clear(Et.COLOR_BUFFER_BIT),
+                  Et.clearColor(0, 0, 0, 0);
               };
             let b = !1;
             const M = () => {
-              b || (g(null, !Be), (b = !0));
+              b || (g(null, !St), (b = !0));
             };
             try {
-              for (const e of u) {
-                const t = e.m.filter(([e, t]) => (0 === t ? m : e.op) > 1e-4),
-                  o = !Be && !(!c[e.n] || !c[e.n].ground),
-                  a = (!p && t.length > 1) || o ? ze('GRP_ACC', Ce.width, Ce.height) : null;
-                a && (g(a, o), (mn = { T: a, box: o ? null : [0, 0, 0, 0] }));
-                for (const [o, r] of t)
-                  i(o, r, () => {
-                    const t = 0 === r ? m : o.op * n(K);
-                    if (!(t > 1e-4)) return;
-                    if (p && 0 === r && t >= 0.9995 && !b)
-                      return In(null, Be), (b = !0), void Kn.add(o.id);
+              for (const t of u) {
+                const e = t.m.filter(([t, e]) => (0 === e ? m : t.op) > 1e-4),
+                  o = !St && !(!c[t.n] || !c[t.n].ground),
+                  r = (!p && e.length > 1) || o ? Pt('GRP_ACC', Mt.width, Mt.height) : null;
+                r && (g(r, o), (Je = { T: r, box: o ? null : [0, 0, 0, 0] }));
+                for (const [o, a] of e)
+                  i(o, a, () => {
+                    const e = 0 === a ? m : o.op * n(_);
+                    if (!(e > 1e-4)) return;
+                    if (p && 0 === a && e >= 0.9995 && !b)
+                      return bn(null, St), (b = !0), void wn.add(o.id);
                     const i = h();
-                    In(i, !0),
-                      Kn.add(o.id),
-                      a ? Vn(i, t, o.blend, a) : (M(), Vn(i, p ? t : t * e.go, p ? o.blend : e.gb));
+                    bn(i, !0),
+                      wn.add(o.id),
+                      r ? An(i, e, o.blend, r) : (M(), An(i, p ? e : e * t.go, p ? o.blend : t.gb));
                   });
-                a && (M(), Vn(a, e.go, e.gb));
+                r && (M(), An(r, t.go, t.gb));
               }
               M(),
-                e.forEach((e, t) => {
-                  t > 0 &&
-                    !Kn.has(e.id) &&
-                    i(e, t, () => {
-                      In(h(), !0), Kn.add(e.id);
+                t.forEach((t, e) => {
+                  e > 0 &&
+                    !wn.has(t.id) &&
+                    i(t, e, () => {
+                      bn(h(), !0), wn.add(t.id);
                     });
                 });
             } finally {
-              (K = t), (ne.t = K.tl.t), (ne.ofs = d - K.tl.t), oo(null), (Xn.ox = x), (Xn.oy = v);
+              (_ = e), (Y.t = _.tl.t), (Y.ofs = d - _.tl.t), Gn(null), (Cn.ox = x), (Cn.oy = v);
             }
           } else {
             try {
-              e.forEach((e, i) => {
-                K = e.doc;
-                const p = K.view.mode,
-                  g = null != e.t && isFinite(e.t),
-                  b = i > 0 && null != e.al && isFinite(e.al);
-                K !== t &&
-                  ((K.tl.t = g ? B(+e.t, 0, K.tl.dur) : o),
-                  (K.tl.play = r),
-                  (K.view.mode = 'final')),
-                  (g || b) && ((ne.t = K.tl.t), (ne.ofs = (b ? +e.al : d) - K.tl.t)),
-                  Nn(e.rc || e.id),
-                  oo(e);
-                const M = f(e.g || 'main'),
-                  y = c[e.g || 'main'];
-                (Xn.ox = x + ((y && y.dx) || 0)), (Xn.oy = v + ((y && y.dy) || 0));
+              t.forEach((t, i) => {
+                _ = t.doc;
+                const p = _.view.mode,
+                  g = null != t.t && isFinite(t.t),
+                  b = i > 0 && null != t.al && isFinite(t.al);
+                _ !== e &&
+                  ((_.tl.t = g ? O(+t.t, 0, _.tl.dur) : o),
+                  (_.tl.play = a),
+                  (_.view.mode = 'final')),
+                  (g || b) && ((Y.t = _.tl.t), (Y.ofs = (b ? +t.al : d) - _.tl.t)),
+                  Rn(t.rc || t.id),
+                  Gn(t);
+                const M = f(t.g || 'main'),
+                  y = c[t.g || 'main'];
+                (Cn.ox = x + ((y && y.dx) || 0)), (Cn.oy = v + ((y && y.dy) || 0));
                 try {
                   if (0 === i)
-                    (u = K.p.cBgCol),
+                    (u = _.p.cBgCol),
                       h
                         ? m > 1e-4 &&
                           M > 1e-4 &&
-                          ((l = ze('COMP_ROOT', Ce.width, Ce.height)), In(l, !0))
-                        : In(null, Be),
-                      (a = n(K));
+                          ((l = Pt('COMP_ROOT', Mt.width, Mt.height)), bn(l, !0))
+                        : bn(null, St),
+                      (r = n(_));
                   else {
-                    const t = e.op * n(K),
-                      o = Kn.has(e.id);
-                    if ((t > 1e-4 && M > 1e-4) || !o) {
-                      const n = ze('COMP_' + e.id, Ce.width, Ce.height);
-                      In(n, !0),
-                        ((t > 1e-4 && M > 1e-4) || !o) &&
-                          (h ? s.push([n, t, e.blend, e.g || 'main']) : Vn(n, t, e.blend)),
-                        Kn.add(e.id);
+                    const e = t.op * n(_),
+                      o = wn.has(t.id);
+                    if ((e > 1e-4 && M > 1e-4) || !o) {
+                      const n = Pt('COMP_' + t.id, Mt.width, Mt.height);
+                      bn(n, !0),
+                        ((e > 1e-4 && M > 1e-4) || !o) &&
+                          (h ? s.push([n, e, t.blend, t.g || 'main']) : An(n, e, t.blend)),
+                        wn.add(t.id);
                     }
                   }
                 } finally {
-                  K.view.mode = p;
+                  _.view.mode = p;
                 }
               });
             } finally {
-              (K = t), (ne.t = K.tl.t), (ne.ofs = d - K.tl.t), oo(null), (Xn.ox = x), (Xn.oy = v);
+              (_ = e), (Y.t = _.tl.t), (Y.ofs = d - _.tl.t), Gn(null), (Cn.ox = x), (Cn.oy = v);
             }
             if (h) {
-              const t = he(u || '#ffffff');
+              const e = at(u || '#ffffff');
               if (
-                (Ie.bindFramebuffer(Ie.FRAMEBUFFER, null),
-                Ie.viewport(0, 0, Ce.width, Ce.height),
-                Ie.clearColor(Be ? 0 : t[0], Be ? 0 : t[1], Be ? 0 : t[2], Be ? 0 : 1),
-                Ie.clear(Ie.COLOR_BUFFER_BIT),
-                Ie.clearColor(0, 0, 0, 0),
+                (Et.bindFramebuffer(Et.FRAMEBUFFER, null),
+                Et.viewport(0, 0, Mt.width, Mt.height),
+                Et.clearColor(St ? 0 : e[0], St ? 0 : e[1], St ? 0 : e[2], St ? 0 : 1),
+                Et.clear(Et.COLOR_BUFFER_BIT),
+                Et.clearColor(0, 0, 0, 0),
                 p)
               ) {
-                const t = ['main'];
-                for (const n of e) n.g && !t.includes(n.g) && t.push(n.g);
-                for (const e of t) {
-                  const t = f(e),
-                    n = (c[e] && c[e].blend) || 'normal';
-                  if (t <= 1e-4) continue;
+                const e = ['main'];
+                for (const n of t) n.g && !e.includes(n.g) && e.push(n.g);
+                for (const t of e) {
+                  const e = f(t),
+                    n = (c[t] && c[t].blend) || 'normal';
+                  if (e <= 1e-4) continue;
                   const o = [
                     ...s
-                      .filter((t) => t[3] === e && 'under' === t[2])
-                      .map((e) => [e[0], e[1], 'normal']),
-                    ...('main' === e && l ? [[l, m, 'normal']] : []),
-                    ...s.filter((t) => t[3] === e && 'under' !== t[2]),
-                  ].filter((e) => e[1] > 1e-4);
+                      .filter((e) => e[3] === t && 'under' === e[2])
+                      .map((t) => [t[0], t[1], 'normal']),
+                    ...('main' === t && l ? [[l, m, 'normal']] : []),
+                    ...s.filter((e) => e[3] === t && 'under' !== e[2]),
+                  ].filter((t) => t[1] > 1e-4);
                   if (!o.length) continue;
                   if (1 === o.length) {
-                    Vn(o[0][0], o[0][1] * t, n);
+                    An(o[0][0], o[0][1] * e, n);
                     continue;
                   }
-                  const a = ze('GRP_' + e, Ce.width, Ce.height);
-                  Ie.bindFramebuffer(Ie.FRAMEBUFFER, a.f),
-                    Ie.viewport(0, 0, Ce.width, Ce.height),
-                    Ie.clear(Ie.COLOR_BUFFER_BIT);
-                  for (const [e, t, n] of o) Vn(e, t, n, a);
-                  Vn(a, t, n);
+                  const r = Pt('GRP_' + t, Mt.width, Mt.height);
+                  Et.bindFramebuffer(Et.FRAMEBUFFER, r.f),
+                    Et.viewport(0, 0, Mt.width, Mt.height),
+                    Et.clear(Et.COLOR_BUFFER_BIT);
+                  for (const [t, e, n] of o) An(t, e, n, r);
+                  An(r, e, n);
                 }
               } else {
-                for (const [e, t, n] of s) 'under' === n && Vn(e, t, 'normal');
-                l && Vn(l, m, 'normal');
-                for (const [e, t, n] of s) 'under' !== n && Vn(e, t, n);
+                for (const [t, e, n] of s) 'under' === n && An(t, e, 'normal');
+                l && An(l, m, 'normal');
+                for (const [t, e, n] of s) 'under' !== n && An(t, e, n);
               }
             }
           }
         }
         {
-          const e = a >= 0.9995 ? '' : String(Math.round(1e3 * a) / 1e3);
-          Ce.style.opacity !== e && (Ce.style.opacity = e);
+          const t = r >= 0.9995 ? '' : String(Math.round(1e3 * r) / 1e3);
+          Mt.style.opacity !== t && (Mt.style.opacity = t);
         }
-        if ((rt(), Ln.size > e.length + 1))
-          for (const [n, o] of [...Ln])
-            e.some((e) => e.id === n) || n === t || o === Un || (Gn(o), Ln.delete(n));
+        if ((Yt(), yn.size > t.length + 1))
+          for (const [n, o] of [...yn])
+            t.some((t) => t.id === n) || n === e || o === En || (On(o), yn.delete(n));
       })(),
-        _e && (_e.gpuWait = !1);
-    } catch (e) {
-      if (e !== gn) throw e;
-      (_e.gpuWait = !0),
-        _e.wait ||
-          (_e.wait = requestAnimationFrame(() => {
-            if (((_e.wait = 0), !o))
+        Rt && (Rt.gpuWait = !1);
+    } catch (t) {
+      if (t !== on) throw t;
+      (Rt.gpuWait = !0),
+        Rt.wait ||
+          (Rt.wait = requestAnimationFrame(() => {
+            if (((Rt.wait = 0), !o))
               try {
-                zn();
-              } catch (e) {
-                console.error(e);
+                Fn();
+              } catch (t) {
+                console.error(t);
               }
           }));
     }
   }
-  const Xn = { z: 1, ox: 0, oy: 0, fit: !0, w: 1, h: 1 };
-  let Wn = !0;
-  function jn() {
-    Wn = !0;
+  const Cn = { z: 1, ox: 0, oy: 0, fit: !0, w: 1, h: 1 };
+  let kn = !0;
+  function Bn() {
+    kn = !0;
   }
-  const qn = __EXP || {},
-    Yn = Object.assign({ loop: 'timeline', fit: 'cover' }, qn.opts || {});
+  const Pn = __EXP || {},
+    In = Object.assign({ loop: 'timeline', fit: 'cover' }, Pn.opts || {});
   {
-    const e = new URLSearchParams(l);
-    e.has('once') && (Yn.loop = 'once'),
-      e.get('fit') && (Yn.fit = e.get('fit')),
-      e.has('t') && (Yn.hold = +e.get('t'));
+    const t = new URLSearchParams(l);
+    t.has('once') && (In.loop = 'once'),
+      t.get('fit') && (In.fit = t.get('fit')),
+      t.has('t') && (In.hold = +t.get('t'));
   }
   yield,
-    (K = V(qn.doc)),
-    (K.view.mode = 'final'),
-    (K.view.ref = !1),
-    (K.view.fps = 0),
-    'once' === Yn.loop && (K.tl.loop = !1),
-    (K.tl.t = isFinite(Yn.hold) ? B(Yn.hold, 0, K.tl.dur) : 0),
-    (K.tl.play = !isFinite(Yn.hold) && !Yn.paused);
-  const $n = { on: !1 },
-    Zn = { x: 0, y: 0 },
-    Jn = { kx: 1, ky: 1, px: 0, py: 0, kb: 1 };
-  let Qn = {};
-  const eo = { h: null, k: 1 };
+    (_ = I(Pn.doc)),
+    (_.view.mode = 'final'),
+    (_.view.ref = !1),
+    (_.view.fps = 0),
+    'once' === In.loop && (_.tl.loop = !1),
+    (_.tl.t = isFinite(In.hold) ? O(In.hold, 0, _.tl.dur) : 0),
+    (_.tl.play = !isFinite(In.hold) && !In.paused);
+  const _n = { on: !1 },
+    Ln = { x: 0, y: 0 },
+    Dn = { kx: 1, ky: 1, px: 0, py: 0, kb: 1 };
+  let Un = {};
+  const Nn = { h: null, k: 1 };
   {
-    const e = J;
-    J = (t) => {
-      const n = e(t);
-      return eo.h && eo.h.shape && eo.h.shape(n, Un ? Un.id : 'root', K.tl.t), n;
+    const t = z;
+    z = (e) => {
+      const n = t(e);
+      return Nn.h && Nn.h.shape && Nn.h.shape(n, En ? En.id : 'root', _.tl.t), n;
     };
   }
   {
-    const e = J;
-    J = (t) => {
-      const n = e(t);
+    const t = z;
+    z = (e) => {
+      const n = t(e);
       return (
-        (1 === Jn.kx && 1 === Jn.ky && 1 === Jn.kb) ||
-          ((n.x = Jn.px + (n.x - Jn.px) * Jn.kx),
-          (n.y = Jn.py + (n.y - Jn.py) * Jn.ky),
-          (n.sx *= Jn.kx),
-          (n.sy *= Jn.ky),
-          (n.bh *= Jn.kx * Jn.kb),
-          (n.bv *= Jn.ky * Jn.kb)),
-        (Zn.x || Zn.y) && ((n.x += Zn.x), (n.y += Zn.y)),
+        (1 === Dn.kx && 1 === Dn.ky && 1 === Dn.kb) ||
+          ((n.x = Dn.px + (n.x - Dn.px) * Dn.kx),
+          (n.y = Dn.py + (n.y - Dn.py) * Dn.ky),
+          (n.sx *= Dn.kx),
+          (n.sy *= Dn.ky),
+          (n.bh *= Dn.kx * Dn.kb),
+          (n.bv *= Dn.ky * Dn.kb)),
+        (Ln.x || Ln.y) && ((n.x += Ln.x), (n.y += Ln.y)),
         n
       );
     };
   }
-  const to = { t: null, up: 1 },
-    no = { t: null, up: 1, on: !1 };
-  function oo(e) {
-    e
-      ? (no.on || ((no.t = to.t), (no.up = to.up), (no.on = !0)),
-        (to.t = void 0 !== e.pt ? e.pt : no.t),
-        (to.up = null != e.pu ? e.pu : no.up))
-      : no.on && ((to.t = no.t), (to.up = no.up), (no.on = !1));
+  const Hn = { t: null, up: 1 },
+    Vn = { t: null, up: 1, on: !1 };
+  function Gn(t) {
+    t
+      ? (Vn.on || ((Vn.t = Hn.t), (Vn.up = Hn.up), (Vn.on = !0)),
+        (Hn.t = void 0 !== t.pt ? t.pt : Vn.t),
+        (Hn.up = null != t.pu ? t.pu : Vn.up))
+      : Vn.on && ((Hn.t = Vn.t), (Hn.up = Vn.up), (Vn.on = !1));
   }
   {
-    const e = te,
-      t = (e) => {
-        const t = ee(e.pts, e.psA, to.t * (e.psSp ?? 1), e.brP, e.brSd);
-        return to.up >= 0.999
-          ? t
-          : t.map((t, n) =>
-              t.y < e.pts[n].y
-                ? Object.assign({}, t, { y: e.pts[n].y + (t.y - e.pts[n].y) * to.up })
-                : t,
+    const t = j,
+      e = (t) => {
+        const e = W(t.pts, t.psA, Hn.t * (t.psSp ?? 1), t.brP, t.brSd);
+        return Hn.up >= 0.999
+          ? e
+          : e.map((e, n) =>
+              e.y < t.pts[n].y
+                ? Object.assign({}, e, { y: t.pts[n].y + (e.y - t.pts[n].y) * Hn.up })
+                : e,
             );
       };
-    te = (n, o) =>
-      null != to.t && n.psA > 0.01 && n.pts && !(n.pts.length < 2)
-        ? e(Object.assign({}, n, { pts: t(n), psA: 0 }), o)
-        : e(n, o);
+    j = (n, o) =>
+      null != Hn.t && n.psA > 0.01 && n.pts && !(n.pts.length < 2)
+        ? t(Object.assign({}, n, { pts: e(n), psA: 0 }), o)
+        : t(n, o);
   }
   {
-    const e = J;
-    J = (t) => {
-      const n = e(t);
-      return 1 !== eo.k && 'number' == typeof n.op && (n.op *= eo.k), n;
+    const t = z;
+    z = (e) => {
+      const n = t(e);
+      return 1 !== Nn.k && 'number' == typeof n.op && (n.op *= Nn.k), n;
     };
   }
   {
-    const e = Z;
-    Z = () => {
-      const t = e();
-      return eo.h && eo.h.params ? eo.h.params(t, Un ? Un.id : 'root', K.tl.t) : t;
+    const t = X;
+    X = () => {
+      const e = t();
+      return Nn.h && Nn.h.params ? Nn.h.params(e, En ? En.id : 'root', _.tl.t) : e;
     };
   }
   {
-    const e = Z;
-    Z = () => {
-      const t = e();
-      for (const e in Qn) {
-        const n = e.endsWith('*'),
-          o = n ? e.slice(0, -1) : e;
-        'number' == typeof t[o] && (t[o] = n ? t[o] * Qn[e] : t[o] + Qn[e]);
+    const t = X;
+    X = () => {
+      const e = t();
+      for (const t in Un) {
+        const n = t.endsWith('*'),
+          o = n ? t.slice(0, -1) : t;
+        'number' == typeof e[o] && (e[o] = n ? e[o] * Un[t] : e[o] + Un[t]);
       }
-      return t;
+      return e;
     };
   }
-  function ao() {
-    const e = Math.max(1, Pe.clientWidth),
-      t = Math.max(1, Pe.clientHeight),
+  function Xn() {
+    const t = Math.max(1, yt.clientWidth),
+      e = Math.max(1, yt.clientHeight),
       n = Math.min(
         window.devicePixelRatio || 1,
-        Math.max(0.5, +Yn.dpr || +K.view.dpr || 1.6),
+        Math.max(0.5, +In.dpr || +_.view.dpr || 1.6),
         s || 1 / 0,
-        +Yn.maxPx > 0 ? Math.max(0.5, Math.sqrt(+Yn.maxPx / (e * t))) : 1 / 0,
+        +In.maxPx > 0 ? Math.max(0.5, Math.sqrt(+In.maxPx / (t * e))) : 1 / 0,
       ),
-      o = Math.round(e * n),
-      a = Math.round(t * n);
+      o = Math.round(t * n),
+      r = Math.round(e * n);
     if (
-      (Ce.width !== o && (Ce.width = o),
-      Ce.height !== a && (Ce.height = a),
-      (Xn.w = e),
-      (Xn.h = t),
-      'fixed' === Yn.fit)
+      (Mt.width !== o && (Mt.width = o),
+      Mt.height !== r && (Mt.height = r),
+      (Cn.w = t),
+      (Cn.h = e),
+      'fixed' === In.fit)
     )
-      return (Xn.z = +Yn.scale || 1), (Xn.ox = 0), (Xn.oy = 0), void (Wn = !0);
-    const r = Array.isArray(Yn.region) && Yn.region[2] > 0 && Yn.region[3] > 0 ? Yn.region : null;
-    if (r)
+      return (Cn.z = +In.scale || 1), (Cn.ox = 0), (Cn.oy = 0), void (kn = !0);
+    const a = Array.isArray(In.region) && In.region[2] > 0 && In.region[3] > 0 ? In.region : null;
+    if (a)
       return (
-        (Xn.z = Math.max(e / r[2], t / r[3])),
-        (Xn.ox = e / 2 - (r[0] + r[2] / 2) * Xn.z),
-        (Xn.oy = t / 2 - (r[1] + r[3] / 2) * Xn.z),
-        void (Wn = !0)
+        (Cn.z = Math.max(t / a[2], e / a[3])),
+        (Cn.ox = t / 2 - (a[0] + a[2] / 2) * Cn.z),
+        (Cn.oy = e / 2 - (a[1] + a[3] / 2) * Cn.z),
+        void (kn = !0)
       );
-    (Xn.z = ('contain' === Yn.fit ? Math.min : Math.max)(e / K.comp.w, t / K.comp.h)),
-      (Xn.ox = (e - K.comp.w * Xn.z) / 2),
-      (Xn.oy = (t - K.comp.h * Xn.z) / 2),
-      (Wn = !0);
+    (Cn.z = ('contain' === In.fit ? Math.min : Math.max)(t / _.comp.w, e / _.comp.h)),
+      (Cn.ox = (t - _.comp.w * Cn.z) / 2),
+      (Cn.oy = (e - _.comp.h * Cn.z) / 2),
+      (kn = !0);
   }
-  function ro() {
-    const e = K.tl.range;
-    return e && e[1] - e[0] > 0.001 ? [B(e[0], 0, K.tl.dur), B(e[1], 0, K.tl.dur)] : null;
+  function zn() {
+    const t = _.tl.range;
+    return t && t[1] - t[0] > 0.001 ? [O(t[0], 0, _.tl.dur), O(t[1], 0, _.tl.dur)] : null;
   }
-  const io = { done: 0 };
-  let so = -1;
-  function lo(n) {
-    if (o || !t) return void (e = 0);
-    e = requestAnimationFrame(lo);
-    const a = n / 1e3,
-      r = so < 0 ? 0 : Math.min(a - so, 0.1);
+  const Kn = { done: 0 };
+  let Wn = -1;
+  function jn(n) {
+    if (o || !e) return void (t = 0);
+    t = requestAnimationFrame(jn);
+    const r = n / 1e3,
+      a = Wn < 0 ? 0 : Math.min(r - Wn, 0.1);
     if (
-      ((so = a),
-      K.tl.play
-        ? ((function (e) {
-            const t = K.tl.speed || 1,
-              n = K.tl.t,
-              o = oe();
-            (K.tl.t += e * t), (Fn += e * t), Cn++;
-            const a = ro(),
-              r = a ? ($n.on ? 1e9 : Math.max(0, Math.round(+K.tl.rangeN || 0))) : 0;
-            a && r > 0
-              ? n < a[1] && K.tl.t >= a[1] && io.done < r - 1
-                ? ((K.tl.t = a[0] + ((K.tl.t - a[1]) % (a[1] - a[0]))), io.done++)
-                : K.tl.t >= K.tl.dur &&
-                  (K.tl.loop
-                    ? ((K.tl.t %= Math.max(K.tl.dur, 0.001)), (io.done = 0))
-                    : ((K.tl.t = K.tl.dur), (K.tl.play = !1)))
-              : a
-              ? (K.tl.t >= a[1] || K.tl.t < a[0] - 1e-6) &&
-                (K.tl.loop || K.tl.t < a[0]
-                  ? (K.tl.t = K.tl.t >= a[1] ? a[0] + ((K.tl.t - a[1]) % (a[1] - a[0])) : a[0])
-                  : ((K.tl.t = a[1]), (K.tl.play = !1)))
-              : K.tl.t >= K.tl.dur &&
-                (K.tl.loop
-                  ? (K.tl.t %= Math.max(K.tl.dur, 0.001))
-                  : ((K.tl.t = K.tl.dur), (K.tl.play = !1))),
-              ae(o + e * t),
-              K.tl.play || (ne.end = !0);
-          })(r),
-          (Wn = !0))
-        : ne.end &&
-          K.shapes.some((e) => {
-            if (!1 === e.on) return !1;
-            const t = J(e);
+      ((Wn = r),
+      _.tl.play
+        ? ((function (t) {
+            const e = _.tl.speed || 1,
+              n = _.tl.t,
+              o = q();
+            (_.tl.t += t * e), (xn += t * e), vn++;
+            const r = zn(),
+              a = r ? (_n.on ? 1e9 : Math.max(0, Math.round(+_.tl.rangeN || 0))) : 0;
+            r && a > 0
+              ? n < r[1] && _.tl.t >= r[1] && Kn.done < a - 1
+                ? ((_.tl.t = r[0] + ((_.tl.t - r[1]) % (r[1] - r[0]))), Kn.done++)
+                : _.tl.t >= _.tl.dur &&
+                  (_.tl.loop
+                    ? ((_.tl.t %= Math.max(_.tl.dur, 0.001)), (Kn.done = 0))
+                    : ((_.tl.t = _.tl.dur), (_.tl.play = !1)))
+              : r
+              ? (_.tl.t >= r[1] || _.tl.t < r[0] - 1e-6) &&
+                (_.tl.loop || _.tl.t < r[0]
+                  ? (_.tl.t = _.tl.t >= r[1] ? r[0] + ((_.tl.t - r[1]) % (r[1] - r[0])) : r[0])
+                  : ((_.tl.t = r[1]), (_.tl.play = !1)))
+              : _.tl.t >= _.tl.dur &&
+                (_.tl.loop
+                  ? (_.tl.t %= Math.max(_.tl.dur, 0.001))
+                  : ((_.tl.t = _.tl.dur), (_.tl.play = !1))),
+              $(o + t * e),
+              _.tl.play || (Y.end = !0);
+          })(a),
+          (kn = !0))
+        : Y.end &&
+          _.shapes.some((t) => {
+            if (!1 === t.on) return !1;
+            const e = z(t);
             return (
-              t.op > 0.001 &&
-              ((e) =>
-                e.brA > 0.01 ||
-                e.alP > 0.001 ||
-                e.alD > 0.01 ||
-                e.alB > 0.01 ||
-                e.psA > 0.01 ||
-                (e.gc > 0 && Math.abs(e.gv) > 1e-6))(t)
+              e.op > 0.001 &&
+              ((t) =>
+                t.brA > 0.01 ||
+                t.alP > 0.001 ||
+                t.alD > 0.01 ||
+                t.alB > 0.01 ||
+                t.psA > 0.01 ||
+                (t.gc > 0 && Math.abs(t.gv) > 1e-6))(e)
             );
           }) &&
-          ((function (e) {
-            const t = K.tl.speed || 1;
-            ae(oe() + e * t), (Fn += e * t);
-          })(r),
-          (Wn = !0)),
-      Wn)
+          ((function (t) {
+            const e = _.tl.speed || 1;
+            $(q() + t * e), (xn += t * e);
+          })(a),
+          (kn = !0)),
+      kn)
     ) {
-      Wn = !1;
+      kn = !1;
       try {
-        zn();
-      } catch (e) {
-        console.error(e);
+        Fn();
+      } catch (t) {
+        console.error(t);
       }
     }
   }
-  function uo() {
-    const e = ro();
-    return !e || +K.tl.rangeN > 0 ? 0 : e[0];
+  function Yn() {
+    const t = zn();
+    return !t || +_.tl.rangeN > 0 ? 0 : t[0];
   }
-  const co = {
+  const qn = {
       play() {
-        K.tl.t >= K.tl.dur - 0.001 && (K.tl.t = uo()), (ne.end = !1), (K.tl.play = !0);
+        _.tl.t >= _.tl.dur - 0.001 && (_.tl.t = Yn()), (Y.end = !1), (_.tl.play = !0);
       },
       pause() {
-        (K.tl.play = !1), (ne.end = !1);
+        (_.tl.play = !1), (Y.end = !1);
       },
       restart() {
-        (K.tl.t = uo()),
-          (Fn = 0),
-          (io.done = 0),
-          (ne.ofs = 0),
-          (ne.t = K.tl.t),
-          (ne.end = !1),
-          (K.tl.play = !0),
-          (Wn = !0);
+        (_.tl.t = Yn()),
+          (xn = 0),
+          (Kn.done = 0),
+          (Y.ofs = 0),
+          (Y.t = _.tl.t),
+          (Y.end = !1),
+          (_.tl.play = !0),
+          (kn = !0);
       },
-      seek(e, t) {
-        (K.tl.t = B(+e || 0, 0, K.tl.dur)),
-          (ne.end = !1),
-          null != t && isFinite(t) && ((ne.t = K.tl.t), (ne.ofs = +t - K.tl.t)),
-          (Wn = !1);
+      seek(t, e) {
+        (_.tl.t = O(+t || 0, 0, _.tl.dur)),
+          (Y.end = !1),
+          null != e && isFinite(e) && ((Y.t = _.tl.t), (Y.ofs = +e - _.tl.t)),
+          (kn = !1);
         try {
-          zn();
-        } catch (e) {
-          console.error(e);
+          Fn();
+        } catch (t) {
+          console.error(t);
         }
       },
       get time() {
-        return K.tl.t;
+        return _.tl.t;
       },
       get duration() {
-        return K.tl.dur;
+        return _.tl.dur;
       },
       get playing() {
-        return K.tl.play;
+        return _.tl.play;
       },
-      holdLoop(e) {
-        if ((($n.on = !!e), !e)) {
-          const e = Math.max(0, Math.round(+K.tl.rangeN || 0));
-          io.done = Math.max(io.done, e - 1);
+      holdLoop(t) {
+        if (((_n.on = !!t), !t)) {
+          const t = Math.max(0, Math.round(+_.tl.rangeN || 0));
+          Kn.done = Math.max(Kn.done, t - 1);
         }
       },
-      offset(e, t) {
-        (t = +t || 0),
-          ((e = +e || 0) === Zn.x && t === Zn.y) || ((Zn.x = e), (Zn.y = t), (Wn = !0));
+      offset(t, e) {
+        (e = +e || 0),
+          ((t = +t || 0) === Ln.x && e === Ln.y) || ((Ln.x = t), (Ln.y = e), (kn = !0));
       },
-      shapes(e, t, n, o, a) {
-        (t = +t || 1),
+      shapes(t, e, n, o, r) {
+        (e = +e || 1),
           (n = +n || 0),
           (o = +o || 0),
-          (a = +a || 1),
-          ((e = +e || 1) === Jn.kx && t === Jn.ky && n === Jn.px && o === Jn.py && a === Jn.kb) ||
-            (Object.assign(Jn, { kx: e, ky: t, px: n, py: o, kb: a }), (Wn = !0));
+          (r = +r || 1),
+          ((t = +t || 1) === Dn.kx && e === Dn.ky && n === Dn.px && o === Dn.py && r === Dn.kb) ||
+            (Object.assign(Dn, { kx: t, ky: e, px: n, py: o, kb: r }), (kn = !0));
       },
-      pathUp(e) {
-        const t = Math.max(0, Math.min(1, +e));
-        isFinite(t) && t !== to.up && ((to.up = t), (Wn = !0));
+      pathUp(t) {
+        const e = Math.max(0, Math.min(1, +t));
+        isFinite(e) && e !== Hn.up && ((Hn.up = e), (kn = !0));
       },
-      pathTime(e) {
-        const t = null != e && isFinite(+e) ? +e : null;
-        t !== to.t && ((to.t = t), (Wn = !0));
+      pathTime(t) {
+        const e = null != t && isFinite(+t) ? +t : null;
+        e !== Hn.t && ((Hn.t = e), (kn = !0));
       },
-      adjust(e) {
-        const t = {};
-        for (const n in e || {})
-          isFinite(+e[n]) && (n.endsWith('*') ? 1 !== +e[n] : +e[n]) && (t[n] = +e[n]);
-        JSON.stringify(t) !== JSON.stringify(Qn) && ((Qn = t), (Wn = !0));
+      adjust(t) {
+        const e = {};
+        for (const n in t || {})
+          isFinite(+t[n]) && (n.endsWith('*') ? 1 !== +t[n] : +t[n]) && (e[n] = +t[n]);
+        JSON.stringify(e) !== JSON.stringify(Un) && ((Un = e), (kn = !0));
       },
-      comp(e, t) {
-        const n = ue(),
-          o = 'root' === e ? n : (n.stack || []).find((t) => t.id === e);
-        if (!o || !t) return;
-        const a = o._live || (o._live = {});
-        'op' in t && (a.op = null == t.op ? null : B(+t.op, 0, 1)),
-          't' in t && (a.t = null != t.t && isFinite(+t.t) ? +t.t : null),
-          'al' in t && (a.al = null != t.al && isFinite(+t.al) ? +t.al : null),
-          'pt' in t && (a.pt = null != t.pt && isFinite(+t.pt) ? +t.pt : null),
-          'pu' in t && (a.pu = null == t.pu ? null : B(+t.pu, 0, 1)),
-          (Wn = !0);
+      comp(t, e) {
+        const n = et(),
+          o = 'root' === t ? n : (n.stack || []).find((e) => e.id === t);
+        if (!o || !e) return;
+        const r = o._live || (o._live = {});
+        'op' in e && (r.op = null == e.op ? null : O(+e.op, 0, 1)),
+          't' in e && (r.t = null != e.t && isFinite(+e.t) ? +e.t : null),
+          'al' in e && (r.al = null != e.al && isFinite(+e.al) ? +e.al : null),
+          'pt' in e && (r.pt = null != e.pt && isFinite(+e.pt) ? +e.pt : null),
+          'pu' in e && (r.pu = null == e.pu ? null : O(+e.pu, 0, 1)),
+          (kn = !0);
       },
-      group(e, t) {
-        const n = ue(),
+      group(t, e) {
+        const n = et(),
           o = n._groups || (n._groups = {}),
-          a = o[e] || (o[e] = {});
-        t &&
-          ('op' in t && (a.op = null == t.op ? null : B(+t.op, 0, 1)),
-          'blend' in t && (a.blend = t.blend),
-          'ground' in t && (a.ground = !!t.ground),
-          'dx' in t && (a.dx = +t.dx || 0),
-          'dy' in t && (a.dy = +t.dy || 0),
-          (Wn = !0));
+          r = o[t] || (o[t] = {});
+        e &&
+          ('op' in e && (r.op = null == e.op ? null : O(+e.op, 0, 1)),
+          'blend' in e && (r.blend = e.blend),
+          'ground' in e && (r.ground = !!e.ground),
+          'dx' in e && (r.dx = +e.dx || 0),
+          'dy' in e && (r.dy = +e.dy || 0),
+          (kn = !0));
       },
-      look(e) {
-        (eo.h = e || null), (Wn = !0);
+      look(t) {
+        (Nn.h = t || null), (kn = !0);
       },
-      region(e, t) {
-        Array.isArray(e) && e[2] > 0 && e[3] > 0
-          ? (Yn.region = [+e[0], +e[1], +e[2], +e[3]])
-          : delete Yn.region,
-          +t > 0 && (Yn.dpr = +t),
-          ao(),
-          (Wn = !0);
+      region(t, e) {
+        Array.isArray(t) && t[2] > 0 && t[3] > 0
+          ? (In.region = [+t[0], +t[1], +t[2], +t[3]])
+          : delete In.region,
+          +e > 0 && (In.dpr = +e),
+          Xn(),
+          (kn = !0);
       },
-      fade(e) {
-        const t = Math.max(0, Math.min(1, +e));
-        isFinite(t) && t !== eo.k && ((eo.k = t), (Wn = !0));
+      fade(t) {
+        const e = Math.max(0, Math.min(1, +t));
+        isFinite(e) && e !== Nn.k && ((Nn.k = e), (kn = !0));
       },
       trim() {
-        if (!Ie || Le) return;
-        const e = _e.pool;
-        if (e) {
-          for (const t of e.list) Ie.deleteTexture(t.t), Ie.deleteFramebuffer(t.f);
-          (e.list.length = 0), (e.bytes = 0);
-        }
-        const t = _e.gr;
+        if (!Et || Ot) return;
+        const t = Rt.pool;
         if (t) {
-          for (const e of t.bk.values())
-            Ie.deleteFramebuffer(e.fb),
-              Ie.deleteFramebuffer(e.xfb),
-              Ie.deleteRenderbuffer(e.c),
-              Ie.deleteRenderbuffer(e.s),
-              Ie.deleteRenderbuffer(e.x);
-          t.bk.clear();
+          for (const e of t.list) Et.deleteTexture(e.t), Et.deleteFramebuffer(e.f);
+          (t.list.length = 0), (t.bytes = 0);
         }
-        Wn = !0;
+        const e = Rt.gr;
+        if (e) {
+          for (const t of e.bk.values())
+            Et.deleteFramebuffer(t.fb),
+              Et.deleteFramebuffer(t.xfb),
+              Et.deleteRenderbuffer(t.c),
+              Et.deleteRenderbuffer(t.s),
+              Et.deleteRenderbuffer(t.x);
+          e.bk.clear();
+        }
+        kn = !0;
       },
       get faded() {
-        return eo.k;
+        return Nn.k;
       },
-      tools: { evalTrack: z, lerpStops: W },
+      tools: { evalTrack: L, lerpStops: U },
       get alive() {
-        return oe();
+        return q();
       },
-      set alive(e) {
-        oe(), (ne.ofs = (+e || 0) - K.tl.t), (ne.t = K.tl.t), (Wn = !0);
+      set alive(t) {
+        q(), (Y.ofs = (+t || 0) - _.tl.t), (Y.t = _.tl.t), (kn = !0);
       },
     },
-    fo = () => {
-      e || o || !t || ((so = -1), (e = requestAnimationFrame(lo)));
+    $n = () => {
+      t || o || !e || ((Wn = -1), (t = requestAnimationFrame(jn)));
     };
   return (
     yield,
-    Xe()
+    It()
       ? (yield,
-        ao(),
-        (a = new ResizeObserver(() => {
-          if ((ao(), !K.tl.play && !n))
+        Xn(),
+        (r = new ResizeObserver(() => {
+          if ((Xn(), !_.tl.play && !n))
             try {
-              zn();
-            } catch (e) {}
+              Fn();
+            } catch (t) {}
         })),
-        a.observe(Pe),
-        fo())
+        r.observe(yt),
+        $n())
       : __host.onError && __host.onError('webgl2'),
     {
-      player: co,
-      ok: !!Ie,
-      setRunning(e) {
-        (t = !!e), t && fo();
+      player: qn,
+      ok: !!Et,
+      setRunning(t) {
+        (e = !!t), e && $n();
       },
-      destroy(t) {
-        (o = !0), e && cancelAnimationFrame(e), (e = 0), a && a.disconnect();
+      destroy(e) {
+        (o = !0), t && cancelAnimationFrame(t), (t = 0), r && r.disconnect();
         try {
-          at.clear(), rt();
-        } catch (e) {}
-        if (!t) {
-          const e = Ie && Ie.getExtension('WEBGL_lose_context');
-          e && e.loseContext();
+          jt.clear(), Yt();
+        } catch (t) {}
+        if (!e) {
+          const t = Et && Et.getExtension('WEBGL_lose_context');
+          t && t.loseContext();
         }
       },
-      stats: fn,
-      load(e) {
-        if (o || !Ie || !!(e && e.opts && e.opts.alpha) !== Be) return !1;
+      stats: $e,
+      load(t) {
+        if (o || !Et || !!(t && t.opts && t.opts.alpha) !== St) return !1;
         n = !1;
-        for (const e of Object.keys(Yn)) delete Yn[e];
+        for (const t of Object.keys(In)) delete In[t];
         return (
-          Object.assign(Yn, { loop: 'timeline', fit: 'cover' }, e.opts || {}),
-          (K = V(e.doc)),
-          (K.view.mode = 'final'),
-          (K.view.ref = !1),
-          (K.view.fps = 0),
-          'once' === Yn.loop && (K.tl.loop = !1),
-          (K.tl.t = 0),
-          (K.tl.play = !Yn.paused),
-          ($n.on = !1),
-          (Zn.x = 0),
-          (Zn.y = 0),
-          Object.assign(Jn, { kx: 1, ky: 1, px: 0, py: 0, kb: 1 }),
-          (Qn = {}),
-          (to.t = null),
-          (to.up = 1),
-          (io.done = 0),
-          (Fn = 0),
-          (ne.ofs = 0),
-          (ne.t = 0),
-          (ne.end = !1),
-          ao(),
-          (Wn = !0),
-          (so = -1),
+          Object.assign(In, { loop: 'timeline', fit: 'cover' }, t.opts || {}),
+          (_ = I(t.doc)),
+          (_.view.mode = 'final'),
+          (_.view.ref = !1),
+          (_.view.fps = 0),
+          'once' === In.loop && (_.tl.loop = !1),
+          (_.tl.t = 0),
+          (_.tl.play = !In.paused),
+          (_n.on = !1),
+          (Ln.x = 0),
+          (Ln.y = 0),
+          Object.assign(Dn, { kx: 1, ky: 1, px: 0, py: 0, kb: 1 }),
+          (Un = {}),
+          (Hn.t = null),
+          (Hn.up = 1),
+          (Kn.done = 0),
+          (xn = 0),
+          (Y.ofs = 0),
+          (Y.t = 0),
+          (Y.end = !1),
+          Xn(),
+          (kn = !0),
+          (Wn = -1),
           !0
         );
       },
       sleep() {
-        if (o || !Ie || Le || i) return !1;
-        const e = Ie.getExtension('WEBGL_lose_context');
-        return !!e && ((i = e), e.loseContext(), !0);
+        if (o || !Et || Ot || i) return !1;
+        const t = Et.getExtension('WEBGL_lose_context');
+        return !!t && ((i = t), t.loseContext(), !0);
       },
       wake() {
-        const e = i;
-        (i = null), e && !o && e.restoreContext();
+        const t = i;
+        (i = null), t && !o && t.restoreContext();
       },
-      sharpness(e) {
-        const t = +e > 0 ? +e : 0;
-        t === s || o || ((s = t), ao(), (Wn = !0));
+      sharpness(t) {
+        const e = +t > 0 ? +t : 0;
+        e === s || o || ((s = e), Xn(), (kn = !0));
       },
-      drawn: () => Bn.frames,
-      waitsOnGpu: () => !(!_e || !_e.gpuWait),
+      drawn: () => gn.frames,
+      waitsOnGpu: () => !(!Rt || !Rt.gpuWait),
     }
   );
 }
