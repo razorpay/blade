@@ -274,7 +274,6 @@ function sideSamples(B, n = 24) {                              // his outline wi
 // pose.corners = [[x, y] x 4] Ray px offsets for BL, BR, TR, TL as seen (y up). The shape is warped from his base quad to
 // the moved one (bilinear, so his eyes, glow and everything inside go along), and its width is rescaled so the area stays
 // exact (2026-10-21: rescaling the height undid canon Coffee's squash into the cup). The bottom corners only slide along the floor (the checker holds that).
-export const CORNER = { max: 220 };                          // canon Success's jump lifts his top 196 px past his base (Coffee's chug 128)
 function quadUV(Q, [x, y]) {                                   // where a point sits in quad Q (BL, BR, TR, TL) as (u, v)
   let u = 0.5, v = 0.5;
   for (let i = 0; i < 8; i++) {
@@ -297,14 +296,6 @@ export function cornered(B, C, vol = 1) {                      // his base quad 
 }
 // the editor's helper: after one corner moves, the others make up the area exactly (area is linear in any one corner's
 // height): a top corner is balanced by the other top corner, a bottom corner by both top corners together
-export function balanceCorners(face, C, moved) {
-  const B = bodyAt(face), D = C.map((c, i) => [B[i][0] + c[0] * FIG, B[i][1] - c[1] * FIG]);
-  const adj = moved === 2 ? [3] : moved === 3 ? [2] : [2, 3], A0 = polyArea(B), A1 = polyArea(D);
-  const slope = polyArea(D.map((q, i) => adj.includes(i) ? [q[0], q[1] + 1] : q)) - A1;
-  if (Math.abs(slope) < 1e-6) return C;
-  const t = (A0 - A1) / slope;
-  return C.map((c, i) => adj.includes(i) ? [c[0], c[1] - t / FIG] : c.slice());
-}
 export function rig(p) {
   const k = 1 - (p.squash || 0), bendDeg = Math.max(-BEND.max, Math.min(BEND.max, p.bend || 0));
   const at = Math.max(BEND.atMin, Math.min(BEND.atMax, p.bendAt ?? 0.5));
@@ -382,7 +373,6 @@ export const SHAPES = {
   halfR: { ...OPEN, top: 0 }, halfL: { ...OPEN, top: 0 },
   slantR: { ...OPEN, top: 0, slope: Math.tan(14 * Math.PI / 180) }, slantL: { ...OPEN, top: 0, slope: -Math.tan(14 * Math.PI / 180) },
 };
-export const EYE_SET = ['open', 'blink', 'read', 'happy', 'dome', 'square', 'wide', 'wink', 'half', 'slant'];   // no 'turned': side looks are the drum turn
 function shapeR(s, x, y) {
   if (s.dx) x -= s.dx * FIG;
   if (s.dy) y -= s.dy * FIG;
@@ -498,11 +488,6 @@ function turnTilt(pts, centres, turn, tl) {
 }
 // eyes never crowd his sides (the user, 2026-10-21: "eyes are too close to the left edge during a chug, it can be like 4-6 px
 // towards the right"): each eye's outer edge keeps EYE_EDGE.min Ray px from his side, as draw() places it (look, turn, tilt)
-export const EYE_EDGE = { min: 16 };                            // the chug's eyes sat 14 px off his side; the user wanted ~5 px more
-export function eyeGaps(pose = {}) {
-  const { c, xs, sh, pts } = eyePlaces(pose);
-  return c.map((q, j) => { const [mid, half] = spanAt(pts, q[1]), a = shapeBox(sh[j])[0] * xs[j]; return [(q[0] - a - (mid - half)) / FIG, (mid + half - q[0] - a) / FIG]; });
-}
 export function eyePlaces(pose = {}) {                          // where draw() puts the eyes for a still pose (world): centres, width factors
   const f = pose.face === 'right' ? 1 : (typeof pose.face === 'number' ? pose.face : 0), P = { ...pose, face: f }, A = rig(P), pts = bodyAt(f).map(A), attach = eyeAnchor(P, A);
   const turn = pose.turn || 0, tl = pose.tilt || 0;
@@ -595,7 +580,6 @@ function attachedAt(art, pose, poly, ex) {
 // then turned as one piece about his middle (pivot 'center') or the bottom corner he leans towards (pivot 'corner': a tip, a
 // teeter, rocking from one corner to the other through upright), so his look, his eyes and whatever rides him turn together and nothing in the eye rules changes. A key without rot
 // stays upright from wherever the last one left him (a backflip's 360 is home, not a turn to undo).
-export const ROT = { max: 1080 };
 // a jump (a key's "jump": { h }): the move into that key is ONE motion in the air, never a chain of eased poses (the user, 2026-10-22:
 // "squash for jump, stretch during jump, normal size at peak, stretch slightly for fall, squash on land, smooth motion, the jump itself
 // is one motion"). From take-off (the key before) to landing (this key) he travels one gravity arc h Ray px above the line between them,
@@ -628,24 +612,6 @@ export function rotPivot(pose, pts) {
 export const turnAbout = (q, a, c) => { const sn = Math.sin(a), cs = Math.cos(a), x = q[0] - c[0], y = q[1] - c[1]; return [c[0] + x * cs - y * sn, c[1] + x * sn + y * cs]; };
 // his outline as drawn (turned), world units
 export function bodyPts(pose) { const f = typeof pose.face === 'number' ? pose.face : pose.face === 'right' ? 1 : 0, pts = bodyAt(f).map(rig(pose)), a = rotAngle(pose); if (!a) return pts; const c = rotPivot(pose, pts); return pts.map(q => turnAbout(q, a, c)); }
-export function keyPoseAt(script, t) {
-  const keys = (script.keys || []).slice().sort((a, b) => a.t - b.t), cp = o => JSON.parse(JSON.stringify(o || {}));
-  if (!keys.length) return {}; if (t <= keys[0].t) return cp(keys[0].pose);
-  const i = keys.findIndex(k => k.t >= t); if (i < 0) return cp(keys[keys.length - 1].pose);
-  const A = keys[i - 1].pose || {}, B = keys[i].pose || {}, g = keys[i - 1].t + Math.max(0, keys[i - 1].hold || 0), u = easeFn(keys[i].ease)(Math.max(0, (t - g) / Math.max(1, keys[i].t - g)));
-  const L = (a, b, d = 0, r = 1000) => Math.round(((a ?? d) + ((b ?? d) - (a ?? d)) * u) * r) / r, P = {};
-  for (const f of ['squash', 'lean', 'bend', 'x', 'y', 'sink', 'turn', 'tilt']) { const v = L(A[f], B[f], 0, f === 'x' || f === 'y' || f === 'sink' ? 10 : 1000); if (Math.abs(v) > 1e-3) P[f] = v; }
-  if (A.bend || B.bend) P.bendAt = L(A.bendAt, B.bendAt, 0.5, 100);
-  { const v = L(A.volume, B.volume, 1); if (Math.abs(v - 1) > 1e-3) P.volume = v; }
-  for (const f of ['look', 'eyeY', 'lid']) if (A[f] || B[f]) P[f] = [0, 1].map(j => L((A[f] || [0, 0])[j], (B[f] || [0, 0])[j], 0, f === 'lid' ? 1000 : 10));
-  if (A.corners || B.corners) P.corners = [0, 1, 2, 3].map(c => [0, 1].map(j => L(((A.corners || [])[c] || [])[j], ((B.corners || [])[c] || [])[j], 0, 10)));
-  if (A.shut != null || B.shut != null) { const sv = (q, j) => Array.isArray(q.shut) ? q.shut[j] || 0 : q.shut || 0; P.shut = [0, 1].map(j => L(sv(A, j), sv(B, j))); }
-  const near = u < 0.5 ? A : B; for (const f of ['eyes', 'wink', 'face']) if (near[f] != null) P[f] = cp({ v: near[f] }).v;
-  const J = keys[i].jump, uL = Math.max(0, Math.min(1, (t - g) / Math.max(1, keys[i].t - g)));
-  { const R = keyRots(keys), v = Math.round((R[i - 1] + (R[i] - R[i - 1]) * (J ? jumpTurn(uL) : u)) * 10) / 10, pv = B.pivot || A.pivot; if (Math.abs(v) > 1e-3) P.rot = v; else delete P.rot; if (pv && pv !== 'center' && (v % 360)) P.pivot = pv; }
-  if (J) { const jp = jumpAt(A, B, J.h || 0, uL, keys[i].t - g), x = (A.x || 0) + ((B.x || 0) - (A.x || 0)) * uL; P.y = Math.round(jp.y * 10) / 10; P.squash = Math.round(jp.squash * 1000) / 1000; if (x) P.x = Math.round(x * 10) / 10; else delete P.x; }   // one motion in the air
-  return P;
-}
 
 /* ---------- the player: simulate a script once, keep 60 fps frames ---------- */
 // random keys (key.random): inside a loop, a key may wander each pass (the user: "for random looping animations, those keyframes will be
@@ -820,17 +786,6 @@ export function simulate(script, opts = {}) {
   const buzzAt = t => { let b = 0, st = 0; for (const f of fxs) if (f.fx === 'buzz' && t >= f.t) { const tau = (t - f.t) / 1000, T = (f.decay ?? BUZZ.decay) / 1000;
     if (tau < T * 5) { const env = Math.exp(-tau / T) * Math.min(1, tau / 0.03); b += (f.amp ?? BUZZ.amp) * Math.sin(2 * Math.PI * (f.hz ?? BUZZ.hz) * tau) * env; st += (f.stretch ?? BUZZ.stretch) * env; } } return [b, st]; };
   const zzzFx = fxs.filter(f => f.fx === 'zzz'), zz = { v: 0, t0: zzzFx.length ? zzzFx[0].t : 0 };
-  // fx 'screenlight' (the user, 2026-10-26: "colored lights coming from the laptop, falling on ray"): from a prop's screen (from + dx / dy,
-  // Ray px) or a point (at), fading in over ms from t and out by end, its colours drifting round over period
-  const lightFx = fxs.filter(f => f.fx === 'screenlight').sort((a, b) => a.t - b.t);
-  const lightAt = (t, props, pose) => { let best = null;
-    for (const f of lightFx) { if (t < f.t) continue; const ms = f.ms ?? 400, a0 = Math.min(1, (t - f.t) / ms), a1 = f.end != null ? Math.max(0, Math.min(1, (f.end - t) / (f.outMs ?? ms))) : 1, amt = (f.amt ?? 0.7) * sstep(a0) * sstep(a1); if (amt <= 0.003) continue;
-      const P = f.from && props[f.from], src = P ? [P.x + (P.abs ? 0 : 0) + (f.dx || 0) * (P.k || 1), P.y + (f.dy || 0) * (P.k || 1)] : (f.at || [0, 300]);
-      if (P && !P.vis) continue; const C = f.colors || LIGHT.colors, n = C.length, cut = f.cut || LIGHT.cut, el = t - f.t, si = Math.floor(el / cut), uc = sstep(Math.min(1, (el - si * cut) / LIGHT.fade));
-      let col = si > 0 ? mixHex(C[(si - 1) % n], C[si % n], uc) : C[0]; if (f.boot && el < f.boot * 1.6) col = mixHex('#FFFFFF', col, sstep(Math.max(0, el - f.boot * 0.4) / f.boot));   // boot: the screen comes on white, then its colours
-      const fl = f.flicker ?? LIGHT.flicker, flick = 1 - fl * (0.5 + 0.5 * Math.sin(el * 0.021) * Math.sin(el * 0.0137 + 1.3));
-      best = { x: src[0], y: src[1], own: !!(P && P.abs), amt: amt * flick, col, ph: el / (f.period || 2600), colors: C, r: f.r || LIGHT.r }; }
-    return best; };
   const fired = new Set(), confetti = [];                        // confetti bursts (shared by every frame; each strip knows when it went off)
   const cS = [];                                                 // his corners follow their keys on springs (canon's soft body: lag, a little overshoot)
   // eyeShapes { follow: 'key' } (canon Success): each eye's shape follows the key's own eased progress, a little behind the body,
@@ -1035,7 +990,7 @@ export function simulate(script, opts = {}) {
         const pl = attachedAt(art, pose, poly, ex); if (ra) { const c = RAYPX(piv), q = turnAbout([pl.x, pl.y], ra, c); pl.x = q[0]; pl.y = q[1]; pl.a += ra / DEG; }   // turned with him
         props[id] = { ...pl, k: (art.scale || 1) * (ATTACH_POP.from + (1 - ATTACH_POP.from) * e), vis: 1, front: layerOf(id) === 'behind' ? 0 : 1, alpha: S.on ? Math.min(1, d / 120) : Math.max(0, 1 - d / ATTACH_POP.outMs), abs: true, ...stateOf(id) }; }
       for (const id of capIds) { const C = CAPS[id]; if (C && C.vis !== 'hidden' && C.n.length) props[id] = { nightcap: true, vis: 1, a: C.a, off: C.off, n: C.n.map(q => q.slice()), b: C.b.slice(), F: C.F }; }
-      frames.push({ t, pose, light: lightFx.length ? lightAt(t, props, pose) : null, eyes: eyes.map((e, j) => ({ ...e, blink: bl(j), roll: rolls[j], shut: anyShut ? shutAt(j, t) : 0 })), eyeOff: ex, props, confetti, spin, zzz: zz.v > 0.01 ? { v: zz.v, t: t - zz.t0 } : null });
+      frames.push({ t, pose, light: null, eyes: eyes.map((e, j) => ({ ...e, blink: bl(j), roll: rolls[j], shut: anyShut ? shutAt(j, t) : 0 })), eyeOff: ex, props, confetti, spin, zzz: zz.v > 0.01 ? { v: zz.v, t: t - zz.t0 } : null });
     }
   }
   return { frames, dur, total, keys, script, breathe: BR };
@@ -1093,11 +1048,6 @@ function clearOf(cs, B, m) {                                    // two convex po
 let HS_LIGHT_IMG = null, COIN_PATH = null;
 // an in-between of two states (art.morphSvg, set by the page for elements drawn in its editor): 24 steps, made once each, kept on the art
 // every in-between a script will need, made ahead (so the first pass morphs too, instead of crossing while they load)
-export function warmMorphs(script, mode = 'light') {
-  for (const [id, pr] of Object.entries((script && script.props) || {})) { const art = PROP_ART[id]; if (!art || !art.morphSvg) continue;
-    const ks = (pr.keys || []).slice().sort((a, b) => a.t - b.t); let cur = null; const S = ks.map(k => (cur = k.state ?? cur));
-    const N = art.morphSteps || 24; for (let i = 1; i < S.length; i++) if (S[i] && S[i - 1] !== S[i]) for (let j = 1; j < N; j++) morphImage(id, mode, S[i - 1] ?? Object.keys(art.states || {})[0], S[i], j / N); }
-}
 function morphImage(id, mode, from, to, u) {
   const art = PROP_ART[id]; if (!art || !art.morphSvg) return null; const N = art.morphSteps || 24, step = Math.round(u * N), ck = `${mode}|${from}|${to}|${N}|${step}`, cache = art._morph || (art._morph = {});   // morphSteps: more in-betweens for a big slow move
   if (!(ck in cache)) { let svg = null; try { svg = art.morphSvg(from, to, step / N); } catch {} if (svg && mode === 'dark' && art.dark) for (const [a, b] of Object.entries(art.dark)) svg = svg.split('"' + a + '"').join('"' + b + '"');
@@ -1530,12 +1480,6 @@ export function keyFrame(pose = {}) {
   return { t: 0, pose: { squash: pose.squash || 0, lean: pose.lean || 0, bend: pose.bend || 0, bendAt: pose.bendAt ?? 0.5, corners: pose.corners || null, x: pose.x || 0, y: pose.y || 0, face: pose.face === 'right' ? 1 : 0, turn: pose.turn || 0, rot: pose.rot || 0, pivot: pose.pivot || null },
     eyes: pr.map(s => ({ from: s, to: s, u: 1, blink: 0 })), eyeOff: [lk, lk] };
 }
-export function handles(pose = {}) {
-  const f = pose.face === 'right' ? 1 : 0, P = { ...pose, face: f }, A = rig(P), b = bodyAt(f), top = lerp2(b[2], b[3], 0.5);
-  const at = Math.max(BEND.atMin, Math.min(BEND.atMax, P.bendAt ?? 0.5)), mid = lerp2(ROOT, top, at), A0 = rig({ ...P, bend: 0 });
-  const ra = rotAngle(P), c = ra ? rotPivot(P, b.map(A)) : null, T = q => ra ? turnAbout(q, ra, c) : q;   // a turned key: the handles turn with him
-  return { root: T(A(ROOT)), tip: T(A(top)), mid: T(A(mid)), midRest: T(A0(mid)), tipRest: T(A0(top)), eyes: T(eyeAnchor(P, A)), height: -top[1], corners: b.map(A).map(T), rot: ra };
-}
 /* ---------- the hover gaze (canon idle V17 hover, tools/idle/coin.js; the user's tune settings/ray-idle-coin.json, page px x 2.548) ----------
    When the cursor comes within a rounded box padded 306 px round him, his eyes go across his body towards it (canon's places on his
    base look: the middle, his base look's eyes on the left, the same mirrored on the right), a little up or down with it, and the eye
@@ -1563,15 +1507,6 @@ export function hoverStep(H, dt, frame, cursor) {              // dt ms; cursor:
   H.lean += (tl - H.lean) * (1 - Math.exp(-dt / HOVER.leanMs));
   return H;
 }
-export function withClick(frame, ms, C) {   // ms since the click; C = script.click { on, ms, pose: { lean, squash, bend, x, y, turn, look: [x, y] }, light, flash, squint }
-  const D = C.ms || 900, rise = Math.min(120, D * 0.2); if (ms < 0 || ms > D) return frame;
-  const e = ms < rise ? 1 - Math.pow(1 - ms / rise, 3) : 1 - easeFn('standard')((ms - rise) / (D - rise)), d = C.pose || {}, p = { ...frame.pose };
-  for (const k of ['lean', 'squash', 'bend', 'x', 'y', 'turn']) if (typeof d[k] === 'number') p[k] = (p[k] || 0) + d[k] * e;
-  const lk = d.look || [0, 0], eyeOff = (frame.eyeOff || []).map(o => [o[0] + lk[0] * FIG * e, o[1] + lk[1] * FIG * e]);
-  const light = frame.light ? { ...frame.light, amt: frame.light.amt * (1 + ((C.light ?? 1.8) - 1) * e), flash: (C.flash ?? 1) * (ms < D * 0.6 ? e : e * 0.6) } : frame.light;   // brighter, and white
-  const sq = (C.squint || 0) * Math.min(1, e * 1.4), eyes = sq > 0 && frame.eyes ? frame.eyes.map(o => ({ ...o, squint: Math.max(o.squint || 0, sq) })) : frame.eyes;   // a squint against it
-  return { ...frame, pose: p, eyeOff, light, eyes };
-}
 export function withHover(frame, H) {                            // the frame with his gaze and lean laid over it
   if (!H || (H.amt < 0.001 && Math.abs(H.lean) < 0.01)) return frame;
   const c = frame.pose.corners ? frame.pose.corners.map(q => q.slice()) : [[0, 0], [0, 0], [0, 0], [0, 0]];
@@ -1583,11 +1518,6 @@ export function withHover(frame, H) {                            // the frame wi
   return { ...frame, pose: { ...frame.pose, corners: c, squash: sq }, hover: { amt: H.amt, uv, w } };
 }
 // the hold the playhead is in (two keys in a row with the same pose), or null: hover holds Look around / Coffee's chill there
-export function holdAt(script, t) {
-  const ks = (script && script.keys) || [];
-  for (let i = 1; i < ks.length; i++) if (t >= ks[i - 1].t && t < ks[i].t) return JSON.stringify(ks[i - 1].pose || {}) === JSON.stringify(ks[i].pose || {}) ? [ks[i - 1].t, ks[i].t] : null;
-  return null;
-}
 export const toCanvas = (view, p) => [view.ox + (p[0] - ROOT[0]) * view.scale, view.oy + p[1] * view.scale];
 const lerpDeep = (a, b, u) => {
   if (typeof a === 'number' && typeof b === 'number') return a + (b - a) * u;

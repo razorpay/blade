@@ -271,15 +271,6 @@ function picDraw(g, Q, key, P, slot, flex) {   // a picture on him (slot: its sp
   if (P.behind) { const bi = picImg(key, P, 'behind'); if (bi.complete && bi.naturalWidth) { g.save(); g.beginPath(); g.rect(-1e4, -1e4, 2e4, 2e4); wearTrace(g, Q, new Set()); g.clip('evenodd'); mesh(bi); g.restore(); } }   // behind him: off his body only
   mesh(img);
 }
-function wearSvg(kind, id, mode = 'light', layer = 'over', q = WEAR.q) {   // an item as SVG on his base look (Ray px), for a page's tiles (layer 'under': what goes behind him)
-  if (kind === 'outfit') { const O = OUTFITS[id]; return !O ? '' : layer === 'under' ? O.behind || '' : O.svg; }
-  if (layer === 'under') return '';
-  if (kind === 'hair') { const H = HAIRS[id]; return !H ? '' : H.pic ? H.pic.svg : `<path transform="translate(${H.at[0]} ${H.at[1]})" d="${H.d}" fill="${mode === 'dark' ? q.hairD : q.hairL}"/>`; }
-  const E = EYEWEAR[id]; if (!E) return ''; const col = mode === 'dark' ? q.shadeD : q.shadeL, gid = 'raywear-lens-' + id;
-  return (E.grad ? `<defs><linearGradient id="${gid}" x1="0" y1="${E.grad[0] - E.off[1]}" x2="0" y2="${E.grad[1] - E.off[1]}" gradientUnits="userSpaceOnUse"><stop stop-color="${E.grad[2]}"/><stop offset="1" stop-color="${E.grad[3]}"/></linearGradient></defs>` : '')
-    + `<g transform="translate(${E.off[0]} ${E.off[1]})">` + E.parts.map(pt => { const c = pt.fill === 'lens' ? (E.grad ? `url(#${gid})` : col) : pt.fill === 'shade' ? col : pt.fill;
-      return pt.stroke ? `<path d="${pt.d}" stroke="${c}" stroke-width="${pt.stroke}" stroke-linecap="round"/>` : `<path d="${pt.d}" fill="${c}"/>`; }).join('') + '</g>';
-}
 function wearDraw(g, f, view, mode) {
   const q = WEAR.q; if (!f || !f.pose || (!HAIRS[q.hair] && !EYEWEAR[q.eyewear] && !OUTFITS[q.outfit])) return;
   const Q = bodyPts(f.pose).map(p => [p[0] / FIG, 377 + p[1] / FIG]), a0 = FIG * view.scale, M = [a0, 0, 0, a0, view.ox - FIG * 404.5 / 2 * view.scale, view.oy - 377 * a0];   // his body as drawn (Ray px); Ray px on the canvas
@@ -299,5 +290,5 @@ function wearDraw(g, f, view, mode) {
   g.fill(); g.restore();
 }
 
-return { WEAR_Q0, WEAR, wearMsg, HAIRS, hairGeo, EYEWEAR, OUTFITS, wearSvg, wearDraw };
+return { WEAR_Q0, WEAR, wearMsg, HAIRS, hairGeo, EYEWEAR, OUTFITS, wearDraw };
 }
