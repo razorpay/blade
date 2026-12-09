@@ -1,15 +1,8 @@
 import type { StoryFn, Meta } from '@storybook/react-vite';
 import { Source } from '@storybook/addon-docs/blocks';
 import React, { useEffect, useRef, useState } from 'react';
-import type {
-  RayProps,
-  RayState,
-  RayIdle,
-  RayOutcome,
-  RayHair,
-  RayEyewear,
-  RayOutfit,
-} from '../Ray';
+import type { RayProps, RayState, RayIdle, RayOutcome } from '../Ray';
+import type { RayHair, RayEyewear, RayOutfit } from '../Ray/types';
 import { Ray } from '../Ray';
 import type { Cycle } from '../Ray/rayIdles';
 import { idleAt, idleChances, IDLE_CYCLE } from '../Ray/rayIdles';
@@ -74,6 +67,8 @@ export default {
     _lookY: { table: { disable: true } },
     _scale: { table: { disable: true } },
     _preloadState: { table: { disable: true } },
+    // (private until design settles the wardrobe: the Wardrobe story shows it)
+    _wear: { table: { disable: true } },
     ...getStyledPropsArgTypes(),
   },
   parameters: { docs: { page: Page } },
@@ -410,7 +405,7 @@ const EYEWEAR: RayEyewear[] = ['none', 'sunglasses', 'ovals', 'pixel', 'classic'
 const OUTFITS: RayOutfit[] = ['none', 'aloha', 'black', 'cape', 'grey'];
 
 /**
- * What he wears (`wear`): Ray Studio's hair, eyewear and outfits, on him through his idles, an answer's states, the coin flip
+ * What he wears (`_wear`, private for now): Ray Studio's hair, eyewear and outfits, on him through his idles, an answer's states, the coin flip
  * (click him) and the hops. Change them while he's up and he changes at once. Its code loads only for a Ray given something to
  * wear: a plain Ray never downloads it.
  */
@@ -418,7 +413,7 @@ const WardrobeTemplate: StoryFn<
   RayProps & { hair: RayHair; eyewear: RayEyewear; outfit: RayOutfit }
 > = ({ hair, eyewear, outfit, ...args }) => (
   <Box padding="spacing.10" display="flex" justifyContent="center">
-    <OnChatInput rayProps={{ ...args, wear: { hair, eyewear, outfit } }} />
+    <OnChatInput rayProps={{ ...args, _wear: { hair, eyewear, outfit } }} />
   </Box>
 );
 
@@ -433,9 +428,9 @@ Wardrobe.args = {
   size: 'medium',
 };
 Wardrobe.argTypes = {
-  hair: { control: 'select', options: HAIRS, description: '`wear.hair`' },
-  eyewear: { control: 'select', options: EYEWEAR, description: '`wear.eyewear`' },
-  outfit: { control: 'select', options: OUTFITS, description: '`wear.outfit`' },
+  hair: { control: 'select', options: HAIRS, description: '`_wear.hair`' },
+  eyewear: { control: 'select', options: EYEWEAR, description: '`_wear.eyewear`' },
+  outfit: { control: 'select', options: OUTFITS, description: '`_wear.outfit`' },
 };
 Wardrobe.parameters = {
   controls: { include: ['hair', 'eyewear', 'outfit', 'idle', 'state', 'size'] },

@@ -87,11 +87,11 @@ describe('<Ray /> while on screen', () => {
     const { rerender } = render(ui('light'));
     await waitFor(() => expect(mockMounts).toHaveLength(1));
     expect(mockMounts[0].options.wear).toEqual({ hair: 'none', eyewear: 'none', outfit: 'none' });
-    rerender(ui('light', { wear: { hair: 'spiky', outfit: 'cape' } }));
+    rerender(ui('light', { _wear: { hair: 'spiky', outfit: 'cape' } }));
     expect(mockMounts[0].update).toHaveBeenLastCalledWith(
       expect.objectContaining({ wear: { hair: 'spiky', eyewear: 'none', outfit: 'cape' } }),
     );
-    rerender(ui('light', { wear: { hair: 'spiky', outfit: 'cape' } })); // (a new object, the same items: not sent again)
+    rerender(ui('light', { _wear: { hair: 'spiky', outfit: 'cape' } })); // (a new object, the same items: not sent again)
     expect(mockMounts[0].update).toHaveBeenCalledTimes(1);
     rerender(ui('light'));
     expect(mockMounts[0].update).toHaveBeenLastCalledWith(

@@ -249,7 +249,7 @@ type RayMountOptions = {
    * that one, so the answer's next film isn't loaded ahead of it
    */
   preload?: RayState;
-  /** what he wears (Ray's `wear`): its code is loaded only once something isn't 'none' */
+  /** what he wears (Ray's `_wear`): its code is loaded only once something isn't 'none' */
   wear?: RayWear;
 };
 
