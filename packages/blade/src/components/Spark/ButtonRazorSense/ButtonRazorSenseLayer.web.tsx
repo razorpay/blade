@@ -66,15 +66,21 @@ const regionOf = (doc: FreshDoc, setup: ButtonSenseSetup, w: number, h: number):
   2 * h,
 ];
 
+/**
+ * A shape's numbers that a comp leaves out, as the engine fills them in (its SHAPE_DEF): the exporter drops those equal to them
+ * (ray's ds/make_blade_fresh.py, comps in fewer bytes), so what's read here falls back to the same
+ */
+const SHAPE_DEF = { x: 0, sx: 1, sy: 1, r: 0, ax: 0, ay: 0, bh: 400 } as const;
+
 /** how far a shape reaches right of its position at scale 1 (comp px) */
 const rightReach = (s: CompShape): number => {
-  const a = ((s.r ?? 0) * Math.PI) / 180;
+  const a = ((s.r ?? SHAPE_DEF.r) * Math.PI) / 180;
   return Math.max(
     0,
     ...(s.pts ?? []).map(
       (p) =>
-        (p.x - (s.ax ?? 0)) * (s.sx ?? 1) * Math.cos(a) -
-        (p.y - (s.ay ?? 0)) * (s.sy ?? 1) * Math.sin(a),
+        (p.x - (s.ax ?? SHAPE_DEF.ax)) * (s.sx ?? SHAPE_DEF.sx) * Math.cos(a) -
+        (p.y - (s.ay ?? SHAPE_DEF.ay)) * (s.sy ?? SHAPE_DEF.sy) * Math.sin(a),
     ),
   );
 };
@@ -108,9 +114,9 @@ const forWidth = (doc: Comp, setup: ButtonSenseSetup, w: number): Comp => {
       }
       return {
         ...s,
-        x: fromMiddle((s.x ?? 0) - (w - own)),
-        sx: (s.sx ?? 1) / kx,
-        bh: (s.bh ?? 0) / kx,
+        x: fromMiddle((s.x ?? SHAPE_DEF.x) - (w - own)),
+        sx: (s.sx ?? SHAPE_DEF.sx) / kx,
+        bh: (s.bh ?? SHAPE_DEF.bh) / kx,
       };
     });
     return { ...comp, K, shapes };
