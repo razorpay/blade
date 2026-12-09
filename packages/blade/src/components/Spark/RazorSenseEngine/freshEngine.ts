@@ -4008,8 +4008,15 @@ export function* freshEngineSteps(
       (Cn.w = t),
       (Cn.h = e),
       'fixed' === In.fit)
-    )
-      return (Cn.z = +In.scale || 1), (Cn.ox = 0), (Cn.oy = 0), void (kn = !0);
+    ) {
+      const t = Array.isArray(In.region) && In.region[2] > 0 && In.region[3] > 0 ? In.region : null;
+      return (
+        (Cn.z = +In.scale || 1),
+        (Cn.ox = t ? -t[0] * Cn.z : 0),
+        (Cn.oy = t ? -t[1] * Cn.z : 0),
+        void (kn = !0)
+      );
+    }
     const a = Array.isArray(In.region) && In.region[2] > 0 && In.region[3] > 0 ? In.region : null;
     if (a)
       return (

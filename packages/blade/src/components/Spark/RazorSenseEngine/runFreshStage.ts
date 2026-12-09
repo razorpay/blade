@@ -191,6 +191,8 @@ const runFreshStage = <Comps>({
     .then(([createFreshEngine, comps]) => {
       const box = getBox();
       if (!isLive || !box || shouldStart?.() === false) {
+        // (nothing starts, so nothing for a still to stand in for: its timer goes too; the PR review)
+        stopWaiting();
         previous?.destroy();
         if (stageRef.current === previous) stageRef.current = null;
         return;
