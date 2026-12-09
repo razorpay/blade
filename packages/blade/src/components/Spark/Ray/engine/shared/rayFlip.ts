@@ -131,7 +131,6 @@ const flipEyes = (fromE, toE, u) => (toE || []).map((q, j) => { const p = (fromE
   const shape = (p.u ?? 1) >= 0.5 ? (p.to || 'open') : (p.from || 'open'), to = q.to || 'open'; if (shape === to) return q;
   return { ...q, from: shape, to, u: flipSm(u) }; });
 const flipSm = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
-const flipL = (a, b, u, d = 0) => (a ?? d) + ((b ?? d) - (a ?? d)) * u;
 // over the film's frame (as it would draw it, held): the flip's (its first moment laid over his pose then, its last over the held one); done: the film goes on
 function flipDraw(fa, now) {
   const tau = now - COINFLIP.t0, fb = frameAt(COINFLIP.sim, Math.min(tau, COINFLIP.end)), dt = COINFLIP.lastNow ? Math.min(0.05, Math.max(0, (now - COINFLIP.lastNow) / 1000)) : 0; COINFLIP.lastNow = now;
@@ -186,23 +185,9 @@ function flipDraw(fa, now) {
 // ---- the rest hold (flow 9, the user 2026-10-30: "don't speed up the loop it needs to do to get to the flip"; flow 9 cuts to its own engine's flip
 //      once the film's 'finished'): the bit ends at its own pace, then his body and eyes ease into his base rest look (his rest pose, eyes open, in
 //      their home place) and 'finished' goes once he's there, so the cut to the engine at rest doesn't show; on 'resume' he eases back into the film ----
-const RESTHOLD = { a: 0, from: 0, to: 0, b0: 0, dur: 720, ms: 720, go: false, tell: false, fin: false, eo: 0, eoFrom: 0, eoTo: 0, eoB0: 0 };
 // (the user, then: "he closes his eyes for some reason and he goes to base pose too quickly with some weird easing"): the ease into his rest look
 // on canon's 'standard' (ms: 720 after a bit, 300 from rest); from the click till he goes on, his eyes held open (no blink, no squint)
 const REST_EASE = bezier(EASES.standard);
-function restStep(now, want) {   // how far into his rest look (0..1); want: a page that just says held or not (else RESTHOLD.go)
-  if (typeof want === 'boolean') RESTHOLD.go = want;
-  const tg = RESTHOLD.go ? 1 : 0; if (tg !== RESTHOLD.to) { RESTHOLD.from = RESTHOLD.a; RESTHOLD.to = tg; RESTHOLD.b0 = now; RESTHOLD.dur = RESTHOLD.ms; }
-  const u = Math.min(1, (now - RESTHOLD.b0) / Math.max(1, RESTHOLD.dur)); RESTHOLD.a = RESTHOLD.from + (RESTHOLD.to - RESTHOLD.from) * REST_EASE(u);
-  const te = RESTHOLD.fin || RESTHOLD.go ? 1 : 0; if (te !== RESTHOLD.eoTo) { RESTHOLD.eoFrom = RESTHOLD.eo; RESTHOLD.eoTo = te; RESTHOLD.eoB0 = now; }
-  RESTHOLD.eo = RESTHOLD.eoFrom + (RESTHOLD.eoTo - RESTHOLD.eoFrom) * flipSm((now - RESTHOLD.eoB0) / (te ? 150 : 350)); return RESTHOLD.a;
-}
-function restLay(f, a) {   // his frame that far into his base rest look; his eyes open as far as RESTHOLD.eo says (or the look itself)
-  const e = Math.max(a, RESTHOLD.eo); if (!(e > 0.0005)) return f; const P = f.pose || {}, k = 1 - a, Z = [[0, 0], [0, 0], [0, 0], [0, 0]];
-  const pose = a > 0.0005 ? { ...P, squash: (P.squash || 0) * k, lean: (P.lean || 0) * k, turn: (P.turn || 0) * k, tilt: (P.tilt || 0) * k, x: (P.x || 0) * k, y: (P.y || 0) * k, volume: 1 + ((P.volume ?? 1) - 1) * k, corners: (P.corners || Z).map(c => [c[0] * k, c[1] * k]) } : P;
-  return { ...f, pose, eyeOff: (f.eyeOff || [[0, 0], [0, 0]]).map(o => [o[0] * k, o[1] * k]), eyes: (f.eyes || []).map(q => ({ ...q, from: q.to || 'open', to: 'open', u: e, shut: (q.shut || 0) * (1 - e), blink: (q.blink || 0) * (1 - e) })) };
-}
-function restReset() { Object.assign(RESTHOLD, { a: 0, from: 0, to: 0, go: false, tell: false, fin: false, eo: 0, eoFrom: 0, eoTo: 0, ms: 720 }); }
 
 // ---- into the flip's squash (flow 9, the user 2026-10-30: "for the coin flip start, let him not go to base pose for coin flip, from whatever he's
 //      doing, transition him to the coin flip squash pose for throw, let's skip the base pose, that's kinda breaking the smoothness"): once the bit's
@@ -256,5 +241,5 @@ function sqLay(f, a) {   // his frame that far into the squash (or his base rest
   return { ...f, pose: P, hover, eyeOff: (f.eyeOff || [[0, 0], [0, 0]]).map(o => [o[0] * (1 - a), o[1] * (1 - a)]), eyes: (f.eyes || []).map(q => ({ ...q, from: q.to || 'open', to: 'open', u: e, shut: (q.shut || 0) * (1 - e), blink: (q.blink || 0) * (1 - e) })) };
 }
 
-return { COINFLIP, flipPrepare, flipStart, flipSpam, flipDraw, RESTHOLD, restStep, restLay, restReset, SQH, sqGo, sqResume, sqReset, sqStep, sqLay };
+return { COINFLIP, flipPrepare, flipStart, flipSpam, flipDraw, SQH, sqGo, sqResume, sqReset, sqStep, sqLay };
 }

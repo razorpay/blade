@@ -557,11 +557,19 @@ class RayMount {
     if (FLIPPING_FILMS.has(h.id)) this.films[h.id].host.send({ ray: 'flip' });
   }
 
-  /** Whether a click flips a coin now: he reacts to the pointer, on his surface, with nothing else to show (an answer, offline, the mic). */
+  /**
+   * Whether a click flips a coin now: he reacts to the pointer, on his surface, with nothing else to show (an answer, offline, the mic),
+   * and his flip's module is in (it's loaded as he's first told he can be clicked).
+   */
   private get clickable(): boolean {
     const o = this.options;
     return (
-      o.shouldReactToPointer && o.state === 'idle' && !o.isHidden && !o.isOffline && !o.isListening
+      o.shouldReactToPointer &&
+      o.state === 'idle' &&
+      !o.isHidden &&
+      !o.isOffline &&
+      !o.isListening &&
+      this.player.canFlip
     );
   }
 

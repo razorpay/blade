@@ -60,4 +60,25 @@ type RayCoreApi = {
   withHover: (frame: RayFrame, hover: any) => RayFrame;
 };
 
-export type { FilmMessage, FilmModule, SharedFactory, RayCoreApi, RayFrame, RayView, StagePart };
+/**
+ * His own coin flip (RayPlayer), as the flip's module makes it for one Ray (engine/shared/rayFlip's create). The export keeps only these
+ * and what the films that flip read, and checks this list against its own: one that goes from here fails the type check.
+ */
+type RayFlipApi = {
+  COINFLIP: { on: boolean; backed?: boolean; [key: string]: any };
+  flipDraw: (frame: RayFrame, now: number) => { f: RayFrame };
+  flipPrepare: () => void;
+  flipSpam: () => void;
+  flipStart: (frame: RayFrame, toss: boolean, from?: RayFrame) => void;
+};
+
+export type {
+  FilmMessage,
+  FilmModule,
+  SharedFactory,
+  RayCoreApi,
+  RayFlipApi,
+  RayFrame,
+  RayView,
+  StagePart,
+};
