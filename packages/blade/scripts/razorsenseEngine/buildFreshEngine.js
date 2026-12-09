@@ -339,7 +339,6 @@ return {
   setRunning(on) { __run = !!on; if (__run) __start(); },
   destroy(soft) {
     __dead = true; if (__raf) cancelAnimationFrame(__raf); __raf = 0; if (__ro) __ro.disconnect();
-    try { VID_USED.clear(); vidCleanup(); } catch (e) { }
     // Blade: soft (an engine that never drew): its context isn't lost by hand, which waits for the GPU process: one stuck compiling
     // its shaders (Direct3D) held the page 47 s on a GTX 1650 laptop. It goes with the canvas instead
     if (!soft) { const x = gl && gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); }
@@ -592,9 +591,60 @@ const shaderSpan = (name) => {
   noneLeft(fs, ['uFxN', 'uFx', 'uROn', 'uRProf', 'uRLightShape', 'uRIor', 'uMode', 'refr', 'refrD', 'fluteX', 'glassRead', 'lookFx', 'warpFx', 'fractalAt', 'Lt', 'lm', 'Sd'], 'FS_MAIN');
   src = src.slice(0, open) + fs + src.slice(close);
 }
+// Videos and the band overlays (the bundle review, #3: what no comp turns on). A shape with a video (vsrc) showed its frame in its
+// box, through the layer's own colour line (FS_COMP's uLine: a Colorama on that layer); a page's band overlays (soOn, so2On)
+// laid a colour across each band period over the Colorama (FS_MAIN's loop over uSOT0 / uSOT1). No comp has either (neither can be
+// keyed), and no component sets them: the video elements, their clock and clean-up, the colour line's texture and the overlays'
+// textures go, with their halves of the two shaders. A shape's vsrc is still read in (01-core) and still keeps it off the GPU raster and
+// the exact fills; with none set, those checks never differ.
+{
+  const cut = (from, to, by = ``) => { src = sub(src, spanOf(src, from, to), by); };
+  // videos, and the colour line only a video's layer had (lineOn: a vsrc first)
+  cut(`// r3 (razorsensation2): videos.`, `// r4: stills.`);
+  src = sub(src, `const lineOn = s => !!(s.vsrc && s.vmode !== 'none' && s.vstops && s.vstops.length);\n`, ``);
+  src = sub(src, `  const vm = s.vsrc ? VID.get(s.vsrc) : null;\n` + spanOf(src, `  if (vm && vidReady(s.vsrc)) {`, `  } else if (s.isrc && !s.vsrc) {`) + `  } else if (s.isrc && !s.vsrc) {`, `  if (s.isrc && !s.vsrc) {`);   // (a video's shape still draws nothing, as it did before its frame came)
+  cut(`      const lo = lineOn(s) && GL.layers.has(s.id);`, `      gl.drawArrays(gl.TRIANGLES, 0, 3);`);
+  src = sub(src, `s.vsrc ? [s.vsrc, s._vt, vidReady(s.vsrc)] : 0`, `s.vsrc`, 2);   // (a layer's raster signature: a video's frame on show)
+  src = sub(src, `lineOn(s) ? [s.vstops, s.vmode, s.vRep, s.vPh, s.vPost || 0, s.vmode === 'cycle' ? stopsCF(s.vstops) : 0] : 0, `, ``);   // (and the stack's: its colour line)
+  src = sub(src, `  syncVideos(shapes);   // r3   `, `  `);
+  src = sub(src, `  VID_USED.clear();\n`, ``);
+  src = sub(src, `  vidCleanup();\n`, ``);
+  // the band overlays: their textures, made again with the context, kept per comp of a stack, and set each frame; and the strokes'
+  // mask they asked for
+  cut(`// the band overlays: one premultiplied texture each`, `let lutSig = '';`);
+  src = sub(src, ` for (const T of SOT) { T.sig = ''; T.tex = null; T.ok = false; }`, ``);
+  cut(`  { const on = [P.soOn, P.so2On]`, `  U1(pr, 'uInLo', P.cInLo);`);
+  src = sub(src, ` || (D.en.color && (P.soOn || P.so2On))`, ``);
+  src = sub(src, ` rcCur.SOT = [SOT[0], SOT[1]];`, ``);
+  src = sub(src, ` rc.SOT = [SOT[0], SOT[1]];`, ``);
+  src = sub(src, `, SOT: [{ sig: '', tex: null, ok: false }, { sig: '', tex: null, ok: false }] };`, ` };`);
+  src = sub(src, ` SOT[0] = rc.SOT[0]; SOT[1] = rc.SOT[1];`, ``);
+  src = sub(src, ` for (const T of rc.SOT) if (T.tex) gl.deleteTexture(T.tex);`, ``);
+  noneLeft(uncommented(src), ['VID', 'vidOf', 'vidReady', 'vidWant', 'VID_USED', 'syncVideos', 'vidCleanup', 'layerLine', 'lineOn', 'SO_N', 'SOT', 'soTex'], 'the engine');
+
+  const shader = (name, edit) => {
+    const [open, close] = shaderSpan(name);
+    src = src.slice(0, open) + edit(src.slice(open, close)) + src.slice(close);
+  };
+  shader('FS_COMP', (fs) => {
+    fs = sub(fs, `uniform int uLineOn;\nuniform sampler2D uLine;\nuniform float uLRep;\nuniform float uLPh;\nuniform int uLCyc;\n`, ``);
+    fs = sub(fs, spanOf(fs, `uniform float uLPost;`, `\n`, 'FS_COMP') + `\n`, ``);
+    fs = sub(fs, spanOf(fs, `  if (uLineOn == 1 && o.a > 1e-5) {`, `  if (uGAmt > 0.0) {`, 'FS_COMP'), ``);
+    noneLeft(fs, ['uLineOn', 'uLine', 'uLRep', 'uLPh', 'uLCyc', 'uLPost'], 'FS_COMP');
+    return fs;
+  });
+  shader('FS_MAIN', (fs) => {
+    fs = sub(fs, `uniform int uSOOn;\nuniform sampler2D uSOT0;\nuniform sampler2D uSOT1;\nuniform vec4 uSOV0;\nuniform vec4 uSOV1;\nuniform vec2 uSOOff;\nuniform vec2 uSOOp;\nuniform ivec2 uSOBlend;\nuniform ivec2 uSOL;\n`, ``);
+    fs = sub(fs, `  bool needStroke = uStrokes == 1 || uSOOn == 1;`, `  bool needStroke = uStrokes == 1;`);
+    fs = sub(fs, `  if (uOVOn == 1 || uSOOn == 1) {`, `  if (uOVOn == 1) {`);
+    fs = sub(fs, spanOf(fs, `    for (int k = 0; k < 2; k++) {   // the band overlays`, `    if (uAlphaOut == 1) { oa = pa;`, 'FS_MAIN'), ``);
+    noneLeft(fs, ['uSOOn', 'uSOT0', 'uSOT1', 'uSOV0', 'uSOV1', 'uSOOff', 'uSOOp', 'uSOBlend', 'uSOL'], 'FS_MAIN');
+    return fs;
+  });
+}
 // ...and no comp may use them, or what the cuts above took: one that does would draw without them, with no error (each read where
 // the engine reads it: a layer's list of effects, on unless `on: false`; the old fractal amount; its refraction switch; a shape's
-// AE grain; a document's version, for one with shapes and values). The same check as RazorSenseEngine/__tests__/compsDrawable
+// AE grain; a document's version, for one with shapes and values; a shape's video; a page's band overlays). The same check as RazorSenseEngine/__tests__/compsDrawable
 // .web.test.ts, which runs without a build: change both
 {
   const esbuild = require('esbuild');
@@ -610,6 +660,8 @@ const shaderSpan = (name) => {
     if (v.rOn) uses.push(`${where}: refraction (rOn)`);
     if (v.gnk) uses.push(`${where}: AE grain (gnk)`);
     if (Array.isArray(v.shapes) && v.p && v.v !== 2) uses.push(`${where}: a document older than v2 (v)`);
+    if (v.vsrc) uses.push(`${where}: a video (vsrc)`);
+    if (v.soOn || v.so2On) uses.push(`${where}: a band overlay (soOn, so2On)`);
     Object.values(v).forEach((x) => walk(x, where));
   };
   const comps = files(SPARK);
