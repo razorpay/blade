@@ -9,6 +9,7 @@ import { DASH_STILL_MEDIUM } from '../Ray/engine/dashStillMedium';
 import { DASH_STILL_SMALL } from '../Ray/engine/dashStillSmall';
 import { useTheme } from '~components/BladeProvider';
 import BaseBox from '~components/Box/BaseBox';
+import type { BaseBoxProps } from '~components/Box/BaseBox';
 import { getStyledProps } from '~components/Box/styledProps';
 import { metaAttribute, MetaConstants } from '~utils/metaAttribute';
 import { makeAccessible } from '~utils/makeAccessible';
@@ -20,6 +21,10 @@ import type { BladeElementRef } from '~utils/types';
 // his box's height by default, in his widths: room for his charge (he pulls back tall), the dash, his jump at the finish and the
 // floor he drops through (Ray Studio's Dash film, measured over its whole run)
 const HEIGHT_IN_WIDTHS = 4;
+
+// `width`/`height`: any CSS length, a number in px (BaseBox takes it as given: it's no spacing token)
+const cssLength = (length: string | number): BaseBoxProps['width'] =>
+  (typeof length === 'number' ? `${length}px` : length) as BaseBoxProps['width'];
 
 // his first frame at each size, from the first render (a server's too): either size can be asked for
 const START_STILLS: Record<keyof typeof RAY_BOX, StartStill> = {
@@ -138,24 +143,22 @@ const _RayLoader = (
 
   const boxHeight = height ?? RAY_BOX[size].width * HEIGHT_IN_WIDTHS; // (his width: Ray's own sizes)
   const still = reducedStill ?? { src: START_STILLS[size][scheme], box: START_STILLS[size].box };
+  // the box is its own size (so a share of its parent, `height="100%"`, is the parent's) and cuts what falls below it (through the floor)
   return (
     <BaseBox
       ref={mergedRef as never}
+      width={cssLength(width)}
+      height={cssLength(boxHeight)}
+      overflow="hidden"
       {...makeAccessible({ role: 'progressbar', label: accessibilityLabel })}
       {...metaAttribute({ name: MetaConstants.RayLoader, testID })}
       {...makeAnalyticsAttribute(rest)}
       {...getStyledProps(rest)}
     >
-      {/* his stage: the box's own size (any CSS length), his film drawn across it; what falls below it (through the floor) is cut */}
+      {/* his stage: all of the box, his film drawn across it */}
       <div
         ref={boxRef}
-        style={{
-          position: 'relative',
-          overflow: 'hidden',
-          pointerEvents: 'none',
-          width: typeof width === 'number' ? `${width}px` : width,
-          height: typeof boxHeight === 'number' ? `${boxHeight}px` : boxHeight,
-        }}
+        style={{ position: 'relative', width: '100%', height: '100%', pointerEvents: 'none' }}
       >
         {isFilmShown ? null : <RayStill src={still.src} box={still.box} />}
       </div>
