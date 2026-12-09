@@ -9,7 +9,7 @@ export const SHARED = { rayCap };
 
 export default function mount($h) {
 const { document, window, location, parent, navigator, localStorage, fetch, addEventListener, removeEventListener, requestAnimationFrame, cancelAnimationFrame, setTimeout, clearTimeout, setInterval, clearInterval } = $h.env;
-const { simulate, draw, frameAt, fitTravel, toCanvas, withClick, FIG, LIGHT, stageCrop } = RC;
+const { simulate, draw, frameAt, fitTravel, toCanvas, FIG, LIGHT, stageCrop } = RC;
 const { WEAR, wearMsg, wearDraw } = $h.mod('rayWear');
 const { CAP, capMsg, capFrame, capDraw, capCarry, capSeed } = $h.mod('rayCap');
 let FILM;
@@ -217,9 +217,8 @@ function lightAt(t, P) {
 }
 
 // ---- playback: entry once, the work with a new pass each time round, the exit when asked; a click on the laptop: the flash and a squint ----
-const CLICK = { on: 'laptop', ms: 1100, pose: { lean: 7, squash: -0.07, turn: 0.26, look: [24, -18] }, light: 1.5, flash: 0.36, squint: 0.7 };
 const cv = document.getElementById('stage'), ctx = cv.getContext('2d'), off = document.createElement('canvas'), octx = off.getContext('2d');
-let seed = 1, F = film(Q, seed), sim = simulate(F.SCRIPT, { seed }), mode = 'light', t0 = performance.now(), leaving = false, settle = null, view = null, lastF = null, lastP = null, paused = false, pausedAt = 0, lastNow = performance.now(), clickT = null;
+let seed = 1, F = film(Q, seed), sim = simulate(F.SCRIPT, { seed }), mode = 'light', t0 = performance.now(), leaving = false, settle = null, view = null, lastF = null, lastP = null, paused = false, pausedAt = 0, lastNow = performance.now();
 function rebuild() { const t = performance.now() - t0, was = F; F = film(Q, seed); sim = simulate(F.SCRIPT, { seed });
   const map = t < was.E ? t * F.E / Math.max(1, was.E) : t < was.X ? F.E + (t - was.E) : F.X + (t - was.X); t0 = performance.now() - map; }
 let ZOOM = 1, asleep = false, held = true, doneSent = false;   // inside the films page (films.html)
@@ -250,7 +249,6 @@ function frame(now) {
   if (settle) { const u = Math.min(1, (now - settle.b0) / 320); su = u * u * (3 - 2 * u); f = mix(settle.from, f, su); }
   let P = laptopAt(t, dt); if (settle) { if (settle.P) P = mixP(settle.P, P, su); if (su >= 1) settle = null; }
   lastF = f; f = { ...f, light: lightAt(t, P) };
-  if (clickT != null) { clickT += dt * 1000; if (clickT > CLICK.ms) clickT = null; else f = withClick(f, clickT, CLICK); }
   lastP = P;
   if (!only) { draw(octx, capFrame(f), view, { mode, clear: true, shadow: false }); wearDraw(octx, f, view, mode); capDraw(octx, f, view, mode); }   // no floor shadow (the user, 2026-10-29)
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);   // embedded: the films page paints the page
@@ -265,19 +263,14 @@ requestAnimationFrame(frame);
 function leave(handoff) { if (leaving) return; const now = performance.now(), t = now - t0; leaving = true; only = !!handoff;
   if (only) parent.postMessage({ ray: 'left', film: 'working', f: capCarry(lastF) });   // his pose (and the cap's swing): the next film's Ray starts from it
   cut = { tL: t, d: F.X - t, p0: LS.pos.slice(), k0: LS.k }; if (lastF) settle = { from: lastF, P: lastP, b0: now }; t0 = now - F.X; SH.last = F.X; }   // the keys it skipped don't all land at once
-function replay() { held = false; only = false; sentFront = null; cut = null; doneSent = false; leaving = false; settle = null; clickT = null; seed = 1; F = film(Q, seed); sim = simulate(F.SCRIPT, { seed }); t0 = performance.now(); LS.x = S0[0]; LS.pos = S0; LS.k = K0; LS.front = false; Object.assign(SH, { x: 0, y: 0, a: 0, lid: 0, vx: 0, vy: 0, va: 0, vl: 0, bx: 0, by: 0, ba: 0, vbx: 0, vby: 0, vba: 0, sx: 0, vsx: 0, last: -1 }); }
+function replay() { held = false; only = false; sentFront = null; cut = null; doneSent = false; leaving = false; settle = null; seed = 1; F = film(Q, seed); sim = simulate(F.SCRIPT, { seed }); t0 = performance.now(); LS.x = S0[0]; LS.pos = S0; LS.k = K0; LS.front = false; Object.assign(SH, { x: 0, y: 0, a: 0, lid: 0, vx: 0, vy: 0, va: 0, vl: 0, bx: 0, by: 0, ba: 0, vbx: 0, vby: 0, vba: 0, sx: 0, vsx: 0, last: -1 }); }
 const theme = () => { mode = mode === 'light' ? 'dark' : 'light'; document.documentElement.classList.toggle('dark', mode === 'dark'); document.getElementById('theme').textContent = mode === 'dark' ? 'Light' : 'Dark'; };
-// a click on the laptop while it's on (its lid's box, roughly)
-const onLaptop = e => { const P = lastP; if (!P || !P.vis || !lastF || !lastF.light) return false; const d = $h.devicePixelRatio || 1, c = toCanvas(view, [P.x * FIG, (P.y - 377) * FIG]), s = FIG * view.scale * P.k;
-  const lx = (e.clientX * d - c[0]) / s + LAP.pivot[0], ly = (e.clientY * d - c[1]) / s + LAP.pivot[1]; return lx > 0 && lx < 578 && ly > 0 && ly < 192; };
-cv.addEventListener('pointerdown', e => { if (onLaptop(e)) clickT = 0; });
-cv.addEventListener('pointermove', e => { cv.style.cursor = onLaptop(e) ? 'pointer' : ''; });
 
 // ---- the panel ----
 const panel = document.getElementById('panel'); panel.hidden = true;
 addEventListener('message', e => { const m = e.data || {}; if (!m.ray) return; if (m.ray === 'wear') return wearMsg(m); if (m.ray === 'cap') return capMsg(m);    // the films page: start, leave, zoom, mode, the panel
-  if (m.ray === 'start') { asleep = false; replay(); if (m.from) { settle = { from: m.from, b0: performance.now() }; capSeed(m.from); } } else if (m.ray === 'sleep') asleep = true; else if (m.ray === 'leave') leave(m.handoff); else if (m.ray === 'pace') PACE = m.v; else if (m.ray === 'zoom') { ZOOM = m.z; size(); } else if (m.ray === 'mode') { if (mode !== m.mode) theme(); } else if (m.ray === 'panel') panel.hidden = m.open === undefined ? !panel.hidden : !m.open; });
+  if (m.ray === 'start') { asleep = false; replay(); if (m.from) { settle = { from: m.from, b0: performance.now() }; capSeed(m.from); } } else if (m.ray === 'sleep') asleep = true; else if (m.ray === 'leave') leave(m.handoff); else if (m.ray === 'pace') PACE = m.v; else if (m.ray === 'zoom') { ZOOM = m.z; size(); } else if (m.ray === 'mode') { if (mode !== m.mode) theme(); } });
 parent.postMessage({ ray: 'ready', film: 'working' });
-window.FILM = FILM = { get sim() { return sim; }, get F() { return F; }, get t() { return performance.now() - t0; }, get P() { return lastP; }, get Q() { return Q; }, seek: ms => { t0 = performance.now() - ms; }, leave, replay, rebuild, tapsAt, clickNow: () => { clickT = 0; } };
+window.FILM = FILM = { get sim() { return sim; }, get F() { return F; }, get t() { return performance.now() - t0; }, get P() { return lastP; }, get Q() { return Q; }, seek: ms => { t0 = performance.now() - ms; }, leave, replay, rebuild, tapsAt };
 
 }

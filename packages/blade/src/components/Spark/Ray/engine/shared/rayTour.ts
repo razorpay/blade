@@ -15,12 +15,11 @@ const { FIG } = RC;
 const TOUR_Q = new URLSearchParams(location.search);
 const TOUR = { on: TOUR_Q.has('tour'), place: null };
 { const s = (TOUR_Q.get('place') || '').split(',').map(Number); if (s.length === 3 && s.every(Number.isFinite)) TOUR.place = { x: s[0], y: s[1], k: s[2] }; }
-function placeMsg(m) { TOUR.place = m.x == null ? null : { x: +m.x, y: +m.y, k: +m.k }; }
 function placed(view, cw) {   // the film's view, or Ray where the page wants him (cw: its canvas's width in device px)
   const p = TOUR.place; if (!p) return view; const d = cw / Math.max(1, $h.innerWidth), scale = p.k * d / FIG;
   return { ...view, scale, ox: p.x * d + FIG * 404.5 / 2 * scale, oy: p.y * d };
 }
 function tourLoop(film) { if (TOUR.on && parent !== window) parent.postMessage({ ray: 'loop', film }); }   // a loop played
 
-return { TOUR, placeMsg, placed, tourLoop };
+return { TOUR, placed, tourLoop };
 }

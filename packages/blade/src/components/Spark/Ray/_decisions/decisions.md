@@ -63,7 +63,7 @@ His box is his rest footprint and never changes size (unless `shouldUnmountWhenH
 
 ## How it's built
 
-- `engine/` is **generated** by `ray-spec/studio/blade/export.mjs` from Ray Studio: the engine (`rayCore.ts`), its stateful helpers (flip, nightcap, wardrobe, tour), the canon scripts, the films and the tunes. It's never edited here: Ray Studio changes and is exported again.
+- `engine/` is **generated** by `ray-spec/studio/blade/export.mjs` from Ray Studio: the engine (`rayCore.ts`), its stateful helpers (flip, nightcap, wardrobe, tour), the canon scripts, the films and the tunes. It's never edited here: Ray Studio changes and is exported again. The export leaves out what Blade never runs: code Ray Studio marks as its own (each film's tuning panel, its pages' place and panel messages, the laptop's click, droop's debug hooks, the wardrobe's SVG tiles), and any of the engine that nothing Blade ships reaches (the editor's helpers, the screen light no shipped film uses). Every film draws the same frames as before.
 - Each film keeps its page's own code and runs against `FilmHost`, a stand-in page: its canvases, a message channel for the `ready / start / leave / left / done / …` protocol, its saved tune, the stage's size. No iframes.
 - `RayPlayer` is his own Ray for what has no film: rest, Look around, the hop, the typing watch, the hover look, the coin flip and Success.
 - `RayEntrance` is the landing dash, on a canvas of its own wide enough for the run; his own Ray takes him from rest on the frame it ends.
@@ -99,7 +99,7 @@ Web only. `Ray.native.tsx` throws "not yet implemented": his engine and films dr
 
 ## Open questions
 
-- **Bundle size** (gzipped, esbuild with code splitting, measured 2026-12-09). Importing Blade's components loads only his component (9.5 KB, mostly code every component shares). His first render loads about 68 KB (director, player, engine, canon, tunes, and the coin flip's and the nightcap's code, which his own Ray and his films share). Each film loads only when first needed: 3.6–15.4 KB (droop 15.4, mic 8.3), plus 0.5 KB of shared tour code with the first film that uses it. The wardrobe (14.0) loads only for a Ray given `_wear`.
+- **Bundle size** (gzipped, esbuild with code splitting, measured 2026-12-09). Importing Blade's components loads only his component (9.5 KB, mostly code every component shares). His first render loads about 66 KB (director, player, engine, canon, tunes, and the coin flip's and the nightcap's code, which his own Ray and his films share). Each film loads only when first needed: 3.6–14.9 KB (droop 14.9, mic 8.3), plus 0.5 KB of shared tour code with the first film that uses it. The wardrobe (13.6) loads only for a Ray given `_wear`.
 - **A click mid-sip or mid-cash-run** costs one or two frames at the click: those films re-plan their bit then (a re-simulation). Moving the engine's physics to a worker would remove it.
 - **`size` tokens.** Two sizes match today's dashboard (48) and sidekick (38). Investigate's 49.5px button isn't covered.
 - **Not in v1:**
