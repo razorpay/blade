@@ -8,7 +8,12 @@ import { LAZY } from '../engine';
 import { RayEntrance } from '../RayEntrance';
 import { loadWardrobe, wearQ, wearStandIn } from '../rayWardrobe';
 
-beforeAll(() => jest.spyOn(console, 'error').mockImplementation());
+beforeAll(() => {
+  jest.spyOn(console, 'error').mockImplementation();
+  // no frames run: these check what he's told to wear, not what he draws (jsdom has no Path2D, so a frame that came due on a
+  // slow machine, before a test was done with him, drew and failed it)
+  jest.spyOn(window, 'requestAnimationFrame').mockImplementation(() => 1);
+});
 afterAll(() => jest.restoreAllMocks());
 
 const base: RayMountOptions = {

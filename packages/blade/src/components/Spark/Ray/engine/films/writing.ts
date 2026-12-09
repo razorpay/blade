@@ -6,7 +6,6 @@ import { create as rayCap } from '../shared/rayCap';
 import { create as rayTour } from '../shared/rayTour';
 
 export const CANVASES = ["stage"];
-export const UI = "<div id=\"phase\"></div>\n<aside id=\"panel\" aria-label=\"Controls\"></aside>\n<div id=\"bar\"><b>Writing</b><button id=\"replay\" type=\"button\" title=\"From the start (R)\">Replay</button><button id=\"leave\" type=\"button\" title=\"He puts it away (L)\">Put it away</button><button id=\"pause\" type=\"button\" title=\"Pause (Space)\">Pause</button><button id=\"theme\" type=\"button\" title=\"Light / dark (D)\">Dark</button><button id=\"ctl\" type=\"button\" title=\"Controls (C)\">Controls</button></div>";
 export const SHARED = { rayCap, rayTour };
 
 export default function mount($h) {
@@ -36,8 +35,7 @@ const CORNERS = [[-6.2, 0], [6.2, 0], [6.9, -13.7], [-9.7, -8.3]];   // canon's 
 // ---- the controls (saved to settings/ray-film-writing.json through serve.py, and this browser) ----
 const Q0 = { size: 1.6, tipX: -78, tipY: 377, penA: '#EFA022', penB: '#F6CDBD', penAD: '#EFA022', penBD: '#F6CDBD',
   penV: 1, p2Body: '#E5EFFF', p2Wood: '#CFDAFF', p2Lead: '#6F8CFF', p2BodyD: '#E5EFFF', p2WoodD: '#CFDAFF', p2LeadD: '#6F8CFF' };   // which pencil (1 canon's, 2 Figma 534:1214) and the new one's colours: its body, its band and sharpened wood, its lead   // + its colours: its body, its tip (light, dark)   // the pencil: how much bigger than canon's, where its tip writes (Ray px; Figma 361:753)
-const IN_FLOW = /[?&]embed\b/.test(location.search) && !/[?&]studio\b/.test(location.search);   // in a flow (flow 9), not the films page: it shows the version marked primary (the user, 2026-10-30)
-const SELV = () => Q.penV ?? 1, PRIM = () => Q.elemPrimary ?? Q0.penV ?? 1, effV = () => IN_FLOW ? PRIM() : SELV();   // the version picked here, the one flow 9 shows, the one drawn
+const PRIM = () => Q.elemPrimary ?? Q0.penV ?? 1, effV = () => PRIM();   // the version picked here, the one flow 9 shows, the one drawn
    // the element's versions, to test new ones (the user, 2026-10-29)
 const KEY = 'ray-film-writing';
 let Q = { ...Q0 }, savedAt = 0, saveT = 0;
@@ -66,18 +64,18 @@ function drawPencil(g, P, f) {
 }
 
 // ---- playback: entry once, the writing round and round (blended at the join), the exit when asked; embedded in the films page: its stage and its asks ----
-const EMBED = new URLSearchParams(location.search).has('embed'); let ZOOM = +(new URLSearchParams(location.search).get('zoom') || 1), asleep = false, held = EMBED, doneSent = false;
+let ZOOM = 1, asleep = false, held = true, doneSent = false;
 // leaving at any moment: the exit starts now, his pose and the pencil blended into it. Handed off (the films page): the next film's Ray starts
 // from his pose at once, and this page draws only the pencil going (always behind him)
 let PACE = 1, only = false, sentFront = null; const mixP = (a, b, u) => { const o = { ...b }; for (const k in b) if (typeof b[k] === 'number' && typeof a[k] === 'number') o[k] = a[k] + (b[k] - a[k]) * u; return o; };
-const done = () => { if (EMBED && !doneSent) { doneSent = true; parent.postMessage({ ray: 'done', film: 'writing' }); } };
-if (EMBED) document.body.classList.add('embed');
+const done = () => { if (!doneSent) { doneSent = true; parent.postMessage({ ray: 'done', film: 'writing' }); } };
+document.body.classList.add('embed');
 const cv = document.getElementById('stage'), ctx = cv.getContext('2d'), off = document.createElement('canvas'), octx = off.getContext('2d');
 let F = film(Q), sim = simulate(F.SCRIPT, { seed: 1 }), mode = 'light', t0 = performance.now(), leaving = false, settle = null, view = null, lastF = null, lastP = null, paused = false, pausedAt = 0, lastNow = performance.now();
 function rebuild() { const t = performance.now() - t0; F = film(Q); sim = simulate(F.SCRIPT, { seed: 1 }); t0 = performance.now() - Math.min(t, sim.total); }
 let STAGE = { x: 0, y: 0, w: 1, h: 1, W: 1, H: 1 };   // the part of its stage this film draws on (stageCrop)
 const size = () => { const d = $h.devicePixelRatio || 1; STAGE = stageCrop(Math.round($h.innerWidth * d), Math.round($h.innerHeight * d), d, window.rayCrop); cv.width = STAGE.w; cv.height = STAGE.h; off.width = cv.width; off.height = cv.height;
-  view = EMBED ? fitTravel(STAGE.W, STAGE.H, -740, 404, 0.3, 0.68) : fitTravel(STAGE.W, STAGE.H, -300, 404, 0.34, 0.68); view.scale *= ZOOM; view = placed(view, STAGE.W); view = { ...view, ox: view.ox - STAGE.x, oy: view.oy - STAGE.y }; };   // embedded: every film on the same stage (or where the page puts him)
+  view = fitTravel(STAGE.W, STAGE.H, -740, 404, 0.3, 0.68); view.scale *= ZOOM; view = placed(view, STAGE.W); view = { ...view, ox: view.ox - STAGE.x, oy: view.oy - STAGE.y }; };   // embedded: every film on the same stage (or where the page puts him)
 addEventListener('resize', size); size();
 const phaseOf = t => t < 431 ? 'out comes the pencil' : t < F.X ? 'writing' + (leaving ? ' · putting it away' : '') : t < sim.total ? 'right, behind him' : '';
 const mix = (a, b, u) => { const L = (x, y, d = 0) => (x ?? d) + ((y ?? d) - (x ?? d)) * u, P = { ...b.pose }; for (const k of ['squash', 'lean', 'x', 'y', 'turn', 'tilt']) P[k] = L(a.pose[k], b.pose[k]); P.volume = L(a.pose.volume, b.pose.volume, 1);
@@ -96,7 +94,7 @@ function frame(now) {
   let P = (f.props || {}).pencil; if (settle) { if (settle.P && P) P = mixP(settle.P, P, su); if (su >= 1) settle = null; }
   f = { ...f, props: {} }; lastF = f; lastP = P;
   if (!only) { draw(octx, capFrame(f), view, { mode, clear: true, shadow: false }); wearDraw(octx, f, view, mode); capDraw(octx, f, view, mode); }   // no floor shadow (the user, 2026-10-29)
-  ctx.setTransform(1, 0, 0, 1, 0, 0); if (EMBED) ctx.clearRect(0, 0, cv.width, cv.height); else { ctx.fillStyle = mode === 'dark' ? '#131315' : '#FFFFFF'; ctx.fillRect(0, 0, cv.width, cv.height); }   // embedded: the films page paints the page
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);   // embedded: the films page paints the page
   drawPencil(ctx, P, f);                                                                    // behind him, always (canon)
   if (!only) ctx.drawImage(off, 0, 0);
   if (only && sentFront !== false) { sentFront = false; parent.postMessage({ ray: 'front', film: 'writing', v: false }); }   // the films page keeps this page under the next one's Ray
@@ -104,16 +102,16 @@ function frame(now) {
   document.getElementById('leave').disabled = leaving;
 }
 requestAnimationFrame(frame);
-function leave(handoff) { if (leaving) return; const now = performance.now(); leaving = true; only = !!(EMBED && handoff);
+function leave(handoff) { if (leaving) return; const now = performance.now(); leaving = true; only = !!handoff;
   if (only) parent.postMessage({ ray: 'left', film: 'writing', f: capCarry(lastF) });   // his pose (and the cap's swing): the next film's Ray starts from it
   if (lastF) settle = { from: lastF, P: lastP, b0: now }; t0 = now - F.X; }
 function replay() { held = false; only = false; sentFront = null; doneSent = false; leaving = false; settle = null; t0 = performance.now(); }
 const theme = () => { mode = mode === 'light' ? 'dark' : 'light'; document.documentElement.classList.toggle('dark', mode === 'dark'); document.getElementById('theme').textContent = mode === 'dark' ? 'Light' : 'Dark'; };
 // ---- the panel ----
-const panel = document.getElementById('panel'); if (EMBED) panel.hidden = true;
+const panel = document.getElementById('panel'); panel.hidden = true;
 addEventListener('message', e => { const m = e.data || {}; if (!m.ray) return; if (m.ray === 'wear') return wearMsg(m); if (m.ray === 'place') { placeMsg(m); size(); return; } if (m.ray === 'cap') return capMsg(m);    // the films page: start, leave, zoom, mode, the panel
   if (m.ray === 'start') { asleep = false; replay(); if (m.from) { settle = { from: m.from, b0: performance.now() }; capSeed(m.from); } } else if (m.ray === 'sleep') asleep = true; else if (m.ray === 'leave') leave(m.handoff); else if (m.ray === 'pace') PACE = m.v; else if (m.ray === 'zoom') { ZOOM = m.z; size(); } else if (m.ray === 'mode') { if (mode !== m.mode) theme(); } else if (m.ray === 'panel') panel.hidden = m.open === undefined ? !panel.hidden : !m.open; });
-if (EMBED) parent.postMessage({ ray: 'ready', film: 'writing' });
+parent.postMessage({ ray: 'ready', film: 'writing' });
 window.FILM = FILM = { get sim() { return sim; }, get F() { return F; }, get t() { return performance.now() - t0; }, get P() { return lastP; }, get Q() { return Q; }, seek: ms => { t0 = performance.now() - ms; }, leave, replay, rebuild };
 
 }

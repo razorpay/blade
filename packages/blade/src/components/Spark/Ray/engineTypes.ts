@@ -8,11 +8,10 @@ import type { FilmHost } from './FilmHost';
 /** A message between a film and the component, as the film pages and their host page exchanged them: `{ ray: 'ready' }` ... */
 type FilmMessage = { ray: string; [key: string]: any };
 
-/** One Ray Studio film: its page's script as a function, its canvases (bottom to top), its page markup, the helpers it uses. */
+/** One Ray Studio film: its page's script as a function (as it plays embedded), its canvases (bottom to top), the helpers it uses. */
 type FilmModule = {
   mount: (host: FilmHost) => void;
   canvases: string[];
-  ui: string;
   shared: Record<string, SharedFactory>;
 };
 
