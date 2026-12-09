@@ -12,6 +12,7 @@
  * The film's own markup (panel, buttons) is parsed off-screen so its code finds the elements it expects.
  */
 import { RayCore } from './engine';
+import { wearStandIn } from './rayWardrobe';
 import type { FilmMessage, FilmModule, RayCoreApi, SharedFactory } from './engineTypes';
 import { POTATO_TIER_PATTERNS } from '../RzpGlass/gpuPatterns';
 
@@ -276,9 +277,13 @@ class FilmHost {
     this.options.film.mount(this);
   }
 
-  /** A shared module with state of its own (wardrobe, nightcap, tour, flip): one copy per film, as each page had. */
+  /**
+   * A shared module with state of its own (wardrobe, nightcap, tour, flip): one copy per film, as each page had. The wardrobe
+   * isn't a film's own (only a Ray given `wear` loads it): it gets a stand-in that draws nothing till it's told to wear something.
+   */
   mod(name: string): unknown {
     const factory = this.options.shared[name];
+    if (!factory && name === 'rayWear') return (this.modules[name] ??= wearStandIn(this));
     if (!factory) throw new Error(`[Ray] no shared module ${name}`);
     return (this.modules[name] ??= factory(this));
   }
