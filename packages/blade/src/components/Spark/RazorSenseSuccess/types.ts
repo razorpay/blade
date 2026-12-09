@@ -49,7 +49,9 @@ type RazorSenseSuccessProps = {
    */
   playbackRate?: number;
   /**
-   * Holds the orb, and with it the badge, its label, `onSettle` and `onComplete`: they come when it plays again.
+   * Holds the orb, and with it the badge, its label, `onSettle` and `onComplete`: they come when it plays again. Where the orb can't
+   * play, the badge that pops in alone is held the same way. With reduced motion, or with no badge where the orb can't play, nothing
+   * plays: `onSettle` and `onComplete` come at once, so a screen can show its own badge.
    * @default false
    */
   isPaused?: boolean;
