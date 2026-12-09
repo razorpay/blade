@@ -1,9 +1,9 @@
 /* eslint-disable @typescript-eslint/no-var-requires */
 // The engine leaves out what no comp uses (its build, scripts/razorsenseEngine/buildFreshEngine.js, the bundle reviews): the effects
 // stack (fx, and the old fractal amount fAmt that became one), refraction (rOn), AE grain (a shape's gnk), the reading of documents
-// older than v2, and the studio's debug views. A comp exported again from the studio with one of them would draw without it, with
-// no error anywhere: this fails first, for every comp under Spark (found by name, so new ones are checked too). The build checks
-// the same (its comps check): change both.
+// older than v2, the studio's debug views, videos (a shape's vsrc) and the band overlays (soOn, so2On). A comp exported again from
+// the studio with one of them would draw without it, with no error anywhere: this fails first, for every comp under Spark (found by
+// name, so new ones are checked too). The build checks the same (its comps check): change both.
 import fs from 'fs';
 import path from 'path';
 
@@ -29,18 +29,20 @@ const compFiles = (dir: string): string[] =>
 
 /**
  * what in `value` the engine no longer draws or reads: an effect in a layer's list (on unless `on: false`), the old fractal amount
- * (made an effect), refraction, AE grain, or a document (shapes and values) older than v2
+ * (made an effect), refraction, AE grain, a document (shapes and values) older than v2, a shape's video, or a band overlay
  */
 const cutFeatures = (value: unknown): string[] => {
   if (!value || typeof value !== 'object') return [];
   const found: string[] = [];
-  const { fx, fAmt, rOn, gnk, shapes, p, v } = value as Record<string, unknown>;
+  const { fx, fAmt, rOn, gnk, shapes, p, v, vsrc, soOn, so2On } = value as Record<string, unknown>;
   if (Array.isArray(fx) && fx.some((effect) => effect && (effect as { on?: unknown }).on !== false))
     found.push('an effect (fx)');
   if (fAmt !== undefined) found.push('a fractal amount (fAmt)');
   if (rOn) found.push('refraction (rOn)');
   if (gnk) found.push('AE grain (gnk)');
   if (Array.isArray(shapes) && p && v !== 2) found.push('a document older than v2 (v)');
+  if (vsrc) found.push('a video (vsrc)');
+  if (soOn || so2On) found.push('a band overlay (soOn, so2On)');
   return found.concat(Object.values(value).flatMap(cutFeatures));
 };
 
@@ -91,6 +93,17 @@ describe('RazorSense comps', () => {
       'AE grain (gnk)',
     ]);
     expect(cutFeatures({ shapes: [{ id: 's1', gnk: '' }], p: {}, v: 2 })).toEqual([]);
+  });
+
+  it('sees a video on a shape, and a band overlay turned on', () => {
+    expect(cutFeatures({ shapes: [{ id: 's1', vsrc: 'clip.mp4' }], p: {}, v: 2 })).toEqual([
+      'a video (vsrc)',
+    ]);
+    expect(cutFeatures({ shapes: [{ id: 's1', vsrc: '' }], p: {}, v: 2 })).toEqual([]);
+    expect(cutFeatures({ p: { soOn: false, so2On: true } })).toEqual([
+      'a band overlay (soOn, so2On)',
+    ]);
+    expect(cutFeatures({ p: { soOn: false, so2On: false } })).toEqual([]);
   });
 
   it('sees a document older than v2, one in a stack of comps too', () => {

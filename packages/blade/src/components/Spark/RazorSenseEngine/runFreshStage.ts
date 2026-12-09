@@ -1,12 +1,6 @@
 import type React from 'react';
-import {
-  FreshStage,
-  freshFailures,
-  measureScreen,
-  readGpuNames,
-  setStartLevel,
-  whyCantAnimate,
-} from './FreshStage';
+import { FreshStage, measureScreen, setStartLevel } from './FreshStage';
+import { freshFailures, readGpuNames, whyCantAnimate } from './gpuCheck';
 import { loadFreshEngine } from './loadFreshEngine';
 import { waitForTurn } from './startQueue';
 

@@ -9,14 +9,15 @@ written by hand.
 - `buildFreshEngine.js` patches that source, as text, into a factory (`createFreshEngine`) that mounts one comp on one canvas,
   with no studio page, saving or globals, and with its shaders compiled off the page's thread. Each patch names the text it
   expects; if the source moves on and a patch no longer fits, the build stops and says which.
-- It also cuts what no comp uses. From the main shader (`FS_MAIN`): the effects stack, refraction and the studio's debug views.
-  From the engine's code: the effects stack's other half (its effects and their packing), AE grain (its program, which was
-  compiled at every start), reading documents older than v2, and the studio's presets (built at every start). And the studio's
+- It also cuts what no comp uses. From the main shader (`FS_MAIN`): the effects stack, refraction, the band overlays and the
+  studio's debug views. From the engine's code: the effects stack's other half (its effects and their packing), AE grain (its
+  program, which was compiled at every start), videos (with their colour line, half of `FS_COMP`), the band overlays' textures,
+  reading documents older than v2, and the studio's presets (built at every start). And the studio's
   text the player never shows: its values' labels, units and notes (the engine reads only each value's stage), its views and
   channels. Terser already drops what nothing calls; these were still called, only for what no comp has. The picture is the
   same (checked frame by frame against the engine before, light and dark).
 - The build stops if a comp under `src/components/Spark` uses one of them (an effect in a layer's list, the old fractal amount,
-  refraction, a shape's AE grain, a document older than v2), and so does a test
+  refraction, a shape's AE grain, a document older than v2, a shape's video, a band overlay turned on), and so does a test
   (`RazorSenseEngine/__tests__/compsDrawable.web.test.ts`), since comps are exported again without a build. To use one again,
   remove its cut from `buildFreshEngine.js` and build. It also stops if the engine starts reading one of those tables in a way
   the cut doesn't know.
