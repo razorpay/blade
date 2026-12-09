@@ -6,10 +6,10 @@
  * the surface), the typing watch, the hover look and the coin flip. The states that have a film are drawn by the film
  * instead; the director (RayMount) hands him over at rest, where both draw the same frame.
  */
-import { RayCore, CANON, SHARED, TUNES } from './engine';
+import { RayCore, CANON, LAZY, TUNES } from './engine';
 import { NONE_Q, wardrobe } from './rayWardrobe';
 import type { Wardrobe, WearQ } from './rayWardrobe';
-import type { RayCoreApi } from './engineTypes';
+import type { RayCoreApi, RayFlipApi } from './engineTypes';
 import { create as createCap } from './engine/shared/rayCap';
 import type { WatchPose } from './rayPoses';
 import { LEAN_BACK, REST_POSE, mixWatch, watchPoseAt } from './rayPoses';
@@ -212,6 +212,26 @@ const wearHost = (): unknown => {
   return { ...host, env: { ...host.env, window: {} } };
 };
 
+// his coin flip's module (engine/shared/rayFlip), loaded once for the page and only for a Ray that can be clicked (prepareFlip): one
+// that can't never flips (a button's, RayLoader's), so it never downloads it (#4099's bundle review, 5.4 KB gzipped). Till it's in,
+// his flip is one that never starts, and a click on him does nothing (RayMount's clickable)
+type FlipFactory = (host: unknown) => RayFlipApi;
+const NO_FLIP: RayFlipApi = {
+  COINFLIP: { on: false },
+  flipDraw: (frame) => ({ f: frame }),
+  flipPrepare: () => undefined,
+  flipSpam: () => undefined,
+  flipStart: () => undefined,
+};
+let flipLoading: Promise<FlipFactory> | null = null;
+const loadFlip = (): Promise<FlipFactory> => {
+  flipLoading ??= LAZY.rayFlip().catch((error: unknown) => {
+    flipLoading = null; // (a failed load is tried again as a Ray that can be clicked next asks)
+    throw error;
+  });
+  return flipLoading;
+};
+
 class RayPlayer {
   readonly canvas: HTMLCanvasElement;
   mode: 'light' | 'dark' = 'light';
@@ -242,7 +262,7 @@ class RayPlayer {
   private readonly hover = RC.hoverInit();
   // his own coin flip: create() makes its state (COINFLIP) fresh for each Ray, so clicking one Ray flips only him. All that's
   // shared on the page is the flip's physics, made once from rest and only read after (FLIP_MADE: "one per page")
-  private readonly flip: any = SHARED.rayFlip(pageHost());
+  private flip: RayFlipApi = NO_FLIP;
   private readonly cap: any = createCap(pageHost() as any);
   private wear: Wardrobe | null = null; // his wardrobe (`wear`): made as he's first given something to wear, once it's loaded (rayWardrobe)
   private readonly napHover = RC.hoverInit();
@@ -284,14 +304,27 @@ class RayPlayer {
   }
 
   /**
-   * The flip's physics made in the page's idle time, not on the click (once for every Ray on the page). Only for a Ray that can be
-   * clicked: for one that can't (a button's), it would be 10–25 ms of work for nothing, a 56 ms task on a Windows laptop as the
-   * pointer neared the button (the device test).
+   * His flip's module loaded, and its physics made in the page's idle time, not on the click (once for every Ray on the page). Only
+   * for a Ray that can be clicked: for one that can't (a button's), it would be a download and 10–25 ms of work for nothing, a 56 ms
+   * task on a Windows laptop as the pointer neared the button (the device test). A failed load is tried again as he's next asked.
    */
   prepareFlip(): void {
     if (this.isFlipPrepared) return;
     this.isFlipPrepared = true;
-    this.flip.flipPrepare();
+    loadFlip().then(
+      (create) => {
+        this.flip = create(pageHost());
+        this.flip.flipPrepare();
+      },
+      () => {
+        this.isFlipPrepared = false;
+      },
+    );
+  }
+
+  /** Whether his coin flip's module is in (prepareFlip loads it): till then a click on him does nothing. */
+  get canFlip(): boolean {
+    return this.flip !== NO_FLIP;
   }
 
   /**
