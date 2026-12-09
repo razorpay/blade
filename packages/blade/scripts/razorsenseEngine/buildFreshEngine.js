@@ -401,7 +401,7 @@ src = sub(
   `  look(h) { LOOK.h = h || null; need = true; },
   // Default Paused 2.0 (2026-11-24): the part of the comp its canvas shows now ([x, y, w, h] comp px, null: as opts.fit says), for a box that
   // shows only what's on screen of a piece bigger than the page: its box resized, the canvas follows at once; dpr: its sharpness for that
-  // size (its pixel budget), as opts.dpr
+  // size (its pixel budget), as opts.dpr. At opts.fit 'fixed' only its [x, y] counts: the comp stays at its scale, drawn from there
   region(r, dpr) { if (Array.isArray(r) && r[2] > 0 && r[3] > 0) OPT.region = [+r[0], +r[1], +r[2], +r[3]]; else delete OPT.region; if (+dpr > 0) OPT.dpr = +dpr; layout(); need = true; },
   fade(k) { const n = Math.max(0, Math.min(1, +k)); if (isFinite(n) && n !== LOOK.k) { LOOK.k = n; need = true; } },
   // Blade: the GPU memory kept for sizes that may come back (the pool of given-up targets, the raster's multisampled tiles) given back,
@@ -416,6 +416,13 @@ src = sub(
   get faded() { return LOOK.k; },
   tools: { evalTrack, lerpStops },
   get alive() { return aliveT(); }, set alive(v) {`,
+);
+// A region at a fixed scale: the canvas starts at its [x, y] in the comp, so the comp is drawn from there. RazorSenseSuccess's canvas,
+// cut to what its page holds (Firefox), had its orb drawn shifted by the cut, the region taking no effect (the PR review)
+src = sub(
+  src,
+  `  if (OPT.fit === 'fixed') { VW.z = +OPT.scale || 1; VW.ox = 0; VW.oy = 0; need = true; return; }`,
+  `  if (OPT.fit === 'fixed') { const RF = Array.isArray(OPT.region) && OPT.region[2] > 0 && OPT.region[3] > 0 ? OPT.region : null; VW.z = +OPT.scale || 1; VW.ox = RF ? -RF[0] * VW.z : 0; VW.oy = RF ? -RF[1] * VW.z : 0; need = true; return; }`,
 );
 
 // the studio's undo and redo restore a snapshot through its editor (draw, afterDocChange), which a player doesn't have: never
