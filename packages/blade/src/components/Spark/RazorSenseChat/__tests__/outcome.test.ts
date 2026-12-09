@@ -1,5 +1,6 @@
 import { outcomeMap, spliceOutcome } from '../outcome';
-import { chatDark, chatLight } from '../comps';
+import { chatDark } from '../comps/chatDark';
+import { chatLight } from '../comps/chatLight';
 import { errorLight, successDark, successLight } from '../outcomeComps';
 import type { FreshDoc, FreshKey } from '../../RazorSenseEngine/types';
 

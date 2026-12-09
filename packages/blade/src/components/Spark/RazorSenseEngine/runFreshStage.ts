@@ -150,8 +150,9 @@ const runFreshStage = <Comps>({
     if (hasFailed || !isLive) return;
     hasFailed = true;
     stopWaiting();
-    // the stage freed after this frame (it may be the one telling us)
-    const failed = stage;
+    // the stage freed after this frame (it may be the one telling us); before this run has one, the last run's, which it held
+    // (a new color scheme whose comp couldn't download: offline)
+    const failed = stage ?? previous;
     window.setTimeout(() => {
       failed?.destroy();
       if (stageRef.current === failed) stageRef.current = null;
@@ -163,7 +164,7 @@ const runFreshStage = <Comps>({
   // (where it can't animate anyway, it goes to its still at once: no engine or comps downloaded for nothing)
   const cant = whyCantAnimate();
   if (cant) {
-    previous?.destroy();
+    // (the last run's stage, if any, goes with it)
     fail(freshFailures[cant]);
     return () => {
       isLive = false;
@@ -171,7 +172,12 @@ const runFreshStage = <Comps>({
   }
   // on screen without a first frame past STILL_AFTER_MS, the still stands in (its first frame ends it: onShown)
   if (onWaiting) {
-    const hasDrawnNow = (): boolean => Boolean(stage?.hasEngine() && stage.hasDrawn());
+    // (a new color scheme or scale: the last run's stage keeps its comp up while this run's comp downloads, so no still stands in
+    // for it; it's this run's once the comp is in)
+    const hasDrawnNow = (): boolean => {
+      const shown = stage ?? previous;
+      return Boolean(shown?.hasEngine() && shown.hasDrawn());
+    };
     const standIn = (): void => {
       waitTimer = 0;
       if (!isLive || hasFailed || hasDrawnNow()) return;

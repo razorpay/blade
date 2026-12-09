@@ -1,5 +1,5 @@
 import { ChatStates } from '../chatStates';
-import { chatLight } from '../comps';
+import { chatLight } from '../comps/chatLight';
 import { voiceBottomLight } from '../voiceComps';
 import type { VoiceBottom } from '../voiceBottom';
 import type { ChatAnchors, ChatDriver } from '../chatDriver';

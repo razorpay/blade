@@ -30,7 +30,7 @@ export type FreshDoc = {
 };
 
 /**
- * Default Paused 2.0's play (RazorSenseBackground, generated: comps.ts ui.freshBackground): the login mirror's values for what only
+ * Default Paused 2.0's play (RazorSenseBackground, generated: comps/ ui.freshBackground): the login mirror's values for what only
  * the page runs. Its alive adds, drift and band size are on the comps already.
  */
 export type FreshBackgroundPlay = {

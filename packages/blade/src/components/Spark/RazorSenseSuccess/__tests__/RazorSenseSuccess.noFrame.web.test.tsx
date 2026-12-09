@@ -38,7 +38,7 @@ const stageMock = (): { stage: any; engine: any; driver: () => Driver } => {
 const start = (stage: any): void => {
   run.stageRef.current = stage;
   act(() => {
-    run.start(stage, { successLight: {}, successDark: {} });
+    run.start(stage, {});
     run.onStarted();
   });
 };
@@ -283,13 +283,13 @@ describe('<RazorSenseSuccess orbSize />', () => {
   });
 
   it('draws its orb settled at orbSize: the comp it mounts has its size from the orb’s arrival on x orbSize', () => {
-    const { successLight: tuned } = jest.requireActual('../comps');
+    const { successLight: tuned } = jest.requireActual('../comps/successLight');
     renderWithTheme(<RazorSenseSuccess orbSize={0.7} />);
     const mount = jest.fn(() => ({ player: { seek: jest.fn() }, waitsOnGpu: () => false }));
     const { stage } = stageMock();
     run.stageRef.current = { ...stage, mount };
     act(() => {
-      run.start({ ...stage, mount }, { successLight: tuned, successDark: tuned });
+      run.start({ ...stage, mount }, tuned);
     });
     const [{ doc }] = (mount.mock.calls[0] as unknown) as [{ doc: { stack: any[] } }];
     const sizes = doc.stack.find((x) => x.id === 'cmvkmldz1').doc.K['s:sDrop:s'];
