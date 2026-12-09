@@ -36,9 +36,9 @@ const play = (): { step: (seconds: number) => void; engine: any } => {
     destroy: jest.fn(),
   };
   mockRun.stageRef.current = stage;
-  const { successLight: comps } = jest.requireActual('../comps');
+  const { successLight: comps } = jest.requireActual('../comps/successLight');
   act(() => {
-    mockRun.start(stage, { successLight: comps, successDark: comps });
+    mockRun.start(stage, comps);
     mockRun.onStarted();
     mockRun.onDrawn();
   });

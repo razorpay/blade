@@ -11,6 +11,7 @@ import {
 } from './successOverlay';
 import type { SuccessOverlay } from './successOverlay';
 import { successPieceDark, successPieceLight } from './piece';
+import { loadSuccessComp } from './comps';
 import { orbFadeOf, pieceWithOrbSize, withOrbSize } from './orbSize';
 import { FRESH_RANGES, holdInRange } from '../RazorSenseEngine/freshRanges';
 import { prefersReducedMotion } from '../RazorSenseEngine/FreshStage';
@@ -308,15 +309,16 @@ const RazorSenseSuccessBase = forwardRef<HTMLDivElement, RazorSenseSuccessIntern
         moduleName: 'RazorSenseSuccess',
         getBox: () => orbRef.current,
         stageRef,
-        loadComps: () => import('./comps'),
+        // (its color scheme's comp only: a new scheme downloads its own)
+        loadComps: () => loadSuccessComp(mode),
         shouldStart: () => phaseRef.current === 'playing',
         // (its comp asks for a clear canvas: its engine is made ahead, a step at a time)
         engineAlpha: true,
-        start: (stage, comps) => {
+        start: (stage, made) => {
           // (RazorSense's orb alone is sized whole, its rise too, as today's circle is with its box: the PR review. On a card it
           // rises in as big as tuned and settles to its size)
           const doc = withOrbSize(
-            mode === 'dark' ? comps.successDark : comps.successLight,
+            made,
             orbScale,
             isOrbOnly ? 0 : piece.moments.top ?? piece.moments.tick,
           );

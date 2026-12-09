@@ -21,6 +21,7 @@ import {
   useStillOnlyLoad,
 } from '../RazorSenseEngine/useStill';
 import { backgroundPlaceDark, backgroundPlaceLight } from './place';
+import { loadBackgroundComp } from './comps';
 import { useTheme } from '~components/BladeProvider';
 import { useIsomorphicLayoutEffect } from '~utils/useIsomorphicLayoutEffect';
 import { metaAttribute, MetaConstants } from '~utils/metaAttribute';
@@ -198,11 +199,11 @@ const RazorSenseBackground = forwardRef<HTMLDivElement, RazorSenseBackgroundProp
         moduleName: 'RazorSenseBackground',
         getBox: () => partRef.current,
         stageRef,
-        loadComps: () => import('./comps'),
+        // (its color scheme's comp only: a new scheme downloads its own)
+        loadComps: () => loadBackgroundComp(mode),
         // (its comps ask for an opaque canvas: its engine is made ahead, a step at a time)
         engineAlpha: false,
-        start: (stage, comps) => {
-          const made = mode === 'dark' ? comps.backgroundDark : comps.backgroundLight;
+        start: (stage, made) => {
           const doc: FreshDoc = {
             ...made,
             p: { ...made.p, cBgCol: toHex(ground) ?? made.p.cBgCol },

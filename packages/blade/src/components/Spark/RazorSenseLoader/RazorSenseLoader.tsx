@@ -1,6 +1,7 @@
 import React, { forwardRef, useEffect, useRef, useState } from 'react';
 import type { RazorSenseLoaderProps } from './types';
 import { getSplashClock, splashRemaining, stepSplashClock } from './splashClock';
+import { loadLoaderSplashComp } from './comps';
 import type { SplashClock, SplashClockState } from './splashClock';
 import { runFreshStage, toHex } from '../RazorSenseEngine';
 import type { FreshEngine, FreshStage } from '../RazorSenseEngine';
@@ -140,13 +141,13 @@ const RazorSenseLoader = forwardRef<HTMLDivElement, RazorSenseLoaderProps>(
         moduleName: 'RazorSenseLoader',
         getBox: () => boxRef.current,
         stageRef,
-        loadComps: () => import('./comps'),
+        // (its color scheme's comp only: a new scheme downloads its own)
+        loadComps: () => loadLoaderSplashComp(mode),
         // (done already, by the safety net: the page is in, nothing more to draw)
         shouldStart: () => !isDoneRef.current,
         // (its comps ask for an opaque canvas: its engine is made ahead, a step at a time)
         engineAlpha: false,
-        start: (stage, comps) => {
-          const made = mode === 'dark' ? comps.loaderSplashDark : comps.loaderSplashLight;
+        start: (stage, made) => {
           const doc = { ...made, p: { ...made.p, cBgCol: toHex(ground) ?? made.p.cBgCol } };
           // scale: a smaller (bigger) part of the comp round its middle, cover-fitted to the box (1: the whole comp, as made)
           const { w, h } = doc.comp;
