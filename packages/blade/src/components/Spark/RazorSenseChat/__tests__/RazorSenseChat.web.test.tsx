@@ -13,10 +13,13 @@ const ROLL_MS = bladeTheme.motion.delay.xlong;
 
 /**
  * jsdom has no WebGL2: each component goes to its still after it mounts. Waited for, all `n` on the page, so those updates land
- * inside the test, wrapped in act
+ * inside the test, wrapped in act. Up to 5 s (waitFor's own 1 s timed out once on a loaded machine, three Jest runs at once), under
+ * the test's 10 s, so a real miss still says how many were shown
  */
 const stillsShown = async (n: number): Promise<void> => {
-  await waitFor(() => expect(document.body.querySelectorAll('img')).toHaveLength(n));
+  await waitFor(() => expect(document.body.querySelectorAll('img')).toHaveLength(n), {
+    timeout: 5000,
+  });
 };
 
 // jsdom has no WebGL2: every component goes to its still and says so through onError, which is what these check, with the root
