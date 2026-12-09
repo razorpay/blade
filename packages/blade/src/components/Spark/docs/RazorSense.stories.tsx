@@ -2924,7 +2924,7 @@ const LoginForm = (): ReactElement => {
                 Continue as Niharika
               </Text>
               <Text size="small" color="surface.text.gray.muted">
-                niha.s@gmail.com
+                niharika@example.com
               </Text>
             </Box>
           </Box>
