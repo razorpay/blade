@@ -5,13 +5,22 @@ import { hoverNotes } from '../hoverLog';
 
 const Layer = (): React.ReactElement => <span>layer</span>;
 
+/** a button with a hover layer, as ButtonRazorSense renders it: a marker in the button till the layer is in */
 const Host = ({
   load,
+  isEnabled = true,
+  name,
 }: {
   load: () => Promise<React.ComponentType>;
-}): React.ReactElement | null => {
-  const Loaded = useLazyLayer(load, true);
-  return Loaded ? <Loaded /> : null;
+  isEnabled?: boolean;
+  name?: string;
+}): React.ReactElement => {
+  const { Layer: Loaded, markerRef } = useLazyLayer(load, isEnabled, name);
+  return (
+    <button type="button" data-testid="host">
+      {Loaded ? <Loaded /> : <span ref={markerRef} hidden />}
+    </button>
+  );
 };
 
 /** a reduced-motion setting the test can turn on and off, as the system's would (on a device that can hover, unless told) */
@@ -37,34 +46,106 @@ const motionSetting = (
   };
 };
 
+/** a pointer event of a kind (a mouse's, unless told), as the browser sends it */
+const pointer = (
+  type: string,
+  pointerType = 'mouse',
+  at: [number, number] = [0, 0],
+): MouseEvent => {
+  const event = new MouseEvent(type, { clientX: at[0], clientY: at[1] });
+  Object.defineProperty(event, 'pointerType', { value: pointerType });
+  return event;
+};
+
+/** whether an element's focus is from the keyboard (`:focus-visible`): jsdom has no such thing, so it's told */
+const focusedFrom = (element: HTMLElement): { isKeyboard: boolean } => {
+  const state = { isKeyboard: false };
+  const matches = element.matches.bind(element);
+  element.matches = (selector: string) =>
+    selector === ':focus-visible' ? state.isKeyboard : matches(selector);
+  return state;
+};
+
+const settle = (): Promise<void> =>
+  act(
+    () => new Promise<void>((resolve) => setTimeout(resolve, 30)),
+  );
+
 describe('useLazyLayer', () => {
   const { matchMedia } = window;
   afterEach(() => {
     window.matchMedia = matchMedia;
   });
 
-  it('loads the layer once enabled', async () => {
+  it('imports nothing as the button mounts, and loads it once the pointer comes onto the button', async () => {
     motionSetting(false);
     const load = jest.fn(() => Promise.resolve(Layer));
-    const { findByText } = render(<Host load={load} />);
+    const { getByTestId, findByText } = render(<Host load={load} />);
+    await settle();
+    expect(load).not.toHaveBeenCalled();
+    act(() => {
+      getByTestId('host').dispatchEvent(pointer('pointerenter'));
+    });
     expect(await findByText('layer')).toBeInTheDocument();
     expect(load).toHaveBeenCalledTimes(1);
+  });
+
+  it("loads it once the button is focused from the keyboard, not on a click's focus", async () => {
+    motionSetting(false);
+    const load = jest.fn(() => Promise.resolve(Layer));
+    const { getByTestId, findByText } = render(<Host load={load} />);
+    const button = getByTestId('host');
+    const focus = focusedFrom(button);
+    act(() => button.focus());
+    await settle();
+    expect(load).not.toHaveBeenCalled();
+    act(() => button.blur());
+    focus.isKeyboard = true;
+    act(() => button.focus());
+    expect(await findByText('layer')).toBeInTheDocument();
+  });
+
+  it("loads nothing for a touch on the button, or while it's disabled or loading", async () => {
+    motionSetting(false);
+    const load = jest.fn(() => Promise.resolve(Layer));
+    const { getByTestId, rerender } = render(<Host load={load} />);
+    act(() => {
+      getByTestId('host').dispatchEvent(pointer('pointerenter', 'touch'));
+    });
+    await settle();
+    expect(load).not.toHaveBeenCalled();
+    rerender(<Host load={load} isEnabled={false} />);
+    act(() => {
+      getByTestId('host').dispatchEvent(pointer('pointerenter'));
+    });
+    await settle();
+    expect(load).not.toHaveBeenCalled();
   });
 
   it('loads nothing with reduced motion, and loads once it is turned off', async () => {
     const setting = motionSetting(true);
     const load = jest.fn(() => Promise.resolve(Layer));
-    const { queryByText, findByText } = render(<Host load={load} />);
-    await waitFor(() => expect(load).not.toHaveBeenCalled());
+    const { getByTestId, queryByText, findByText } = render(<Host load={load} />);
+    act(() => {
+      getByTestId('host').dispatchEvent(pointer('pointerenter'));
+    });
+    await settle();
+    expect(load).not.toHaveBeenCalled();
     expect(queryByText('layer')).toBeNull();
     act(() => setting.set(false));
+    act(() => {
+      getByTestId('host').dispatchEvent(pointer('pointerenter'));
+    });
     expect(await findByText('layer')).toBeInTheDocument();
   });
 
   it('takes a loaded layer off when reduced motion is turned on, and puts it back after', async () => {
     const setting = motionSetting(false);
     const load = jest.fn(() => Promise.resolve(Layer));
-    const { queryByText, findByText } = render(<Host load={load} />);
+    const { getByTestId, queryByText, findByText } = render(<Host load={load} />);
+    act(() => {
+      getByTestId('host').dispatchEvent(pointer('pointerenter'));
+    });
     expect(await findByText('layer')).toBeInTheDocument();
     act(() => setting.set(true));
     expect(queryByText('layer')).toBeNull();
@@ -74,71 +155,59 @@ describe('useLazyLayer', () => {
     expect(load).toHaveBeenCalledTimes(1);
   });
 
-  it("loads nothing on a device that can't hover (a phone) until a keyboard focus on a button or link (not a text field's tap)", async () => {
+  it("loads nothing on a device that can't hover (a phone) until a keyboard focuses the button (not a tap, not a text field)", async () => {
     motionSetting(false, false);
     const load = jest.fn(() => Promise.resolve(Layer));
-    const { queryByText } = render(<Host load={load} />);
-    /** an element whose focus is from the keyboard (`:focus-visible`) or not */
-    const make = (tag: string): HTMLElement & { isKeyboard: boolean } => {
-      const el = Object.assign(document.createElement(tag), { isKeyboard: false });
-      const matches = el.matches.bind(el);
-      el.matches = (selector: string) =>
-        selector === ':focus-visible' ? el.isKeyboard : matches(selector);
-      document.body.append(el);
-      return el;
-    };
-    const field = make('input');
-    const other = make('button');
-    await act(() => new Promise((resolve) => setTimeout(resolve, 30)));
+    const { getByTestId, queryByText } = render(<Host load={load} />);
+    const button = getByTestId('host');
+    const buttonFocus = focusedFrom(button);
+    const field = document.createElement('input');
+    const fieldFocus = focusedFrom(field);
+    document.body.append(field);
+    await settle();
     expect(load).not.toHaveBeenCalled();
 
     // a tap on a text field: :focus-visible too (Chrome, Safari), and still nothing
-    field.isKeyboard = true;
-    act(() => {
-      field.focus();
-    });
-    await act(() => new Promise((resolve) => setTimeout(resolve, 30)));
+    fieldFocus.isKeyboard = true;
+    act(() => field.focus());
+    await settle();
     expect(load).not.toHaveBeenCalled();
-    act(() => {
-      field.blur();
-    });
+    act(() => field.blur());
 
-    // a tap's focus on a button: nothing
+    // a tap on the button: its pointer's a touch, its focus not the keyboard's
     act(() => {
-      other.focus();
+      button.dispatchEvent(pointer('pointerenter', 'touch'));
+      button.focus();
     });
-    await act(() => new Promise((resolve) => setTimeout(resolve, 30)));
+    await settle();
     expect(load).not.toHaveBeenCalled();
-    act(() => {
-      other.blur();
-    });
+    act(() => button.blur());
 
-    // a keyboard's (a tablet's), on a button: loaded
-    other.isKeyboard = true;
-    act(() => {
-      other.focus();
-    });
+    // a keyboard's (a tablet's), on the button: loaded
+    buttonFocus.isKeyboard = true;
+    act(() => button.focus());
     await waitFor(() => expect(queryByText('layer')).not.toBeNull());
     expect(load).toHaveBeenCalledTimes(1);
     field.remove();
-    other.remove();
   });
 
-  it("loads on a device that says it can't hover once a mouse moves (a desktop that misreports it)", async () => {
+  it("loads on a device that says it can't hover once a mouse moves and comes onto the button (a desktop that misreports it)", async () => {
     motionSetting(false, false);
     const load = jest.fn(() => Promise.resolve(Layer));
-    const { queryByText } = render(<Host load={load} />);
-    await act(() => new Promise((resolve) => setTimeout(resolve, 30)));
+    const { getByTestId, queryByText } = render(<Host load={load} />);
+    await settle();
     // (a touch moving: nothing)
-    const touch = new MouseEvent('pointermove');
-    Object.defineProperty(touch, 'pointerType', { value: 'touch' });
-    window.dispatchEvent(touch);
-    await act(() => new Promise((resolve) => setTimeout(resolve, 30)));
+    window.dispatchEvent(pointer('pointermove', 'touch'));
+    await settle();
     expect(load).not.toHaveBeenCalled();
-    const mouse = new MouseEvent('pointermove');
-    Object.defineProperty(mouse, 'pointerType', { value: 'mouse' });
     act(() => {
-      window.dispatchEvent(mouse);
+      window.dispatchEvent(pointer('pointermove'));
+    });
+    await settle();
+    // (it can hover now: loaded as the pointer comes onto the button)
+    expect(load).not.toHaveBeenCalled();
+    act(() => {
+      getByTestId('host').dispatchEvent(pointer('pointerenter'));
     });
     await waitFor(() => expect(queryByText('layer')).not.toBeNull());
   });
@@ -148,11 +217,14 @@ describe('useLazyLayer', () => {
     const load = jest.fn(() =>
       Promise.reject(new Error('Failed to fetch dynamically imported module')),
     );
-    const Named = (): React.ReactElement | null => {
-      const Loaded = useLazyLayer(load, true, 'ray');
-      return Loaded ? <Loaded /> : null;
-    };
-    render(<Named />);
+    const { getByTestId } = render(<Host load={load} name="ray" />);
+    expect(hoverNotes[hoverNotes.length - 1]).toMatchObject({
+      hover: 'ray',
+      what: 'waiting: the pointer to come near, or keyboard focus',
+    });
+    act(() => {
+      getByTestId('host').dispatchEvent(pointer('pointerenter'));
+    });
     await waitFor(() =>
       expect(hoverNotes[hoverNotes.length - 1]).toMatchObject({
         hover: 'ray',
@@ -164,15 +236,12 @@ describe('useLazyLayer', () => {
   it('notes a layer whose code never arrives (the button keeps its own hover meanwhile)', () => {
     jest.useFakeTimers();
     motionSetting(false);
-    const Hanging = (): React.ReactElement | null => {
-      const Loaded = useLazyLayer(
-        () => new Promise<React.ComponentType>(() => undefined),
-        true,
-        'razorsense',
-      );
-      return Loaded ? <Loaded /> : null;
-    };
-    render(<Hanging />);
+    const { getByTestId } = render(
+      <Host load={() => new Promise<React.ComponentType>(() => undefined)} name="razorsense" />,
+    );
+    act(() => {
+      getByTestId('host').dispatchEvent(pointer('pointerenter'));
+    });
     act(() => {
       jest.advanceTimersByTime(8100);
     });

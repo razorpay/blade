@@ -5,6 +5,7 @@ import {
   canHover,
   followKeyboardFocus,
   holdNearPointer,
+  middleOf,
   useHoverProbed,
   whenHoverOrKeyboardFocus,
   whyCantPlayHover,
@@ -116,8 +117,8 @@ const forWidth = (doc: Comp, setup: ButtonSenseSetup, w: number): Comp => {
  * 'tab' version): on hover the mode's RazorSense comp plays over the button, under its label, looping while the pointer stays;
  * it fades in over .12s and out over .35s, then pauses. Any size: the button's own spot of the comp, the comp's moving shapes
  * squeezed or stretched round the button's middle to its width and height (the bands as they are); a button about as wide as
- * tall plays the square comp, a longer one keeps its growing ellipse at its bottom left (forWidth). Its comp is loaded as the
- * button comes on screen; its canvas (a WebGL context) is made only while the pointer is on or near the button and let go once
+ * tall plays the square comp, a longer one keeps its growing ellipse at its bottom left (forWidth). It and its comp are fetched as
+ * the pointer comes near the button (ButtonRazorSense); its canvas (a WebGL context) is made only while the pointer is on or near the button and let go once
  * it has moved away and the hover has faded (holdNearPointer), so a page of these holds a few contexts at most. Rendered as the
  * button's first child; the button's content sits above it.
  */
@@ -437,7 +438,7 @@ const ButtonRazorSenseLayer = ({
       }, 0);
     };
 
-    // its comp and the engine's code loaded now (no canvas yet): ready for the pointer
+    // its comp and the engine's code (fetched with this layer, as the pointer came near), and no canvas yet: ready for the pointer
     const slowLoad = window.setTimeout(
       () =>
         noteHover(
@@ -473,6 +474,8 @@ const ButtonRazorSenseLayer = ({
         keyboardFocus = followKeyboardFocus(button, slot, (isFocused) =>
           show(isFocused || button.matches(':hover')),
         );
+        // the pointer may have come onto it while this loaded, and not moved since: held from there
+        if (button.matches(':hover')) slot.update(middleOf(button));
         noteHover('razorsense', 'ready');
       })
       .catch((error: unknown) => {

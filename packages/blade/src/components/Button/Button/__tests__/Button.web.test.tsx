@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/ban-ts-comment */
-import { fireEvent, waitFor } from '@testing-library/react';
+import { act, fireEvent, waitFor } from '@testing-library/react';
 import { useRef } from 'react';
 import type { ButtonProps } from '../Button';
 import Button from '../Button';
@@ -36,6 +36,15 @@ const asHoverDevice = (): (() => void) => {
   };
 };
 
+/** the pointer (a mouse) onto a button: a hover effect's code is fetched only once it comes near, onto it, or a keyboard focuses it */
+const pointAt = (button: Element | null): void => {
+  const event = new MouseEvent('pointerenter');
+  Object.defineProperty(event, 'pointerType', { value: 'mouse' });
+  act(() => {
+    button?.dispatchEvent(event);
+  });
+};
+
 /** whether a button has a hover effect layer in it */
 const hasLayer = (button: HTMLElement): boolean =>
   Boolean(button.querySelector(':scope > span[aria-hidden="true"]'));
@@ -45,6 +54,8 @@ const hasLayer = (button: HTMLElement): boolean =>
  * load on demand, so a layer that would show is in by then too)
  */
 const expectGivesWay = async (gated: HTMLElement[], control: HTMLElement): Promise<void> => {
+  // (the pointer onto every one: those that give way load nothing even then)
+  [...gated, control].forEach(pointAt);
   await waitFor(() => expect(hasLayer(control)).toBe(true), { timeout: 10000 });
   gated.forEach((button) => expect(hasLayer(button)).toBe(false));
 };
@@ -175,7 +186,13 @@ describe('<Button />', () => {
           Ask Ray
         </Button>,
       );
-      // the layer is loaded once the button turns it on
+      // nothing of it is fetched as the button mounts (its code is already here, so a load would be in by now): it's loaded once
+      // the pointer comes onto it
+      await act(
+        () => new Promise<void>((resolve) => setTimeout(resolve, 50)),
+      );
+      expect(neutral.querySelector('button > span[aria-hidden="true"]')).toBeNull();
+      pointAt(neutral.querySelector('button'));
       await waitFor(
         () =>
           expect(neutral.querySelector('button > span[aria-hidden="true"]')).toBeInTheDocument(),
@@ -376,6 +393,7 @@ describe('<Button />', () => {
           Investigate
         </Button>,
       );
+      pointAt(getByRole('button'));
       await waitFor(
         () =>
           expect(container.querySelector('button > span[aria-hidden="true"]')).toBeInTheDocument(),

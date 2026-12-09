@@ -81,7 +81,7 @@ const pointTo = async (story: HTMLElement, button: HTMLElement | null): Promise<
 };
 // whether the button's canvas is made as the pointer comes onto it: it is wherever its hover can play (a GPU drawing WebGL2). A
 // test's pointer doesn't set :hover, so it doesn't start the hover itself (the keyboard does). The pointer's moved again till
-// then: the hover's code loads on its own time, and a move before it's in isn't seen
+// then: the hover's code is fetched as the pointer comes onto it and arrives on its own time, and a move before it's in isn't seen
 const isCanvasMade = (story: HTMLElement, button: HTMLElement, ms = 6000): Promise<boolean> =>
   settles(
     async () => {

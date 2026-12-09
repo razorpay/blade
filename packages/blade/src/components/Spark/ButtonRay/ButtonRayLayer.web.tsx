@@ -11,6 +11,7 @@ import {
   canHover,
   followKeyboardFocus,
   holdNearPointer,
+  middleOf,
   useHoverProbed,
   whenHoverOrKeyboardFocus,
   whyCantPlayHover,
@@ -20,6 +21,7 @@ import type { HoverSlot, KeyboardFocus } from '../useLazyLayer/hoverSlots';
 import { letGoOfStage, takeStage, HOVER_SWITCHES } from '../useLazyLayer/stagePool';
 import type { PooledStage } from '../useLazyLayer/stagePool';
 import { logger } from '~utils/logger';
+import { BUTTON_RAY_STATES } from './types';
 import type { ButtonRayProps, ButtonRayVariant } from './types';
 import { rgb } from './rgb';
 import { useTheme } from '~components/BladeProvider';
@@ -71,7 +73,7 @@ const RAY_VARIANTS: Record<
     /** his film starts this long into the hover (flow 9's beat: he notices, then the glass comes out; it's loaded ahead) */
     startAfter: 0.12,
     /** what he does while it's hovered */
-    state: 'searching',
+    state: BUTTON_RAY_STATES.investigate,
   },
 };
 /**
@@ -217,9 +219,10 @@ const screenDensity = (): number =>
  * card's hover, the card's bottom strip at the button's size: once, held) and a text wash along the label; at once the
  * button widens to the right and Ray is revealed in the new end, standing on its bottom edge, and whips out his magnifying
  * glass (his search film), searching for as long as the pointer stays. Off: he puts it away as it narrows again, together.
- * Light and dark (dark: the dark card's RazorSense, a soft blue bloom wash). Its comp is loaded as the button comes on screen;
- * the strip's canvas and Ray (his canvases and films) are made only while the pointer is on or near the button and let go once
- * it has moved away and the hover is over (holdNearPointer), so a page of these holds a few at most. A button its parent sets
+ * Light and dark (dark: the dark card's RazorSense, a soft blue bloom wash). It, its comp and Ray's code are fetched as the
+ * pointer comes near the button (ButtonRay); the strip's canvas and Ray (his canvases and films) are made only while the
+ * pointer is on or near the button and let go once it has moved away and the hover is over (holdNearPointer), so a page of
+ * these holds a few at most. A button its parent sets
  * the width of (stretched in a column, a grid cell) can't widen: it keeps its own hover. Rendered as the button's first
  * children; the button's label sits above them.
  */
@@ -546,7 +549,7 @@ const ButtonRayLayer = ({
     const run = (): void => {
       if (!frame) frame = requestAnimationFrame(tick);
     };
-    // the strip's comp, loaded as the button comes on screen; the strip's spot of it, and how wide the strip is
+    // the strip's comp (fetched with this layer); the strip's spot of it, and how wide the strip is
     let doc: FreshDoc | null = null;
     let setup: ButtonRaySetup | null = null;
     let createEngine: CreateFreshEngine | null = null;
@@ -783,11 +786,13 @@ const ButtonRayLayer = ({
       }, 0);
     };
 
-    // Ray's code and his film's too, while the page is idle (nothing made): he starts at once as the pointer nears, not as it hovers
+    // Ray's code and his film (already asked for with this layer: fetched once a page, nothing made), so he starts at once as the
+    // pointer nears, not as it hovers
     loadRay(INV.state).catch((error: unknown) =>
       noteHover('ray', `Ray's code failed to load (${errorText(error)})`),
     );
-    // the strip's comp and the engine's code loaded now (no canvas yet): ready for the pointer
+    // the strip's comp and the engine's code (fetched with this layer, as the pointer came near), and no canvas yet: ready for
+    // the pointer
     const slowLoad = window.setTimeout(
       () =>
         noteHover(
@@ -822,6 +827,8 @@ const ButtonRayLayer = ({
         keyboardFocus = followKeyboardFocus(button, slot, (isFocused) =>
           show(isFocused || button.matches(':hover')),
         );
+        // the pointer may have come onto it while this loaded, and not moved since: held from there
+        if (button.matches(':hover')) slot.update(middleOf(button));
         noteHover('ray', 'ready');
       })
       .catch((error: unknown) => {

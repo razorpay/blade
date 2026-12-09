@@ -238,6 +238,12 @@ const listen = (isOn: boolean): void => {
   document.documentElement[method]('pointerleave', onPointerLeave);
 };
 
+/** a button's middle (clientX, clientY): where the pointer is taken to be once it's on the button and its place isn't known */
+const middleOf = (element: HTMLElement): [number, number] => {
+  const r = element.getBoundingClientRect();
+  return [r.left + r.width / 2, r.top + r.height / 2];
+};
+
 /**
  * A button's hover joins the page's slots: `onHold(true)` when it may make its canvases, `onHold(false)` when it must let them go
  * (never while `isBusy`, unless more hovers are running than may be held).
@@ -389,6 +395,7 @@ const followKeyboardFocus = (
 
 export {
   holdNearPointer,
+  middleOf,
   canPlayHover,
   whyCantPlayHover,
   useHoverProbed,
