@@ -26,8 +26,9 @@ const STATUS_FILL_MS = 100;
  * He sits on a surface (usually the chat input), idles, watches what's typed, looks at the pointer and flips a coin when
  * clicked; while an answer is being worked on he plays its states (reading, thinking, searching, calling, writing,
  * working), handing over from one to the next mid-move. He also shows how an answer ended (`outcome`), when the app is
- * offline (`isOffline`) and when it's listening (`isListening`), and wears what he's given (`wear`). His box is his rest footprint and never changes size; what he does around it (props,
- * a coin in the air, the hop) draws outside it without affecting layout.
+ * offline (`isOffline`) and when it's listening (`isListening`), and wears what he's given (`_wear`, private for now). His
+ * box is his rest footprint and never changes size; what he does around it (props, a coin in the air, the hop) draws outside
+ * it without affecting layout.
  */
 const _Ray = (
   {
@@ -44,7 +45,7 @@ const _Ray = (
     isListening = false,
     voiceStream,
     outcome,
-    wear,
+    _wear,
     testID,
     _lookY = 0,
     _scale = 1,
@@ -73,9 +74,9 @@ const _Ray = (
     scale: _scale,
     preload: _preloadState,
     wear: {
-      hair: wear?.hair ?? 'none',
-      eyewear: wear?.eyewear ?? 'none',
-      outfit: wear?.outfit ?? 'none',
+      hair: _wear?.hair ?? 'none',
+      eyewear: _wear?.eyewear ?? 'none',
+      outfit: _wear?.outfit ?? 'none',
     },
   } as const;
   const optionsRef = useRef(options);
@@ -185,9 +186,9 @@ const _Ray = (
     _lookY,
     _scale,
     _preloadState,
-    wear?.hair,
-    wear?.eyewear,
-    wear?.outfit,
+    _wear?.hair,
+    _wear?.eyewear,
+    _wear?.outfit,
   ]);
 
   useEffect(() => {
