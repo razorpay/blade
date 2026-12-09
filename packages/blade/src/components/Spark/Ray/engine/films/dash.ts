@@ -5,7 +5,6 @@ import * as RC from '../rayCore';
 
 
 export const CANVASES = ["stage","ray"];
-export const UI = "<div id=\"phase\"></div>\n<div id=\"marks\" hidden></div>\n<aside id=\"panel\" aria-label=\"Controls\" hidden></aside>\n<div id=\"ezed\" role=\"dialog\" aria-label=\"Edit the ease\" hidden><div class=\"hd\"><span id=\"ez-t\"></span><button id=\"ez-x\" type=\"button\" aria-label=\"Close\">✕</button></div>\n  <svg id=\"ez-svg\" viewBox=\"0 0 208 300\" aria-hidden=\"true\"><rect x=\"24\" y=\"70\" width=\"160\" height=\"160\" fill=\"none\" stroke=\"currentColor\" stroke-opacity=\".14\"/><path d=\"M24 230 L184 70\" fill=\"none\" stroke=\"currentColor\" stroke-opacity=\".14\" stroke-dasharray=\"3 3\"/>\n    <line id=\"ez-l1\" class=\"hl\"/><line id=\"ez-l2\" class=\"hl\"/><path id=\"ez-c\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><circle cx=\"24\" cy=\"230\" r=\"3\" fill=\"currentColor\"/><circle cx=\"184\" cy=\"70\" r=\"3\" fill=\"currentColor\"/>\n    <circle id=\"ez-h1\" class=\"h\" r=\"6\"/><circle id=\"ez-h2\" class=\"h\" r=\"6\"/></svg>\n  <div class=\"pv\" aria-hidden=\"true\"><i id=\"ez-dot\"></i></div><input id=\"ez-in\" type=\"text\" spellcheck=\"false\" autocomplete=\"off\" aria-label=\"x1, y1, x2, y2\">\n  <div class=\"pre\" id=\"ez-pre\"></div></div>\n<div id=\"bar\"><b>Dash</b><button id=\"go\" class=\"go\" type=\"button\" title=\"Start / stop loading (Space)\">Start loading</button><button id=\"fin\" type=\"button\" title=\"Finish: turns round, jumps, falls through the floor (E)\">Finish</button><button id=\"flip\" type=\"button\" title=\"Dash the other way (F)\">Flip</button><button id=\"theme\" type=\"button\" title=\"Light / dark (D)\">Dark</button><button id=\"ctl\" type=\"button\" title=\"Controls (C)\">Controls</button><label title=\"His width on screen (48 px = flow 10.5's dashboard and chat bar)\">Size <input id=\"zoom\" type=\"range\" min=\"24\" max=\"400\" step=\"1\"><output id=\"zoomV\"></output></label></div>";
 export const SHARED = {  };
 
 export default function mount($h) {
@@ -14,8 +13,7 @@ const { simulate, draw, frameAt, eyesOfFrame, fitView, toCanvas, jumpAt, FIG, BA
 let DASH;
 {
 // ---- where it plays: ?embed (a flow, or Blade's RayLoader: the stage only, on the page's own ground), ?dark, ?play, ?flip (below) ----
-const URLQ = new URLSearchParams(location.search), EMBED = URLQ.has('embed');
-let dormant = EMBED, slept = true, leaving = false, restartQ = false, STILL = false, stillDirty = true;   // Blade's (the script's end)
+let dormant = true, slept = true, leaving = false, restartQ = false, STILL = false, stillDirty = true;   // Blade's (the script's end)
 // ---- the controls (settings/ray-film-blast.json). The motion's defaults are Blast's own (animations.html: its Figma timings, its tuned tail wave,
 //      its streaks); streak sizes are in his widths / heights so they read the same at any size ----
 function cbzK(x1, y1, x2, y2) { return u => cbz(x1, y1, x2, y2)(u); }   // (hoisted: the fixed eases above)
@@ -268,7 +266,7 @@ function tick(now) {
 const theme = () => { mode = mode === 'light' ? 'dark' : 'light'; document.documentElement.classList.toggle('dark', mode === 'dark'); document.getElementById('theme').textContent = mode === 'dark' ? 'Light' : 'Dark'; };
 // ---- in a flow: ?embed (the stage only), ?dark, ?play (loading from the start), ?flip=0|1 (which way he dashes); messages { ray: 'dash', act: 'start' | 'stop' | 'toggle' | 'finish', theme };
 //      it answers { ray: 'dash', done: 'stopped' } (back at rest) or { ray: 'dash', done: 'finished' } (gone through the floor) ----
-if (EMBED) document.body.classList.add('embed'); if (URLQ.has('dark')) theme(); if (URLQ.has('play')) { dormant = false; start(); }   // (URLQ, EMBED: at the top) if (URLQ.has('flip')) Q.flip = URLQ.get('flip') === '0' ? 0 : 1;
+document.body.classList.add('embed');   // (URLQ, EMBED: at the top) if (URLQ.has('flip')) Q.flip = URLQ.get('flip') === '0' ? 0 : 1;
 function post(m) { if (parent !== window) parent.postMessage(m); }
 addEventListener('message', e => { const m = e.data || {}; if (m.ray !== 'dash') return; if (m.act) dormant = false;   // (a flow's own act shows him: drawn from now)
   if (typeof m.px === 'number' && m.px > 0) { Q.rayPx = m.px; stillDirty = true; }   // (Blade: his width in CSS px)
@@ -287,7 +285,7 @@ addEventListener('message', e => { const m = e.data || {}; if (m.ray !== 'dash')
 // leave with nothing to finish: never started, asleep, its still). Its own { ray: 'dash', act } go on as before ----
 const STILL_DASH = 1500;
 function fresh(now) { state = 'idle'; last = null; fin = null; finQ = false; stopQ = false; snap = null; sched = []; WA = { k: 0, tau: 0 }; sStart = sEnd = Infinity; blinkAt = -1e9; idleT0 = now; }   // at his start, nothing under way
-function bladeGone() { if (EMBED && leaving && !restartQ) { leaving = false; parent.postMessage({ ray: 'done', film: 'dash' }); } }
+function bladeGone() { if (leaving && !restartQ) { leaving = false; parent.postMessage({ ray: 'done', film: 'dash' }); } }
 function blStart() {
   const now = performance.now(), was = STILL; dormant = false; STILL = false; leaving = false;
   if (state === 'finish') { restartQ = true; return; }                                      // (on his way through the floor: then from his start)
@@ -304,8 +302,8 @@ addEventListener('message', e => { const m = e.data || {}; if (!m.ray) return;
   if (m.ray === 'start') blStart(); else if (m.ray === 'leave') blLeave(); else if (m.ray === 'still') blStill(); else if (m.ray === 'sleep') { dormant = true; slept = true; }
   else if (m.ray === 'mode') { if ((m.mode === 'dark') !== (mode === 'dark')) theme(); stillDirty = true; } });
 // ---- its load in steps, a task each (as droop's and mic's: Blade's first mount is no long task): this script; then, outside Blade, his idle; then it's ready ----
-const LOAD = EMBED ? [] : [idl];
-setTimeout(function loadStep() { const f = LOAD.shift(); if (f) { f(); setTimeout(loadStep, 0); return; } if (EMBED) parent.postMessage({ ray: 'ready', film: 'dash' }); }, 0);
+const LOAD = [];
+setTimeout(function loadStep() { const f = LOAD.shift(); if (f) { f(); setTimeout(loadStep, 0); return; } parent.postMessage({ ray: 'ready', film: 'dash' }); }, 0);
 window.DASH = DASH = { get blade() { return { dormant, slept, leaving, restartQ, still: STILL, state }; }, start, stop, finish, get state() { return state; }, get stopping() { return stopQ; }, get body() { return last && last.body; }, get eyes() { return last && last.eyes; }, get tail() { return WA; }, get x() { return last && last.x; }, get drawn() { if (!last || !last.f) return null; const E = eyesOfFrame(last.f); return { c: E.centres.map(c => RP(c)), xs: E.shapes.map(q => q.xs || 1), ky: E.ky, pts: E.pts.map(RP) }; }, Q };
 requestAnimationFrame(tick);
 }
