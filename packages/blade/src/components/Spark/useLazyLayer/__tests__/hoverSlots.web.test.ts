@@ -13,7 +13,7 @@ type HoverSlots = {
 };
 
 // (only the GPU's check, which the slots don't use)
-jest.mock('../../RazorSenseEngine', () => ({ whyCantAnimate: () => null }));
+jest.mock('../../RazorSenseEngine/gpuCheck', () => ({ whyCantAnimate: () => null }));
 
 /**
  * The page's slots are shared module state (the pointer, the last check's time, the timers): each test gets a fresh copy, on fake

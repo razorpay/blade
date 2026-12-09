@@ -13,8 +13,8 @@ jest.mock('../../RazorSenseEngine', () => ({
   FreshStage: jest.fn(),
   loadFreshEngine: () => mockLoadEngine(),
   measureScreen: jest.fn(),
-  whyCantAnimate: () => null,
 }));
+jest.mock('../../RazorSenseEngine/gpuCheck', () => ({ whyCantAnimate: () => null }));
 jest.mock('../../Ray/loadRay', () => ({ loadRay: () => mockLoadRay() }));
 
 /** a device that can hover or not (any-hover), which a mouse plugged in can change; no reduced motion */

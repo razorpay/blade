@@ -22,7 +22,7 @@ jest.mock('../rayStrip', () => ({
 const mockEngineLoads = jest.fn(() => Promise.resolve(jest.fn()));
 jest.mock('../../RazorSenseEngine/loadFreshEngine', () => ({ loadFreshEngine: mockEngineLoads }));
 // (the page has a GPU, and no hover on it was too slow)
-jest.mock('../../RazorSenseEngine', () => ({ whyCantAnimate: () => null }));
+jest.mock('../../RazorSenseEngine/gpuCheck', () => ({ whyCantAnimate: () => null }));
 // Ray, as far as the strip cares: there while the hover holds him
 jest.mock('../../Ray', () => ({ Ray: (): null => null }));
 jest.mock('../../Ray/loadRay', () => ({ loadRay: () => Promise.resolve() }));

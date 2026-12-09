@@ -72,8 +72,9 @@ jest.mock('../../RazorSenseEngine', () => ({
   },
   loadFreshEngine: () => Promise.resolve(jest.fn()),
   measureScreen: jest.fn(),
-  whyCantAnimate: () => null,
 }));
+// (the page has a GPU, and no hover on it was too slow)
+jest.mock('../../RazorSenseEngine/gpuCheck', () => ({ whyCantAnimate: () => null }));
 jest.mock('../../RazorSenseEngine/loadFreshEngine', () => ({
   loadFreshEngine: () => Promise.resolve(jest.fn()),
 }));

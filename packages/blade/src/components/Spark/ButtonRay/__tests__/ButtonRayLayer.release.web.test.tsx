@@ -33,7 +33,7 @@ jest.mock('../rayStrip', () => ({
   },
 }));
 // (the page has a GPU, and no hover on it was too slow)
-jest.mock('../../RazorSenseEngine', () => ({ whyCantAnimate: () => null }));
+jest.mock('../../RazorSenseEngine/gpuCheck', () => ({ whyCantAnimate: () => null }));
 // the page's slots: this one's onHold, called by hand
 const mockOnHold: { current: ((isHeld: boolean) => void) | null } = { current: null };
 jest.mock('../../useLazyLayer/hoverSlots', () => ({

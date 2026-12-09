@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { whyCantAnimate } from '../RazorSenseEngine';
+import { whyCantAnimate } from '../RazorSenseEngine/gpuCheck';
 import { canHover, isKeyboardFocused, whenHoverOrKeyboardFocus } from './hoverDevice';
 
 /**
