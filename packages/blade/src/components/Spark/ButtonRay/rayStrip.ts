@@ -1,8 +1,8 @@
 /**
  * The Ray hover's strip: the bottom strip of flow 9's landing card (Razorsensation 3 "card light" pmvpan246 / "card dark"
  * pmvpb3zz3) at the opened button's size, drawn on a 2D canvas, pixel for pixel as the RazorSense engine drew it from those comps.
- * The engine (37.8 KB gzipped), its stage and a comp (2.3 KB) were downloaded for this strip alone (the bundle review); this is the
- * part of the engine the strip uses, step for step, on the CPU: about 6 KB, a frame in 0.4 to 0.9 ms on a laptop (its set-up made
+ * The engine (37.8 KB gzipped then), its stage and a comp (2.3 KB) were downloaded for this strip alone (the bundle review); this is
+ * the part of the engine the strip uses, step for step, on the CPU: about 7 KB, a frame in 0.4 to 0.9 ms on a laptop (its set-up made
  * once for the strip's size and shared by the strips of that size; each frame's sweep and mask rastered and blurred only over the
  * texels its pixels read, and a blurred texel whose taps all read one value summed once for that value: the same frames, bit for bit).
  *
