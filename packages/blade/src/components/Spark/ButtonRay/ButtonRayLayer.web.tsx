@@ -20,10 +20,12 @@ import { errorText, noteHover, SLOW_LOAD_MS } from '../useLazyLayer/hoverLog';
 import type { HoverSlot, KeyboardFocus } from '../useLazyLayer/hoverSlots';
 import { letGoOfStage, takeStage, HOVER_SWITCHES } from '../useLazyLayer/stagePool';
 import type { PooledStage } from '../useLazyLayer/stagePool';
+import { useHoverComp } from '../useLazyLayer/useHoverComp';
 import { logger } from '~utils/logger';
 import { BUTTON_RAY_STATES } from './types';
 import type { ButtonRayProps, ButtonRayVariant } from './types';
 import { rgb } from './rgb';
+import { loadButtonRayComp } from './comps';
 import { useTheme } from '~components/BladeProvider';
 
 type ButtonRaySetup = {
@@ -219,8 +221,8 @@ const screenDensity = (): number =>
  * card's hover, the card's bottom strip at the button's size: once, held) and a text wash along the label; at once the
  * button widens to the right and Ray is revealed in the new end, standing on its bottom edge, and whips out his magnifying
  * glass (his search film), searching for as long as the pointer stays. Off: he puts it away as it narrows again, together.
- * Light and dark (dark: the dark card's RazorSense, a soft blue bloom wash). It, its comp and Ray's code are fetched as the
- * pointer comes near the button (ButtonRay); the strip's canvas and Ray (his canvases and films) are made only while the
+ * Light and dark (dark: the dark card's RazorSense, a soft blue bloom wash). It, its color scheme's comp (useHoverComp) and Ray's
+ * code are fetched as the pointer comes near the button (ButtonRay); the strip's canvas and Ray (his canvases and films) are made only while the
  * pointer is on or near the button and let go once it has moved away and the hover is over (holdNearPointer), so a page of
  * these holds a few at most. A button its parent sets
  * the width of (stretched in a column, a grid cell) can't widen: it keeps its own hover. Rendered as the button's first
@@ -247,6 +249,15 @@ const ButtonRayLayer = ({
   const [canStart, setCanStart] = useState(canHover);
   // the GPU checked (whyCantPlayHover's WebGL2 probe), at idle time once a page: not as the button mounts (the PR review)
   const isProbed = useHoverProbed(isEnabled && canStart && isOnScreen);
+  // only the strip's comp for its color scheme, once it may play; a new one (a live light/dark switch) keeps the last one drawn
+  // till it's in, and one that can't download frees its stage
+  const { drawn, hasFailed } = useHoverComp(
+    loadButtonRayComp,
+    isEnabled && canStart && isOnScreen && isProbed ? mode : null,
+    'ray',
+  );
+  const hasFailedRef = useRef(hasFailed);
+  hasFailedRef.current = hasFailed;
   // Ray's there only while the hover holds its canvases (the pointer on or near the button)
   const [isRayUp, setIsRayUp] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
@@ -291,7 +302,7 @@ const ButtonRayLayer = ({
     const host = hostRef.current;
     const bloom = bloomRef.current;
     const button = strip?.parentElement;
-    if (!isEnabled || !canStart || !isOnScreen || !isProbed || !strip || !host || !button)
+    if (!isEnabled || !canStart || !isOnScreen || !isProbed || !drawn || !strip || !host || !button)
       return undefined;
     // reduced motion, no GPU drawing WebGL2, a page already too slow: Blade's own hover, nothing loaded
     const cantPlay = whyCantPlayHover();
@@ -299,6 +310,8 @@ const ButtonRayLayer = ({
       noteHover('ray', `off: ${cantPlay}`);
       return undefined;
     }
+    // the color scheme its comp is drawn for (a new one's comp comes next)
+    const compMode = drawn.variant;
     // the screen's rate, from now: before its canvas is made, as the pointer nears (once a page)
     measureScreen();
     let isMounted = true;
@@ -366,7 +379,7 @@ const ButtonRayLayer = ({
     };
     // the wash's band: the theme's primary colour, its middle lifted towards white
     const washTint = rgb(tint);
-    const washMiddle = washTint.map((q) => Math.round(q + (255 - q) * WASH.lift[mode]));
+    const washMiddle = washTint.map((q) => Math.round(q + (255 - q) * WASH.lift[compMode]));
 
     // Blade's label runs on a little past its text: Ray and the opened end are measured from the text's own end, as in flow 9
     // (`padding`: the right padding the button has now, Blade's own at rest, the widening's mid-hover)
@@ -587,7 +600,7 @@ const ButtonRayLayer = ({
       setIsRayUp(true);
       // a GPU context the browser took back (too many on the page) is let go, and tried again on the next hover; anything else
       // means it can't draw here: Blade's own hover, for good
-      pooled = takeStage(host, `spark:${mode}`, createEngine, (reason) => {
+      pooled = takeStage(host, `spark:${compMode}`, createEngine, (reason) => {
         noteHover('ray', `stage: ${reason}`);
         return reason === 'lost' ? letGo() : giveUp();
       });
@@ -791,21 +804,17 @@ const ButtonRayLayer = ({
     loadRay(INV.state).catch((error: unknown) =>
       noteHover('ray', `Ray's code failed to load (${errorText(error)})`),
     );
-    // the strip's comp and the engine's code (fetched with this layer, as the pointer came near), and no canvas yet: ready for
-    // the pointer
+    // the strip's comp (in: useHoverComp) and the engine's code (fetched with this layer, as the pointer came near), and no canvas
+    // yet: ready for the pointer
     const slowLoad = window.setTimeout(
-      () =>
-        noteHover(
-          'ray',
-          `loading: the engine or its comp hasn't arrived after ${SLOW_LOAD_MS / 1000} s`,
-        ),
+      () => noteHover('ray', `loading: the engine hasn't arrived after ${SLOW_LOAD_MS / 1000} s`),
       SLOW_LOAD_MS,
     );
-    void Promise.all([loadFreshEngine(), import('./comps')])
-      .then(([createFreshEngine, comps]) => {
+    void loadFreshEngine()
+      .then((createFreshEngine) => {
         window.clearTimeout(slowLoad);
         if (!isMounted) return;
-        doc = mode === 'dark' ? comps.buttonRayDark : comps.buttonRayLight;
+        doc = drawn.doc;
         setup = (doc.ui?.buttonRay as ButtonRaySetup | undefined) ?? null;
         if (!setup) {
           noteHover('ray', 'off: its comp has no button setup');
@@ -834,7 +843,7 @@ const ButtonRayLayer = ({
       .catch((error: unknown) => {
         window.clearTimeout(slowLoad);
         // the engine couldn't load: Blade's own hover
-        noteHover('ray', `off: the engine or its comp failed to load (${errorText(error)})`);
+        noteHover('ray', `off: the engine failed to load (${errorText(error)})`);
       });
 
     return () => {
@@ -847,10 +856,11 @@ const ButtonRayLayer = ({
       button.removeEventListener('pointerleave', leave);
       keyboardFocus?.stop();
       slot?.remove();
-      release();
+      // (a comp that couldn't download: its stage freed, not kept for the next button)
+      release(!hasFailedRef.current);
       setIsRayUp(false);
     };
-  }, [isEnabled, canStart, isOnScreen, isProbed, mode, tint, INV, gapTrim]);
+  }, [isEnabled, canStart, isOnScreen, isProbed, drawn, tint, INV, gapTrim]);
 
   return (
     <>

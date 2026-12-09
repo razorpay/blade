@@ -1,5 +1,5 @@
 import { widestFor } from '../ButtonRazorSenseLayer.web';
-import { buttonSenseLight } from '../comps';
+import { buttonSenseLight } from '../comps/buttonSenseLight';
 import type { FreshDoc } from '../../RazorSenseEngine';
 
 describe('ButtonRazorSense: the widest button it plays on', () => {

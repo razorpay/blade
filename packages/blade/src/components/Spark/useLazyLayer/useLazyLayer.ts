@@ -41,8 +41,8 @@ const useReducedMotion = (): boolean => {
  * button is found (a layer finds it as its parent too).
  */
 const useLazyLayer = <P>(
-  /** imports the layer (and starts what it will need, so it all comes at once) */
-  load: () => Promise<React.ComponentType<P>>,
+  /** imports the layer (and starts what it will need for this button, so it all comes at once) */
+  load: (button: HTMLElement | null) => Promise<React.ComponentType<P>>,
   isEnabled: boolean,
   /** which hover, for hoverLog */
   name = 'hover',
@@ -80,7 +80,7 @@ const useLazyLayer = <P>(
       SLOW_LOAD_MS,
     );
     loadRef
-      .current()
+      .current(markerRef.current?.parentElement ?? null)
       .then((loaded) => {
         window.clearTimeout(slow);
         if (isMounted) setLayer(() => loaded);

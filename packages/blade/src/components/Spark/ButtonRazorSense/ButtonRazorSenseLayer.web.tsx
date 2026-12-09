@@ -14,7 +14,11 @@ import { errorText, noteHover, SLOW_LOAD_MS } from '../useLazyLayer/hoverLog';
 import type { HoverSlot, KeyboardFocus } from '../useLazyLayer/hoverSlots';
 import { letGoOfStage, takeStage, HOVER_SWITCHES } from '../useLazyLayer/stagePool';
 import type { PooledStage } from '../useLazyLayer/stagePool';
+import { useHoverComp } from '../useLazyLayer/useHoverComp';
 import type { ButtonRazorSenseProps } from './types';
+import { buttonSenseVariant, isSquare } from './compVariant';
+import type { ButtonSenseVariant } from './compVariant';
+import { loadButtonSenseComp } from './comps';
 import { useTheme } from '~components/BladeProvider';
 import { logger } from '~utils/logger';
 
@@ -46,8 +50,13 @@ type Comp = FreshDoc & {
 const WIDEST = 300;
 const widestFor = (doc: FreshDoc): number => Math.min(WIDEST, doc.comp.w / 2);
 
-/** a button about as wide as tall plays the square comp (flow 9's prim9.js: within 1.25x) */
-const isSquare = (button: HTMLElement): boolean => button.offsetWidth <= button.offsetHeight * 1.25;
+/** what a comp is drawn for: its color scheme, and whether it's the square one */
+const variantParts = (
+  variant: ButtonSenseVariant,
+): { mode: 'light' | 'dark'; square: boolean } => ({
+  mode: variant === 'dark' || variant === 'squareDark' ? 'dark' : 'light',
+  square: variant === 'squareLight' || variant === 'squareDark',
+});
 
 /** the button's spot of the comp (comp px; the comp is made at 2x), round its hidden "Button (mask)" */
 const regionOf = (doc: FreshDoc, setup: ButtonSenseSetup, w: number, h: number): number[] => [
@@ -117,8 +126,8 @@ const forWidth = (doc: Comp, setup: ButtonSenseSetup, w: number): Comp => {
  * 'tab' version): on hover the mode's RazorSense comp plays over the button, under its label, looping while the pointer stays;
  * it fades in over .12s and out over .35s, then pauses. Any size: the button's own spot of the comp, the comp's moving shapes
  * squeezed or stretched round the button's middle to its width and height (the bands as they are); a button about as wide as
- * tall plays the square comp, a longer one keeps its growing ellipse at its bottom left (forWidth). It and its comp are fetched as
- * the pointer comes near the button (ButtonRazorSense); its canvas (a WebGL context) is made only while the pointer is on or near the button and let go once
+ * tall plays the square comp, a longer one keeps its growing ellipse at its bottom left (forWidth). It and the one comp it draws
+ * (its color scheme's, wide or square: useHoverComp) are fetched as the pointer comes near the button (ButtonRazorSense); its canvas (a WebGL context) is made only while the pointer is on or near the button and let go once
  * it has moved away and the hover has faded (holdNearPointer), so a page of these holds a few contexts at most. Rendered as the
  * button's first child; the button's content sits above it.
  */
@@ -138,6 +147,17 @@ const ButtonRazorSenseLayer = ({
   // the GPU checked (whyCantPlayHover's WebGL2 probe), at idle time once a page: not as the button mounts, right after the first
   // paint (the PR review)
   const isProbed = useHoverProbed(isEnabled && canStart && isOnScreen);
+  // only the comp it draws (its color scheme's, wide or square), once it may play; a new one (a live light/dark switch) keeps
+  // the last one drawn till it's in, and one that can't download frees its stage
+  const { drawn, hasFailed } = useHoverComp(
+    loadButtonSenseComp,
+    isEnabled && canStart && isOnScreen && isProbed && square !== null
+      ? buttonSenseVariant(mode, square)
+      : null,
+    'razorsense',
+  );
+  const hasFailedRef = useRef(hasFailed);
+  hasFailedRef.current = hasFailed;
   const onLiveRef = useRef(onLiveChange);
   onLiveRef.current = onLiveChange;
 
@@ -179,16 +199,7 @@ const ButtonRazorSenseLayer = ({
     const layer = layerRef.current;
     const host = hostRef.current;
     const button = layer?.parentElement;
-    if (
-      !isEnabled ||
-      !canStart ||
-      !isOnScreen ||
-      !isProbed ||
-      square === null ||
-      !layer ||
-      !host ||
-      !button
-    )
+    if (!isEnabled || !canStart || !isOnScreen || !isProbed || !drawn || !layer || !host || !button)
       return undefined;
     // reduced motion, no GPU drawing WebGL2, a page already too slow: Blade's own hover, nothing loaded
     const cantPlay = whyCantPlayHover();
@@ -198,6 +209,8 @@ const ButtonRazorSenseLayer = ({
     }
     // the screen's rate, from now: before its canvas is made, as the pointer nears (once a page)
     measureScreen();
+    // what this comp is drawn for (the button may have changed since it was asked for: its own comp then comes next)
+    const { mode: compMode, square: isSquareComp } = variantParts(drawn.variant);
     let isMounted = true;
     let stage: FreshStage | null = null;
     // (its stage from the page's pool: one a button near it just let go, its GPU context and programs kept, or a new one)
@@ -245,7 +258,7 @@ const ButtonRazorSenseLayer = ({
     };
     // a longer button's comp is laid out for its width (forWidth); any other plays the comp as made
     const widthOf = (w: number): number =>
-      square || !setup || w <= setup.mask.w / 2 ? 0 : Math.round(w);
+      isSquareComp || !setup || w <= setup.mask.w / 2 ? 0 : Math.round(w);
     let createEngine: CreateFreshEngine | null = null;
     // it can't draw here after all (no usable WebGL2, frames too slow): Blade's own hover, for good
     let hasGivenUp = false;
@@ -259,7 +272,7 @@ const ButtonRazorSenseLayer = ({
       // a GPU context the browser took back (too many on the page) is let go, and tried again on the next hover; anything else
       // means it can't draw here
       if (!stage) {
-        pooled = takeStage(host, `spark:${mode}`, createEngine, (reason) => {
+        pooled = takeStage(host, `spark:${compMode}`, createEngine, (reason) => {
           noteHover('razorsense', `stage: ${reason}`);
           return reason === 'lost' ? letGo() : giveUp();
         });
@@ -438,24 +451,21 @@ const ButtonRazorSenseLayer = ({
       }, 0);
     };
 
-    // its comp and the engine's code (fetched with this layer, as the pointer came near), and no canvas yet: ready for the pointer
+    // its comp (in: useHoverComp) and the engine's code (fetched with this layer, as the pointer came near), and no canvas yet:
+    // ready for the pointer
     const slowLoad = window.setTimeout(
       () =>
         noteHover(
           'razorsense',
-          `loading: the engine or its comp hasn't arrived after ${SLOW_LOAD_MS / 1000} s`,
+          `loading: the engine hasn't arrived after ${SLOW_LOAD_MS / 1000} s`,
         ),
       SLOW_LOAD_MS,
     );
-    void Promise.all([loadFreshEngine(), import('./comps')])
-      .then(([createFreshEngine, comps]) => {
+    void loadFreshEngine()
+      .then((createFreshEngine) => {
         window.clearTimeout(slowLoad);
         if (!isMounted) return;
-        const docs = {
-          light: square ? comps.buttonSenseSquareLight : comps.buttonSenseLight,
-          dark: square ? comps.buttonSenseSquareDark : comps.buttonSenseDark,
-        };
-        doc = docs[mode] as Comp;
+        doc = drawn.doc as Comp;
         setup = (doc.ui?.buttonSense as ButtonSenseSetup | undefined) ?? null;
         if (!setup) {
           noteHover('razorsense', 'off: its comp has no button setup');
@@ -481,7 +491,7 @@ const ButtonRazorSenseLayer = ({
       .catch((error: unknown) => {
         window.clearTimeout(slowLoad);
         // the engine couldn't load: Blade's own hover
-        noteHover('razorsense', `off: the engine or its comp failed to load (${errorText(error)})`);
+        noteHover('razorsense', `off: the engine failed to load (${errorText(error)})`);
       });
 
     return () => {
@@ -495,9 +505,10 @@ const ButtonRazorSenseLayer = ({
       keyboardFocus?.stop();
       slot?.remove();
       layer.style.opacity = '0';
-      release();
+      // (a comp that couldn't download: its stage freed, not kept for the next button)
+      release(!hasFailedRef.current);
     };
-  }, [isEnabled, canStart, isOnScreen, isProbed, square, mode]);
+  }, [isEnabled, canStart, isOnScreen, isProbed, drawn]);
 
   return (
     <span
