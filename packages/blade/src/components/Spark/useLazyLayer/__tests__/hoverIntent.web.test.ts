@@ -223,6 +223,16 @@ describe('whenHoverIntent', () => {
     expect(onIntent).toHaveBeenCalledTimes(1);
   });
 
+  it('fires at once for a button the pointer is already on (enabled under a resting mouse: no pointerenter comes)', () => {
+    const hovered = makeButton();
+    hovered.matches = (selector: string) => selector === ':hover';
+    const onHovered = jest.fn();
+    watch(hovered, onHovered);
+    expect(onHovered).toHaveBeenCalledTimes(1);
+    // (nothing left watching it)
+    expect(FakeObserver.made).toHaveLength(0);
+  });
+
   it('fires at once for a button already focused from the keyboard, and a stop lets a button go', () => {
     const focused = makeButton();
     focused.matches = (selector: string) => selector === ':focus-visible';

@@ -37,13 +37,12 @@ const asHoverDevice = (): (() => void) => {
 };
 
 /** the pointer (a mouse) onto a button: a hover effect's code is fetched only once it comes near, onto it, or a keyboard focuses it */
-const sendPointer = (button: Element | null): void => {
+const pointAt = (button: Element | null): void => {
   const event = new MouseEvent('pointerenter');
   Object.defineProperty(event, 'pointerType', { value: 'mouse' });
-  button?.dispatchEvent(event);
-};
-const pointAt = (button: Element | null): void => {
-  act(() => sendPointer(button));
+  act(() => {
+    button?.dispatchEvent(event);
+  });
 };
 
 /** whether a button has a hover effect layer in it */
@@ -178,6 +177,9 @@ describe('<Button />', () => {
       restoreDevice = asHoverDevice();
     });
     afterEach(() => restoreDevice());
+    // the engine, which a hover asks for first as the pointer comes: loaded here once, as its cold load (200 KB of source,
+    // transformed and instrumented for coverage on CI) holds up the layer's import behind it for longer than waitFor waits
+    beforeAll(() => import('~components/Spark/RazorSenseEngine/freshEngine'), 60000);
 
     it('should render the RazorSense hover layer only on the neutral primary button', async () => {
       // the layer is loaded on demand: loaded here first, a cold load can outlast waitFor's default
@@ -194,14 +196,10 @@ describe('<Button />', () => {
       );
       expect(neutral.querySelector('button > span[aria-hidden="true"]')).toBeNull();
       pointAt(neutral.querySelector('button'));
-      // the watcher is attached in an effect: the pointer is sent again on each check, so one that landed just before it still
-      // loads the layer (once it's in, and the watcher has gone, this does nothing)
       await waitFor(
-        () => {
-          sendPointer(neutral.querySelector('button'));
-          expect(neutral.querySelector('button > span[aria-hidden="true"]')).toBeInTheDocument();
-        },
-        { timeout: 20000 },
+        () =>
+          expect(neutral.querySelector('button > span[aria-hidden="true"]')).toBeInTheDocument(),
+        { timeout: 10000 },
       );
       // on another colour it's a mistake, loud in development
       expectRenderToThrow(

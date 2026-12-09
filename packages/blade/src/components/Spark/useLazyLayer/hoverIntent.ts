@@ -117,6 +117,10 @@ const end = (): void => {
 /**
  * `onIntent()` once, as the pointer comes within INTENT_DISTANCE px of `button` or onto it (a mouse or a pen), or a keyboard focuses
  * it (now or later; a click's or a tap's focus isn't). Returns a stop.
+ *
+ * A pointer already on it as this starts counts (`:hover`): a button enabled, out of loading, or given its hover effect under a
+ * resting mouse is the same element the pointer is on, so no pointerenter comes, and it would wait for the mouse to move (seen in
+ * Chrome). (A tap leaves `:hover` too, but this runs only where a mouse or a pen can hover: useLazyLayer.)
  */
 const whenHoverIntent = (button: HTMLElement, onIntent: () => void): (() => void) => {
   watched.get(button)?.stop();
@@ -141,7 +145,10 @@ const whenHoverIntent = (button: HTMLElement, onIntent: () => void): (() => void
     sized?.unobserve(button);
     if (!watched.size) end();
   };
-  if (document.activeElement === button && isKeyboardFocused(button)) {
+  if (
+    button.matches(':hover') ||
+    (document.activeElement === button && isKeyboardFocused(button))
+  ) {
     onIntent();
     return () => undefined;
   }
