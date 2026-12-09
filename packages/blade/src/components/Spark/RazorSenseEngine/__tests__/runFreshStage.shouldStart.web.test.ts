@@ -28,6 +28,9 @@ const setup = (): { runFreshStage: any; turns: Turn[]; createEngine: jest.Mock }
 };
 
 const flush = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
+// (n turns of the microtask queue: for fake timers, where flush's setTimeout never fires on its own)
+const settle = (n: number): Promise<void> =>
+  n > 0 ? Promise.resolve().then(() => settle(n - 1)) : Promise.resolve();
 
 describe('runFreshStage: wanting to start at its turn', () => {
   afterEach(() => {
@@ -69,6 +72,39 @@ describe('runFreshStage: wanting to start at its turn', () => {
     expect(box.querySelector('canvas')).toBeNull();
     stop();
     box.remove();
+  });
+
+  it('brings in no still when it no longer wants to start by the time its engine has loaded', async () => {
+    jest.useFakeTimers();
+    try {
+      const { runFreshStage, turns } = setup();
+      const box = document.createElement('div');
+      // (in view: jsdom lays nothing out, so its box is given a place on screen)
+      box.getBoundingClientRect = () => ({ top: 10, bottom: 100, left: 10, right: 100 } as any);
+      document.body.append(box);
+      const onWaiting = jest.fn();
+      const stop = runFreshStage({
+        moduleName: 'Test',
+        getBox: () => box,
+        stageRef: { current: null },
+        loadComps: () => Promise.resolve({}),
+        shouldStart: () => false,
+        start: jest.fn(() => true),
+        onFail: jest.fn(),
+        onRelease: jest.fn(),
+        onWaiting,
+      });
+      // (its engine, comps and start level loaded: a few turns of the microtask queue, the start level an import)
+      await settle(20);
+      expect(turns).toHaveLength(0);
+      // (past the time its still would stand in for a first frame that's late)
+      jest.advanceTimersByTime(2000);
+      expect(onWaiting).not.toHaveBeenCalledWith(true);
+      stop();
+      box.remove();
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it('starts at its turn while it still wants to', async () => {
