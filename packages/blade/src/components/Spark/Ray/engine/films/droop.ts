@@ -5,7 +5,6 @@ import * as RC from '../rayCore';
 import { create as rayCap } from '../shared/rayCap';
 
 export const CANVASES = ["stage"];
-export const UI = "<div id=\"phase\"></div>\n<aside id=\"panel\" aria-label=\"Controls\" hidden></aside>\n<div id=\"bar\"><div class=\"seg\" role=\"group\" aria-label=\"State\"><button type=\"button\" data-m=\"offline\" aria-pressed=\"true\" title=\"Droops, falls asleep (1)\">Offline · sleep</button><button type=\"button\" data-m=\"broken\" aria-pressed=\"false\" title=\"The old Broken: grey, an eye glitching (2)\">Offline · glitch</button><button type=\"button\" data-m=\"mal\" aria-pressed=\"false\" title=\"Grey, his eyes malfunctioning, glitch effects (5)\">Offline · malfunction</button><button type=\"button\" data-m=\"error\" aria-pressed=\"false\" title=\"The old Failure: eyes dart, red flash (3)\">Error · red</button><button type=\"button\" data-m=\"sad\" aria-pressed=\"false\" title=\"Droops sad, eyes shake no, comes back (4)\">Error · sad</button></div><button id=\"go\" class=\"go\" type=\"button\" title=\"Go offline / online (Space)\">Go offline</button><button id=\"replay\" type=\"button\" title=\"Back online at once (R)\">Reset</button><button id=\"fig\" type=\"button\" title=\"Figma 970:1400 outline over him (F)\">Figma</button><button id=\"theme\" type=\"button\" title=\"Light / dark (D)\">Dark</button><button id=\"ctl\" type=\"button\" title=\"Controls (C)\">Controls</button></div>";
 export const SHARED = { rayCap };
 
 export default function mount($h) {
@@ -17,9 +16,8 @@ let DROOP;
 {
 // ---- where it plays: ?embed (a flow, Blade's Ray: the stage only, on the page's own ground; held at rest with no idle of its own, as mic.html is,
 //      unless ?idle), ?zoom (the component's zoom, as its other films take it) ----
-const URLQ = new URLSearchParams(location.search), EMBED = URLQ.has('embed'), ATREST = (EMBED || URLQ.has('rest')) && !URLQ.has('idle'), IDLE1 = ATREST ? 0 : 1;
-let ZOOM = +(URLQ.get('zoom') || 1);
-let dormant = EMBED, slept = true, leaving = false, doneSent = false, STILL = null, stillDirty = true, restHeld = false, settleFrom = null;   // Blade's (the script's end)
+let ZOOM = 1;
+let dormant = true, slept = true, leaving = false, doneSent = false, STILL = null, stillDirty = true, restHeld = false, settleFrom = null;   // Blade's (the script's end)
 // ---- the controls (saved to settings/ray-film-droop.json through serve.py, and this browser) ----
 // offline · malfunction: the eye states and the effects it mixes (MF_THEIRS / FX_THEIRS: the Figma 973:2165 ones, empty until Figma has them saved)
 // offline · malfunction: the Figma frames it mixes (973:2036 eyes, 973:2132 effects)
@@ -70,7 +68,7 @@ const IDLE = { mood: 'neutral', context: 'interaction', autoBlink: false, breath
 // worked out works it out at once (idleAt). Held at rest (embedded) his idle never shows (idle 0): his rest frame is all of it.
 const IDLE_FPS = 60, IDLE_WIN = [[2600, 5300], [7300, 9600], [10600, 12800]];   // (each from a hold where he is at rest, to 850 ms after its glance is back: 2600-4450, 7300-8750, 10600-11950)
 const IDLE_F0 = simulate({ ...IDLE, loop: false, exit: 0, keys: [IDLE.keys[0]] }, { seed: 1, tail: 0 }).frames[0];
-const sim = { frames: Array.from({ length: T_IDLE * IDLE_FPS / 1000 + 1 }, (_, i) => ({ ...IDLE_F0, t: i * 1000 / IDLE_FPS })) }, idleTodo = ATREST ? [] : IDLE_WIN.slice();
+const sim = { frames: Array.from({ length: T_IDLE * IDLE_FPS / 1000 + 1 }, (_, i) => ({ ...IDLE_F0, t: i * 1000 / IDLE_FPS })) }, idleTodo = [];
 function idleWin(w) {   // one glance, simulated and put in
   const [a, b] = w, i0 = Math.round(a * IDLE_FPS / 1000), ks = IDLE.keys.filter(k => k.t > a && k.t < b).map(k => ({ ...k, t: k.t - a })), at = idleTodo.indexOf(w);
   if (at < 0) return; idleTodo.splice(at, 1);
@@ -95,7 +93,7 @@ const back = k => u => { if (u <= 0) return 0; if (u >= 1) return 1; const s = 1
 
 // ---- channels: each eases from where it is to its target (so a click mid-way turns it round from there) ----
 const CH = {}; const ch = (n, v) => (CH[n] = { from: v, to: v, t0: 0, delay: 0, dur: 1, ease: E.inout });
-['droop', 'lid', 'col', 'rest', 'sad', 'gaze', 'sleep', 'mfg', 'mfh'].forEach(n => ch(n, 0)); ch('idle', IDLE1);   // (mfh: back online from the malfunction, how much its eyes still hold his)
+['droop', 'lid', 'col', 'rest', 'sad', 'gaze', 'sleep', 'mfg', 'mfh'].forEach(n => ch(n, 0)); ch('idle', 0);   // (mfh: back online from the malfunction, how much its eyes still hold his)
 let SQ = [];   // queued moves (at, channel, to, dur, ease): the eyes falling asleep
 const val = (c, now) => { const u = cl((now - c.t0 - c.delay) / Math.max(1, c.dur)); return c.from + (c.to - c.from) * c.ease(u); };
 const go = (n, to, now, delay, dur, ease) => { const c = CH[n]; c.from = val(c, now); c.to = to; c.t0 = now; c.delay = delay; c.dur = dur; c.ease = ease; };
@@ -115,11 +113,11 @@ function setOffline(on, now = performance.now()) {
   else if (wakeJ()) { const W = Q.wakeBeat, C = Q.crouchMs; jumpT = jumpTime(Q.jumpH) * Q.airK; wakeAt = now; jumpLift = now + W + C; jumpLand = jumpLift + jumpT;
     // his eyes open first; the droop lifts as he crouches and springs; his colour is back by the top of the jump
     go('droop', 0, now, W * 0.7, C + jumpT * 0.55, E.out); go('lid', 0, now, 0, 300, E.out); go('gaze', 0, now, 60, W + C, E.inout); go('rest', 0, now, W * 0.5, C + jumpT * 0.5, E.inout);
-    go('col', 0, now, 40, W + C + jumpT * 0.5, E.drain); go('idle', IDLE1, now, W + C + jumpT, 900, E.inout); go('sad', 0, now, 0, 220, E.inout);
+    go('col', 0, now, 40, W + C + jumpT * 0.5, E.drain); go('idle', 0, now, W + C + jumpT, 900, E.inout); go('sad', 0, now, 0, 220, E.inout);
     SQ = []; go('sleep', 0, now, 0, 220, E.out); sadSince = 1e12; heavyAt = -1; blinkAt = jumpLand + 140; blinkT = BLINK_IDLE; nextBlink = jumpLand + 2600; }
   else { const D = Q.onlineMs;
     go('droop', 0, now, 60, D, back(Q.pop)); go('lid', 0, now, 0, Math.min(320, D * 0.6), E.out); go('gaze', 0, now, 40, Math.max(250, D * 0.8), E.inout); go('rest', 0, now, 0, D, E.inout);
-    go('col', 0, now, 0, Math.max(300, D * 0.9), E.out); go('idle', IDLE1, now, D * 0.5, 900, E.inout); go('sad', 0, now, 0, 220, E.inout);
+    go('col', 0, now, 0, Math.max(300, D * 0.9), E.out); go('idle', 0, now, D * 0.5, 900, E.inout); go('sad', 0, now, 0, 220, E.inout);
     SQ = []; const asleep = val(CH.sleep, now) * Q.sleepK > 0.3; go('sleep', 0, now, 0, 240, E.out);   // his eyes open first (a beat), then he's up
     sadSince = 1e12; heavyAt = -1; blinkAt = now + (asleep ? 480 : 30); blinkT = BLINK_IDLE; nextBlink = now + 2600 + (asleep ? 450 : 0); }
   label();
@@ -140,7 +138,7 @@ function extend(until) {
 function setBroken(on, now = performance.now()) {   // snaps, both ways (as the old one did); his idle stops dead, and comes back easing in
   broken = on; brkAt = now;
   if (on) { sched = [{ s: 0, end: Q.brkFirst * (0.55 + 0.95 * Math.random()) }]; Object.assign(CH.idle, { from: 0, to: 0 }); }
-  else { go('idle', IDLE1, now, 0, 450, E.inout); nextBlink = now + 1800; }
+  else { go('idle', 0, now, 0, 450, E.inout); nextBlink = now + 1800; }
   label();
 }
 // error · sad: down (now), the shake (in frameOf, from the clock), back up (queued)
@@ -148,7 +146,7 @@ function setBroken(on, now = performance.now()) {   // snaps, both ways (as the 
 const sdT = () => { const g = Q.sdSpeed; return { a: Q.sdAnticMs / (g * Q.sdSpBreath), S: Q.sdSlumpMs / (g * Q.sdSpDown), beat: Q.sdShakeAt / g, W: Q.sdSwing / (g * Q.sdSpShake), hold: Q.sdHold / g, B: Q.sdBackMs / (g * Q.sdSpBack) }; };
 const sdShake0 = () => { const t = sdT(); return t.a + t.beat; }, sdBack = () => { const t = sdT(); return Math.max(sdShake0() + (Q.sdSwings + 1) * t.W, t.a + t.S) + t.hold; }, sdLiftT = () => sdCutAt != null ? sdCutAt - sdAt : sdBack(), sdOn = now => now - sdAt < sdLiftT() + sdT().B + 300;
 let sdCutAt = null, sdCutG = 0, sdCarry = null;   // (Blade) a leave mid-way: when it lifted him, his eyes' shake then; played again mid-lift: where his eyes were
-const sdLiftQ = (R, B) => [[R, 'droop', 0, B, back(Q.sdPop)], [R, 'lid', 0, B * 0.55, E.inout], [R, 'gaze', 0, B * 0.7, E.inout], [R, 'rest', 0, B, E.inout], [R, 'col', 0, B * 0.9, E.out], [R, 'sad', 0, B * 0.5, E.inout], [R + B * 0.5, 'idle', IDLE1, 900, E.inout]];   // back up: at R, over B
+const sdLiftQ = (R, B) => [[R, 'droop', 0, B, back(Q.sdPop)], [R, 'lid', 0, B * 0.55, E.inout], [R, 'gaze', 0, B * 0.7, E.inout], [R, 'rest', 0, B, E.inout], [R, 'col', 0, B * 0.9, E.out], [R, 'sad', 0, B * 0.5, E.inout], [R + B * 0.5, 'idle', 0, 900, E.inout]];   // back up: at R, over B
 function setSad(now = performance.now()) {
   if (sdOn(now)) return; sdAt = now; sdCutAt = null; sdCarry = null; clickAt = now; const t = sdT(), a = t.a, S = t.S, R = now + sdBack(), B = t.B;
   go('droop', Q.sdDroop, now, a, S, E.sigh); go('lid', Q.sdLid, now, a + S * 0.15, S * 0.9, E.inout); go('gaze', 1, now, a * 0.6, S * 0.75, E.inout); go('rest', 1, now, a, S, E.inout);
@@ -242,17 +240,17 @@ function setMal(on, now = performance.now(), quick = false, force = false) {   /
     mfOut = true; handing = false; Object.assign(CH.mfh, { from: 1, to: 1 }); burstOn = false; TW.forEach(t => { t.again = false; });
     outDrop = fxOn('drop', now) ? 1 : 0; FXON = FXON.filter(f => f.id !== 'drop').map(f => ({ ...f, t1: Math.min(f.t1, now + W + C) }));
     const up = W + C + jumpT * 0.5; mfEye.forEach(e => { e.homeAt = Math.max(now, e.t0 + e.dur); e.homeEnd = now + up; });
-    go('mfg', 0, now, 40, up, E.drain); go('col', 0, now, 40, up, E.drain); go('idle', IDLE1, now, W + C + jumpT, 900, E.inout);
+    go('mfg', 0, now, 40, up, E.drain); go('col', 0, now, 40, up, E.drain); go('idle', 0, now, W + C + jumpT, 900, E.inout);
     blinkAt = jumpLand + 140; blinkT = BLINK_IDLE; nextBlink = jumpLand + 2600; }
-  else { mfOut = false; malOff = now; FXON = []; burstOn = false; go('col', 0, now, 60, 380, E.out); go('mfg', 0, now, 60, 380, E.out); go('idle', IDLE1, now, 200, 600, E.inout); blinkAt = now + 380; blinkT = BLINK_IDLE; nextBlink = now + 2600; }
+  else { mfOut = false; malOff = now; FXON = []; burstOn = false; go('col', 0, now, 60, 380, E.out); go('mfg', 0, now, 60, 380, E.out); go('idle', 0, now, 200, 600, E.inout); blinkAt = now + 380; blinkT = BLINK_IDLE; nextBlink = now + 2600; }
   label();
 }
 function label() { document.getElementById('go').textContent = MODE === 'error' || MODE === 'sad' ? 'Activate error' : (offline || broken || mal ? 'Go online' : 'Go offline');
   document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === MODE))); }
 function setMode(m) { if (m === MODE) return; if (offline) setOffline(false); if (broken) setBroken(false); if (mal) setMal(false, performance.now(), true); if (mfOut) { mfOut = false; Object.assign(CH.mfh, { from: 0, to: 0 }); }
-  if (sdOn(performance.now())) { const now = performance.now(); sdAt = -1e9; SQ = []; ['droop', 'lid', 'gaze', 'rest', 'col', 'sad'].forEach(n => go(n, 0, now, 0, 350, E.inout)); go('idle', IDLE1, now, 0, 600, E.inout); }
+  if (sdOn(performance.now())) { const now = performance.now(); sdAt = -1e9; SQ = []; ['droop', 'lid', 'gaze', 'rest', 'col', 'sad'].forEach(n => go(n, 0, now, 0, 350, E.inout)); go('idle', 0, now, 0, 600, E.inout); }
   MODE = m; label(); }
-function reset() { offline = false; broken = false; mal = false; mfOut = false; handing = false; outDrop = 0; FXON = []; mfEye.forEach((e, j) => Object.assign(e, { prev: BASE_F.eyes[j], cur: BASE_F.eyes[j], from: BASE_F.eyes[j].at, dur: 0 })); sdAt = -1e9; SQ = []; wakeAt = -1e9; jumpLift = jumpLand = -1; for (const n in CH) { const v = n === 'idle' ? IDLE1 : 0; Object.assign(CH[n], { from: v, to: v }); } SPR.forEach(s => { s.x = [0, 0]; s.v = [0, 0]; }); EYS.x = EYS.v = 0; clickAt = failAt = -1e9; sadSince = 1e12; heavyAt = -1; label(); }
+function reset() { offline = false; broken = false; mal = false; mfOut = false; handing = false; outDrop = 0; FXON = []; mfEye.forEach((e, j) => Object.assign(e, { prev: BASE_F.eyes[j], cur: BASE_F.eyes[j], from: BASE_F.eyes[j].at, dur: 0 })); sdAt = -1e9; SQ = []; wakeAt = -1e9; jumpLift = jumpLand = -1; for (const n in CH) { const v = n === 'idle' ? 0 : 0; Object.assign(CH[n], { from: v, to: v }); } SPR.forEach(s => { s.x = [0, 0]; s.v = [0, 0]; }); EYS.x = EYS.v = 0; clickAt = failAt = -1e9; sadSince = 1e12; heavyAt = -1; label(); }
 
 // ---- his top corners on springs (canon's soft body: they lag the shape, and the tip, the heavier end, trails and sags past) ----
 const SPR = [0, 1, 2, 3].map(() => ({ x: [0, 0], v: [0, 0] })), EYS = { x: 0, v: 0 };   // (EYS: his eyes' own lag, up / down, Ray px)
@@ -396,7 +394,7 @@ const cv = document.getElementById('stage'), ctx = cv.getContext('2d'); let view
 let STAGE = { x: 0, y: 0, w: 1, h: 1, W: 1, H: 1 };   // the part of its stage this film draws on (stageCrop: the crop the page gives it, else all of it)
 // embedded: as every film Blade's Ray plays, fitTravel, so he stands exactly where the component's own Ray stands (its zoom; its crop moving the view)
 const size = () => { const dpr = $h.devicePixelRatio || 1; STAGE = stageCrop(Math.round($h.innerWidth * dpr), Math.round($h.innerHeight * dpr), dpr, window.rayCrop); cv.width = STAGE.w; cv.height = STAGE.h;
-  view = EMBED ? fitTravel(STAGE.W, STAGE.H, -740, 404, 0.3, 0.68) : fitView(STAGE.W, STAGE.H, 0.36, 0.66); view.scale *= ZOOM; view = { ...view, ox: view.ox - STAGE.x, oy: view.oy - STAGE.y }; stillDirty = true; };
+  view = fitTravel(STAGE.W, STAGE.H, -740, 404, 0.3, 0.68); view.scale *= ZOOM; view = { ...view, ox: view.ox - STAGE.x, oy: view.oy - STAGE.y }; stillDirty = true; };
 addEventListener('resize', size); size();
 // the frames' effects that are drawn: copies of his body (peach behind, pink over his body and under his eyes), the green bar and colour bars on top, or
 // him as the sketched outline; Ray px -> canvas through his view, so they sit on him exactly as in Figma
@@ -435,7 +433,7 @@ function drawFx(f, now) {
   const eyesPath = (grow = 1) => { const p = new Path2D();   // his eyes' pieces where they are now (Ray px)
     mfEye.forEach((e, j) => { const a = MFPOS[j], P0 = e.cur.P[0], sy = TW[j].t1 > now && TW[j].t0 <= now ? TW[j].sy : 1; for (const q of e.cur.P) { const cx = a[0] + q.cx - P0.cx, cy = a[1] + q.cy - P0.cy, w = q.w * grow / Math.sqrt(sy), h = q.h * grow * sy;
       if (q.k === 'e') p.ellipse(cx, cy, w / 2, h / 2, 0, 0, 2 * Math.PI); else p.roundRect(cx - w / 2, cy - h / 2, w, h, Math.min(q.r * grow, w / 2, h / 2)); } }); return p; };
-  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; if (EMBED) ctx.clearRect(0, 0, cv.width, cv.height); else { ctx.fillStyle = MODES[mode].bg; ctx.fillRect(0, 0, cv.width, cv.height); }
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.clearRect(0, 0, cv.width, cv.height);
   if (on('peach')) { ctx.save(); inRay(ctx); ctx.fillStyle = '#f8cbb3'; ctx.fill(bodyPath(-59, -24.5)); ctx.restore(); }   // 973:2121: a peach copy, up-left, behind him
   if (on('wire')) { ctx.save(); inRay(ctx); ctx.fillStyle = ctx.strokeStyle = '#6b6b6b';   // 973:2099: no body, a sketched outline, his eyes flat grey
     ctx.save(); ctx.clip(bodyPath(0, 0)); ctx.fill(eyesPath()); ctx.restore();
@@ -456,12 +454,12 @@ function tick(now) {
   if (STILL && !stillDirty) return;                                                         // its still: drawn once (again as the stage, the look or the cap changes)
   stillDirty = false;
   const r = last = STILL ? frameOf(0, 0) : frameOf(now, dt);                                // (its still: the state's frame at no time, no time passing: nothing moves)
-  if (EMBED && leaving && !doneSent && !STILL && atRest(now)) { doneSent = true; restHeld = true; parent.postMessage({ ray: 'done', film: 'droop' }); }   // back at rest: handed back
+  if (leaving && !doneSent && !STILL && atRest(now)) { doneSent = true; restHeld = true; parent.postMessage({ ray: 'done', film: 'droop' }); }   // back at rest: handed back
   if (restHeld) r.f = idleFrame(0);                                                         // ...drawn as the component's own Ray draws his rest next (ray-core's idleFrame)
   else if (settleFrom) { const u = Math.min(1, (now - settleFrom.b0) / 320); r.f = mixFrom(settleFrom.from, r.f, u * u * (3 - 2 * u)); if (u >= 1) settleFrom = null; }   // start from: out of that pose
   const c = restHeld ? 0 : r.col, fc = capFrame(r.f);                                       // (his nightcap, when he wears it: on him, riding his pose)
   LOOK.bloomStrength = LOOK0.bloomStrength * (1 - Q.eyeDim * c); LOOK.coreGlow = LOOK0.coreGlow * (1 - Q.glowDim * c);   // the life in his glow goes with his colour
-  if ((mal || mfOut) && !restHeld && FXON.some(f => FX_DRAWN.has(f.id) && now >= f.t0)) drawFx(fc, now); else draw(ctx, fc, view, { mode, shadow: false, clear: EMBED });
+  if ((mal || mfOut) && !restHeld && FXON.some(f => FX_DRAWN.has(f.id) && now >= f.t0)) drawFx(fc, now); else draw(ctx, fc, view, { mode, shadow: false, clear: true });
   capDraw(ctx, fc, view, mode);
   const sdNow = sdOn(now); if (sdWas && !sdNow) parent !== window && parent.postMessage({ ray: 'droop', done: 'sad' }); sdWas = sdNow;   // (tell the flow when a one-shot is over)
   const fNow = now - failAt < failT(); if (fWas && !fNow) parent !== window && parent.postMessage({ ray: 'droop', done: 'red' }); fWas = fNow;
@@ -474,9 +472,8 @@ const theme = () => { mode = mode === 'light' ? 'dark' : 'light'; document.docum
 const toggle = () => MODE === 'mal' ? setMal(!mal) : MODE === 'sad' ? setSad() : MODE === 'error' ? setError() : MODE === 'broken' ? setBroken(!broken) : setOffline(!offline);
 // ---- in a flow: ?embed (the stage only, no ground), ?mode=offline|broken|mal|red|sad, ?dark; and messages from the flow:
 // { ray: 'droop', mode, act: 'play' (a one-shot: the errors) | 'on' | 'off' | 'toggle' | 'reset' | 'switch' (offline <-> mal, staying grey), theme: 'light' | 'dark' }; it answers { ray: 'droop', done: 'sad' | 'red' }
-if (EMBED) document.body.classList.add('embed');   // (URLQ, EMBED: at the top)
+document.body.classList.add('embed');   // (URLQ, EMBED: at the top)
 const MODE_OF = { offline: 'offline', sleep: 'offline', broken: 'broken', glitch: 'broken', mal: 'mal', malfunction: 'mal', red: 'error', error: 'error', sad: 'sad' };
-if (MODE_OF[URLQ.get('mode')]) setMode(MODE_OF[URLQ.get('mode')]); if (URLQ.has('dark')) theme();
 const isOn = () => MODE === 'offline' ? offline : MODE === 'broken' ? broken : MODE === 'mal' ? mal : false;
 // a switch between the two offline looks that stays grey (Agentic Dashboard, 2026-11-19: flow 10.5's double-tap M while offline):
 // malfunction -> sleep: the glitch stops, he sighs down into the droop, eyes closing, the malfunction's grey handing over to the offline grey as it drains in;
@@ -513,7 +510,7 @@ const mixFrom = (a, b, u) => { if (!a || !a.pose) return b; const L = (x, y, d =
 function restNow(now) {   // at rest at once, nothing under way
   reset(); dipS = 0; blinkAt = -1e9; blinkT = BLINK_IDLE; nextBlink = now + 1700; sdCutAt = null; sdCarry = null; settleFrom = null; burstOn = false; malAt = -1e9; TW.forEach(t => { t.t1 = -1e9; t.again = false; }); }
 const atRest = now => !offline && !broken && !mal && !mfOut && !sdOn(now) && !failing(now) && now >= jumpEnd() + 60 && !SQ.length && !FXON.length && !sdCarry
-  && Object.keys(CH).every(n => { const c = CH[n]; return Math.abs(val(c, now) - (n === 'idle' ? IDLE1 : 0)) < 1e-4 && (c.from === c.to || now >= c.t0 + c.delay + c.dur); })
+  && Object.keys(CH).every(n => { const c = CH[n]; return Math.abs(val(c, now) - (n === 'idle' ? 0 : 0)) < 1e-4 && (c.from === c.to || now >= c.t0 + c.delay + c.dur); })
   && SPR.every(s => s.x.every(v => Math.abs(v) < 0.03) && s.v.every(v => Math.abs(v) < 0.6)) && Math.abs(EYS.x) < 0.03 && Math.abs(EYS.v) < 0.6 && Math.abs(dipS) < 0.01
   && now - blinkAt > blinkT[0] + blinkT[1] + blinkT[2];   // he's back exactly at rest: his shape, eyes, colour, no blink under way
 function blStart(m) {
@@ -554,7 +551,7 @@ addEventListener('message', e => { const m = e.data || {}; if (!m.ray) return;
 //      this script; then each glance of his idle (not held at rest), and the glitch effects' shapes on his body; then it's ready ----
 const LOAD = [...idleTodo.map(w => () => idleWin(w)), wearUv];
 setTimeout(function loadStep() { const f = LOAD.shift(); if (f) { f(); setTimeout(loadStep, 0); return; }
-  if (EMBED) parent.postMessage({ ray: 'ready', film: 'droop' }); else setTimeout(asleepPlaces, 250); }, 0);   // (the sleep look's places: Blade never asks for it)
+  parent.postMessage({ ray: 'ready', film: 'droop' }); }, 0);   // (the sleep look's places: Blade never asks for it)
 window.DROOP = DROOP = { get ASLEEP() { return asleepPlaces(); }, setMal, switchOffline, get tint() { return last && last.f.tint ? last.f.tint.color : null; }, fxTest(id, ms = 400) { const now = performance.now(); FXON.push({ id, t0: now, t1: now + ms }); }, frameTest(id) { const f = MF_FRAMES.find(x => x.id === id); mfTo(performance.now(), 0, f.eyes[0], true); mfTo(performance.now(), 1, f.eyes[1], true); mfNext = 1e15; nextBurst = 1e15; burstOn = true; burstEnd = 1e15; }, get burst() { return burstOn; }, get tw() { return TW.map(t => t.t1 > performance.now() ? [+t.dx.toFixed(1), +t.dy.toFixed(1), +t.sy.toFixed(2)] : 0); },
   get fx() { return FXON.map(f => f.id); }, get mf() { return mfEye.map(e => (MF_FRAMES.find(x => x.eyes.includes(e.cur)) || {}).id); }, setOffline, setError, setBroken, setSad, setMode, reset, get mfOut() { return mfOut; }, get state() { return last && { g: last.gSd, d: last.d, lid: last.lid, col: last.col, sad: last.sad, sl: last.sl, jy: last.jy, jsq: last.jsq, fk: last.fk, fail: last.fail, x: last.f.pose.x || 0, offline, mode: MODE }; }, Q,   // (for tests)
   eyes() { const r = eyesOfFrame(last.f), R = p => [+(p[0] / FIG).toFixed(2), +(p[1] / FIG + 377).toFixed(2)]; return { eyes: r.centres.map(R), xs: r.shapes.map(q => +(q.xs || 1).toFixed(3)), body: r.pts.map(R) }; },

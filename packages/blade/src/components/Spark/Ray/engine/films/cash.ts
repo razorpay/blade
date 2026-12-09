@@ -7,7 +7,6 @@ import { create as rayTour } from '../shared/rayTour';
 import { create as rayFlip } from '../shared/rayFlip';
 
 export const CANVASES = ["stage"];
-export const UI = "<div id=\"phase\"></div>\n<aside id=\"panel\" aria-label=\"Controls\"></aside>\n<div id=\"bar\"><b>Cash</b><button id=\"replay\" type=\"button\" title=\"From the start (R)\">Replay</button><button id=\"leave\" type=\"button\" title=\"He puts it away (L)\">Put it away</button><button id=\"pause\" type=\"button\" title=\"Pause (Space)\">Pause</button><button id=\"theme\" type=\"button\" title=\"Light / dark (D)\">Dark</button><button id=\"ctl\" type=\"button\" title=\"Controls (C)\">Controls</button><small style=\"color:var(--ink-54);padding:0 6px\">Click the register for a coin</small></div>";
 export const SHARED = { rayCap, rayTour, rayFlip };
 
 export default function mount($h) {
@@ -50,8 +49,7 @@ const Q0 = {
   regTopD: '#565656', regAD: '#A7A7A7', regBD: '#5892FF', noteLD: '#B3DDB0', noteDD: '#94B088', billWD: '#E6E6E6',
 };
 // the register's versions (Figma 548:1336 / 548:1353 / 592:1785, the user 2026-10-30): its top one colour, its body one solid colour, the notes' own; the bills' band shared
-const IN_FLOW = /[?&]embed\b/.test(location.search) && !/[?&]studio\b/.test(location.search);   // in a flow (flow 9), not the films page: it shows the version marked primary (the user, 2026-10-30)
-const SELV = () => Q.elemV ?? 1, PRIM = () => Q.elemPrimary ?? Q0.elemV ?? 1, effV = () => IN_FLOW ? PRIM() : SELV();   // the version picked here, the one flow 9 shows, the one drawn
+const PRIM = () => Q.elemPrimary ?? Q0.elemV ?? 1, effV = () => PRIM();   // the version picked here, the one flow 9 shows, the one drawn
 const regV = () => { const e = effV(); return e >= 2 && e <= 4 ? e : 1; };
 const VKEYS = { 2: { regTop: 'r2Top', regA: 'r2Body', regB: 'r2Body', noteL: 'n2L', noteD: 'n2D' }, 3: { regTop: 'r3Top', regA: 'r3Body', regB: 'r3Body', noteL: 'n3L', noteD: 'n3D' },
   4: { regTop: 'r4Top', regA: 'r4Body', regB: 'r4Body', noteL: 'n4L', noteD: 'n4D' } };
@@ -323,20 +321,20 @@ function drawSlot(g, S) { if (S.where !== 'slot') return; g.save(); rayPx(g); st
 
 // ---- playback: entry once, round after round, the exit when asked (the whole of it: an idle state doesn't hand off). His breath runs on
 //      its own clock, so it never jumps where one round hands to the next; there (and wherever time jumps) his pose blends across ----
-const EMBED = new URLSearchParams(location.search).has('embed'); let ZOOM = +(new URLSearchParams(location.search).get('zoom') || 1), asleep = false, held = EMBED, doneSent = false;
+let ZOOM = 1, asleep = false, held = true, doneSent = false;
 let PACE = 1;
-const done = () => { if (EMBED && !doneSent) { doneSent = true; parent.postMessage({ ray: 'done', film: 'cash' }); } };
-const exiting = () => { if (EMBED) parent.postMessage({ ray: 'exiting', film: 'cash', f: lastF }); };   // asked to go: the bit he was on is finished, his exit starts now
+const done = () => { if (!doneSent) { doneSent = true; parent.postMessage({ ray: 'done', film: 'cash' }); } };
+const exiting = () => { parent.postMessage({ ray: 'exiting', film: 'cash', f: lastF }); };   // asked to go: the bit he was on is finished, his exit starts now
 const finished = () => { if (COINFLIP.ask) { flipStart(lastF, COINFLIP.ask.toss); return; } SQH.tell = true; sqGo(performance.now()); };   // the bit's over: into the flip's squash (from rest it's already on its way)   // 'finished' once he's eased into his rest look (restTell, from the frame)
-const restTell = () => { SQH.tell = false; if (EMBED) parent.postMessage({ ray: 'finished', film: 'cash', pose: 'squash', f: lastF }); };   // in the squash, still: flow 9's engine takes him on into the throw   // (asked for the flip: it starts here, from this pose)
-const flipped = () => { if (EMBED) parent.postMessage({ ray: 'flipped', film: 'cash' }); };   // the flip done, he's back in his loop   // asked to finish: the bit's at its end, he's at rest, holding there
-if (EMBED) document.body.classList.add('embed');
+const restTell = () => { SQH.tell = false; parent.postMessage({ ray: 'finished', film: 'cash', pose: 'squash', f: lastF }); };   // in the squash, still: flow 9's engine takes him on into the throw   // (asked for the flip: it starts here, from this pose)
+const flipped = () => { parent.postMessage({ ray: 'flipped', film: 'cash' }); };   // the flip done, he's back in his loop   // asked to finish: the bit's at its end, he's at rest, holding there
+document.body.classList.add('embed');
 const cv = document.getElementById('stage'), ctx = cv.getContext('2d'), off = document.createElement('canvas'), octx = off.getContext('2d');
 let seed = 1, F = film(Q, seed), sim = simulate(F.SCRIPT, { seed }), mode = 'light', t0 = performance.now(), leaving = false, view = null, lastP = null, lastF = null, blend = null, paused = false, pausedAt = 0, lastNow = performance.now(), clock = 0;
 function rebuild() { const t = performance.now() - t0; F = film(Q, seed); sim = simulate(F.SCRIPT, { seed }); if (!leaving) t0 = performance.now() - Math.min(t, F.X - 1); }
 let STAGE = { x: 0, y: 0, w: 1, h: 1, W: 1, H: 1 };   // the part of its stage this film draws on (stageCrop)
 const size = () => { const d = $h.devicePixelRatio || 1; STAGE = stageCrop(Math.round($h.innerWidth * d), Math.round($h.innerHeight * d), d, window.rayCrop); cv.width = STAGE.w; cv.height = STAGE.h; off.width = cv.width; off.height = cv.height;
-  view = EMBED ? fitTravel(STAGE.W, STAGE.H, -740, 404, 0.3, 0.68) : fitTravel(STAGE.W, STAGE.H, -560, 404, 0.3, 0.68); view.scale *= ZOOM; view = placed(view, STAGE.W); view = { ...view, ox: view.ox - STAGE.x, oy: view.oy - STAGE.y }; };   // embedded: every film on the same stage (or where the page puts him)
+  view = fitTravel(STAGE.W, STAGE.H, -740, 404, 0.3, 0.68); view.scale *= ZOOM; view = placed(view, STAGE.W); view = { ...view, ox: view.ox - STAGE.x, oy: view.oy - STAGE.y }; };   // embedded: every film on the same stage (or where the page puts him)
 addEventListener('resize', size); size();
 // ---- the pointer (the user, via flow 9: "the hover range and follow cursor should be there for these new idle states, only scanning the
 //      paper or scanning a note overrides the cursor look on hover"): within his hover range his gaze and lean follow it, Ray Studio's way
@@ -381,7 +379,7 @@ function frame(now) {
   const P = registerAt(t, dt), tc = Math.min(t, F.X), S = stackAt(tc, P), N = noteAt(tc); lastP = P;
   if (COINFLIP.on) { const r = flipDraw(f, now); f = r.f; if (r.done) { resume(); flipped(); } }   // the flip, over him held (his props stay as they are)
   lastDrawn = f; draw(octx, capFrame(f), view, { mode, clear: true, shadow: false }); wearDraw(octx, f, view, mode); capDraw(octx, f, view, mode);   // no floor shadow (the user, 2026-10-29)
-  ctx.setTransform(1, 0, 0, 1, 0, 0); if (EMBED) ctx.clearRect(0, 0, cv.width, cv.height); else { ctx.fillStyle = mode === 'dark' ? '#131315' : '#FFFFFF'; ctx.fillRect(0, 0, cv.width, cv.height); }
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
   if (P.vis && !P.front) { drawRegister(ctx, P); drawTray(ctx, P, S, tc); }                                                     // behind him: his body covers them
   ctx.drawImage(off, 0, 0);
   if (P.vis) { drawSlot(ctx, S); if (P.front) { drawRegister(ctx, P); drawTray(ctx, P, S, tc); } drawHeld(ctx, S, N); }          // in its slot under the register's front; in his hold in front of it all
@@ -434,12 +432,12 @@ function showForce() { const a = document.getElementById('go-check'), b = docume
 function replay() { sqReset(); skipTo = null; held = false; leaving = false; nextOpt = null; parked = parkAt = slowIn = null; leaveAt = 0; FF = 1; streamCut = Infinity; blend = null; doneSent = false; seed = 1; F = film(Q, seed, TOUR.on ? { check: true } : {}); sim = simulate(F.SCRIPT, { seed }); t0 = performance.now(); RS.x = S0[0]; RS.front = false; Object.assign(SH, { x: 0, y: 0, a: 0, vx: 0, vy: 0, va: 0, last: -1, hum: 0 }); LIFTED.v = false; }
 const setMode = m => { mode = m; document.documentElement.classList.toggle('dark', mode === 'dark'); document.getElementById('theme').textContent = mode === 'dark' ? 'Light' : 'Dark'; };
 // ---- the panel ----
-const panel = document.getElementById('panel'); if (EMBED) panel.hidden = true;
+const panel = document.getElementById('panel'); panel.hidden = true;
 addEventListener('message', e => { const m = e.data || {}; if (!m.ray) return; if (m.ray === 'wear') return wearMsg(m); if (m.ray === 'place') { placeMsg(m); size(); return; } if (m.ray === 'cap') return capMsg(m); if (m.ray === 'flip') { if (COINFLIP.on && (flipSpam() || !COINFLIP.backed)) return; if (COINFLIP.ask || leaving) return;   // (mid-flip: another coin, while this one's up; back from it, its coin still falling: another flip)
     if (held) { flipped(); return; } COINFLIP.ask = { toss: !!m.toss }; finish(); return; }  if (m.ray === 'cursor') { cursorPx = m.x == null ? null : [m.x, m.y]; return; }   // the films page: start, leave, zoom, mode, the panel
   if (m.ray === 'start') { asleep = false; if (parked != null || parkAt != null) resume(m); else replay(); } else if (m.ray === 'sleep') asleep = true; else if (m.ray === 'leave') leave();
   else if (m.ray === 'finish') finish(); else if (m.ray === 'resume') { asleep = false; resume(m); } else if (m.ray === 'pace') PACE = m.v; else if (m.ray === 'zoom') { ZOOM = m.z; size(); } else if (m.ray === 'mode') setMode(m.mode); else if (m.ray === 'panel') panel.hidden = m.open === undefined ? !panel.hidden : !m.open; else if (m.ray === 'rest') { held = true; leaving = false; leaveAt = 0; } });
-if (EMBED) parent.postMessage({ ray: 'ready', film: 'cash', flip: true, fromPose: true });   // fromPose: resume can start from flow 9's flick ({ray: 'resume', from: 'pose', pose})   // flip: it plays the coin flip itself ({ray: 'flip'})
+parent.postMessage({ ray: 'ready', film: 'cash', flip: true, fromPose: true });   // fromPose: resume can start from flow 9's flick ({ray: 'resume', from: 'pose', pose})   // flip: it plays the coin flip itself ({ray: 'flip'})
 window.FILM = FILM = { get drawn() { return lastDrawn; }, get sq() { return SQH; }, get flip() { return COINFLIP; }, get parked() { return parked; }, get parkAt() { return parkAt; }, get sim() { return sim; }, get F() { return F; }, get t() { return performance.now() - t0; }, get Q() { return Q; }, get P() { return lastP; }, get f() { return lastF; }, get hover() { return { ...HV, gate: hoverGate }; }, note: t => noteAt(t), seek: ms => { t0 = performance.now() - ms; }, leave, replay, rebuild, round: n => { seed = n; F = film(Q, seed); sim = simulate(F.SCRIPT, { seed }); streamCut = Infinity; } };
 
 }
