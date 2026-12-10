@@ -1,0 +1,196 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`<KeyboardShortcut /> should render Windows labels on server and Mac labels after hydration on a Mac 1`] = `"<div id="root"><kbd data-blade-component="keyboard-shortcut" class="BaseBox-bksIuc KeyboardShortcutweb__StyledKeyboardShortcut-sc-1ffhtuw-0  jzyUUa"><span class="KeyboardShortcutweb__SpokenLabel-sc-1ffhtuw-1 hfgOGd">Control K</span><span aria-hidden="true" data-blade-component="base-box" class="BaseBox-bksIuc eHGxoV"><kbd data-blade-component="keycap" class="BaseBox-bksIuc StyledKeycapweb__StyledKeycap-sc-1lzzm89-0  eloVuy"><span class="StyledKeycapweb__StyledKeycapFace-sc-1lzzm89-1 eZIHdy"><span class="StyledBaseText-foUshD kCfrTM" style="transform:translateY(1px)" data-blade-component="base-text">Ctrl</span></span></kbd><span class="StyledBaseText-foUshD kCfrTM" data-blade-component="base-text">+</span><kbd data-blade-component="keycap" class="BaseBox-bksIuc StyledKeycapweb__StyledKeycap-sc-1lzzm89-0  eloVuy"><span class="StyledKeycapweb__StyledKeycapFace-sc-1lzzm89-1 eZIHdy"><span class="StyledBaseText-foUshD kCfrTM" style="transform:translateY(1px)" data-blade-component="base-text">K</span></span></kbd></span></kbd></div>"`;
+
+exports[`<KeyboardShortcut /> should render Windows labels on server and Mac labels after hydration on a Mac 2`] = `
+.c2.c2.c2.c2.c2 {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-flex-direction: row;
+  -ms-flex-direction: row;
+  flex-direction: row;
+  -webkit-align-items: center;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  gap: 4px;
+}
+
+.c3.c3.c3.c3.c3 {
+  -webkit-flex-direction: column;
+  -ms-flex-direction: column;
+  flex-direction: column;
+  -webkit-box-pack: end;
+  -webkit-justify-content: flex-end;
+  -ms-flex-pack: end;
+  justify-content: flex-end;
+  height: 20px;
+  display: -webkit-inline-box;
+  display: -webkit-inline-flex;
+  display: -ms-inline-flexbox;
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+.c6.c6.c6.c6.c6 {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-flex-direction: row;
+  -ms-flex-direction: row;
+  flex-direction: row;
+  -webkit-align-items: center;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+  -ms-flex-pack: center;
+  justify-content: center;
+  height: 20px;
+  min-width: 20px;
+  padding-left: 4px;
+  padding-right: 4px;
+  background-color: hsla(0,0%,100%,1);
+  border-color: hsla(206,10%,29%,0.12);
+  border-style: solid;
+  border-width: 1px;
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  box-sizing: border-box;
+  white-space: nowrap;
+}
+
+.c4.c4.c4.c4.c4 {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-flex-direction: row;
+  -ms-flex-direction: row;
+  flex-direction: row;
+  -webkit-align-items: center;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+  -ms-flex-pack: center;
+  justify-content: center;
+  height: 20px;
+  min-width: 20px;
+  width: 20px;
+  padding-left: 0;
+  padding-right: 0;
+  background-color: hsla(0,0%,100%,1);
+  border-color: hsla(206,10%,29%,0.12);
+  border-style: solid;
+  border-width: 1px;
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  box-sizing: border-box;
+  white-space: nowrap;
+}
+
+.c5.c5.c5.c5.c5 {
+  color: hsla(204,9%,42%,1);
+  font-family: "Menlo",San Francisco Mono,Courier New,Roboto Mono,monospace;
+  font-size: 0.75rem;
+  font-weight: 400;
+  font-style: normal;
+  -webkit-text-decoration-line: none;
+  text-decoration-line: none;
+  line-height: 1.0625rem;
+  -webkit-letter-spacing: 0px;
+  -moz-letter-spacing: 0px;
+  -ms-letter-spacing: 0px;
+  letter-spacing: 0px;
+  margin: 0;
+  padding: 0;
+}
+
+.c0.c0.c0.c0.c0 {
+  display: -webkit-inline-box;
+  display: -webkit-inline-flex;
+  display: -ms-inline-flexbox;
+  display: inline-flex;
+  -webkit-align-items: center;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  vertical-align: middle;
+}
+
+.c1.c1.c1.c1.c1 {
+  border: 0;
+  -webkit-clip: rect(0 0 0 0);
+  clip: rect(0 0 0 0);
+  -webkit-clip-path: inset(50%);
+  clip-path: inset(50%);
+  height: 1px;
+  margin: 0 -1px -1px 0;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  width: 1px;
+  left: -10000px;
+  white-space: nowrap;
+  word-wrap: normal;
+}
+
+<div
+  id="root"
+>
+  <kbd
+    class=" c0"
+    data-blade-component="keyboard-shortcut"
+  >
+    <span
+      class="c1"
+    >
+      Command K
+    </span>
+    <span
+      aria-hidden="true"
+      class="c2"
+      data-blade-component="base-box"
+    >
+      <kbd
+        class=" c3"
+        data-blade-component="keycap"
+      >
+        <span
+          class="c4"
+        >
+          <span
+            class="c5"
+            data-blade-component="base-text"
+            style="transform: translateY(-0.5px); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI Symbol", "Segoe UI", sans-serif;"
+          >
+            ⌘
+          </span>
+        </span>
+      </kbd>
+      <kbd
+        class=" c3"
+        data-blade-component="keycap"
+      >
+        <span
+          class="c6"
+        >
+          <span
+            class="c5"
+            data-blade-component="base-text"
+            style="transform:translateY(1px)"
+          >
+            K
+          </span>
+        </span>
+      </kbd>
+    </span>
+  </kbd>
+</div>
+`;
