@@ -1,4 +1,5 @@
 import { forwardRef } from 'react';
+import dayjs from 'dayjs';
 import { useI18nContext } from '@razorpay/i18nify-react';
 import type { DatePickerFilterChipProps } from '../types';
 import { getFormattedDate, getHumanizedDate, convertIntlToDayjsLocale } from '../utils';
@@ -28,7 +29,8 @@ const formatDateRange = (
     const [startDate, endDate] = date;
     if (startDate) {
       const startFormatted = getFormattedDate({ ...formatOptions, date: startDate });
-      if (!endDate) {
+      // No end date yet, or a range that starts and ends on the same day → show the date once.
+      if (!endDate || dayjs(startDate).isSame(endDate, 'day')) {
         return startFormatted;
       }
       return `${startFormatted}  -  ${getFormattedDate({
