@@ -61,7 +61,7 @@ const Area: React.FC<ChartAreaProps> = ({
   connectNulls = false,
   connectNullsStyle = 'solid',
   showLegend = true,
-  stackId = 1,
+  stackId,
   dot = false,
   activeDot = true,
   _index,

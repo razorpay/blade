@@ -249,7 +249,7 @@ type colorTheme = 'categorical';
 
 - Use `AreaChart` for showing trends over time with filled regions to emphasize volume or cumulative data.
 - Wrap in `ChartAreaWrapper` with `data` prop and compose with `ChartArea`, `ChartXAxis`, `ChartYAxis`, `ChartTooltip`, `ChartLegend`.
-- Use `stackId` on multiple `ChartArea` components to create stacked area visualizations showing cumulative proportions.
+- Areas do not stack by default: each `ChartArea` draws from zero. Pass the same `stackId` to multiple `ChartArea` components to create stacked area visualizations showing cumulative proportions.
 - Use `connectNulls={true}` when your data has gaps that should be interpolated across.
 - Use `type="monotone"` (default) for smooth curves; `type="step"` for discrete step data.
 

@@ -532,3 +532,27 @@ describe('BarChart reference band with gaps in the range data', () => {
     }
   });
 });
+
+describe('<ChartLegend /> order inside a BarChart', () => {
+  it('should list series in the order the bars are drawn, not by name', async () => {
+    const { container } = renderWithTheme(
+      <Box width="500px" height="500px">
+        <ChartBarWrapper data={mockData}>
+          <ChartXAxis dataKey="name" />
+          <ChartYAxis />
+          <ChartLegend />
+          {/* Sorted by name this would read "Profit, Sales". */}
+          <ChartBar dataKey="sales" name="Sales" />
+          <ChartBar dataKey="profit" name="Profit" />
+        </ChartBarWrapper>
+      </Box>,
+    );
+    await waitFor(() => {
+      expect(container.querySelectorAll('.recharts-legend-wrapper button')).toHaveLength(2);
+    });
+    const names = Array.from(container.querySelectorAll('.recharts-legend-wrapper button')).map(
+      (item) => item.textContent,
+    );
+    expect(names).toEqual(['Sales', 'Profit']);
+  });
+});
