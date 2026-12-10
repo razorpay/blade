@@ -75,6 +75,7 @@ One line per component. Read `<Name>.md` in this directory for full props, const
 - **SearchInput**: SearchInput is a specialized input component designed for search functionality.
 - **SegmentedControl**: SegmentedControl lets the user select one value from a small set of options shown side by side.
 - **SelectInput**: SelectInput is a dropdown trigger component that functions as the equivalent of the HTML `<select>` element in Blade Design System.
+- **Shimmer**: Shimmer is a motion preset that sweeps a light band across Blade text to draw the eye to it, like a nudge link that appears after a user action.
 - **SideNav**: The SideNav component provides a responsive side navigation layout positioned along the left side of the screen.
 - **Skeleton**: The Skeleton component is a placeholder UI element that displays a pulsing animation while content is loading.
 - **SkipNav**: The SkipNav component lets users skip the navigation and jump to the main content of the page.
