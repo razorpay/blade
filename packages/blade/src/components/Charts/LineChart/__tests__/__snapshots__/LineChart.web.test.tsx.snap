@@ -4772,7 +4772,7 @@ exports[`<LineChart /> should render complete chart with all components 1`] = `
                     width="16"
                   >
                     <line
-                      stroke="hsla(153, 100%, 30%, 1)"
+                      stroke="hsla(218, 89%, 51%, 1)"
                       stroke-width="2"
                       x1="0"
                       x2="16"
@@ -4785,7 +4785,7 @@ exports[`<LineChart /> should render complete chart with all components 1`] = `
                     data-blade-component="text"
                     letter-spacing="50"
                   >
-                    Profit
+                    Sales
                   </p>
                 </div>
               </button>
@@ -4805,7 +4805,7 @@ exports[`<LineChart /> should render complete chart with all components 1`] = `
                     width="16"
                   >
                     <line
-                      stroke="hsla(218, 89%, 51%, 1)"
+                      stroke="hsla(153, 100%, 30%, 1)"
                       stroke-width="2"
                       x1="0"
                       x2="16"
@@ -4818,7 +4818,7 @@ exports[`<LineChart /> should render complete chart with all components 1`] = `
                     data-blade-component="text"
                     letter-spacing="50"
                   >
-                    Sales
+                    Profit
                   </p>
                 </div>
               </button>
