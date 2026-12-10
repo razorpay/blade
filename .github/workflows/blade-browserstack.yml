@@ -18,6 +18,9 @@ jobs:
   browserstack-tests:
     name: Run BrowserStack Tests
     runs-on: ubuntu-latest # nosemgrep: non-self-hosted-runner
+    # Fail fast when the BrowserStack SDK wedges instead of burning the
+    # runner's 6 hour default budget.
+    timeout-minutes: 60
     steps:
       - name: Checkout Codebase
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
