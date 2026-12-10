@@ -27,6 +27,18 @@ type PreviewProps = {
    * The step of the zoom.
    */
   zoomScaleStep?: number;
+  /**
+   * The smallest zoom the Preview allows. Zooming out stops here and the Zoom Out button is disabled.
+   *
+   * @default 0.1
+   */
+  minZoom?: number;
+  /**
+   * The largest zoom the Preview allows. Zooming in stops here and the Zoom In button is disabled.
+   *
+   * @default 8
+   */
+  maxZoom?: number;
 };
 
 type PreviewHeaderProps = {
@@ -50,6 +62,18 @@ type PreviewBodyProps = {
    * The children of the PreviewBody component.
    */
   children: React.ReactElement;
+  /**
+   * How the body fits its content to the preview frame.
+   * - `'none'`: the body takes its content's natural size (the behaviour before this prop existed).
+   * - `'contain'`: the body fills the frame and centres its child, so a child with
+   *   `max-width: 100%` and `max-height: 100%` (and `object-fit: contain` for images) fits the frame.
+   *
+   * With `'contain'`, children's percentage heights resolve against the frame, so an
+   * `<img width="100%" height="100%" />` stretches to the frame's shape.
+   *
+   * @default 'none'
+   */
+  fit?: 'none' | 'contain';
 };
 
 type PreviewFooterProps = {
@@ -68,6 +92,8 @@ type PreviewContextType = {
   zoomScaleStep: number;
   isFullScreen: boolean;
   defaultZoom: number;
+  minZoom: number;
+  maxZoom: number;
 };
 
 export type {
