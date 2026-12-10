@@ -100,6 +100,25 @@ describe('<ChatMessage/>', () => {
     );
     expect(container).toMatchSnapshot();
   });
+  it('should render self message with non-text child and thumbnails without text padding', () => {
+    const { getByText, getByAltText } = renderWithTheme(
+      <ChatMessage
+        senderType="self"
+        thumbnails={[{ url: 'https://example.com/a.png', alt: 'Upload' }]}
+      >
+        <Card>
+          <CardBody>
+            <Text>Card message</Text>
+          </CardBody>
+        </Card>
+      </ChatMessage>,
+    );
+    const bubble = getByText('Card message').closest('[data-blade-component="card"]')
+      ?.parentElement as HTMLElement;
+    expect(bubble).toHaveStyle({ padding: '0px', borderRadius: '16px' });
+    expect(window.getComputedStyle(bubble).boxShadow).toBe('');
+    expect(getByAltText('Upload')).toBeInTheDocument();
+  });
   it('it should fire onClick event when user clicks on message button', () => {
     const onClick = jest.fn();
     const { getByText } = renderWithTheme(

@@ -3,7 +3,6 @@ import type { CommonChatMessageProps } from './types';
 import { chatMessageToken } from './token';
 import BaseBox from '~components/Box/BaseBox';
 import { FormHint } from '~components/Form/FormHint';
-import { useTheme } from '~utils';
 
 const SelfMessageBubble = ({
   children,
@@ -14,19 +13,14 @@ const SelfMessageBubble = ({
   isChildText: boolean;
 }): React.ReactElement => {
   const isError = validationState === 'error';
-  const { colorScheme } = useTheme();
 
   return (
     <BaseBox display="flex" flexDirection="column">
       <BaseBox
         backgroundColor={chatMessageToken.self.backgroundColor.default}
-        padding={isChildText ? 'spacing.4' : 'spacing.0'}
-        borderRadius="large"
+        padding={isChildText ? chatMessageToken.self.padding : 'spacing.0'}
+        borderRadius={chatMessageToken.self.borderRadius}
         alignSelf="flex-end"
-        borderWidth="thin"
-        borderColor="surface.border.gray.muted"
-        // Match web's subtle bubble shadow instead of the heavier `lowRaised` elevation token.
-        style={chatMessageToken.messageBubble.nativeShadow[colorScheme]}
       >
         {children}
       </BaseBox>
