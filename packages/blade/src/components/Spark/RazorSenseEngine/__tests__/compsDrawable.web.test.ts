@@ -58,6 +58,10 @@ describe('RazorSense comps', () => {
         'RazorSenseLoader/comps/loaderSplashDark.ts',
         'RazorSenseBackground/comps/backgroundLight.ts',
         'RazorSenseSuccess/comps/successDark.ts',
+        'ButtonRazorSense/comps/buttonSenseLight.ts',
+        'ButtonRazorSense/comps/buttonSenseDark.ts',
+        'ButtonRazorSense/comps/buttonSenseSquareLight.ts',
+        'ButtonRazorSense/comps/buttonSenseSquareDark.ts',
       ]),
     );
   });
