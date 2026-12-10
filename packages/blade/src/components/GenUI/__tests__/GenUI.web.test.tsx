@@ -3799,7 +3799,7 @@ describe('<GenUI />', () => {
           lineHeight: '1.625rem',
         });
         expect(getByText('Figma Heading 3')).toHaveStyle({
-          color: 'rgb(41, 41, 41)',
+          color: 'rgb(5, 5, 5)',
           fontSize: '1.25rem',
           fontWeight: '500',
           lineHeight: '1.625rem',
@@ -3865,13 +3865,13 @@ describe('<GenUI />', () => {
         const { getByText } = renderWithTheme(<StrongComponent>Strong text</StrongComponent>);
 
         expect(getByText('Strong text')).toHaveStyle({
-          color: 'rgb(41, 41, 41)',
+          color: 'rgb(5, 5, 5)',
           fontWeight: '600',
         });
         expect(getByText('Strong text').tagName).toBe('SPAN');
       });
 
-      it('should render body emphasis text with gray subtle color', () => {
+      it('should render body emphasis text with gray normal color', () => {
         const BoldComponent = markdownComponents.b;
         const StrongComponent = markdownComponents.strong;
         const EmphasisComponent = markdownComponents.em;
@@ -3888,17 +3888,17 @@ describe('<GenUI />', () => {
         );
 
         expect(getByText('Bold text')).toHaveStyle({
-          color: 'rgb(41, 41, 41)',
+          color: 'rgb(5, 5, 5)',
           fontWeight: '600',
         });
         expect(getByText('Bold text').tagName).toBe('SPAN');
         expect(getByText('Bold italic text')).toHaveStyle({
-          color: 'rgb(41, 41, 41)',
+          color: 'rgb(5, 5, 5)',
           fontStyle: 'italic',
         });
         expect(getByText('Bold italic text').tagName).toBe('SPAN');
         expect(getByText('Italic text')).toHaveStyle({
-          color: 'rgb(41, 41, 41)',
+          color: 'rgb(5, 5, 5)',
           fontStyle: 'italic',
         });
         expect(getByText('Italic text').tagName).toBe('SPAN');
@@ -3986,6 +3986,22 @@ describe('<GenUI />', () => {
           margin: '0px',
           fontStyle: 'italic',
         });
+      });
+
+      it('should keep zero letter spacing on a fenced code block inside a list item', () => {
+        const ListItemComponent = markdownComponents.li;
+        const PreComponent = markdownComponents.pre;
+
+        const { container } = renderWithTheme(
+          <ListItemComponent>
+            <PreComponent>
+              <code className="language-js">{'const total = 42;'}</code>
+            </PreComponent>
+          </ListItemComponent>,
+        );
+
+        const codeBlock = container.querySelector('pre') as HTMLElement;
+        expect(codeBlock).toHaveStyle({ letterSpacing: '0' });
       });
 
       it('should render fenced code blocks with Blade tokenized code block treatment', () => {
