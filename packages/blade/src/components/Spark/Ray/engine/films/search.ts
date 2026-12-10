@@ -214,9 +214,9 @@ function drawRing(g, P) {   // the ring and handle (Figma), its lens centre on P
 
 // ---- playback: entry once, the search with a new pass each time round, the exit when asked ----
 let F = film(Q), SCRIPT = F.SCRIPT, G = F.G, mode = 'light', seed = 1, sim = null, t0 = performance.now(), leaving = false, settle = null, view = null, lastF = null, paused = false, pausedAt = 0, lastNow = performance.now();
-// the first pass, worked out as it loads (a step of its own, below): each start (seed 1, its script unchanged) plays it again rather than
-// working it out again (Blade's device test: the start's simulate() was most of a first hover's slowest frame)
-let SIM1 = null;
+// the first pass, worked out as it loads (a step of its own, below): each start (seed 1) plays the page's first pass for its script as it is
+// then, rather than working it out again (Blade's device test: the start's simulate() was most of a first hover's slowest frame); by its text,
+// not this film's own: Blade moves a Ray's looks in his film's script as it loads, and again for a Ray that takes it from another (its film pool)
 function rebuild() { const t = performance.now() - t0, was = F; F = film(Q); SCRIPT = F.SCRIPT; G = F.G; sim = simulate(SCRIPT, { seed });   // keep his place in the film
   const map = t < was.E ? t * F.E / Math.max(1, was.E) : t < was.X ? F.E + (t - was.E) * (F.X - F.E) / Math.max(1, was.X - was.E) : F.X + (t - was.X); t0 = performance.now() - map; }
 let ZOOM = 1, asleep = false, held = true, doneSent = false;   // inside the films page (films.html)
@@ -264,7 +264,7 @@ requestAnimationFrame(frame);
 function leave(handoff) { if (leaving) return; const now = performance.now(), t = now - t0; leaving = true; only = !!handoff;
   if (only) parent.postMessage({ ray: 'left', film: 'search', f: capCarry(lastF) });   // his pose (and the cap's swing): the next film's Ray starts from it
   cut = { tL: t, vis0: !!(lastP && lastP.vis) }; if (lastF) settle = { from: lastF, P: lastP, b0: now }; t0 = now - F.X; }
-function replay() { held = false; only = false; sentFront = null; cut = null; doneSent = false; leaving = false; settle = null; seed = TOUR.on ? 1 + Math.floor(Math.random() * 997) : 1; sim = seed === 1 && SIM1 && SCRIPT === SIM1.script ? SIM1.sim : simulate(SCRIPT, { seed }); t0 = performance.now(); GL.x = S0[0]; GL.y = S0[1]; GL.vx = GL.vy = 0; GL.front = false; GL.back = null; GL.tx = GL.ty = null; }
+function replay() { held = false; only = false; sentFront = null; cut = null; doneSent = false; leaving = false; settle = null; seed = TOUR.on ? 1 + Math.floor(Math.random() * 997) : 1; sim = (seed === 1 && FIRSTS.get(JSON.stringify(SCRIPT))?.sim) || simulate(SCRIPT, { seed }); t0 = performance.now(); GL.x = S0[0]; GL.y = S0[1]; GL.vx = GL.vy = 0; GL.front = false; GL.back = null; GL.tx = GL.ty = null; }
 const theme = () => { mode = mode === 'light' ? 'dark' : 'light'; panel.querySelectorAll('[data-duo]').forEach(b => b.title = DUO[+b.dataset.duo][0] + ' (for ' + mode + ')'); document.documentElement.classList.toggle('dark', mode === 'dark'); document.getElementById('theme').textContent = mode === 'dark' ? 'Light' : 'Dark'; };
 
 // ---- the panel ----
@@ -285,7 +285,7 @@ function firstPass(done, key = JSON.stringify(SCRIPT)) {
   if (P.sim) done(P.sim); else setTimeout(() => firstPass(done, key), 0);
 }
 setTimeout(() => firstPass(s => {
-  SIM1 = { script: SCRIPT, sim: s }; if (!sim) sim = s;
+  if (!sim) sim = s;
   parent.postMessage({ ray: 'ready', film: 'search' });
   setTimeout(() => { if (!gl) lensStart(); }, 250);
 }), 0);

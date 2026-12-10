@@ -106,6 +106,40 @@ describe('RayMount', () => {
     expect(script.keys[3].pose!.look).toEqual([0, expect.closeTo(0)]);
   });
 
+  it("should move a film's looks by _lookY as it loads, before its first pass is worked out", () => {
+    // (a film makes its script as it starts and works out its first pass a task later: Searching played his first round without
+    // his _lookY when the looks were only moved as it started)
+    const root = document.createElement('div');
+    document.body.append(root);
+    const mount = new RayMount(root, { ...base, size: 'medium', lookY: 4 }) as any;
+    const script: { keys: { pose: { look: [number, number] } }[]; lookY?: number } = {
+      keys: [{ pose: { look: [1, 2] } }],
+    };
+    let looked: number | undefined;
+    const module = {
+      canvases: [],
+      shared: {},
+      mount: (host: any): void => {
+        host.env.window.FILM = { SCRIPT: script };
+        setTimeout(() => {
+          looked = script.keys[0].pose.look[1]; // (its first pass, from the script as it is then)
+        }, 0);
+      },
+    };
+    const real = (global as any).MessageChannel; // (jsdom has none; nothing's said here)
+    const port = (): unknown => ({ onmessage: null, postMessage: jest.fn(), close: jest.fn() });
+    (global as any).MessageChannel = jest.fn(() => ({ port1: port(), port2: port() }));
+    jest.useFakeTimers();
+    mount.mountFilm('search', module);
+    jest.runOnlyPendingTimers();
+    jest.useRealTimers();
+    (global as any).MessageChannel = real;
+    expect(script.lookY).toBeGreaterThan(0);
+    expect(looked).toBeCloseTo(2 + script.lookY!);
+    mount.dispose();
+    root.remove();
+  });
+
   it("shouldn't put a film to sleep once another Ray has taken it from the pool", () => {
     // (a film that gave him back is put to sleep after his next frame; let go of before then, another Ray can take it from the pool
     // first, and that sleep would land on the other Ray's film)
