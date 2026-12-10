@@ -627,7 +627,12 @@ function wanderKeys(keys, seed) {
     let t = k.t; if (R2.t) { const lo = (keys[i - 1] ? keys[i - 1].t + Math.max(0, keys[i - 1].hold || 0) : 0) + 40, hi = keys[i + 1] ? keys[i + 1].t - Math.max(0, k.hold || 0) - 40 : k.t; t = Math.round(Math.max(lo, Math.min(hi, k.t + pm() * R2.t))); }
     return { ...k, t, pose: p }; });
 }
-export function simulate(script, opts = {}) {
+export function simulate(script, opts = {}) {   // Blade: { steps: true } gives its steps (simulateSteps), else the sim
+  const steps = simulateSteps(script, opts);
+  if (opts.steps) return steps;
+  for (;;) { const r = steps.next(); if (r.done) return r.value; }
+}
+function* simulateSteps(script, opts) {
   const keys = wanderKeys((script.keys || []).slice().sort((a, b) => a.t - b.t), opts.seed ?? 7);
   const dur = keys.length ? keys[keys.length - 1].t : 0;
   const total = (opts.tail ?? 900) + dur;                          // let the springs settle after the last key
@@ -827,7 +832,7 @@ export function simulate(script, opts = {}) {
     const last = keys[keys.length - 1].pose || {};
     return { pose: { ...last, look: last.look || [0, 0], turn: last.turn || 0, tilt: last.tilt || 0, rot: RK[keys.length - 1] }, prev: last, next: last, seg: keys.length, segT: t - dur, segDur: 1 };
   };
-  for (let step = 0, t = 0; t <= total; step++, t = step * dt * 1000) {
+  for (let step = 0, t = 0; t <= total; step++, t = step * dt * 1000) { if (step % 8 === 7) yield;
     const T = target(t), p = { ...T.pose }, EF = EFK[keyInto(t)];
     if (ES) { const TE = target(t - ES.lag).pose; p.look = TE.look; p.turn = TE.turn; p.tilt = TE.tilt; p.lid = TE.lid; p.eyeY = TE.eyeY; }   // canon: the eyes ride the pose ES.lag ms behind
     if (T.seg > 0 && T.seg < keys.length && keys[T.seg].gait === 'walk') { const GAIT = WK[T.seg];

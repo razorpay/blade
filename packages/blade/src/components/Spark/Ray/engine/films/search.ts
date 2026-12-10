@@ -8,6 +8,8 @@ import { create as rayTour } from '../shared/rayTour';
 export const CANVASES = ["ray","lens","glass"];
 export const SHARED = { rayCap, rayTour };
 
+const FIRSTS = new Map();   // the page's first passes, by script text (firstPass, below)
+
 export default function mount($h) {
 const { document, window, location, parent, navigator, localStorage, fetch, addEventListener, removeEventListener, requestAnimationFrame, cancelAnimationFrame, setTimeout, clearTimeout, setInterval, clearInterval } = $h.env;
 const { simulate, draw, frameAt, fitTravel, eyesOfFrame, toCanvas, FIG, stageCrop } = RC;
@@ -272,11 +274,21 @@ addEventListener('message', e => { const m = e.data || {}; if (!m.ray) return; i
 // its load in steps, a task each, so none is long (Blade's device test: as the pointer neared a button, the whole load was one 47–57 ms task
 // on a Windows laptop): this script; then its first pass, and it's ready; then, a moment later, its WebGL lens begun (made as the page's
 // other GPU work starts, a button's own hover's, its context waited 9–17 ms on a Mac; a quarter second after it, 2 ms)
-setTimeout(() => {
-  SIM1 = { script: SCRIPT, sim: simulate(SCRIPT, { seed: 1 }) }; if (!sim) sim = SIM1.sim;
+// Its first pass is the page's, by its script's text: every search film on a page loads the same one (Blade's, a Ray for each button), so
+// only the first works it out (Blade's 200-button sweep at 4x CPU: each new film's load was a 30–75 ms task, nearly all of it this); and
+// that one a few ms a task where ray-core works it out in steps (given { steps: true }, Blade's does; Ray Studio's at once): the page's
+// first search film's was still one 50–80 ms task, now steps of 13 ms at most
+function firstPass(done, key = JSON.stringify(SCRIPT)) {
+  let P = FIRSTS.get(key);
+  if (!P) { const s = simulate(SCRIPT, { seed: 1, steps: true }); FIRSTS.set(key, P = s.next ? { steps: s, sim: null } : { sim: s }); }
+  for (const end = performance.now() + 4; !P.sim && performance.now() < end;) { const r = P.steps.next(); if (r.done) P.sim = r.value ?? simulate(SCRIPT, { seed: 1 }); }   // (one that threw: at once, as before)
+  if (P.sim) done(P.sim); else setTimeout(() => firstPass(done, key), 0);
+}
+setTimeout(() => firstPass(s => {
+  SIM1 = { script: SCRIPT, sim: s }; if (!sim) sim = s;
   parent.postMessage({ ray: 'ready', film: 'search' });
   setTimeout(() => { if (!gl) lensStart(); }, 250);
-}, 0);
+}), 0);
 window.FILM = FILM = { get sim() { return sim; }, get view() { return view; }, get t() { return performance.now() - t0; }, get SCRIPT() { return SCRIPT; }, get F() { return F; }, Q, seek: ms => { t0 = performance.now() - ms; }, leave, replay, P: null, rebuild };
 
 }
