@@ -96,6 +96,46 @@ describe('CounterInput', () => {
     }
   });
 
+  it('isInputReadOnly: the field is read-only, named, focusable and keyboard-free; the buttons still step', async () => {
+    const onChange = vi.fn();
+    const { getByRole, getByLabelText, getByTestId } = render(CounterInputHarness, {
+      props: { value: 3, max: 10, isInputReadOnly: true, onChange },
+    });
+    const field = getByRole('spinbutton') as HTMLInputElement;
+    expect(getByLabelText('Quantity')).toBe(field);
+    expect(field.readOnly).toBe(true);
+    expect(field.disabled).toBe(false);
+    expect(field.inputMode).toBe('none');
+    expect(field.getAttribute('aria-valuenow')).toBe('3');
+    expect(field.getAttribute('aria-valuemax')).toBe('10');
+    field.focus();
+    expect(document.activeElement).toBe(field);
+    // Live, not the disabled look.
+    expect(field.className).toBe(
+      (await import('../components/counter-input/styles')).resolveCounterInput({}).input.live,
+    );
+
+    await fireEvent.click(getByRole('button', { name: 'Increment value' }));
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenLastCalledWith({ name: 'quantity', value: 4 });
+    await fireEvent.click(getByRole('button', { name: 'Decrement value' }));
+    expect(onChange).toHaveBeenLastCalledWith({ name: 'quantity', value: 3 });
+    expect(getByTestId('bound').textContent).toBe('3');
+  });
+
+  it('isInputReadOnly: typing or pasting changes nothing', async () => {
+    const onChange = vi.fn();
+    const { getByTestId } = render(CounterInputHarness, {
+      props: { value: 3, isInputReadOnly: true, onChange },
+    });
+    const field = input(getByTestId);
+    field.value = '7';
+    await fireEvent.input(field);
+    expect(field.value).toBe('3');
+    expect(getByTestId('bound').textContent).toBe('3');
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
   it.each([
     ['xsmall', 'min-w-[76px] h-7', 'w-5 h-5', 'small'],
     ['small', 'min-w-[84px] h-8', 'w-6 h-6', 'medium'],

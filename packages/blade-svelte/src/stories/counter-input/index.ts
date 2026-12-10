@@ -13,6 +13,7 @@ const meta: StoryMeta = {
     emphasis: { control: 'select', options: COUNTER_INPUT_AXES.emphasis },
     isLoading: { control: 'boolean' },
     isDisabled: { control: 'boolean' },
+    isInputReadOnly: { control: 'boolean' },
   },
   stories: {
     Basic: {
@@ -25,6 +26,7 @@ const meta: StoryMeta = {
         emphasis: 'subtle',
         isLoading: false,
         isDisabled: false,
+        isInputReadOnly: false,
       },
     },
     Variants: {

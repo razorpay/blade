@@ -3,7 +3,7 @@ import type { Attachment } from 'svelte/attachments';
 import { prefersReducedMotion } from '../dom/motion';
 import { createTicker } from '../base/schedule';
 
-/** Blade's auto-play pace: a slide every 6 seconds. */
+/** Blade's default auto-play pace: a slide every 6 seconds. */
 export const CAROUSEL_AUTOPLAY_INTERVAL = 6000;
 
 /** ms the track must be still before a swipe settles (React's debounce). */
