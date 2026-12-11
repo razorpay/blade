@@ -17,6 +17,7 @@ import { ChatInputButton } from './ChatInputButton';
 import { ChatInputSubmit } from './ChatInputSubmit';
 import { getChatInputCompactLayout } from './getChatInputCompactLayout';
 import { useChatInput } from './useChatInput';
+import { useChatInputVariant } from './useChatInputVariant';
 import { useTheme } from '~components/BladeProvider';
 import BaseBox from '~components/Box/BaseBox';
 import { getStyledProps } from '~components/Box/styledProps';
@@ -45,6 +46,7 @@ const _ChatInput: React.ForwardRefRenderFunction<BladeElementRef, ChatInputProps
     onSubmit,
     clearOnSubmit = false,
     placeholder = 'Ask a question...',
+    variant,
     size,
     status,
     header,
@@ -84,6 +86,7 @@ const _ChatInput: React.ForwardRefRenderFunction<BladeElementRef, ChatInputProps
   const isFileUploadShown = showFileUpload ?? !hideFileUpload;
   const { theme } = useTheme();
   const inputId = useId('chatinput');
+  const resolvedVariant = useChatInputVariant({ variant, size });
 
   if (__DEV__) {
     if (_accept) {
@@ -234,9 +237,9 @@ const _ChatInput: React.ForwardRefRenderFunction<BladeElementRef, ChatInputProps
     </ScrollView>
   ) : null;
 
-  // the floating bar is one row too, like size="small"
-  const isFloating = size === 'floating';
-  const isCompact = isFloating || size === 'small';
+  // the floating bar is one row too, like variant="compact"
+  const isFloating = resolvedVariant === 'floating';
+  const isCompact = resolvedVariant !== 'default';
   const compactRow = chatInputCompactRow[isFloating ? 'floating' : 'default'];
   const compactLayout = getChatInputCompactLayout(theme, {
     rowHeight: compactRow.height,

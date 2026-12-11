@@ -499,17 +499,27 @@ ChatInput takes the AI Elements design (Figma: the Chat Input component, merged 
 
 ### Floating Bar (December 2026)
 
-`size="floating"` is a bar that floats over page content, such as an ask bar pinned to the bottom of the screen. It is one look with one size:
+`variant="floating"` (first built as `size="floating"`, see Variant Replaces Size below) is a bar that floats over page content, such as an ask bar pinned to the bottom of the screen. It is one look with one size:
 
 - One 56 px row with 32 px (`small`) buttons, 12 px from the top, bottom and side edges, with an 8 px gap to the text. The text is one 20 px line with 18 px above and below. Once the text needs a second line it opens into the two-row layout, as `size="small"` does. On React Native it stays one row and grows, as `small` does there.
 - The shadow is `elevation.highRaised` instead of `lowRaised`, on web and native. Fill, border, corner radius, caret, hover glow and focus (the 1.5 px primary border, no ring) stay as in the default input. A lift on hover (up 1 px, a deeper shadow), alone and with the glow, was tried and dropped (designer call): the floating bar keeps the same pointer glow as the default input. There is no backdrop blur.
-- It grows 4 px wider and 2 px taller from its centre while it has focus, as in the V3 ask bar (618 x 56 to 622 x 58). Only the frame grows. A transform scale would scale the text too, and changing the box size would push the page around it. Instead, BaseInput's focus ring wrapper (which casts the shadow) reaches out with negative margins and a wider width, and the input wrapper inside it (fill and border) pads its content back in by the same amount. ChatInput sets this through its own styled wrapper on BaseInput's `focus-ring-wrapper` and `__blade-base-input-wrapper` classes, as `ColorInput` does, so BaseInput and its other consumers do not change. The grow uses the focus border's motion (`duration.xgentle`, `easing.emphasized`). With reduced motion it does not grow. It does not grow on React Native.
+- It grows 4 px wider and 2 px taller from its centre while it has focus, as in the V3 ask bar (618 x 56 to 622 x 58). Only the frame grows. A transform scale would scale the text too, and changing the box size would push the page around it. Instead, BaseInput's focus ring wrapper (which casts the shadow) reaches out with negative margins and a wider width, and the input wrapper inside it (fill and border) pads its content back in by the same amount. ChatInput sets this through its own styled wrapper on BaseInput's `focus-ring-wrapper` and `__blade-base-input-wrapper` classes, as `ColorInput` does, so BaseInput and its other consumers do not change. The grow uses the focus border's motion (`duration.xgentle`, `easing.emphasized`). With reduced motion it does not grow: a `@media (prefers-reduced-motion: reduce)` rule in the same styles keeps the frame at its normal size, as `ChatInputAmbientBorder` does. The rule repeats the class once more, so it wins over the grow rules. It replaced a `matchMedia` hook, so the grow needs no JavaScript and the server render is right. It does not grow on React Native.
 
-Why a `size` value, not a boolean or a `variant` (designer call): the three layouts are one choice, so one enum shows all of them and allows no impossible pairs. We first built `isFloating`, a boolean next to `size`. It needed a rule that `size` is ignored with it, and a development warning for that rule. Grow on focus is part of the floating look, so it is not a prop. `small` keeps its name because it shipped in 12.133.0.
+Why one enum, not a boolean: the three layouts are one choice, so one enum shows all of them and allows no impossible pairs. We first built `isFloating`, a boolean next to `size`. It needed a rule that `size` is ignored with it, and a development warning for that rule. Grow on focus is part of the floating look, so it is not a prop. The enum was first `size` and is now `variant` (see below).
 
 `medium` (96 px) and `small` (44 px, 28 px buttons) stay as above. Both one-row bars come from one table, `chatInputCompactRow` in `chatInputTokens.ts`, keyed `default` (44 px, `xsmall`) and `floating` (56 px, `small`). `getChatInputCompactLayout` derives the text padding and the button insets from the row height and button size, so both rows stay centred.
 
 A 56 px `size="small"` for every product was tried on this branch and dropped: it would reverse the 44 px decision above for products that did not ask for it. The 56 px row belongs to the floating bar, which sits over page content and needs a bigger target.
+
+### Variant Replaces Size (December 2026)
+
+On 2026-12-08 the reviewer, Blade's ChatInput API owner, asked for `variant` in place of `size`. Floating is a look, not a size. So the layout is now `variant`:
+
+- `default`: the text above a toolbar. This was `size="medium"`.
+- `compact`: the 44 px one-row bar. This was `size="small"`.
+- `floating`: the 56 px floating bar. This was `size="floating"`, which never shipped.
+
+`variant` replaces the `size` enum and the earlier `isFloating` boolean. `size` stays, deprecated, with its shipped type `'small' | 'medium'`, because `size="small"` shipped in 12.133.0. `small` maps to `compact` and `medium` to `default`. When both are set, `variant` wins. In development, Blade warns once per mount when `size` is set, on web and native. The next major removes `size`.
 
 ### Send Always Shows (December 2026)
 
@@ -544,7 +554,7 @@ We first planned a `fileUploadIcon` prop (`plus` or `paperclip`). It never shipp
 
 On web every icon button in ChatInput shows a Blade `Tooltip` on hover and on keyboard focus. Its text is the button's accessible name, so what people see and what a screen reader says are the same. The tooltips only name the button; they never carry an error.
 
-On hover they open after 2 seconds (`motion.delay.long`) and close after `motion.delay.moderate`, so the icons don't flash tooltips as the pointer passes on its way to the text. Blade's `Tooltip` has no delay prop: it reads the delay from floating-ui's `FloatingDelayGroup`, and BladeProvider sets 300 ms. ChatInput wraps itself in its own `FloatingDelayGroup`. On keyboard focus the tooltip opens at once.
+On hover they open after 2 seconds (`motion.delay.long`) and close after `motion.delay.moderate`, so the icons don't flash tooltips as the pointer passes on its way to the text. Blade's `Tooltip` has no delay prop: it reads the delay from floating-ui's `FloatingDelayGroup`, and BladeProvider sets 300 ms. ChatInput wraps only its button groups in their own `FloatingDelayGroup`: the toolbar row, and the leading and trailing buttons of the one-row bar. Other tooltips in ChatInput, such as on a file chip or in `header`, keep BladeProvider's 300 ms and its shared group. An earlier version wrapped the whole component, so those tooltips also waited 2 seconds. On keyboard focus the tooltip opens at once.
 
 | Button                             | Name and tooltip | Name before        |
 | ---------------------------------- | ---------------- | ------------------ |

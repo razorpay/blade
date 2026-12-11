@@ -298,14 +298,14 @@ export const PasteImageUpload: StoryFn<typeof ChatInput> = () => {
 };
 PasteImageUpload.storyName = 'Paste Image Upload';
 
-// ─── AI Elements: compact size, status, context, menu, commands, files, ambient border ───
+// ─── AI Elements: compact variant, status, context, menu, commands, files, ambient border ───
 
 export const CompactSize: StoryFn<typeof ChatInput> = () => {
   const [value, setValue] = useState('');
   return (
     <Box maxWidth="360px">
       <ChatInput
-        size="small"
+        variant="compact"
         placeholder="Ask Ray anything"
         value={value}
         onChange={({ value: newValue }) => setValue(newValue)}
@@ -320,19 +320,23 @@ export const CompactSize: StoryFn<typeof ChatInput> = () => {
 };
 CompactSize.storyName = 'Compact Size';
 
-export const SizesAndFloating: StoryFn<typeof ChatInput> = () => {
+export const Variants: StoryFn<typeof ChatInput> = () => {
   const looks: { title: string; description: string; props: Partial<ChatInputProps> }[] = [
-    { title: 'Medium', description: 'Text above a toolbar. Empty: 96 px.', props: {} },
     {
-      title: 'Small',
-      description: 'One 44 px row with 28 px buttons. Opens into medium once the text wraps.',
-      props: { size: 'small' },
+      title: 'Default',
+      description: 'Text above a toolbar. Empty: 96 px.',
+      props: { variant: 'default' },
+    },
+    {
+      title: 'Compact',
+      description: 'One 44 px row with 28 px buttons. Opens into default once the text wraps.',
+      props: { variant: 'compact' },
     },
     {
       title: 'Floating',
       description:
         'One 56 px row with 32 px buttons and the high raised shadow. Grows a little on focus.',
-      props: { size: 'floating' },
+      props: { variant: 'floating' },
     },
   ];
   return (
@@ -355,12 +359,13 @@ export const SizesAndFloating: StoryFn<typeof ChatInput> = () => {
       <Text size="small" color="surface.text.gray.muted">
         Send always shows: disabled secondary while the box is empty, black once there is text. The
         paperclip sits on the left of its own toolbar row, and on the right when it shares the row
-        with the text. With reduced motion the floating bar does not grow.
+        with the text. With reduced motion the floating bar does not grow. The deprecated size prop
+        still works: size=&quot;small&quot; is the compact variant.
       </Text>
     </Box>
   );
 };
-SizesAndFloating.storyName = 'Sizes and Floating';
+Variants.storyName = 'Variants';
 
 export const SendIconDirection: StoryFn<typeof ChatInput> = () => {
   return (
@@ -381,7 +386,7 @@ export const SendIconDirection: StoryFn<typeof ChatInput> = () => {
           Inside a chat
         </Text>
         <ChatInput
-          size="floating"
+          variant="floating"
           defaultValue="And last week?"
           placeholder="Ask a follow-up"
           accessibilityLabel="Chat input inside a chat"
@@ -420,7 +425,7 @@ export const VoiceInputAndHelpText: StoryFn<typeof ChatInput> = () => {
       />
       <Box maxWidth="360px">
         <ChatInput
-          size="small"
+          variant="compact"
           placeholder="Ask anything..."
           accessibilityLabel="Compact chat input with voice and help text"
           onVoiceInput={listen}
@@ -577,7 +582,7 @@ export const AmbientBorder: StoryFn<typeof ChatInput> = () => {
       />
       <ChatInput
         showAmbientBorder
-        size="small"
+        variant="compact"
         placeholder="Ask Ray anything"
         accessibilityLabel="Compact chat input with ambient border"
       />

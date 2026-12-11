@@ -2,9 +2,11 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
 import { ChatInput } from '../index';
+import { BladeProvider } from '~components/BladeProvider';
 import { ArrowRightIcon, ArrowUpIcon, PaperclipIcon, PlusIcon } from '~components/Icons';
 import { MenuItem, MenuOverlay } from '~components/Menu';
 import { Tag } from '~components/Tag';
+import { Tooltip, TooltipInteractiveWrapper } from '~components/Tooltip';
 import renderWithTheme from '~utils/testing/renderWithTheme.web';
 import assertAccessible from '~utils/testing/assertAccessible.web';
 import { bladeTheme } from '~tokens/theme';
@@ -117,7 +119,7 @@ describe('<ChatInput />', () => {
     const { getAllByRole } = renderWithTheme(
       <>
         <ChatInput accessibilityLabel="Medium" defaultValue="Hi" isDisabled />
-        <ChatInput accessibilityLabel="Small" size="small" defaultValue="Hi" isDisabled />
+        <ChatInput accessibilityLabel="Small" variant="compact" defaultValue="Hi" isDisabled />
       </>,
     );
     const sends = getAllByRole('button', { name: 'Send' });
@@ -490,7 +492,7 @@ describe('<ChatInput />', () => {
   });
 
   describe('file button', () => {
-    it('is a paperclip on the left of its own toolbar row in the medium size', () => {
+    it('is a paperclip on the left of its own toolbar row in the default variant', () => {
       const { getByRole } = renderWithTheme(<ChatInput accessibilityLabel={accessibilityLabel} />);
       const attach = getByRole('button', { name: 'Attach file' });
       expect(getIconPath(attach)).toBe(renderIconPath(<PaperclipIcon />));
@@ -498,8 +500,8 @@ describe('<ChatInput />', () => {
     });
 
     it.each([
-      ['small', { size: 'small' as const }],
-      ['floating', { size: 'floating' as const }],
+      ['compact', { variant: 'compact' as const }],
+      ['floating', { variant: 'floating' as const }],
     ])(
       'is a paperclip on the right, with Send, when it shares the row with the text (%s)',
       (_, layoutProps) => {
@@ -512,9 +514,13 @@ describe('<ChatInput />', () => {
       },
     );
 
-    it('sits before the mic and Send in the one-row size', () => {
+    it('sits before the mic and Send in the one-row variant', () => {
       const { getAllByRole } = renderWithTheme(
-        <ChatInput accessibilityLabel={accessibilityLabel} size="small" onVoiceInput={jest.fn()} />,
+        <ChatInput
+          accessibilityLabel={accessibilityLabel}
+          variant="compact"
+          onVoiceInput={jest.fn()}
+        />,
       );
       expect(getAllByRole('button').map((button) => button.getAttribute('aria-label'))).toEqual([
         'Attach file',
@@ -1063,6 +1069,43 @@ describe('<ChatInput />', () => {
       expect(await screen.findByRole('tooltip')).toHaveTextContent('Send');
     });
 
+    it("keeps the long wait to the icon buttons, so a header tooltip opens after Blade's delay", async () => {
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+      renderWithTheme(
+        <ChatInput
+          accessibilityLabel={accessibilityLabel}
+          defaultValue="Hi"
+          header={
+            <Tooltip content="Payment pay_123">
+              <TooltipInteractiveWrapper>
+                <Tag onDismiss={jest.fn()}>Payment</Tag>
+              </TooltipInteractiveWrapper>
+            </Tooltip>
+          }
+        />,
+      );
+
+      // BladeProvider's 300 ms, not the icon buttons' 2 s
+      await user.hover(screen.getByText('Payment'));
+      act(() => {
+        jest.advanceTimersByTime(300);
+      });
+      expect(await screen.findByRole('tooltip')).toHaveTextContent('Payment pay_123');
+      await user.unhover(screen.getByText('Payment'));
+      await waitFor(() => expect(screen.queryByRole('tooltip')).toBeNull());
+
+      // Send still waits the full 2 s
+      await user.hover(screen.getByRole('button', { name: 'Send' }));
+      act(() => {
+        jest.advanceTimersByTime(tooltipDelay - 100);
+      });
+      expect(screen.queryByRole('tooltip')).toBeNull();
+      act(() => {
+        jest.advanceTimersByTime(100);
+      });
+      expect(await screen.findByRole('tooltip')).toHaveTextContent('Send');
+    });
+
     it('shows the tooltip on keyboard focus too', async () => {
       const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
       renderWithTheme(<ChatInput accessibilityLabel={accessibilityLabel} defaultValue="Hi" />);
@@ -1108,11 +1151,11 @@ describe('<ChatInput />', () => {
       expect(getByRole('button', { name: 'Voice input' })).toBeDisabled();
     });
 
-    it('sits next to Send in the one-row size', () => {
+    it('sits next to Send in the one-row variant', () => {
       const { getByRole } = renderWithTheme(
         <ChatInput
           accessibilityLabel={accessibilityLabel}
-          size="small"
+          variant="compact"
           defaultValue="Hi"
           onVoiceInput={jest.fn()}
         />,
@@ -1137,7 +1180,7 @@ describe('<ChatInput />', () => {
 
   it('renders the compact size with the paperclip and Send in one row', () => {
     const { getByRole } = renderWithTheme(
-      <ChatInput accessibilityLabel={accessibilityLabel} size="small" defaultValue="Hi" />,
+      <ChatInput accessibilityLabel={accessibilityLabel} variant="compact" defaultValue="Hi" />,
     );
     expect(getByRole('button', { name: 'Attach file' })).toBeInTheDocument();
     expect(getByRole('button', { name: 'Send' })).toBeInTheDocument();
@@ -1145,7 +1188,7 @@ describe('<ChatInput />', () => {
 
   it('keeps the small row at 44 px with 28 px buttons', () => {
     const { getByRole } = renderWithTheme(
-      <ChatInput accessibilityLabel={accessibilityLabel} size="small" defaultValue="Hi" />,
+      <ChatInput accessibilityLabel={accessibilityLabel} variant="compact" defaultValue="Hi" />,
     );
     // one 20 px line with 12 px above and below
     expect(getByRole('textbox', { name: accessibilityLabel })).toHaveStyle({
@@ -1156,7 +1199,63 @@ describe('<ChatInput />', () => {
     expect(getByRole('button', { name: 'Send' })).toHaveStyle({ height: '28px' });
   });
 
-  describe('size="floating"', () => {
+  describe('deprecated size', () => {
+    const sizeWarning = '`size` is deprecated';
+    const countSizeWarnings = (warn: jest.SpyInstance): number =>
+      warn.mock.calls.filter(([message]) => String(message).includes(sizeWarning)).length;
+
+    it('keeps size="small" as the 44 px compact row', () => {
+      const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+      const { getByRole } = renderWithTheme(
+        <ChatInput accessibilityLabel={accessibilityLabel} size="small" defaultValue="Hi" />,
+      );
+      expect(getByRole('textbox', { name: accessibilityLabel })).toHaveStyle({
+        paddingTop: '12px',
+        paddingBottom: '12px',
+      });
+      expect(getByRole('button', { name: 'Send' })).toHaveStyle({ height: '28px' });
+      warn.mockRestore();
+    });
+
+    it('warns once per mount when size is set, and not without it', () => {
+      const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+      const { rerender, unmount } = renderWithTheme(
+        <ChatInput accessibilityLabel={accessibilityLabel} size="small" />,
+      );
+      rerender(
+        <BladeProvider themeTokens={bladeTheme} colorScheme="light">
+          <ChatInput accessibilityLabel={accessibilityLabel} size="medium" />
+        </BladeProvider>,
+      );
+      expect(countSizeWarnings(warn)).toBe(1);
+      unmount();
+
+      warn.mockClear();
+      renderWithTheme(<ChatInput accessibilityLabel={accessibilityLabel} variant="compact" />);
+      expect(countSizeWarnings(warn)).toBe(0);
+      warn.mockRestore();
+    });
+
+    it('lets variant win when both are set', () => {
+      const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+      const { getByRole } = renderWithTheme(
+        <ChatInput
+          accessibilityLabel={accessibilityLabel}
+          size="small"
+          variant="floating"
+          defaultValue="Hi"
+        />,
+      );
+      // the floating row: one 20 px line with 18 px above and below
+      expect(getByRole('textbox', { name: accessibilityLabel })).toHaveStyle({
+        paddingTop: '18px',
+      });
+      expect(getByRole('button', { name: 'Send' })).toHaveStyle({ height: '32px' });
+      warn.mockRestore();
+    });
+  });
+
+  describe('variant="floating"', () => {
     const getFrame = (container: HTMLElement): HTMLElement =>
       container.querySelector<HTMLElement>('.focus-ring-wrapper')!;
     const getFill = (container: HTMLElement): HTMLElement =>
@@ -1181,29 +1280,42 @@ describe('<ChatInput />', () => {
     const grownFrame = { marginTop: '-1px', marginLeft: '-2px', width: 'calc(100% + 4px)' };
     const grownFill = { paddingTop: '1px', paddingLeft: '2px' };
 
-    const mockReducedMotion = (matches: boolean): void => {
-      Object.defineProperty(window, 'matchMedia', {
-        configurable: true,
-        writable: true,
-        value: jest.fn().mockImplementation((query: string) => ({
-          matches: matches && query.includes('prefers-reduced-motion: reduce'),
-          media: query,
-          addEventListener: jest.fn(),
-          removeEventListener: jest.fn(),
-          addListener: jest.fn(),
-          removeListener: jest.fn(),
-        })),
-      });
+    // jsdom applies no media rule but `screen`, so it renders as a browser without reduced
+    // motion. To prove the reduced motion rule, read it from the style sheets and match it to
+    // the element.
+    const reducedMotionMedia = '(prefers-reduced-motion: reduce)';
+    type StyleRule = { selectorText: string; style: CSSStyleDeclaration };
+    type MediaRule = { media: MediaList; cssRules: CSSRuleList };
+    const isMediaRule = (rule: CSSRule): rule is CSSRule & MediaRule => 'media' in rule;
+    const isStyleRule = (rule: CSSRule): rule is CSSRule & StyleRule => 'selectorText' in rule;
+    const matches = (element: HTMLElement, rule: StyleRule): boolean => {
+      try {
+        return element.matches(rule.selectorText);
+      } catch {
+        // pseudo-elements, such as ::placeholder, cannot match an element
+        return false;
+      }
     };
-
-    afterEach(() => {
-      // jsdom has no matchMedia of its own
-      delete (window as Partial<Window>).matchMedia;
-    });
+    const getRules = (element: HTMLElement, media?: string): StyleRule[] =>
+      Array.from(document.styleSheets)
+        .flatMap((sheet) =>
+          Array.from(sheet.cssRules).flatMap((rule) => {
+            if (isMediaRule(rule)) {
+              // styled-components drops the spaces from the media query
+              if (rule.media.mediaText.replace(/\s/g, '') !== media?.replace(/\s/g, '')) return [];
+              return Array.from(rule.cssRules).filter(isStyleRule);
+            }
+            return media === undefined && isStyleRule(rule) ? [rule] : [];
+          }),
+        )
+        .filter((rule) => matches(element, rule));
+    // classes, attributes and pseudo-classes; enough to compare these selectors
+    const getSpecificity = (selector: string): number =>
+      (selector.match(/\.|\[|(?<!:):(?!:)/g) ?? []).length;
 
     it('is one 56 px row with 32 px buttons', () => {
       const { getByRole } = renderWithTheme(
-        <ChatInput accessibilityLabel={accessibilityLabel} size="floating" defaultValue="Hi" />,
+        <ChatInput accessibilityLabel={accessibilityLabel} variant="floating" defaultValue="Hi" />,
       );
       // one 20 px line with 18 px above and below
       expect(getByRole('textbox', { name: accessibilityLabel })).toHaveStyle({
@@ -1216,7 +1328,7 @@ describe('<ChatInput />', () => {
 
     it('has the high raised shadow; the default input keeps the low raised one', () => {
       const { container: floating } = renderWithTheme(
-        <ChatInput accessibilityLabel={accessibilityLabel} size="floating" />,
+        <ChatInput accessibilityLabel={accessibilityLabel} variant="floating" />,
       );
       expect(getBoxShadow(getFrame(floating))).toBe(
         shadow(bladeTheme.elevation.onLight.highRaised),
@@ -1228,7 +1340,7 @@ describe('<ChatInput />', () => {
     it('grows the frame on focus without moving the text', async () => {
       const user = userEvent.setup();
       const { container, getByRole } = renderWithTheme(
-        <ChatInput accessibilityLabel={accessibilityLabel} size="floating" />,
+        <ChatInput accessibilityLabel={accessibilityLabel} variant="floating" />,
       );
       expect(getFrame(container)).not.toHaveStyle(grownFrame);
 
@@ -1243,30 +1355,46 @@ describe('<ChatInput />', () => {
     it('does not grow a default input on focus', async () => {
       const user = userEvent.setup();
       const { container, getByRole } = renderWithTheme(
-        <ChatInput accessibilityLabel={accessibilityLabel} size="small" />,
+        <ChatInput accessibilityLabel={accessibilityLabel} variant="compact" />,
       );
       await user.click(getByRole('textbox', { name: accessibilityLabel }));
       expect(getFrame(container)).not.toHaveStyle(grownFrame);
     });
 
     it('does not grow with reduced motion', async () => {
-      mockReducedMotion(true);
       const user = userEvent.setup();
       const { container, getByRole } = renderWithTheme(
-        <ChatInput accessibilityLabel={accessibilityLabel} size="floating" />,
+        <ChatInput accessibilityLabel={accessibilityLabel} variant="floating" />,
       );
       await user.click(getByRole('textbox', { name: accessibilityLabel }));
-      expect(getFrame(container)).not.toHaveStyle(grownFrame);
+      const frame = getFrame(container);
+
+      const [frameRule] = getRules(frame, reducedMotionMedia);
+      expect(frameRule.style.width).toBe('calc(100% + 0px)');
+      expect(frameRule.style.margin).toBe('0px 0px');
+      const [fillRule] = getRules(getFill(container), reducedMotionMedia);
+      expect(fillRule.style.padding).toBe('0px 0px');
+
+      // it wins over every rule that sizes the focused frame, the grow rule included
+      const sizingRules = getRules(frame).filter((rule) => rule.style.width || rule.style.margin);
+      expect(sizingRules.some((rule) => rule.style.width === grownFrame.width)).toBe(true);
+      sizingRules.forEach((rule) => {
+        expect(getSpecificity(frameRule.selectorText)).toBeGreaterThan(
+          getSpecificity(rule.selectorText),
+        );
+      });
     });
 
     it('grows when motion is allowed', async () => {
-      mockReducedMotion(false);
       const user = userEvent.setup();
       const { container, getByRole } = renderWithTheme(
-        <ChatInput accessibilityLabel={accessibilityLabel} size="floating" />,
+        <ChatInput accessibilityLabel={accessibilityLabel} variant="floating" />,
       );
       await user.click(getByRole('textbox', { name: accessibilityLabel }));
+      // only the reduced motion media query holds the rule that stops the grow
+      expect(getRules(getFrame(container), reducedMotionMedia)).toHaveLength(1);
       expect(getFrame(container)).toHaveStyle(grownFrame);
+      expect(getFill(container)).toHaveStyle(grownFill);
     });
   });
 });

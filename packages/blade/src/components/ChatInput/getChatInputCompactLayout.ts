@@ -5,7 +5,7 @@ import { inputDropdownButtonPadding } from '~components/Input/BaseInput/baseInpu
 type ChatInputCompactButtonSize = 'small' | 'xsmall';
 
 /**
- * Layout of the one-row bar (`size="small"` or `"floating"`): the paperclip or "+", mic and Send sit inline with the
+ * Layout of the one-row bar (`variant="compact"` or `"floating"`): the paperclip or "+", mic and Send sit inline with the
  * text, in BaseInput's leading and trailing slots, centred on the line of text. As the text area grows
  * they stay on the bottom row (BaseInput `visualsAlignment="bottom"`), until the text needs a
  * second line and the input opens into the full layout.

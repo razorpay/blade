@@ -122,12 +122,12 @@ describe('<ChatInput /> (native)', () => {
     expect(onFileChange).not.toHaveBeenCalled();
   });
 
-  it('gives one line its full height in both sizes', () => {
-    for (const size of ['medium', 'small'] as const) {
+  it('gives one line its full height in the default and compact variants', () => {
+    for (const variant of ['default', 'compact'] as const) {
       const { getByLabelText } = renderWithTheme(
-        <ChatInput accessibilityLabel={`Chat input ${size}`} size={size} />,
+        <ChatInput accessibilityLabel={`Chat input ${variant}`} variant={variant} />,
       );
-      const style = [getByLabelText(`Chat input ${size}`).props.style].flat(Infinity);
+      const style = [getByLabelText(`Chat input ${variant}`).props.style].flat(Infinity);
       const minHeight = style.reduce(
         (found: number | undefined, part: { minHeight?: number; height?: number } | undefined) =>
           part?.minHeight ?? part?.height ?? found,
@@ -177,7 +177,7 @@ describe('<ChatInput /> (native)', () => {
     const { toJSON, getByText } = renderWithTheme(
       <ChatInput
         accessibilityLabel={accessibilityLabel}
-        size="small"
+        variant="compact"
         header={<Text>pay_Qx81Lm2</Text>}
       />,
     );
@@ -309,7 +309,7 @@ describe('<ChatInput /> (native)', () => {
 
   it('keeps the small row at 44 px with 28 px buttons', () => {
     const { getByRole, getByLabelText } = renderWithTheme(
-      <ChatInput accessibilityLabel={accessibilityLabel} size="small" defaultValue="Hi" />,
+      <ChatInput accessibilityLabel={accessibilityLabel} variant="compact" defaultValue="Hi" />,
     );
     // one 20 px line with 12 px above and below
     expect(getByLabelText(accessibilityLabel)).toHaveStyle({ height: 44, paddingTop: 12 });
@@ -318,16 +318,60 @@ describe('<ChatInput /> (native)', () => {
 
   it('makes the floating bar one 56 px row with 32 px buttons', () => {
     const { getByRole, getByLabelText } = renderWithTheme(
-      <ChatInput accessibilityLabel={accessibilityLabel} size="floating" defaultValue="Hi" />,
+      <ChatInput accessibilityLabel={accessibilityLabel} variant="floating" defaultValue="Hi" />,
     );
     // one 20 px line with 18 px above and below
     expect(getByLabelText(accessibilityLabel)).toHaveStyle({ height: 56, paddingTop: 18 });
     expect(getByRole('button', { name: 'Attach file' })).toHaveStyle({ minHeight: 32 });
   });
 
+  describe('deprecated size', () => {
+    const sizeWarning = '`size` is deprecated';
+    const countSizeWarnings = (warn: jest.SpyInstance): number =>
+      warn.mock.calls.filter(([message]) => String(message).includes(sizeWarning)).length;
+
+    it('keeps size="small" as the 44 px compact row', () => {
+      const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+      const { getByLabelText } = renderWithTheme(
+        <ChatInput accessibilityLabel={accessibilityLabel} size="small" defaultValue="Hi" />,
+      );
+      expect(getByLabelText(accessibilityLabel)).toHaveStyle({ height: 44, paddingTop: 12 });
+      warn.mockRestore();
+    });
+
+    it('warns once per mount when size is set, and not without it', () => {
+      const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+      const { rerender, unmount } = renderWithTheme(
+        <ChatInput accessibilityLabel={accessibilityLabel} size="small" />,
+      );
+      rerender(<ChatInput accessibilityLabel={accessibilityLabel} size="medium" />);
+      expect(countSizeWarnings(warn)).toBe(1);
+      unmount();
+
+      warn.mockClear();
+      renderWithTheme(<ChatInput accessibilityLabel={accessibilityLabel} variant="compact" />);
+      expect(countSizeWarnings(warn)).toBe(0);
+      warn.mockRestore();
+    });
+
+    it('lets variant win when both are set', () => {
+      const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+      const { getByLabelText } = renderWithTheme(
+        <ChatInput
+          accessibilityLabel={accessibilityLabel}
+          size="small"
+          variant="floating"
+          defaultValue="Hi"
+        />,
+      );
+      expect(getByLabelText(accessibilityLabel)).toHaveStyle({ height: 56, paddingTop: 18 });
+      warn.mockRestore();
+    });
+  });
+
   it('gives the floating bar the high raised shadow', () => {
     const { UNSAFE_queryAllByProps: queryAllByProps } = renderWithTheme(
-      <ChatInput accessibilityLabel={accessibilityLabel} size="floating" />,
+      <ChatInput accessibilityLabel={accessibilityLabel} variant="floating" />,
     );
     expect(queryAllByProps({ elevation: 'highRaised' }).length).toBeGreaterThan(0);
     expect(queryAllByProps({ elevation: 'lowRaised' })).toHaveLength(0);

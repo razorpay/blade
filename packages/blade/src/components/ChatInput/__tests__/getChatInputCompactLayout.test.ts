@@ -9,7 +9,7 @@ const theme = {
 } as never;
 
 describe('getChatInputCompactLayout', () => {
-  it('keeps size="small" at 44 px with 28 px buttons, and makes the floating bar 56 px with 32 px', () => {
+  it('keeps variant="compact" at 44 px with 28 px buttons, and makes the floating bar 56 px with 32 px', () => {
     expect(chatInputCompactRow.default).toEqual({ height: 44, buttonSize: 'xsmall' });
     expect(chatInputCompactRow.floating).toEqual({ height: 56, buttonSize: 'small' });
   });
@@ -50,7 +50,7 @@ describe('getChatInputCompactLayout', () => {
     expect(layout.textEndBeforeTrailing).toBe(132);
   });
 
-  it('gives the 44 px row of size="small" exactly as before', () => {
+  it('gives the 44 px row of variant="compact" exactly as before', () => {
     const layout = getChatInputCompactLayout(theme, { rowHeight: 44, buttonSize: 'xsmall' });
     expect(layout).toEqual({
       buttonSize: 'xsmall',

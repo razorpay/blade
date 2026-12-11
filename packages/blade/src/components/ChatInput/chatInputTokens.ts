@@ -7,7 +7,7 @@ const chatInputMaxTextAreaHeight = 200;
 const chatInputSuggestionCycleInterval = 4000;
 
 /**
- * The one-row bar: `default` is `size="small"`, `floating` is `size="floating"`. Each has the height
+ * The one-row bar: `default` is `variant="compact"`, `floating` is `variant="floating"`. Each has the height
  * of the box inside its border, and the size of the paperclip or "+", mic and Send in it. The text padding and
  * the button insets come from these two values (see `getChatInputCompactLayout`), so the text and
  * the buttons stay centred.

@@ -7,6 +7,8 @@ import type { MenuOverlayProps } from '~components/Menu';
 
 type ChatInputStatus = 'ready' | 'submitted' | 'streaming' | 'error';
 
+type ChatInputVariant = 'default' | 'compact' | 'floating';
+
 type ChatInputCommand = {
   /**
    * Value passed to `onCommandSelect`, such as `refund`. Typing `/` followed by the start of the
@@ -103,25 +105,33 @@ type ChatInputProps = {
   placeholder?: string;
 
   /**
-   * Size of the chat input.
+   * The look of the chat input.
    *
-   * - `medium`: the text sits above a toolbar with the file button on the left and Send on the
+   * - `default`: the text sits above a toolbar with the file button on the left and Send on the
    *   right.
-   * - `small`: a compact, one-row composer, 44 px with 28 px buttons. The buttons sit inline with
-   *   the text, the paperclip on the right before Send (a "+" for `actionMenu` stays on the left).
-   *   Once the text needs a second line, it opens into the `medium` layout, and closes back to one
+   * - `compact`: a one-row composer, 44 px with 28 px buttons. The buttons sit inline with the
+   *   text, the paperclip on the right before Send (a "+" for `actionMenu` stays on the left).
+   *   Once the text needs a second line, it opens into the `default` layout. It closes back to one
    *   row when the text is cleared.
    * - `floating`: a bar that floats over page content, such as an ask bar pinned to the bottom of
-   *   the screen. One 56 px row with 32 px buttons that opens into two rows as `small` does, with
-   *   the high raised shadow. It grows 4 px wider and 2 px taller while it has focus; the text and
-   *   the page around it do not move. With reduced motion it does not grow.
+   *   the screen. One 56 px row with 32 px buttons that opens into two rows as `compact` does,
+   *   with the high raised shadow. It grows 4 px wider and 2 px taller while it has focus. The
+   *   text and the page around it do not move. With reduced motion it does not grow.
    *
-   * **Note (React Native):** `small` and `floating` stay one row with the paperclip and Send
-   * inline, and the text area grows upwards as you type. They do not switch to the `medium`
+   * **Note (React Native):** `compact` and `floating` stay one row with the paperclip and Send
+   * inline, and the text area grows upwards as you type. They do not switch to the `default`
    * layout. `floating` does not grow on focus.
-   * @default 'medium'
+   * @default 'default'
    */
-  size?: 'small' | 'medium' | 'floating';
+  variant?: ChatInputVariant;
+
+  /**
+   * Size of the chat input. `small` is `variant="compact"` and `medium` is
+   * `variant="default"`. When `variant` is set, it wins.
+   * @deprecated Use `variant` instead. Blade removes `size` in the next major version, and warns
+   * in development when it is set.
+   */
+  size?: 'small' | 'medium';
 
   /**
    * Which way the arrow on Send points. Use `up` for an input inside a chat thread, where the
@@ -368,7 +378,8 @@ type ChatInputProps = {
 
   /**
    * Shows the paperclip that opens the file picker: on the left of the toolbar row, and on the
-   * right, before the mic, when it shares one row with the text (`size="small"` or `"floating"`).
+   * right, before the mic, when it shares one row with the text (`variant="compact"` or
+   * `"floating"`).
    * When `actionMenu` is set, a "+" on the left opens the menu instead, and shows either way.
    * Without an `actionMenu`, `showFileUpload={false}` also turns dropping
    * files off unless `dropTarget` is set; pasting still works.
@@ -396,4 +407,10 @@ type ChatInputProps = {
   DataAnalyticsAttribute &
   StyledPropsBlade;
 
-export type { ChatInputProps, ChatInputStatus, ChatInputCommand, ChatInputFileError };
+export type {
+  ChatInputProps,
+  ChatInputStatus,
+  ChatInputVariant,
+  ChatInputCommand,
+  ChatInputFileError,
+};
