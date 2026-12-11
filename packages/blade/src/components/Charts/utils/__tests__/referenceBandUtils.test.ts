@@ -85,6 +85,12 @@ describe('getSeriesBandColorToken', () => {
     );
   });
 
+  it('should use the subtle step for gray, whose faint step is close to white', () => {
+    expect(getSeriesBandColorToken('data.background.categorical.gray.moderate')).toBe(
+      'data.background.categorical.gray.subtle',
+    );
+  });
+
   it('should keep a sequential colour as it is', () => {
     expect(getSeriesBandColorToken('data.background.sequential.blue.200')).toBe(
       'data.background.sequential.blue.200',
