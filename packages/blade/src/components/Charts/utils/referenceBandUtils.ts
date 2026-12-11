@@ -2,6 +2,7 @@ import { monotoneInterpolate } from './nullBridgeUtils';
 import type { PixelPoint } from './nullBridgeUtils';
 import { opacity } from '~tokens/global';
 import type { ReferenceBandLegendInfo } from '../CommonChartComponents/types';
+import type { DataColorCategories } from '~tokens/theme/theme';
 
 type BandColorToken = ReferenceBandLegendInfo['color'];
 
@@ -96,7 +97,12 @@ const getExtendedBandEndFade = (
  */
 const getSeriesBandColorToken = (seriesColorToken: BandColorToken): BandColorToken => {
   const [, , palette, hue] = seriesColorToken.split('.');
-  return palette === 'categorical' ? `data.background.categorical.${hue}.faint` : seriesColorToken;
+  if (palette !== 'categorical') return seriesColorToken;
+  // The token types guarantee the third segment of a categorical token is one of its hues.
+  const faintToken: BandColorToken = `data.background.categorical.${
+    hue as DataColorCategories
+  }.faint`;
+  return faintToken;
 };
 
 /**
