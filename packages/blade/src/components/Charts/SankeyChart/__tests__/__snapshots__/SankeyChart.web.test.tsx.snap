@@ -261,7 +261,7 @@ exports[`SankeyChart — rendering matches snapshot 1`] = `
               <rect
                 fill="hsla(218, 100%, 63%, 1)"
                 height="372"
-                rx="4"
+                rx="2"
                 style="cursor: pointer;"
                 width="10"
                 x="8"
@@ -312,7 +312,7 @@ exports[`SankeyChart — rendering matches snapshot 1`] = `
               <rect
                 fill="hsla(150, 48%, 44%, 1)"
                 height="206.66666666666666"
-                rx="4"
+                rx="2"
                 style="cursor: pointer;"
                 width="10"
                 x="307.5"
@@ -363,7 +363,7 @@ exports[`SankeyChart — rendering matches snapshot 1`] = `
               <rect
                 fill="hsla(46, 93%, 43%, 1)"
                 height="165.33333333333334"
-                rx="4"
+                rx="2"
                 style="cursor: pointer;"
                 width="10"
                 x="307.5"
@@ -414,7 +414,7 @@ exports[`SankeyChart — rendering matches snapshot 1`] = `
               <rect
                 fill="hsla(259, 100%, 74%, 1)"
                 height="325.5"
-                rx="4"
+                rx="2"
                 style="cursor: pointer;"
                 width="10"
                 x="607"
@@ -465,7 +465,7 @@ exports[`SankeyChart — rendering matches snapshot 1`] = `
               <rect
                 fill="hsla(22, 100%, 63%, 1)"
                 height="46.5"
-                rx="4"
+                rx="2"
                 style="cursor: pointer;"
                 width="10"
                 x="607"

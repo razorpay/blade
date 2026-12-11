@@ -11,8 +11,11 @@ import { border, opacity, size } from '~tokens/global';
 // ── Layout ────────────────────────────────────────────────────────────────────
 /** Width of each node bar in px (size.10) */
 export const NODE_WIDTH = size[10];
-/** Corner radius of each node bar (border.radius.xsmall, 4px), as on bars and donut slices */
-export const NODE_CORNER_RADIUS = border.radius.xsmall;
+/**
+ * Corner radius of each node bar (border.radius.2xsmall, 2px). A node is only 10px wide, so the 4px
+ * corner other marks use turns its ends into half-circles; 2px keeps it a rounded rectangle.
+ */
+export const NODE_CORNER_RADIUS = border.radius['2xsmall'];
 
 // ── Label chip geometry ───────────────────────────────────────────────────────
 /** Minimum width for a label chip in px */

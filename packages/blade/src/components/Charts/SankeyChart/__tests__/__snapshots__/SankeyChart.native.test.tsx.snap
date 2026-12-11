@@ -232,8 +232,8 @@ exports[`<ChartSankeyWrapper /> (native) matches the default snapshot 1`] = `
                     "fill",
                   ]
                 }
-                rx={4}
-                ry={4}
+                rx={2}
+                ry={2}
                 width={10}
                 x={0}
                 y={43.19999999999999}
@@ -378,8 +378,8 @@ exports[`<ChartSankeyWrapper /> (native) matches the default snapshot 1`] = `
                     "fill",
                   ]
                 }
-                rx={4}
-                ry={4}
+                rx={2}
+                ry={2}
                 width={10}
                 x={606}
                 y={0}
@@ -524,8 +524,8 @@ exports[`<ChartSankeyWrapper /> (native) matches the default snapshot 1`] = `
                     "fill",
                   ]
                 }
-                rx={4}
-                ry={4}
+                rx={2}
+                ry={2}
                 width={10}
                 x={606}
                 y={198}
