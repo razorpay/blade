@@ -1222,9 +1222,9 @@ exports[`<ChartLineWrapper /> (native) should render a color-matched band + lege
                   gradient={
                     [
                       0,
-                      -868055041,
+                      -858331649,
                       1,
-                      1027770367,
+                      1037493759,
                     ]
                   }
                   gradientTransform={null}
@@ -1321,9 +1321,9 @@ exports[`<ChartLineWrapper /> (native) should render a color-matched band + lege
                   gradient={
                     [
                       0,
-                      -868571536,
+                      -858854949,
                       1,
-                      1027253872,
+                      1036970459,
                     ]
                   }
                   gradientTransform={null}
@@ -2071,7 +2071,7 @@ exports[`<ChartLineWrapper /> (native) should render a color-matched band + lege
         <View
           style={
             {
-              "backgroundColor": "hsla(218, 100%, 63%, 1)",
+              "backgroundColor": "hsla(218, 100%, 92%, 1)",
               "borderRadius": 2,
               "height": 10,
               "marginRight": 4,
@@ -2131,7 +2131,7 @@ exports[`<ChartLineWrapper /> (native) should render a color-matched band + lege
         <View
           style={
             {
-              "backgroundColor": "hsla(150, 48%, 44%, 1)",
+              "backgroundColor": "hsla(149, 38%, 86%, 1)",
               "borderRadius": 2,
               "height": 10,
               "marginRight": 4,

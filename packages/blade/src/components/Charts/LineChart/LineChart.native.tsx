@@ -54,7 +54,11 @@ import { getActiveDotStyle } from '../utils/activeDotStyle';
 import { ChartFadeGradient } from '../utils/ChartFadeGradient';
 import { LineChartContext } from './LineChartContext';
 import { monotoneInterpolate } from '../utils/nullBridgeUtils';
-import { buildBandAreaPath, getPointBandEndFade } from '../utils/referenceBandUtils';
+import {
+  buildBandAreaPath,
+  getPointBandEndFade,
+  getSeriesBandColorToken,
+} from '../utils/referenceBandUtils';
 import type { BandEndFade } from '../utils/referenceBandUtils';
 import { ReferenceBandEndFade } from '../utils/ReferenceBandEndFade';
 import type { ChartLineProps, ChartLineWrapperProps } from './types';
@@ -1087,6 +1091,18 @@ const ChartLineWrapper: React.FC<ChartLineWrapperProps & TestID & DataAnalyticsA
     return token ? getIn(theme.colors, token) : tickColor;
   };
 
+  // A line's own band: `rangeColor` as given, else the faintest step of the line's colour, so the
+  // band sits behind the line (as on web).
+  const resolveBandColor = (line: {
+    dataKey: string;
+    color?: ChartsCategoricalColorToken | ChartSequentialColorToken;
+    rangeColor?: ChartsCategoricalColorToken | ChartSequentialColorToken;
+  }): string => {
+    if (line.rangeColor) return getIn(theme.colors, line.rangeColor) as string;
+    const token = dataColorMapping[line.dataKey]?.colorToken ?? line.color;
+    return token ? (getIn(theme.colors, getSeriesBandColorToken(token)) as string) : tickColor;
+  };
+
   // Pixel geometry per visible line — shared by the line paths, the activeDot,
   // the scrub nearest-line lookup, and the tooltip.
   const lineGeometries = useMemo<LineGeometry[]>(() => {
@@ -1114,9 +1130,7 @@ const ChartLineWrapper: React.FC<ChartLineWrapperProps & TestID & DataAnalyticsA
           lowerDataKey: line.rangeLowerDataKey,
           upperDataKey: line.rangeUpperDataKey,
           name: line.rangeName ?? 'Industry range',
-          fillColor: line.rangeColor
-            ? (getIn(theme.colors, line.rangeColor) as string)
-            : resolveColor(line.dataKey, line.color),
+          fillColor: resolveBandColor(line),
           showLegend: line.showRangeLegend ?? line.showLegend,
         });
       }
@@ -1366,9 +1380,7 @@ const ChartLineWrapper: React.FC<ChartLineWrapperProps & TestID & DataAnalyticsA
         bands.push({
           id: line.dataKey,
           name: line.rangeName ?? 'Industry range',
-          fillColor: line.rangeColor
-            ? (getIn(theme.colors, line.rangeColor) as string)
-            : resolveColor(line.dataKey, line.color),
+          fillColor: resolveBandColor(line),
         });
       }
     });

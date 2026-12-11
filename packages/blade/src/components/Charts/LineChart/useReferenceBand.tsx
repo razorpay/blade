@@ -21,6 +21,7 @@ import { parsePathAnchors } from '../utils/nullBridgeUtils';
 import {
   buildBandAreaPath,
   getPointBandEndFade,
+  getSeriesBandColorToken,
   perLineBandClass,
 } from '../utils/referenceBandUtils';
 import type { BandEndFade } from '../utils/referenceBandUtils';
@@ -115,11 +116,14 @@ const useReferenceBand = (
         const props = child.props as ChartLineProps;
         const dataKey = props.dataKey as string;
         if (!dataKey || !props.rangeLowerDataKey || !props.rangeUpperDataKey) return;
-        // Color-match to the line: explicit rangeColor wins, else the line's resolved color.
+        // Explicit rangeColor wins, else the faintest step of the line's colour, so the band sits
+        // behind the line.
+        const lineColorToken = dataColorMapping[dataKey]?.colorToken;
         const colorToken =
           props.rangeColor ??
-          dataColorMapping[dataKey]?.colorToken ??
-          (REFERENCE_BAND_DEFAULT_COLOR as ReferenceBandLegendInfo['color']);
+          (lineColorToken
+            ? getSeriesBandColorToken(lineColorToken)
+            : (REFERENCE_BAND_DEFAULT_COLOR as ReferenceBandLegendInfo['color']));
         sources.push({
           id: dataKey,
           lowerClass: perLineBandClass(dataKey, 'lower'),
