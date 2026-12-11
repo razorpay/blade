@@ -103,9 +103,9 @@ describe('getSeriesBandColorToken', () => {
     );
   });
 
-  it('should use the subtle step for gray, whose faint step is close to white', () => {
+  it('should use the intense step for gray, whose lighter steps are near white', () => {
     expect(getSeriesBandColorToken('data.background.categorical.gray.moderate')).toBe(
-      'data.background.categorical.gray.subtle',
+      'data.background.categorical.gray.intense',
     );
   });
 
