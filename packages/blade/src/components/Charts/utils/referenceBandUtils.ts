@@ -2,6 +2,10 @@ import { monotoneInterpolate } from './nullBridgeUtils';
 import type { PixelPoint } from './nullBridgeUtils';
 import { opacity } from '~tokens/global';
 import { REFERENCE_BAND_EDGE_OPACITY } from '../CommonChartComponents/tokens';
+import type { ReferenceBandLegendInfo } from '../CommonChartComponents/types';
+import type { DataColorCategories } from '~tokens/theme/theme';
+
+type BandColorToken = ReferenceBandLegendInfo['color'];
 
 /**
  * How a band fades at its two ends, across `left`…`right` (pixels): `edgeOpacity` at both edges,
@@ -108,6 +112,21 @@ const getPointBandEndFade = (points: PixelPoint[]): BandEndFade | null => {
 };
 
 /**
+ * The colour of a band that takes its series' colour: the faintest step of that colour, so the band
+ * sits behind its bars or line instead of competing with them. The chart-wide band defaults to
+ * `blue.faint` for the same reason. A sequential colour has no faint step and is used as it is.
+ */
+const getSeriesBandColorToken = (seriesColorToken: BandColorToken): BandColorToken => {
+  const [, , palette, hue] = seriesColorToken.split('.');
+  if (palette !== 'categorical') return seriesColorToken;
+  // The token types guarantee the third segment of a categorical token is one of its hues.
+  const faintToken: BandColorToken = `data.background.categorical.${
+    hue as DataColorCategories
+  }.faint`;
+  return faintToken;
+};
+
+/**
  * Sanitize a dataKey into a CSS-class-safe token (nested keys like `metrics.sales` contain dots,
  * which are invalid in a single className). Shared by the ChartLine bound-line renderer and the
  * reference-band hook so both derive the same className for a given line.
@@ -125,6 +144,7 @@ export {
   buildBandAreaPath,
   getExtendedBandEndFade,
   getPointBandEndFade,
+  getSeriesBandColorToken,
   sanitizeBandKey,
   perLineBandClass,
 };

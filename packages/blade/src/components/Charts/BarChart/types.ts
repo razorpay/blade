@@ -77,7 +77,7 @@ type ChartBarProps = {
    * Fill color of this bar's range band.
    *
    * @platform web
-   * @default the bar's own resolved color
+   * @default the faintest step of the bar's color (`.faint`); a sequential color is used as it is
    */
   rangeColor?: ChartsCategoricalColorToken | ChartSequentialColorToken;
   /**

@@ -2,6 +2,7 @@ import {
   buildBandAreaPath,
   getExtendedBandEndFade,
   getPointBandEndFade,
+  getSeriesBandColorToken,
 } from '../referenceBandUtils';
 
 const upper = [
@@ -89,5 +90,22 @@ describe('getPointBandEndFade', () => {
 
   it('should give nothing with fewer than two points', () => {
     expect(getPointBandEndFade([{ x: 10, y: 10 }])).toBeNull();
+  });
+});
+
+describe('getSeriesBandColorToken', () => {
+  it('should use the faintest step of a categorical series colour', () => {
+    expect(getSeriesBandColorToken('data.background.categorical.purple.moderate')).toBe(
+      'data.background.categorical.purple.faint',
+    );
+    expect(getSeriesBandColorToken('data.background.categorical.blue.intense')).toBe(
+      'data.background.categorical.blue.faint',
+    );
+  });
+
+  it('should keep a sequential colour as it is', () => {
+    expect(getSeriesBandColorToken('data.background.sequential.blue.200')).toBe(
+      'data.background.sequential.blue.200',
+    );
   });
 });
