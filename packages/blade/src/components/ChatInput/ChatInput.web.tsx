@@ -1,8 +1,10 @@
 import React, { useRef, useEffect } from 'react';
 import styled from 'styled-components';
+import type { CSSObject } from 'styled-components';
 import { AnimatePresence } from 'framer-motion';
+import { FloatingDelayGroup } from '@floating-ui/react';
 import type { ChatInputProps } from './types';
-import { chatInputBorderRadius } from './chatInputTokens';
+import { chatInputBorderRadius, chatInputCompactRow, chatInputFocusGrow } from './chatInputTokens';
 import { ChatInputActionBar } from './ChatInputActionBar';
 import { ChatInputAmbientBorder } from './ChatInputAmbientBorder';
 import { ChatInputButton } from './ChatInputButton';
@@ -10,23 +12,25 @@ import { ChatInputCommandMenu } from './ChatInputCommandMenu';
 import { ChatInputGhostSuggestion } from './ChatInputGhostSuggestion';
 import { useChatInputHoverBorder } from './ChatInputHoverBorder';
 import { ChatInputSubmit } from './ChatInputSubmit';
-import { ChatInputVoiceSlot } from './ChatInputVoiceSlot';
-import { getChatInputVoiceShift } from './getChatInputVoiceShift';
 import { getChatInputCompactLayout } from './getChatInputCompactLayout';
 import { useChatInput } from './useChatInput';
+import { useChatInputVariant } from './useChatInputVariant';
 import { useTheme } from '~components/BladeProvider';
+import type { Theme } from '~components/BladeProvider';
 import { BaseMotionBox, BaseMotionEntryExit } from '~components/BaseMotion';
 import type { MotionVariantsType } from '~components/BaseMotion';
 import BaseBox from '~components/Box/BaseBox';
 import { getStyledProps } from '~components/Box/styledProps';
 import { IconButton } from '~components/Button/IconButton';
 import { FileUploadItem } from '~components/FileUpload/FileUploadItem';
-import { CloseIcon, InfoIcon, MicIcon, PlusIcon } from '~components/Icons';
+import { CloseIcon, InfoIcon, MicIcon, PaperclipIcon, PlusIcon } from '~components/Icons';
 import { BaseInput } from '~components/Input/BaseInput/BaseInput';
+import { baseInputBorderBackgroundMotion } from '~components/Input/BaseInput/baseInputTokens';
 import { Menu } from '~components/Menu';
 import { Text } from '~components/Typography';
-import { castWebType, makeSpace } from '~utils';
+import { castWebType, makeMotionTime, makeSize, makeSpace } from '~utils';
 import { assignWithoutSideEffects } from '~utils/assignWithoutSideEffects';
+import getIn from '~utils/lodashButBetter/get';
 import { makeAnalyticsAttribute } from '~utils/makeAnalyticsAttribute';
 import { metaAttribute, MetaConstants } from '~utils/metaAttribute';
 import type { BladeElementRef } from '~utils/types';
@@ -42,11 +46,89 @@ const HiddenScrollbarBox = styled(BaseBox)(({ theme }) => ({
   paddingBottom: makeSpace(theme.spacing[3]),
 }));
 
-// size="small", one row: the placeholder stays on one line, so a long placeholder cannot make the
-// empty composer taller than one row. Overflow is cut off; Safari adds "...", Chrome ignores
-// text-overflow on a textarea placeholder.
-const ChatInputCardBox = styled(BaseBox)<{ $isCompactRow: boolean }>(({ $isCompactRow }) =>
-  $isCompactRow
+const noFocusGrow = { width: 0, height: 0 };
+
+// the frame's size and the fill's padding for one amount of grow
+const getFocusGrowFrame = (grow: { width: number; height: number }): CSSObject => ({
+  width: `calc(100% + ${makeSize(grow.width)})`,
+  margin: `${makeSize(-grow.height / 2)} ${makeSize(-grow.width / 2)}`,
+});
+const getFocusGrowFill = (grow: { width: number; height: number }): CSSObject => ({
+  padding: `${makeSize(grow.height / 2)} ${makeSize(grow.width / 2)}`,
+});
+
+/**
+ * `variant="floating"`: the frame grows by `chatInputFocusGrow` while focused, without layout
+ * shift. BaseInput's focus ring wrapper (which casts the shadow) reaches out with negative margins
+ * and a wider width. The input wrapper inside it (fill and border) pads its content back in by the
+ * same amount. The text stays where it was, unscaled, and the space the input takes in the page
+ * stays the same, so nothing around it moves. Margin and padding move with the same duration and
+ * easing as the focus border, so they cancel out on every frame.
+ *
+ * With reduced motion, a media rule keeps the frame at its normal size. Its selectors repeat the
+ * class once more, so the rule wins over the grow rules and their focus states.
+ */
+const getFocusGrowStyles = ({ theme, isGrown }: { theme: Theme; isGrown: boolean }): CSSObject => {
+  const grow = isGrown ? chatInputFocusGrow : noFocusGrow;
+  const motion = baseInputBorderBackgroundMotion[isGrown ? 'enter' : 'exit'];
+  const transitionDuration = castWebType(
+    makeMotionTime(getIn(theme.motion.duration, motion.duration)),
+  );
+  const transitionTimingFunction = castWebType(theme.motion.easing[motion.easing]);
+  return {
+    // doubled to win over BaseInput's own wrapper styles, including their hover and focus states
+    '&& .focus-ring-wrapper': {
+      ...getFocusGrowFrame(grow),
+      transitionProperty: 'width, margin',
+      transitionDuration,
+      transitionTimingFunction,
+    },
+    '&& .__blade-base-input-wrapper': {
+      boxSizing: 'border-box',
+      ...getFocusGrowFill(grow),
+      // keep BaseInput's own border and fill transitions
+      transitionProperty: 'padding, box-shadow, background-color',
+      transitionDuration,
+      transitionTimingFunction,
+    },
+    '@media (prefers-reduced-motion: reduce)': {
+      '&&& .focus-ring-wrapper': getFocusGrowFrame(noFocusGrow),
+      '&&& .__blade-base-input-wrapper': getFocusGrowFill(noFocusGrow),
+    },
+  };
+};
+
+/**
+ * The icon buttons' tooltips only name the button, so they wait longer than Blade's 300 ms before
+ * they open. People who know the buttons don't get them while they move to the text. Keyboard
+ * focus still opens them at once. Blade's Tooltip reads this from the floating-ui delay group.
+ * Only the button groups use it. Other tooltips in ChatInput, such as in `header` or on a file,
+ * keep BladeProvider's group.
+ */
+const ChatInputButtonsDelayGroup = ({
+  children,
+}: {
+  children: React.ReactNode;
+}): React.ReactElement => {
+  const { theme } = useTheme();
+  return (
+    <FloatingDelayGroup
+      delay={{ open: theme.motion.delay.long, close: theme.motion.delay.moderate }}
+    >
+      {children}
+    </FloatingDelayGroup>
+  );
+};
+
+const ChatInputCardBox = styled(BaseBox)<{
+  $isCompactRow: boolean;
+  $canGrow: boolean;
+  $isGrown: boolean;
+}>(({ theme, $isCompactRow, $canGrow, $isGrown }) => ({
+  // one row: the placeholder stays on one line, so a long placeholder cannot make the empty
+  // composer taller than one row. Overflow is cut off; Safari adds "...", Chrome ignores
+  // text-overflow on a textarea placeholder.
+  ...($isCompactRow
     ? {
         '& textarea::placeholder': {
           whiteSpace: 'nowrap',
@@ -54,8 +136,9 @@ const ChatInputCardBox = styled(BaseBox)<{ $isCompactRow: boolean }>(({ $isCompa
           textOverflow: 'ellipsis',
         },
       }
-    : {},
-);
+    : {}),
+  ...($canGrow ? getFocusGrowStyles({ theme, isGrown: $isGrown }) : {}),
+}));
 
 const _ChatInput: React.ForwardRefRenderFunction<BladeElementRef, ChatInputProps> = (
   {
@@ -67,7 +150,8 @@ const _ChatInput: React.ForwardRefRenderFunction<BladeElementRef, ChatInputProps
     onSubmit,
     clearOnSubmit = false,
     placeholder = 'Ask a question...',
-    size = 'medium',
+    variant,
+    size,
     status,
     header,
     actionMenu,
@@ -94,6 +178,7 @@ const _ChatInput: React.ForwardRefRenderFunction<BladeElementRef, ChatInputProps
     validationState,
     errorText,
     onErrorDismiss,
+    sendIconDirection = 'up',
     showFileUpload,
     hideFileUpload = false,
     autoFocus = false,
@@ -113,6 +198,10 @@ const _ChatInput: React.ForwardRefRenderFunction<BladeElementRef, ChatInputProps
     isShown: !isFocused,
   });
   const helpTextId = useId('chat-input-help-text');
+  const resolvedVariant = useChatInputVariant({ variant, size });
+  // the floating bar grows on focus. A media rule turns the grow off with reduced motion.
+  const isFloating = resolvedVariant === 'floating';
+  const isCompact = resolvedVariant !== 'default';
 
   const {
     fileInputRef,
@@ -121,8 +210,8 @@ const _ChatInput: React.ForwardRefRenderFunction<BladeElementRef, ChatInputProps
     files,
     setActiveSuggestionIndex,
     hasFiles,
-    hasContent,
     isSubmitDisabled,
+    isEmpty,
     showGhostSuggestion,
     resolvedStatus,
     isExpanded,
@@ -164,9 +253,10 @@ const _ChatInput: React.ForwardRefRenderFunction<BladeElementRef, ChatInputProps
       onSuggestionAccept,
       commands,
       onCommandSelect,
-      size,
-      // with the "+" hidden and no menu there is no visible way to attach files, so dropping is off
-      // too, unless the product asks for a drop target itself
+      // the floating bar starts as one row too, like variant="compact"
+      size: isCompact ? 'small' : 'medium',
+      // with the paperclip hidden and no actionMenu there is no visible way to attach files, so
+      // dropping is off too, unless the product asks for a drop target itself
       canDropFiles: dropTarget !== undefined || isFileUploadShown || Boolean(actionMenu),
       isFocused,
     },
@@ -220,7 +310,6 @@ const _ChatInput: React.ForwardRefRenderFunction<BladeElementRef, ChatInputProps
 
   const inputRef = useRef<BladeElementRef>(null);
   const combinedRef = useMergeRefs(mergedRef, inputRef);
-
   // BaseInput only links its own help text, so point the text box at ours by hand
   useEffect(() => {
     const input = inputRef.current;
@@ -250,11 +339,18 @@ const _ChatInput: React.ForwardRefRenderFunction<BladeElementRef, ChatInputProps
     }
   }, [files]);
 
-  const isSmall = size === 'small';
-  // size="small" is one row until the text needs a second line; then it uses the full layout
-  const isCompactRow = isSmall && !isExpanded;
-  const hasVoiceInput = Boolean(onVoiceInput);
-  const compactLayout = getChatInputCompactLayout(theme, { hasVoiceInput });
+  // variant="compact" and the floating bar are one row until the text needs a second line; then they
+  // use the full layout
+  const isCompactRow = isCompact && !isExpanded;
+  // One action, the file picker, is a paperclip on the right next to Send. A menu of actions is
+  // a "+" on the left.
+  const hasAttachAction = !actionMenu && isFileUploadShown;
+  const compactRow = chatInputCompactRow[isFloating ? 'floating' : 'default'];
+  const compactLayout = getChatInputCompactLayout(theme, {
+    rowHeight: compactRow.height,
+    buttonSize: compactRow.buttonSize,
+    trailingButtonCount: 1 + Number(hasAttachAction) + Number(Boolean(onVoiceInput)),
+  });
   // the two-row layout starts its text 20 px in; the one-row layout lines it up after the "+"
   const textPaddingX = isCompactRow ? undefined : makeSpace(theme.spacing[6]);
 
@@ -310,7 +406,7 @@ const _ChatInput: React.ForwardRefRenderFunction<BladeElementRef, ChatInputProps
     </>
   );
 
-  // The "+": opens actionMenu when there is one, or the file picker
+  // The "+" on the left opens actionMenu
   const getLeadingAction = (buttonSize: 'small' | 'xsmall'): React.ReactElement | null => {
     if (actionMenu) {
       return (
@@ -318,7 +414,7 @@ const _ChatInput: React.ForwardRefRenderFunction<BladeElementRef, ChatInputProps
           <ChatInputButton
             icon={PlusIcon}
             size={buttonSize}
-            accessibilityLabel="Add files and more"
+            accessibilityLabel="Add to chat"
             isDisabled={isDisabled}
           />
           {typeof actionMenu === 'function'
@@ -327,12 +423,18 @@ const _ChatInput: React.ForwardRefRenderFunction<BladeElementRef, ChatInputProps
         </Menu>
       );
     }
-    if (!isFileUploadShown) return null;
+    return null;
+  };
+
+  // The paperclip opens the file picker when there is no actionMenu: on the left of its own
+  // toolbar row, and on the right, before the mic, when it shares the row with the text
+  const getAttachAction = (buttonSize: 'small' | 'xsmall'): React.ReactElement | null => {
+    if (!hasAttachAction) return null;
     return (
       <ChatInputButton
-        icon={PlusIcon}
+        icon={PaperclipIcon}
         size={buttonSize}
-        accessibilityLabel="Upload file"
+        accessibilityLabel="Attach file"
         isDisabled={isDisabled}
         onClick={handleUploadClick}
       />
@@ -342,11 +444,12 @@ const _ChatInput: React.ForwardRefRenderFunction<BladeElementRef, ChatInputProps
   const getSubmitAction = (buttonSize: 'small' | 'xsmall'): React.ReactElement => (
     <ChatInputSubmit
       status={resolvedStatus}
-      hasContent={hasContent}
+      isEmpty={isEmpty}
       isSubmitDisabled={isSubmitDisabled}
       isDisabled={isDisabled}
       size={buttonSize}
       onSubmit={handleSubmit}
+      sendIconDirection={sendIconDirection}
       onRetry={handleRetry}
       canRetry={canRetry}
       onStop={onStop}
@@ -355,26 +458,16 @@ const _ChatInput: React.ForwardRefRenderFunction<BladeElementRef, ChatInputProps
 
   const getVoiceAction = (buttonSize: 'small' | 'xsmall'): React.ReactElement | null =>
     onVoiceInput ? (
-      <ChatInputVoiceSlot
-        shift={getChatInputVoiceShift({
-          theme,
-          status: resolvedStatus,
-          hasContent,
-          isDisabled,
-          buttonSize,
-        })}
-      >
-        <ChatInputButton
-          icon={MicIcon}
-          size={buttonSize}
-          accessibilityLabel="Voice input"
-          isDisabled={isDisabled}
-          onClick={() => onVoiceInput()}
-        />
-      </ChatInputVoiceSlot>
+      <ChatInputButton
+        icon={MicIcon}
+        size={buttonSize}
+        accessibilityLabel="Voice input"
+        isDisabled={isDisabled}
+        onClick={() => onVoiceInput()}
+      />
     ) : null;
 
-  const compactLeading = getLeadingAction('xsmall');
+  const compactLeading = getLeadingAction(compactLayout.buttonSize);
   const compactLeadingAction = compactLeading ? (
     <BaseBox
       display="flex"
@@ -382,7 +475,7 @@ const _ChatInput: React.ForwardRefRenderFunction<BladeElementRef, ChatInputProps
       paddingBottom={makeSpace(compactLayout.leadingBottomInset)}
       marginRight={makeSpace(compactLayout.leadingMarginRight)}
     >
-      {compactLeading}
+      <ChatInputButtonsDelayGroup>{compactLeading}</ChatInputButtonsDelayGroup>
     </BaseBox>
   ) : undefined;
 
@@ -394,22 +487,28 @@ const _ChatInput: React.ForwardRefRenderFunction<BladeElementRef, ChatInputProps
       marginRight={makeSpace(compactLayout.trailingMarginRight)}
       gap="spacing.3"
     >
-      {getVoiceAction('xsmall')}
-      {getSubmitAction('xsmall')}
+      <ChatInputButtonsDelayGroup>
+        {getAttachAction(compactLayout.buttonSize)}
+        {getVoiceAction(compactLayout.buttonSize)}
+        {getSubmitAction(compactLayout.buttonSize)}
+      </ChatInputButtonsDelayGroup>
     </BaseBox>
   );
 
   const actionBarContent = (
-    <ChatInputActionBar
-      leadingAction={getLeadingAction('small')}
-      voiceAction={getVoiceAction('small')}
-      submitAction={getSubmitAction('small')}
-    />
+    <ChatInputButtonsDelayGroup>
+      <ChatInputActionBar
+        leadingAction={getLeadingAction('small') ?? getAttachAction('small')}
+        voiceAction={getVoiceAction('small')}
+        submitAction={getSubmitAction('small')}
+      />
+    </ChatInputButtonsDelayGroup>
   );
 
   const isError = validationState === 'error';
   // two-row: 16 px above and below the text, so the space above the text matches the space below
-  // the "+"; one-row keeps 12 px so the bar stays 44 px
+  // the "+"; one-row centres the line in the row (12 px in the 44 px row, 18 px in the 56 px
+  // floating row)
   const textAreaPadding = makeSpace(
     isCompactRow ? compactLayout.textAreaPadding : theme.spacing[5],
   );
@@ -446,6 +545,8 @@ const _ChatInput: React.ForwardRefRenderFunction<BladeElementRef, ChatInputProps
 
       <ChatInputCardBox
         $isCompactRow={isCompactRow}
+        $canGrow={isFloating}
+        $isGrown={isFloating && isFocused}
         position="relative"
         zIndex={1}
         onMouseDownCapture={handleInnerMouseDownCapture}
@@ -455,7 +556,8 @@ const _ChatInput: React.ForwardRefRenderFunction<BladeElementRef, ChatInputProps
           ref={combinedRef}
           as="textarea"
           id="chat-input"
-          elevation="lowRaised"
+          // floating sits over page content, so it casts a deeper shadow
+          elevation={isFloating ? 'highRaised' : 'lowRaised'}
           focusIndicator="border"
           hoverIndicator="none"
           restBorderColor="surface.border.gray.muted"
