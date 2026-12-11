@@ -1,4 +1,8 @@
-import { buildBandAreaPath, getExtendedBandEndFade } from '../referenceBandUtils';
+import {
+  buildBandAreaPath,
+  getExtendedBandEndFade,
+  getSeriesBandColorToken,
+} from '../referenceBandUtils';
 
 const upper = [
   { x: 100, y: 40 },
@@ -68,5 +72,22 @@ describe('getExtendedBandEndFade', () => {
 
   it('should give nothing for a plot with no width', () => {
     expect(getExtendedBandEndFade(10, 20, 50, 50)).toBeNull();
+  });
+});
+
+describe('getSeriesBandColorToken', () => {
+  it('should use the faintest step of a categorical series colour', () => {
+    expect(getSeriesBandColorToken('data.background.categorical.purple.moderate')).toBe(
+      'data.background.categorical.purple.faint',
+    );
+    expect(getSeriesBandColorToken('data.background.categorical.blue.intense')).toBe(
+      'data.background.categorical.blue.faint',
+    );
+  });
+
+  it('should keep a sequential colour as it is', () => {
+    expect(getSeriesBandColorToken('data.background.sequential.blue.200')).toBe(
+      'data.background.sequential.blue.200',
+    );
   });
 });

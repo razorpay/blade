@@ -23,6 +23,7 @@ import type { PixelPoint } from '../utils/nullBridgeUtils';
 import {
   buildBandAreaPath,
   getExtendedBandEndFade,
+  getSeriesBandColorToken,
   perLineBandClass,
 } from '../utils/referenceBandUtils';
 import type { BandEndFade } from '../utils/referenceBandUtils';
@@ -298,17 +299,20 @@ const useBarReferenceBand = ({
         return;
       }
 
-      // Per-bar band: a <ChartBar> declaring both range bounds. Colour-matched to the bar.
+      // Per-bar band: a <ChartBar> declaring both range bounds. In the faintest step of the bar's
+      // colour unless `rangeColor` says otherwise.
       if (id === componentIds.chartBar) {
         const props = child.props as ChartBarProps;
         // Only a string dataKey can name this series in the rendered DOM — recharts also allows a
         // number or a function, and those simply don't get a band.
         const dataKey = typeof props.dataKey === 'string' ? props.dataKey : null;
         if (!dataKey || !props.rangeLowerDataKey || !props.rangeUpperDataKey) return;
+        const barColorToken = dataColorMapping[dataKey]?.colorToken;
         const colorToken =
           props.rangeColor ??
-          dataColorMapping[dataKey]?.colorToken ??
-          (REFERENCE_BAND_DEFAULT_COLOR as ReferenceBandLegendInfo['color']);
+          (barColorToken
+            ? getSeriesBandColorToken(barColorToken)
+            : (REFERENCE_BAND_DEFAULT_COLOR as ReferenceBandLegendInfo['color']));
         sources.push({
           id: dataKey,
           lowerClass: perLineBandClass(dataKey, 'lower'),

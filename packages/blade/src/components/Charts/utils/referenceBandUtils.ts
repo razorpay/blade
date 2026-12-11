@@ -1,6 +1,9 @@
 import { monotoneInterpolate } from './nullBridgeUtils';
 import type { PixelPoint } from './nullBridgeUtils';
 import { opacity } from '~tokens/global';
+import type { ReferenceBandLegendInfo } from '../CommonChartComponents/types';
+
+type BandColorToken = ReferenceBandLegendInfo['color'];
 
 /**
  * How a band fades at its two ends, across `left`…`right` (pixels): `edgeOpacity` at both edges,
@@ -87,6 +90,16 @@ const getExtendedBandEndFade = (
 };
 
 /**
+ * The colour of a band that takes its series' colour: the faintest step of that colour, so the band
+ * sits behind its bars or line instead of competing with them. The chart-wide band defaults to
+ * `blue.faint` for the same reason. A sequential colour has no faint step and is used as it is.
+ */
+const getSeriesBandColorToken = (seriesColorToken: BandColorToken): BandColorToken => {
+  const [, , palette, hue] = seriesColorToken.split('.');
+  return palette === 'categorical' ? `data.background.categorical.${hue}.faint` : seriesColorToken;
+};
+
+/**
  * Sanitize a dataKey into a CSS-class-safe token (nested keys like `metrics.sales` contain dots,
  * which are invalid in a single className). Shared by the ChartLine bound-line renderer and the
  * reference-band hook so both derive the same className for a given line.
@@ -100,5 +113,11 @@ const sanitizeBandKey = (dataKey: string): string => dataKey.replace(/[^a-zA-Z0-
 const perLineBandClass = (dataKey: string, edge: 'lower' | 'upper'): string =>
   `blade-reference-band-${sanitizeBandKey(dataKey)}-${edge}`;
 
-export { buildBandAreaPath, getExtendedBandEndFade, sanitizeBandKey, perLineBandClass };
+export {
+  buildBandAreaPath,
+  getExtendedBandEndFade,
+  getSeriesBandColorToken,
+  sanitizeBandKey,
+  perLineBandClass,
+};
 export type { BandEndFade };
