@@ -270,18 +270,22 @@ const computeSankeyLayout = ({
     const sAlong = (isVertical ? s.y : s.x) + nodeWidth;
     const tAlong = isVertical ? t.y : t.x;
     const cAlong = (sAlong + tAlong) / 2;
+    // The drawn flow starts and ends on the nodes' centre lines, as on web, so it tucks under their
+    // rounded corners; the nodes are drawn over it. Tap targets keep the edge-to-edge centreline.
+    const sDrawn = sAlong - nodeWidth / 2;
+    const tDrawn = tAlong + nodeWidth / 2;
     // Across-axis band centers, offset cumulatively per node.
     const sAcross = (isVertical ? s.x : s.y) + sourceOffset[l.source] + w / 2;
     const tAcross = (isVertical ? t.x : t.y) + targetOffset[l.target] + w / 2;
     sourceOffset[l.source] += w;
     targetOffset[l.target] += w;
-    const d = `M${toXY(sAlong, sAcross + w / 2)} C${toXY(cAlong, sAcross + w / 2)} ${toXY(
+    const d = `M${toXY(sDrawn, sAcross + w / 2)} C${toXY(cAlong, sAcross + w / 2)} ${toXY(
       cAlong,
       tAcross + w / 2,
-    )} ${toXY(tAlong, tAcross + w / 2)} L${toXY(tAlong, tAcross - w / 2)} C${toXY(
+    )} ${toXY(tDrawn, tAcross + w / 2)} L${toXY(tDrawn, tAcross - w / 2)} C${toXY(
       cAlong,
       tAcross - w / 2,
-    )} ${toXY(cAlong, sAcross - w / 2)} ${toXY(sAlong, sAcross - w / 2)} Z`;
+    )} ${toXY(cAlong, sAcross - w / 2)} ${toXY(sDrawn, sAcross - w / 2)} Z`;
     return {
       sourceIndex: l.source,
       targetIndex: l.target,

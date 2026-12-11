@@ -167,7 +167,7 @@ exports[`<ChartSankeyWrapper /> (native) matches the default snapshot 1`] = `
             </RNSVGDefs>
             <RNSVGPath
               accessibilityLabel="Link from Alpha to Beta: 100"
-              d="M10,229.2 C308,229.2 308,186 606,186 L606,0 C308,0 308,43.19999999999999 10,43.19999999999999 Z"
+              d="M5,229.2 C308,229.2 308,186 611,186 L611,0 C308,0 308,43.19999999999999 5,43.19999999999999 Z"
               fill={
                 {
                   "brushRef": "r1-0",
@@ -182,7 +182,7 @@ exports[`<ChartSankeyWrapper /> (native) matches the default snapshot 1`] = `
             />
             <RNSVGPath
               accessibilityLabel="Link from Alpha to Gamma: 60"
-              d="M10,340.8 C308,340.8 308,309.6 606,309.6 L606,198 C308,198 308,229.2 10,229.2 Z"
+              d="M5,340.8 C308,340.8 308,309.6 611,309.6 L611,198 C308,198 308,229.2 5,229.2 Z"
               fill={
                 {
                   "brushRef": "r1-1",
@@ -197,7 +197,7 @@ exports[`<ChartSankeyWrapper /> (native) matches the default snapshot 1`] = `
             />
             <RNSVGPath
               accessibilityLabel="Link from Beta to Gamma: 40"
-              d="M616,74.4 C611,74.4 611,384 606,384 L606,309.6 C611,309.6 611,0 616,0 Z"
+              d="M611,74.4 C611,74.4 611,384 611,384 L611,309.6 C611,309.6 611,0 611,0 Z"
               fill={
                 {
                   "brushRef": "r1-2",

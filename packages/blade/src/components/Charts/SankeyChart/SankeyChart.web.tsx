@@ -1186,15 +1186,20 @@ const _ChartSankey = ({
     const targetColorToken = linkEndColorToken(nodes[link.target], colorToken);
     const flowGradientId = `${flowGradientNamespace}-${link.index}`;
     const half = link.width / 2;
+    // The flow starts and ends on the nodes' centre lines, not their edges. The nodes are drawn
+    // over it, so it tucks under their rounded corners instead of leaving a notch there, and its
+    // gradient starts from the node rather than a step away from it.
+    const startX = link.sourceX - NODE_WIDTH / 2;
+    const endX = link.targetX + NODE_WIDTH / 2;
     const d = `
-      M${link.sourceX},${link.sourceY + half}
+      M${startX},${link.sourceY + half}
       C${link.controlX},${link.sourceY + half}
         ${link.controlX},${link.targetY + half}
-        ${link.targetX},${link.targetY + half}
-      L${link.targetX},${link.targetY - half}
+        ${endX},${link.targetY + half}
+      L${endX},${link.targetY - half}
       C${link.controlX},${link.targetY - half}
         ${link.controlX},${link.sourceY - half}
-        ${link.sourceX},${link.sourceY - half}
+        ${startX},${link.sourceY - half}
       Z
     `;
     return (
