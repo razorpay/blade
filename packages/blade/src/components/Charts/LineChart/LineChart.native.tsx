@@ -44,8 +44,9 @@ import {
   REFERENCE_BAND_FILL_OPACITY,
   LEGEND_SWATCH_SIZE,
   LEGEND_SWATCH_RADIUS,
-  TOOLTIP_CORNER_RADIUS,
   TOOLTIP_DOT_SIZE,
+  REFERENCE_BAND_TOP_OPACITY,
+  REFERENCE_BAND_BOTTOM_OPACITY,
 } from '../CommonChartComponents/tokens';
 import { componentIds } from './componentIds';
 import { LineChartContext } from './LineChartContext';
@@ -65,6 +66,8 @@ import type { TestID, DataAnalyticsAttribute } from '~utils/types';
 import { makeAnalyticsAttribute } from '~utils/makeAnalyticsAttribute';
 import { metaAttribute } from '~utils/metaAttribute';
 import { useControllableState } from '~utils/useControllable';
+import { getChartTooltipSurface } from '../utils/chartTooltipSurface';
+import { ChartLegendSwatch } from '../utils/ChartLegendSwatch';
 
 // Animated SVG primitives — reanimated drives the draw-in reveal (clip width)
 // and the active/inactive dimming (strokeOpacity).
@@ -769,7 +772,7 @@ const ChartLineWrapper: React.FC<ChartLineWrapperProps & TestID & DataAnalyticsA
   valueFormat,
   ...restProps
 }) => {
-  const { theme } = useTheme();
+  const { theme, colorScheme } = useTheme();
   // `valueFormat` and the display props of the children work on web only.
   useWarnWebOnlyChartProps(
     { hasValueFormat: valueFormat !== undefined, children },
@@ -1742,17 +1745,7 @@ const ChartLineWrapper: React.FC<ChartLineWrapperProps & TestID & DataAnalyticsA
                     ),
                   ),
                   width: TOOLTIP_WIDTH,
-                  backgroundColor: getIn(theme.colors, 'surface.icon.staticBlack.normal'),
-                  borderRadius: TOOLTIP_CORNER_RADIUS,
-                  borderWidth: 1,
-                  borderColor: getIn(theme.colors, 'surface.border.gray.muted'),
-                  paddingHorizontal: theme.spacing[4],
-                  paddingVertical: theme.spacing[4],
-                  shadowColor: getIn(theme.colors, 'surface.icon.staticBlack.normal'),
-                  shadowOpacity: 0.2,
-                  shadowRadius: 4,
-                  shadowOffset: { width: 0, height: 2 },
-                  elevation: 4,
+                  ...getChartTooltipSurface(theme, colorScheme),
                 }}
               >
                 {activeLabel ? (
@@ -1783,7 +1776,7 @@ const ChartLineWrapper: React.FC<ChartLineWrapperProps & TestID & DataAnalyticsA
                       }}
                     />
                     <View style={{ flex: 1, marginRight: theme.spacing[2] }}>
-                      <Text size="xsmall" color="surface.text.staticWhite.normal">
+                      <Text size="xsmall" color="surface.text.staticWhite.subtle">
                         {row.label}
                       </Text>
                       {row.range ? (
@@ -1887,16 +1880,15 @@ const ChartLineWrapper: React.FC<ChartLineWrapperProps & TestID & DataAnalyticsA
                   }}
                   {...metaAttribute({ name: `chart-legend-item-reference-band-${band.id}` })}
                 >
-                  <View
-                    style={{
-                      width: LEGEND_SWATCH_SIZE,
-                      height: LEGEND_SWATCH_SIZE,
-                      borderRadius: LEGEND_SWATCH_RADIUS,
-                      backgroundColor: band.fillColor,
-                      opacity: REFERENCE_BAND_FILL_OPACITY,
-                      marginRight: theme.spacing[2],
-                    }}
-                  />
+                  <View style={{ marginRight: theme.spacing[2] }}>
+                    {/* The band's own 80% to 24% fade, as on web. */}
+                    <ChartLegendSwatch
+                      startColor={band.fillColor}
+                      endColor={band.fillColor}
+                      startOpacity={REFERENCE_BAND_TOP_OPACITY}
+                      endOpacity={REFERENCE_BAND_BOTTOM_OPACITY}
+                    />
+                  </View>
                   <Text size="small" color="surface.text.gray.muted">
                     {band.name}
                   </Text>

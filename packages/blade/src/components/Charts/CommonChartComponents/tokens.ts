@@ -36,9 +36,11 @@ const CHART_FADE_OPACITY = opacity[400];
 // Legend swatches: 10px (size.10) with 4px corners (border.radius.xsmall), as on the chart marks.
 const LEGEND_SWATCH_SIZE = size[10];
 const LEGEND_SWATCH_RADIUS = border.radius.xsmall;
-// The tooltip: a dark card with 8px corners (border.radius.small); each row starts with an 8px
-// dot (size.8) in the series colour.
-const TOOLTIP_CORNER_RADIUS = border.radius.small;
+// A swatch fades top to bottom like its marks: bars and areas from full colour to 48% (opacity.600),
+// the bar's own gradient.
+const LEGEND_SWATCH_END_OPACITY = opacity[600];
+// The tooltip sits on Blade's Tooltip surface (`utils/chartTooltipSurface`); each row starts with
+// an 8px dot (size.8) in the series colour.
 const TOOLTIP_DOT_SIZE = size[8];
 
 // Default fill colour for the reference band: a faint categorical blue, a subtle shaded range
@@ -110,7 +112,7 @@ export {
   CHART_FADE_OPACITY,
   LEGEND_SWATCH_SIZE,
   LEGEND_SWATCH_RADIUS,
-  TOOLTIP_CORNER_RADIUS,
+  LEGEND_SWATCH_END_OPACITY,
   TOOLTIP_DOT_SIZE,
   REFERENCE_BAND_DEFAULT_COLOR,
   REFERENCE_BAND_DEFAULT_NAME,

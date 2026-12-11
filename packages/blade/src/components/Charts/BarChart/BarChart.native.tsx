@@ -16,8 +16,8 @@ import { useChartsColorTheme, assignDataColorMapping } from '../utils';
 import {
   LEGEND_SWATCH_SIZE,
   LEGEND_SWATCH_RADIUS,
-  TOOLTIP_CORNER_RADIUS,
   TOOLTIP_DOT_SIZE,
+  LEGEND_SWATCH_END_OPACITY,
 } from '../CommonChartComponents/tokens';
 import {
   CommonChartComponentsContext,
@@ -51,6 +51,7 @@ import { makeAnalyticsAttribute } from '~utils/makeAnalyticsAttribute';
 import { logger } from '~utils/logger';
 import { metaAttribute } from '~utils/metaAttribute';
 import { useGradientNamespace } from '../utils/useGradientNamespace';
+import { getChartTooltipSurface } from '../utils/chartTooltipSurface';
 
 // Plot padding is in raw SVG pixels because react-native-svg works in pixel
 // space; it does not consume Blade's spacing tokens directly. The values
@@ -203,7 +204,7 @@ const ChartBarWrapper: React.FC<ChartBarWrapperProps & TestID & DataAnalyticsAtt
   valueFormat,
   ...restProps
 }) => {
-  const { theme } = useTheme();
+  const { theme, colorScheme } = useTheme();
   // `valueFormat` and the display props of the children work on web only.
   useWarnWebOnlyChartProps(
     { hasValueFormat: valueFormat !== undefined, children },
@@ -679,13 +680,30 @@ const ChartBarWrapper: React.FC<ChartBarWrapperProps & TestID & DataAnalyticsAtt
                       const x = idx * stride;
                       return (
                         <G key={`legend-${bar.dataKey}`} x={x}>
+                          {/* Fades like the bars: full colour to 48%, as on web. */}
+                          <Defs>
+                            <LinearGradient
+                              id={`${gradientNamespace}-legend-${idx}`}
+                              x1="0"
+                              y1="0"
+                              x2="0"
+                              y2="1"
+                            >
+                              <Stop offset="0" stopColor={fill} stopOpacity={1} />
+                              <Stop
+                                offset="1"
+                                stopColor={fill}
+                                stopOpacity={LEGEND_SWATCH_END_OPACITY}
+                              />
+                            </LinearGradient>
+                          </Defs>
                           <Rect
                             x={0}
                             y={0}
                             width={LEGEND_SWATCH_SIZE}
                             height={LEGEND_SWATCH_SIZE}
                             rx={LEGEND_SWATCH_RADIUS}
-                            fill={fill}
+                            fill={`url(#${gradientNamespace}-legend-${idx})`}
                           />
                           <SvgText
                             x={LEGEND_SWATCH_SIZE + 6}
@@ -722,15 +740,7 @@ const ChartBarWrapper: React.FC<ChartBarWrapperProps & TestID & DataAnalyticsAtt
                   ),
                   minWidth: 120,
                   maxWidth: 200,
-                  backgroundColor: getIn(theme.colors, 'popup.background.gray.intense'),
-                  borderRadius: TOOLTIP_CORNER_RADIUS,
-                  paddingHorizontal: theme.spacing[3],
-                  paddingVertical: theme.spacing[3],
-                  shadowColor: '#000',
-                  shadowOpacity: 0.2,
-                  shadowRadius: 4,
-                  shadowOffset: { width: 0, height: 2 },
-                  elevation: 4,
+                  ...getChartTooltipSurface(theme, colorScheme),
                 }}
               >
                 {activeLabel ? (
@@ -758,7 +768,7 @@ const ChartBarWrapper: React.FC<ChartBarWrapperProps & TestID & DataAnalyticsAtt
                       }}
                     />
                     <Box flex={1}>
-                      <Text size="xsmall" color="surface.text.staticWhite.normal">
+                      <Text size="xsmall" color="surface.text.staticWhite.subtle">
                         {row.label}
                       </Text>
                     </Box>

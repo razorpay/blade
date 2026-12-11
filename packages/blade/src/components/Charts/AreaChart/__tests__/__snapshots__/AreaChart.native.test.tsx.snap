@@ -145,14 +145,78 @@ exports[`<ChartAreaWrapper /> (native) renders a single area chart 1`] = `
         <View
           style={
             {
-              "backgroundColor": "hsla(218, 89%, 51%, 1)",
-              "borderRadius": 4,
-              "height": 10,
               "marginRight": 4,
-              "width": 10,
             }
           }
-        />
+        >
+          <RNSVGSvgView
+            bbHeight={10}
+            bbWidth={10}
+            focusable={false}
+            height={10}
+            style={
+              [
+                {
+                  "backgroundColor": "transparent",
+                  "borderWidth": 0,
+                },
+                {
+                  "flex": 0,
+                  "height": 10,
+                  "width": 10,
+                },
+              ]
+            }
+            width={10}
+          >
+            <RNSVGGroup
+              fill={
+                {
+                  "payload": 4278190080,
+                  "type": 0,
+                }
+              }
+            >
+              <RNSVGDefs>
+                <RNSVGLinearGradient
+                  gradient={
+                    [
+                      0,
+                      -15506191,
+                      1,
+                      2048091377,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={0}
+                  name="r0-fade"
+                  x1="0"
+                  x2="0"
+                  y1="0"
+                  y2="1"
+                />
+              </RNSVGDefs>
+              <RNSVGRect
+                fill={
+                  {
+                    "brushRef": "r0-fade",
+                    "type": 1,
+                  }
+                }
+                height={10}
+                propList={
+                  [
+                    "fill",
+                  ]
+                }
+                rx={4}
+                width={10}
+                x={0}
+                y={0}
+              />
+            </RNSVGGroup>
+          </RNSVGSvgView>
+        </View>
         <Text
           accessible={true}
           color="surface.text.gray.muted"
@@ -340,14 +404,78 @@ exports[`<ChartAreaWrapper /> (native) renders stacked areas 1`] = `
         <View
           style={
             {
-              "backgroundColor": "hsla(218, 100%, 63%, 1)",
-              "borderRadius": 4,
-              "height": 10,
               "marginRight": 4,
-              "width": 10,
             }
           }
-        />
+        >
+          <RNSVGSvgView
+            bbHeight={10}
+            bbWidth={10}
+            focusable={false}
+            height={10}
+            style={
+              [
+                {
+                  "backgroundColor": "transparent",
+                  "borderWidth": 0,
+                },
+                {
+                  "flex": 0,
+                  "height": 10,
+                  "width": 10,
+                },
+              ]
+            }
+            width={10}
+          >
+            <RNSVGGroup
+              fill={
+                {
+                  "payload": 4278190080,
+                  "type": 0,
+                }
+              }
+            >
+              <RNSVGDefs>
+                <RNSVGLinearGradient
+                  gradient={
+                    [
+                      0,
+                      -12417025,
+                      1,
+                      2051180543,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={0}
+                  name="r1-fade"
+                  x1="0"
+                  x2="0"
+                  y1="0"
+                  y2="1"
+                />
+              </RNSVGDefs>
+              <RNSVGRect
+                fill={
+                  {
+                    "brushRef": "r1-fade",
+                    "type": 1,
+                  }
+                }
+                height={10}
+                propList={
+                  [
+                    "fill",
+                  ]
+                }
+                rx={4}
+                width={10}
+                x={0}
+                y={0}
+              />
+            </RNSVGGroup>
+          </RNSVGSvgView>
+        </View>
         <Text
           accessible={true}
           color="surface.text.gray.muted"
@@ -431,14 +559,78 @@ exports[`<ChartAreaWrapper /> (native) renders stacked areas 1`] = `
         <View
           style={
             {
-              "backgroundColor": "hsla(150, 48%, 44%, 1)",
-              "borderRadius": 4,
-              "height": 10,
               "marginRight": 4,
-              "width": 10,
             }
           }
-        />
+        >
+          <RNSVGSvgView
+            bbHeight={10}
+            bbWidth={10}
+            focusable={false}
+            height={10}
+            style={
+              [
+                {
+                  "backgroundColor": "transparent",
+                  "borderWidth": 0,
+                },
+                {
+                  "flex": 0,
+                  "height": 10,
+                  "width": 10,
+                },
+              ]
+            }
+            width={10}
+          >
+            <RNSVGGroup
+              fill={
+                {
+                  "payload": 4278190080,
+                  "type": 0,
+                }
+              }
+            >
+              <RNSVGDefs>
+                <RNSVGLinearGradient
+                  gradient={
+                    [
+                      0,
+                      -12933520,
+                      1,
+                      2050664048,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={0}
+                  name="r2-fade"
+                  x1="0"
+                  x2="0"
+                  y1="0"
+                  y2="1"
+                />
+              </RNSVGDefs>
+              <RNSVGRect
+                fill={
+                  {
+                    "brushRef": "r2-fade",
+                    "type": 1,
+                  }
+                }
+                height={10}
+                propList={
+                  [
+                    "fill",
+                  ]
+                }
+                rx={4}
+                width={10}
+                x={0}
+                y={0}
+              />
+            </RNSVGGroup>
+          </RNSVGSvgView>
+        </View>
         <Text
           accessible={true}
           color="surface.text.gray.muted"

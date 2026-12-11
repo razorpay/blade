@@ -861,14 +861,21 @@ describe('legend swatch follows the mark', () => {
     expect(legendSwatches(container, 'solid')).toHaveLength(2);
   });
 
-  it.each(['area', 'bar'] as const)('keeps square swatches on a %s chart', async (kind) => {
-    const container = renderChart(kind);
-    await ready(container);
-    expect(legendWrapper(container)?.querySelectorAll('[data-blade-legend-swatch]')).toHaveLength(
-      0,
-    );
-    expect(legendWrapper(container)?.querySelectorAll('span')).toHaveLength(2);
-  });
+  it.each(['area', 'bar'] as const)(
+    'shows square swatches that fade like the marks on a %s chart',
+    async (kind) => {
+      const container = renderChart(kind);
+      await ready(container);
+      const swatches = legendWrapper(container)?.querySelectorAll(
+        '[data-blade-legend-swatch="fade"]',
+      );
+      expect(swatches).toHaveLength(2);
+      // Full colour at the top to 48% at the bottom, the bar's own gradient.
+      const stops = Array.from(swatches![0].querySelectorAll('stop'));
+      expect(stops.map((stop) => stop.getAttribute('stop-opacity'))).toEqual(['1', '0.48']);
+      expect(stops[0].getAttribute('stop-color')).toBe(stops[1].getAttribute('stop-color'));
+    },
+  );
 });
 
 describe('legend controls on a donut chart', () => {
@@ -964,13 +971,16 @@ describe('legend controls on a donut chart', () => {
     expect(window.getComputedStyle(item).paddingTop).toBe('4px');
   });
 
-  it('keeps square swatches', async () => {
+  it('shows square swatches that fade from the slice colour to its subtle step', async () => {
     const container = renderDonut();
     await waitFor(() => expect(legendText(container)).not.toBeNull());
-    expect(legendWrapper(container)?.querySelectorAll('[data-blade-legend-swatch]')).toHaveLength(
-      0,
+    const swatches = legendWrapper(container)?.querySelectorAll(
+      '[data-blade-legend-swatch="fade"]',
     );
-    expect(legendWrapper(container)?.querySelectorAll('span')).toHaveLength(2);
+    expect(swatches).toHaveLength(2);
+    const stops = Array.from(swatches![0].querySelectorAll('stop'));
+    expect(stops.map((stop) => stop.getAttribute('stop-opacity'))).toEqual(['1', '1']);
+    expect(stops[0].getAttribute('stop-color')).not.toBe(stops[1].getAttribute('stop-color'));
   });
 });
 

@@ -8,7 +8,7 @@ import React, {
   useState,
 } from 'react';
 import { useChartsColorTheme, assignDataColorMapping } from '../utils';
-import { TOOLTIP_CORNER_RADIUS } from '../CommonChartComponents/tokens';
+import { getChartTooltipSurface } from '../utils/chartTooltipSurface';
 import { CommonChartComponentsContext } from '../CommonChartComponents/CommonChartComponentsContext';
 import { calculateTextWidth } from '../CommonChartComponents/utils';
 import type { DataColorMapping, ChartsCategoricalColorToken } from '../CommonChartComponents/types';
@@ -115,7 +115,7 @@ function SankeyTooltip({
   bounds: { width: number; height: number };
   children: React.ReactNode;
 }): React.ReactElement {
-  const { theme } = useTheme();
+  const { theme, colorScheme } = useTheme();
   const ref = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
 
@@ -141,16 +141,11 @@ function SankeyTooltip({
         position: 'absolute',
         left,
         top,
-        // surface.icon.staticBlack.normal is the token used by CommonChartComponents tooltip.
-        // The icon→surface semantic mismatch is a known issue to fix system-wide separately.
-        backgroundColor: theme.colors.surface.icon.staticBlack.normal,
-        borderRadius: TOOLTIP_CORNER_RADIUS,
-        border: `${theme.border.width.thin}px solid ${theme.colors.surface.border.gray.muted}`,
-        padding: theme.spacing[4],
+        // The same surface as every chart tooltip and Blade's Tooltip.
+        ...getChartTooltipSurface(theme, colorScheme),
         pointerEvents: 'none',
         whiteSpace: 'nowrap',
         zIndex: TOOLTIP_Z_INDEX,
-        boxShadow: castWebType(theme.elevation.highRaised),
       }}
     >
       {children}

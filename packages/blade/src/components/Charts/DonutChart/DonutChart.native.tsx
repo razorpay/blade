@@ -13,9 +13,6 @@ import {
 } from '../utils';
 import {
   componentId as commonChartComponentId,
-  LEGEND_SWATCH_SIZE,
-  LEGEND_SWATCH_RADIUS,
-  TOOLTIP_CORNER_RADIUS,
   TOOLTIP_DOT_SIZE,
 } from '../CommonChartComponents/tokens';
 import { CommonChartComponentsContext } from '../CommonChartComponents';
@@ -50,6 +47,9 @@ import { castNativeType, makeMotionTime } from '~utils';
 import { metaAttribute } from '~utils/metaAttribute';
 import { makeAnalyticsAttribute } from '~utils/makeAnalyticsAttribute';
 import type { TestID, DataAnalyticsAttribute } from '~utils/types';
+import { getChartTooltipSurface } from '../utils/chartTooltipSurface';
+import { ChartLegendSwatch } from '../utils/ChartLegendSwatch';
+import { getLegendSwatchFade } from '../utils/legendSwatchFade';
 
 const PADDING_ANGLE = 1.5;
 const STROKE_RING_WIDTH = 0.75;
@@ -203,7 +203,7 @@ const ChartDonutWrapper = ({
   valueFormat,
   ...restProps
 }: ChartDonutWrapperProps & TestID & DataAnalyticsAttribute): React.ReactElement => {
-  const { theme } = useTheme();
+  const { theme, colorScheme } = useTheme();
   // `valueFormat` and the display props of the children work on web only.
   useWarnWebOnlyChartProps(
     { hasValueFormat: valueFormat !== undefined, children },
@@ -507,16 +507,22 @@ const ChartDonutWrapper = ({
           >
             <View
               style={{
-                width: LEGEND_SWATCH_SIZE,
-                height: LEGEND_SWATCH_SIZE,
-                borderRadius: LEGEND_SWATCH_RADIUS,
-                backgroundColor: colorToken
-                  ? (getIn(theme.colors, colorToken) as string)
-                  : undefined,
                 opacity: isSelected ? 1 : 0.4,
                 marginRight: theme.spacing[2],
               }}
-            />
+            >
+              {/* Fades from the slice colour to its subtle step, as the slice does. */}
+              {colorToken ? (
+                <ChartLegendSwatch
+                  startColor={getIn(theme.colors, colorToken) as string}
+                  endColor={
+                    getIn(theme.colors, getLegendSwatchFade(colorToken, 'donut').endToken) as string
+                  }
+                  startOpacity={1}
+                  endOpacity={1}
+                />
+              ) : null}
+            </View>
             <Text
               size="small"
               color="surface.text.gray.muted"
@@ -618,22 +624,8 @@ const ChartDonutWrapper = ({
             left: tooltipPosition.left,
             top: tooltipPosition.top,
             width: TOOLTIP_WIDTH,
-            // Solid, fully-opaque surface — matches the web ChartTooltip
-            // (surface.icon.staticBlack.normal). The previous
-            // popup.background.gray.intense token is only 72% opaque, so the
-            // chart showed through the tooltip on native.
-            backgroundColor: theme.colors.surface.icon.staticBlack.normal,
-            borderRadius: TOOLTIP_CORNER_RADIUS,
-            borderWidth: theme.border.width.thin,
-            borderColor: theme.colors.surface.border.gray.muted,
-            paddingHorizontal: theme.spacing[3],
-            paddingVertical: theme.spacing[3],
-            // elevation.highRaised parity (RN can't parse the web string).
-            shadowColor: '#000',
-            shadowOpacity: 0.24,
-            shadowRadius: 12,
-            shadowOffset: { width: 0, height: 6 },
-            elevation: 8,
+            // Blade's Tooltip surface, as on web (React Native has no blur or shadow for it).
+            ...getChartTooltipSurface(theme, colorScheme),
             flexDirection: 'row',
             alignItems: 'center',
           }}
@@ -648,7 +640,7 @@ const ChartDonutWrapper = ({
             }}
           />
           <View style={{ flex: 1 }}>
-            <Text size="xsmall" color="surface.text.staticWhite.normal">
+            <Text size="xsmall" color="surface.text.staticWhite.subtle">
               {tooltipInfo.label}
             </Text>
           </View>

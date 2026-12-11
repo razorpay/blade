@@ -3259,15 +3259,79 @@ exports[`<DonutChart /> (native) should render an interactive legend and tooltip
             <View
               style={
                 {
-                  "backgroundColor": "hsla(218, 89%, 51%, 1)",
-                  "borderRadius": 4,
-                  "height": 10,
                   "marginRight": 4,
                   "opacity": 1,
-                  "width": 10,
                 }
               }
-            />
+            >
+              <RNSVGSvgView
+                bbHeight={10}
+                bbWidth={10}
+                focusable={false}
+                height={10}
+                style={
+                  [
+                    {
+                      "backgroundColor": "transparent",
+                      "borderWidth": 0,
+                    },
+                    {
+                      "flex": 0,
+                      "height": 10,
+                      "width": 10,
+                    },
+                  ]
+                }
+                width={10}
+              >
+                <RNSVGGroup
+                  fill={
+                    {
+                      "payload": 4278190080,
+                      "type": 0,
+                    }
+                  }
+                >
+                  <RNSVGDefs>
+                    <RNSVGLinearGradient
+                      gradient={
+                        [
+                          0,
+                          -15506191,
+                          1,
+                          -5715713,
+                        ]
+                      }
+                      gradientTransform={null}
+                      gradientUnits={0}
+                      name="r0-fade"
+                      x1="0"
+                      x2="0"
+                      y1="0"
+                      y2="1"
+                    />
+                  </RNSVGDefs>
+                  <RNSVGRect
+                    fill={
+                      {
+                        "brushRef": "r0-fade",
+                        "type": 1,
+                      }
+                    }
+                    height={10}
+                    propList={
+                      [
+                        "fill",
+                      ]
+                    }
+                    rx={4}
+                    width={10}
+                    x={0}
+                    y={0}
+                  />
+                </RNSVGGroup>
+              </RNSVGSvgView>
+            </View>
             <Text
               accessible={true}
               color="surface.text.gray.muted"
@@ -3347,15 +3411,79 @@ exports[`<DonutChart /> (native) should render an interactive legend and tooltip
             <View
               style={
                 {
-                  "backgroundColor": "hsla(153, 100%, 30%, 1)",
-                  "borderRadius": 4,
-                  "height": 10,
                   "marginRight": 4,
                   "opacity": 1,
-                  "width": 10,
                 }
               }
-            />
+            >
+              <RNSVGSvgView
+                bbHeight={10}
+                bbWidth={10}
+                focusable={false}
+                height={10}
+                style={
+                  [
+                    {
+                      "backgroundColor": "transparent",
+                      "borderWidth": 0,
+                    },
+                    {
+                      "flex": 0,
+                      "height": 10,
+                      "width": 10,
+                    },
+                  ]
+                }
+                width={10}
+              >
+                <RNSVGGroup
+                  fill={
+                    {
+                      "payload": 4278190080,
+                      "type": 0,
+                    }
+                  }
+                >
+                  <RNSVGDefs>
+                    <RNSVGLinearGradient
+                      gradient={
+                        [
+                          0,
+                          -16737964,
+                          1,
+                          -6499400,
+                        ]
+                      }
+                      gradientTransform={null}
+                      gradientUnits={0}
+                      name="r1-fade"
+                      x1="0"
+                      x2="0"
+                      y1="0"
+                      y2="1"
+                    />
+                  </RNSVGDefs>
+                  <RNSVGRect
+                    fill={
+                      {
+                        "brushRef": "r1-fade",
+                        "type": 1,
+                      }
+                    }
+                    height={10}
+                    propList={
+                      [
+                        "fill",
+                      ]
+                    }
+                    rx={4}
+                    width={10}
+                    x={0}
+                    y={0}
+                  />
+                </RNSVGGroup>
+              </RNSVGSvgView>
+            </View>
             <Text
               accessible={true}
               color="surface.text.gray.muted"
@@ -3435,15 +3563,79 @@ exports[`<DonutChart /> (native) should render an interactive legend and tooltip
             <View
               style={
                 {
-                  "backgroundColor": "hsla(44, 100%, 37%, 1)",
-                  "borderRadius": 4,
-                  "height": 10,
                   "marginRight": 4,
                   "opacity": 1,
-                  "width": 10,
                 }
               }
-            />
+            >
+              <RNSVGSvgView
+                bbHeight={10}
+                bbWidth={10}
+                focusable={false}
+                height={10}
+                style={
+                  [
+                    {
+                      "backgroundColor": "transparent",
+                      "borderWidth": 0,
+                    },
+                    {
+                      "flex": 0,
+                      "height": 10,
+                      "width": 10,
+                    },
+                  ]
+                }
+                width={10}
+              >
+                <RNSVGGroup
+                  fill={
+                    {
+                      "payload": 4278190080,
+                      "type": 0,
+                    }
+                  }
+                >
+                  <RNSVGDefs>
+                    <RNSVGLinearGradient
+                      gradient={
+                        [
+                          0,
+                          -4355584,
+                          1,
+                          -1060756,
+                        ]
+                      }
+                      gradientTransform={null}
+                      gradientUnits={0}
+                      name="r2-fade"
+                      x1="0"
+                      x2="0"
+                      y1="0"
+                      y2="1"
+                    />
+                  </RNSVGDefs>
+                  <RNSVGRect
+                    fill={
+                      {
+                        "brushRef": "r2-fade",
+                        "type": 1,
+                      }
+                    }
+                    height={10}
+                    propList={
+                      [
+                        "fill",
+                      ]
+                    }
+                    rx={4}
+                    width={10}
+                    x={0}
+                    y={0}
+                  />
+                </RNSVGGroup>
+              </RNSVGSvgView>
+            </View>
             <Text
               accessible={true}
               color="surface.text.gray.muted"
@@ -3523,15 +3715,79 @@ exports[`<DonutChart /> (native) should render an interactive legend and tooltip
             <View
               style={
                 {
-                  "backgroundColor": "hsla(258, 93%, 68%, 1)",
-                  "borderRadius": 4,
-                  "height": 10,
                   "marginRight": 4,
                   "opacity": 1,
-                  "width": 10,
                 }
               }
-            />
+            >
+              <RNSVGSvgView
+                bbHeight={10}
+                bbWidth={10}
+                focusable={false}
+                height={10}
+                style={
+                  [
+                    {
+                      "backgroundColor": "transparent",
+                      "borderWidth": 0,
+                    },
+                    {
+                      "flex": 0,
+                      "height": 10,
+                      "width": 10,
+                    },
+                  ]
+                }
+                width={10}
+              >
+                <RNSVGGroup
+                  fill={
+                    {
+                      "payload": 4278190080,
+                      "type": 0,
+                    }
+                  }
+                >
+                  <RNSVGDefs>
+                    <RNSVGLinearGradient
+                      gradient={
+                        [
+                          0,
+                          -7380231,
+                          1,
+                          -3297793,
+                        ]
+                      }
+                      gradientTransform={null}
+                      gradientUnits={0}
+                      name="r3-fade"
+                      x1="0"
+                      x2="0"
+                      y1="0"
+                      y2="1"
+                    />
+                  </RNSVGDefs>
+                  <RNSVGRect
+                    fill={
+                      {
+                        "brushRef": "r3-fade",
+                        "type": 1,
+                      }
+                    }
+                    height={10}
+                    propList={
+                      [
+                        "fill",
+                      ]
+                    }
+                    rx={4}
+                    width={10}
+                    x={0}
+                    y={0}
+                  />
+                </RNSVGGroup>
+              </RNSVGSvgView>
+            </View>
             <Text
               accessible={true}
               color="surface.text.gray.muted"
@@ -3611,15 +3867,79 @@ exports[`<DonutChart /> (native) should render an interactive legend and tooltip
             <View
               style={
                 {
-                  "backgroundColor": "hsla(23, 92%, 53%, 1)",
-                  "borderRadius": 4,
-                  "height": 10,
                   "marginRight": 4,
                   "opacity": 1,
-                  "width": 10,
                 }
               }
-            />
+            >
+              <RNSVGSvgView
+                bbHeight={10}
+                bbWidth={10}
+                focusable={false}
+                height={10}
+                style={
+                  [
+                    {
+                      "backgroundColor": "transparent",
+                      "borderWidth": 0,
+                    },
+                    {
+                      "flex": 0,
+                      "height": 10,
+                      "width": 10,
+                    },
+                  ]
+                }
+                width={10}
+              >
+                <RNSVGGroup
+                  fill={
+                    {
+                      "payload": 4278190080,
+                      "type": 0,
+                    }
+                  }
+                >
+                  <RNSVGDefs>
+                    <RNSVGLinearGradient
+                      gradient={
+                        [
+                          0,
+                          -692967,
+                          1,
+                          -13917,
+                        ]
+                      }
+                      gradientTransform={null}
+                      gradientUnits={0}
+                      name="r4-fade"
+                      x1="0"
+                      x2="0"
+                      y1="0"
+                      y2="1"
+                    />
+                  </RNSVGDefs>
+                  <RNSVGRect
+                    fill={
+                      {
+                        "brushRef": "r4-fade",
+                        "type": 1,
+                      }
+                    }
+                    height={10}
+                    propList={
+                      [
+                        "fill",
+                      ]
+                    }
+                    rx={4}
+                    width={10}
+                    x={0}
+                    y={0}
+                  />
+                </RNSVGGroup>
+              </RNSVGSvgView>
+            </View>
             <Text
               accessible={true}
               color="surface.text.gray.muted"
