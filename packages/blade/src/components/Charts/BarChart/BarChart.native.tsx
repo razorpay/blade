@@ -30,12 +30,7 @@ import type {
 } from '../CommonChartComponents/types';
 import { useWarnWebOnlyChartProps } from '../CommonChartComponents/chartDisplayOptions';
 import { BarChartContext } from './BarChartContext';
-import {
-  componentIds,
-  BAR_CHART_CORNER_RADIUS,
-  BAR_GAP,
-  BAR_MAX_SIZE,
-} from './tokens';
+import { componentIds, BAR_CHART_CORNER_RADIUS, BAR_GAP, BAR_MAX_SIZE } from './tokens';
 import { getBarGradient, getBarPath, getStackPosition } from './barShape';
 import type { ChartBarProps, ChartBarWrapperProps } from './types';
 import { useTheme } from '~components/BladeProvider';

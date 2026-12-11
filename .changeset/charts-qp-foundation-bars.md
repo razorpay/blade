@@ -1,5 +1,7 @@
 ---
 '@razorpay/blade': minor
+'@razorpay/blade-plugin': patch
+'@razorpay/blade-mcp': patch
 ---
 
 feat(Charts): new chart look, part 1: one colour step for every chart, new bars
