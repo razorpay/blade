@@ -16,14 +16,15 @@ const renderPresetDropdown = ({
       <InputDropdownButton value={selectedPresetLabel ?? 'Custom'} icon={CalendarIcon} />
       <DropdownOverlay>
         <ActionList>
-          {presetStates.map(({ preset, isSelected, isCustomType }) => (
+          {presetStates.map(({ preset, isSelected, isCustomType, isDisabled }) => (
             <ActionListItem
               key={preset.label}
               title={preset.label}
               value={preset.label}
               isSelected={isSelected}
+              isDisabled={isDisabled}
               onClick={() => {
-                onSelection(preset.value);
+                onSelection(preset);
                 // If this is a custom preset selection, also trigger calendar opening
                 if (isCustomType && onOpenCalendar) {
                   onOpenCalendar();

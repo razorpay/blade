@@ -15,7 +15,11 @@ import {
   stripDelimiters,
 } from './utils';
 import { useDatePickerContext } from './DatePickerContext';
+import { useTrailingTextFit } from './useTrailingTextFit';
 import BaseBox from '~components/Box/BaseBox';
+import { Text } from '~components/Typography';
+import { useMergeRefs } from '~utils/useMergeRefs';
+import { metaAttribute } from '~utils/metaAttribute';
 import { TextInput } from '~components/Input/TextInput';
 import { isReactNative } from '~utils';
 import type { BladeElementRef, DataAnalyticsAttribute } from '~utils/types';
@@ -209,6 +213,44 @@ const _DateInput = (
   const showPresetLabel =
     displayFormat === 'compact' && selectedPresetLabel && hasValidSelection && !isDatePickerActive;
 
+  // In compact display, the preset label is followed by the date(s) it stands for as muted
+  // trailing text, shown whole or not at all (hidden when it doesn't fit beside the full label).
+  // A same-day range preset (e.g. "Today") is displayed as single (isRange is false) and reads as one date.
+  const trailingDate = showPresetLabel
+    ? getHumanizedDate({
+        date: !isRange && Array.isArray(date) ? date[0] : date ?? null,
+        locale,
+        selectionType: isRange ? 'range' : 'single',
+      })
+    : '';
+  const inputRef = React.useRef<HTMLInputElement>(null);
+  const mergedRef = useMergeRefs(ref as React.Ref<HTMLInputElement>, inputRef);
+  const { isTrailingVisible, trailingRef } = useTrailingTextFit({
+    inputRef,
+    text: selectedPresetLabel ?? '',
+    trailingText: trailingDate,
+    isEnabled: Boolean(showPresetLabel && trailingDate),
+  });
+  const trailingDateElement = isTrailingVisible ? (
+    <BaseBox
+      ref={trailingRef as never}
+      display="flex"
+      alignItems="center"
+      flexShrink={0}
+      whiteSpace="nowrap"
+      {...metaAttribute({ testID: 'datepicker-trailing-date' })}
+    >
+      <Text
+        size="small"
+        variant="body"
+        weight="regular"
+        color={textInputProps.isDisabled ? 'surface.text.gray.disabled' : 'surface.text.gray.muted'}
+      >
+        {trailingDate}
+      </Text>
+    </BaseBox>
+  ) : undefined;
+
   // Show a humanised date range (e.g. "7 Jun - 12 Jun 2026") for compact mode custom selections
   // (i.e. no matching preset label). Only applies to the day picker (DD/MM/YYYY) since it is a
   // read-only display; the field reverts to the editable DD/MM/YYYY format once it becomes active.
@@ -224,6 +266,7 @@ const _DateInput = (
     value: string;
     leadingIcon: typeof CalendarIcon | undefined;
     leading?: React.ReactElement;
+    trailing?: React.ReactElement;
     format: ReturnType<typeof getTextInputFormat> | undefined;
     validationState: typeof textInputProps.validationState;
     errorText: string | undefined;
@@ -232,11 +275,12 @@ const _DateInput = (
     onFocus: typeof handleFocus | undefined;
   } => {
     if (showPresetLabel) {
-      // Preset label mode: show clean input with just the label (not focused)
+      // Preset label mode: show the label, with the date it stands for as trailing text (not focused)
       return {
         type: 'text',
         value: selectedPresetLabel,
         leadingIcon: CalendarIcon,
+        trailing: trailingDateElement,
         format: undefined,
         validationState: textInputProps.validationState,
         errorText: textInputProps.errorText,
@@ -297,7 +341,7 @@ const _DateInput = (
   return (
     <TextInput
       {...textInputProps}
-      ref={ref}
+      ref={mergedRef as never}
       {...getInputDisplayProps()}
       onClick={(e) => {
         if (textInputProps.isDisabled) {

@@ -104,12 +104,16 @@ type Preset = {
    */
   label: string;
   /**
-   * Value can be a range of dates
+   * One date for single selection, a range of dates for range selection.
+   * Return `null` / `[null, null]` for a Custom item.
+   *
+   * @example with single selection
+   * (date) => dayjs(date).add(7, 'day').toDate()
    *
    * @example with range selection
-   * (date) => [dayjs().subtract(7, 'day'), dayjs()]
+   * (date) => [dayjs(date).subtract(7, 'day').toDate(), date]
    */
-  value: (date: Date) => DateRange;
+  value: (date: Date) => Date | null | DateRange;
 };
 
 type CalendarProps = {
@@ -225,6 +229,47 @@ function DatePickerWithPresets() {
   );
 }
 ```
+
+### Presets with single selection
+
+`presets` also work with `selectionType="single"`. Each preset's `value` function receives the current date and returns one date; it can count from any date the consumer needs (e.g. an invoice's issue date), so there is no separate reference-date prop. A preset that returns `null` is the Custom item (the same convention as `[null, null]` for range): it is marked when the date doesn't match any other preset, goes last, and picking it keeps the card open so a day can be chosen.
+
+```jsx
+function InvoiceDueDate() {
+  const [dueDate, setDueDate] = React.useState(null);
+  const [dueTerm, setDueTerm] = React.useState(null);
+
+  return (
+    <DatePicker
+      label="Invoice due date"
+      selectionType="single"
+      minDate={issueDate}
+      presets={[
+        { label: 'Today', value: () => issueDate },
+        { label: 'In 7 days', value: () => dayjs(issueDate).add(7, 'day').toDate() },
+        { label: 'In 30 days', value: () => dayjs(issueDate).add(30, 'day').toDate() },
+        { label: 'Custom', value: () => null },
+      ]}
+      preset={dueTerm}
+      onPresetChange={setDueTerm}
+      showFooterActions={false}
+      displayFormat="compact"
+      value={dueDate}
+      onChange={setDueDate}
+    />
+  );
+}
+```
+
+Decisions (agreed with the Blade team, Dec 2026, for the Invoices due date and Payment Links expiry):
+
+- **Selected preset as state: `preset` / `onPresetChange`.** `onChange` only reports a date, so a picked term was lost: "In 30 days" picked on Monday showed as Custom when reopened on Thursday. `preset` holds the selected preset's **label**, the way presets are identified today, so **preset labels must be unique**. `onPresetChange` receives the label when a preset is picked and `null` when a date is picked on the calendar, typed or cleared. Uncontrolled, the selected preset is matched from the date, as before; a picked preset only decides between presets that land on the same date, so they never both look selected.
+- **No `closeOnSelect`.** The existing `showFooterActions={false}` hides Apply / Cancel; picking a preset then applies it and closes the card, for single as for range. Apply / Cancel stays the default.
+- **Compact display means the same for single and range.** With `displayFormat="compact"` and a preset selected, the field shows the preset's label followed by the date(s) it stands for as small, muted trailing text. A custom selection shows the date(s) alone. `FilterChipDatePicker` stays label-only.
+- **Narrow fields.** The trailing date is shown whole or not at all, never cut: it hides when it does not fit beside the full label, measured from the content rather than at a fixed width. Once it is hidden, a label that still doesn't fit truncates with an ellipsis. The field never wraps.
+- **Mobile.** Presets show as chips under the month in the bottom sheet, as range presets do.
+- **Disabled presets.** A single preset whose date is outside `minDate` / `maxDate`, or excluded by `excludeDate`, is disabled.
+- **React Native** follows on the same API; the first release is web only.
 
 ### Clear Button
 

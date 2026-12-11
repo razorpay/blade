@@ -8,7 +8,13 @@ import { FloatingFocusManager, FloatingPortal } from '@floating-ui/react';
 import { useI18nContext } from '@razorpay/i18nify-react';
 import { MantineProvider } from '@mantine/core';
 import dayjs from 'dayjs';
-import type { DatesRangeValue, DatePickerProps, DateSelectionType, PickerType } from './types';
+import type {
+  DatesRangeValue,
+  DateValue,
+  DatePickerProps,
+  DateSelectionType,
+  PickerType,
+} from './types';
 import { Calendar } from './Calendar.web';
 import { CalendarFooter } from './CalendarFooter.web';
 import { DatePickerInput } from './DateInput.web';
@@ -16,6 +22,7 @@ import { DatePickerFilterChip } from './FilterChipDatePicker/DatePickerFilterChi
 import { renderPresetDropdown } from './QuickSelection/renderPresetDropdown.web';
 import { PresetSideBar } from './QuickSelection/PresetSideBar.web';
 import { usePresetState } from './QuickSelection/usePresetState';
+import type { AnyPreset } from './QuickSelection/types';
 import { shiftTimezone } from './shiftTimezone';
 import { useDatesState } from './useDatesState';
 import { usePopup } from './usePopup';
@@ -47,11 +54,14 @@ import { useFilterChipGroupContext } from '~components/Dropdown/FilterChipGroupC
 // `controlledValue` is rebuilt (via shiftTimezone) on every render when the picker is
 // controlled, so its identity cannot be used to detect a selection change. This serialises
 // the selection so it can be compared by content instead.
+// It compares calendar days, not timestamps: when focus leaves the input (e.g. a click inside the
+// open card), the input re-parses its text and writes back the same day at midnight. That is not
+// a new selection, and must neither auto-close the card nor drop the picked preset.
 const getSelectionKey = (value: DatesRangeValue | Date | null | undefined): string => {
   if (Array.isArray(value)) {
-    return value.map((date) => (date ? date.getTime() : 'null')).join('|');
+    return value.map((date) => (date ? date.toDateString() : 'null')).join('|');
   }
-  return value ? String(value.getTime()) : 'null';
+  return value ? value.toDateString() : 'null';
 };
 
 // Calendar dimensions for consistent layout
@@ -69,6 +79,8 @@ const BaseDatePicker = <Type extends DateSelectionType = 'single'>({
   onChange,
   onApply,
   presets,
+  preset,
+  onPresetChange,
   isOpen,
   defaultIsOpen,
   onOpenChange,
@@ -113,7 +125,33 @@ const BaseDatePicker = <Type extends DateSelectionType = 'single'>({
   const { theme } = useTheme();
   const isSingle = _selectionType === 'single';
   const [_, forceRerender] = React.useReducer((x: number) => x + 1, 0);
-  const [selectedPreset, setSelectedPreset] = React.useState<DatesRangeValue | null>(null);
+  const [selectedPreset, setSelectedPreset] = React.useState<DateValue | DatesRangeValue | null>(
+    null,
+  );
+  // Label of the preset the user picked. Kept as state (not only derived from the date) so that a
+  // picked preset survives a reopen when controlled, and so that two presets landing on the same
+  // date don't both look selected.
+  const isPresetControlled = preset !== undefined;
+  const [pickedPresetLabel, setPickedPresetLabel] = useControllableState<string | null>({
+    value: preset,
+    defaultValue: null,
+    onChange: (label) => {
+      onPresetChange?.(label);
+    },
+  });
+  // Set while a preset (or a restored state) writes the value, so the value change isn't
+  // mistaken for a manual calendar pick, which clears the picked preset.
+  const isWritingPresetValue = React.useRef(false);
+  // Set when a day, month or year is clicked on the calendar: always a new selection, even when
+  // it lands on the day already held (e.g. re-picking it drops the time of a preset's date).
+  const isCalendarPick = React.useRef(false);
+  // The last value change came from a calendar click; read once by the auto-close effect
+  const wasLastChangeCalendarPick = React.useRef(false);
+  const pickOnCalendar = (pick: () => void): void => {
+    isCalendarPick.current = true;
+    pick();
+    isCalendarPick.current = false;
+  };
   const referenceRef = React.useRef<HTMLButtonElement>(null);
   // Flag to apply preset selection after state updates (avoids stale values)
   const shouldApplyAfterPresetSelection = React.useRef(false);
@@ -170,20 +208,31 @@ const BaseDatePicker = <Type extends DateSelectionType = 'single'>({
     onChange: (date) => {
       onChange?.(date as never);
       fireNativeEvent(referenceRef, ['input']);
-      if (isSingle) return;
       // sync selected preset with value
-      setSelectedPreset(date as DatesRangeValue);
+      setSelectedPreset(date);
+      wasLastChangeCalendarPick.current = isCalendarPick.current;
+      const isNewSelection =
+        isCalendarPick.current ||
+        getSelectionKey(date as never) !== getSelectionKey(controlledValue);
+      if (!isWritingPresetValue.current && isNewSelection) {
+        // A date picked on the calendar, typed or cleared is not a preset pick
+        setPickedPresetLabel(() => null);
+      }
     },
   });
   const [oldValue, setOldValue] = React.useState<DatesRangeValue | null>(controlledValue);
+  const [oldPresetLabel, setOldPresetLabel] = React.useState<string | null>(pickedPresetLabel);
   const lastSelectionKey = React.useRef(getSelectionKey(controlledValue));
 
-  // Sync selectedPreset with controlledValue for initial preset matching
+  // Sync selectedPreset with controlledValue, so presets are matched against the initial value and
+  // against a value the consumer changes later (e.g. a draft loaded after mount)
+  const controlledSelectionKey = getSelectionKey(controlledValue);
   React.useEffect(() => {
-    if (!isSingle && controlledValue) {
-      setSelectedPreset(controlledValue as DatesRangeValue);
+    if (controlledValue) {
+      setSelectedPreset(controlledValue as DateValue | DatesRangeValue);
     }
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [controlledSelectionKey]);
 
   const [controllableIsOpen, controllableSetIsOpen] = useControllableState({
     value: isOpen,
@@ -192,6 +241,7 @@ const BaseDatePicker = <Type extends DateSelectionType = 'single'>({
       onOpenChange?.({ isOpen });
       // we need to update old value everytime datepicker is opened or closed
       setOldValue(controlledValue);
+      setOldPresetLabel(pickedPresetLabel);
       setPicker(() => defaultPicker);
     },
   });
@@ -205,10 +255,16 @@ const BaseDatePicker = <Type extends DateSelectionType = 'single'>({
     effectiveSelectionType,
     displayFormat: effectiveDisplayFormat,
   } = usePresetState({
-    presets: presets || [],
+    presets: (presets || []) as AnyPreset[],
     selectedPreset,
     currentDate,
     displayFormat,
+    selectionType: _selectionType,
+    pickedPresetLabel,
+    isPresetControlled,
+    minDate: props.minDate,
+    maxDate: props.maxDate,
+    excludeDate: props.excludeDate,
   });
   const hasBothDatesSelected = controlledValue?.[0] && controlledValue?.[1];
   const { listViewSelectedFilters, setListViewSelectedFilters } = useListViewFilterContext();
@@ -247,6 +303,7 @@ const BaseDatePicker = <Type extends DateSelectionType = 'single'>({
       onChange?.(controlledValue);
       fireNativeEvent(referenceRef, ['change']);
       setOldValue(controlledValue);
+      setOldPresetLabel(pickedPresetLabel);
       onApply?.(controlledValue);
       close();
       storeSelectedFiltersAndValueInListViewContext();
@@ -258,6 +315,7 @@ const BaseDatePicker = <Type extends DateSelectionType = 'single'>({
       onChange?.(controlledValue);
       fireNativeEvent(referenceRef, ['change']);
       setOldValue(controlledValue);
+      setOldPresetLabel(pickedPresetLabel);
       onApply?.(controlledValue);
       close();
     }
@@ -274,6 +332,8 @@ const BaseDatePicker = <Type extends DateSelectionType = 'single'>({
     const previousSelectionKey = lastSelectionKey.current;
     const currentSelectionKey = getSelectionKey(controlledValue);
     lastSelectionKey.current = currentSelectionKey;
+    const wasCalendarPick = wasLastChangeCalendarPick.current;
+    wasLastChangeCalendarPick.current = false;
 
     if (shouldApplyAfterPresetSelection.current) {
       shouldApplyAfterPresetSelection.current = false;
@@ -282,8 +342,9 @@ const BaseDatePicker = <Type extends DateSelectionType = 'single'>({
     }
 
     // Bail out when the selection did not actually change, otherwise reopening a picker that
-    // already holds a complete selection would auto-close it right away.
-    if (currentSelectionKey === previousSelectionKey) {
+    // already holds a complete selection would auto-close it right away. A calendar click is
+    // always a pick, even on the day already held.
+    if (currentSelectionKey === previousSelectionKey && !wasCalendarPick) {
       return;
     }
 
@@ -296,6 +357,7 @@ const BaseDatePicker = <Type extends DateSelectionType = 'single'>({
 
       if (isComplete) {
         setOldValue(controlledValue);
+        setOldPresetLabel(pickedPresetLabel);
         fireNativeEvent(referenceRef, ['change']);
         onApply?.(controlledValue as never);
         storeSelectedFiltersAndValueInListViewContext();
@@ -306,8 +368,27 @@ const BaseDatePicker = <Type extends DateSelectionType = 'single'>({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [controlledValue]);
 
+  // Writes a value without it counting as a manual pick (which would clear the picked preset)
+  const writeValueKeepingPreset = (next: DatesRangeValue | null): void => {
+    isWritingPresetValue.current = true;
+    setControlledValue(next);
+    isWritingPresetValue.current = false;
+  };
+
+  // Writes a preset's value and remembers which preset was picked
+  const applyPreset = (selected: AnyPreset): void => {
+    const presetValue = selected.value(currentDate) ?? (isSingle ? null : [null, null]);
+    writeValueKeepingPreset(presetValue as DatesRangeValue);
+    setSelectedPreset(presetValue);
+    setPickedPresetLabel(() => selected.label);
+  };
+
+  const isCustomPreset = (selected: AnyPreset): boolean =>
+    Boolean(presetStates.find((state) => state.preset.label === selected.label)?.isCustomType);
+
   const handleCancel = (): void => {
-    setControlledValue(oldValue);
+    writeValueKeepingPreset(oldValue);
+    setPickedPresetLabel(() => oldPresetLabel);
     fireNativeEvent(referenceRef, ['change']);
     setPickedDate(null);
     close();
@@ -317,6 +398,7 @@ const BaseDatePicker = <Type extends DateSelectionType = 'single'>({
     fireNativeEvent(referenceRef, ['change']);
     handleReset();
     setSelectedPreset(null);
+    setPickedPresetLabel(() => null);
     close();
     setFilterChipGroupSelectedFilters((prev: string[]) =>
       prev.filter((filter) => filter !== label),
@@ -331,7 +413,8 @@ const BaseDatePicker = <Type extends DateSelectionType = 'single'>({
 
   React.useEffect(() => {
     if (listViewSelectedFilters[label as string]) {
-      setControlledValue(
+      // Restoring a saved filter is not a new pick: keep a controlled preset
+      writeValueKeepingPreset(
         (listViewSelectedFilters[
           label as keyof typeof listViewSelectedFilters
         ] as unknown) as DatesRangeValue,
@@ -372,7 +455,7 @@ const BaseDatePicker = <Type extends DateSelectionType = 'single'>({
     crossAxisOffset: -28,
   });
 
-  const shouldRenderPresets = !isSingle && !isMobile;
+  const shouldRenderPresets = !isMobile;
 
   // MOBILE: Blur input when bottom sheet opens to prevent keyboard + sheet overlap
   // Use setTimeout(0) instead of requestAnimationFrame: BottomSheet captures document.activeElement
@@ -393,15 +476,14 @@ const BaseDatePicker = <Type extends DateSelectionType = 'single'>({
     <>
       {shouldRenderPresets ? (
         <PresetSideBar
-          onSelection={(preset: (date: Date) => DatesRangeValue) => {
-            const presetValue = preset?.(currentDate);
-            setControlledValue(presetValue);
-            setSelectedPreset(presetValue);
+          onSelection={(selected) => {
+            applyPreset(selected);
             // Mirror leadingDropdown behaviour: trigger handleApply after state update
-            // Only auto-apply when footer actions are hidden (FilterChipDatePicker mode).
-            // When showFooterActions=true (regular DatePicker), the user must click
-            // "Apply" manually after selecting a preset from the sidebar.
-            if (!showFooterActions) {
+            // Only auto-apply when footer actions are hidden (showFooterActions={false}).
+            // When showFooterActions=true (default), the user must click "Apply" manually
+            // after selecting a preset from the sidebar.
+            // Custom has no date to apply: the card stays open so a day can be picked.
+            if (!showFooterActions && !isCustomPreset(selected)) {
               shouldApplyAfterPresetSelection.current = true;
             }
           }}
@@ -432,7 +514,7 @@ const BaseDatePicker = <Type extends DateSelectionType = 'single'>({
               onHoveredDateChange(date);
             }}
             __onDayClick={(_event, date) => {
-              onDateChange(date, 'day');
+              pickOnCalendar(() => onDateChange(date, 'day'));
             }}
             getMonthControlProps={(date) => {
               return getControlProps(date);
@@ -445,11 +527,11 @@ const BaseDatePicker = <Type extends DateSelectionType = 'single'>({
             }}
             onMonthSelect={(date) => {
               props?.onMonthSelect?.(date);
-              onDateChange(date, 'month');
+              pickOnCalendar(() => onDateChange(date, 'month'));
             }}
             onYearSelect={(date) => {
               props?.onYearSelect?.(date);
-              onDateChange(date, 'year');
+              pickOnCalendar(() => onDateChange(date, 'year'));
             }}
             onNext={(data) => {
               props?.onNext?.(data);
@@ -587,10 +669,8 @@ const BaseDatePicker = <Type extends DateSelectionType = 'single'>({
                 leadingDropdown={
                   presets && !isSingle && hasBothDatesSelected
                     ? renderPresetDropdown({
-                        onSelection: (preset: (date: Date) => DatesRangeValue) => {
-                          const presetValue = preset?.(currentDate);
-                          setControlledValue(presetValue);
-                          setSelectedPreset(presetValue);
+                        onSelection: (selected) => {
+                          applyPreset(selected);
                           shouldApplyAfterPresetSelection.current = true;
                         },
                         onOpenCalendar: () => {
@@ -615,16 +695,8 @@ const BaseDatePicker = <Type extends DateSelectionType = 'single'>({
                 <BottomSheetHeader title={isSingle ? 'Select Date' : 'Select Date Range'} />
                 <BottomSheetBody>
                   {content}
-                  {!isSingle && presets && (
-                    <PresetSideBar
-                      isMobile
-                      presetStates={presetStates}
-                      onSelection={(preset: (date: Date) => DatesRangeValue) => {
-                        const presetValue = preset?.(currentDate);
-                        setControlledValue(presetValue);
-                        setSelectedPreset(presetValue);
-                      }}
-                    />
+                  {presets && (
+                    <PresetSideBar isMobile presetStates={presetStates} onSelection={applyPreset} />
                   )}
                 </BottomSheetBody>
                 {showFooterActions && (
