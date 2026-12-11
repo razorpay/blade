@@ -1,7 +1,7 @@
 import React, { isValidElement, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import type { LayoutChangeEvent } from 'react-native';
-import { Svg, G } from 'react-native-svg';
+import { Svg, G, Defs, RadialGradient, Stop } from 'react-native-svg';
 import { cancelAnimation, useSharedValue, withTiming } from 'react-native-reanimated';
 import {
   useChartsColorTheme,
@@ -24,6 +24,8 @@ import type {
 } from '../CommonChartComponents/types';
 import { useWarnWebOnlyChartProps } from '../CommonChartComponents/chartDisplayOptions';
 import { AnimatedDonutSlice } from './AnimatedDonutSlice.native';
+import { getDonutGradientStops } from './donutShape';
+import { useGradientNamespace } from '../utils/useGradientNamespace';
 import type {
   ChartDonutWrapperProps,
   ChartDonutProps,
@@ -32,9 +34,18 @@ import type {
   CellSlot,
   DonutSlots,
 } from './types';
-import { RADIUS_MAPPING, BASE_CONTAINER_SIZE, START_AND_END_ANGLES, componentId } from './tokens';
+import {
+  RADIUS_MAPPING,
+  BASE_CONTAINER_SIZE,
+  START_AND_END_ANGLES,
+  componentId,
+  CENTER_VALUE_FONT_SIZE,
+  CENTER_LABEL_FONT_SIZE,
+  NATIVE_SEMICIRCLE_TEXT_LIFT,
+} from './tokens';
 import { useTheme } from '~components/BladeProvider';
 import { Text } from '~components/Typography';
+import { BaseText } from '~components/Typography/BaseText';
 import BaseBox from '~components/Box/BaseBox';
 import { assignWithoutSideEffects } from '~utils/assignWithoutSideEffects';
 import { getComponentId } from '~utils/isValidAllowedChildren';
@@ -45,8 +56,6 @@ import { metaAttribute } from '~utils/metaAttribute';
 import { makeAnalyticsAttribute } from '~utils/makeAnalyticsAttribute';
 import type { TestID, DataAnalyticsAttribute } from '~utils/types';
 
-const PADDING_ANGLE = 1.5;
-const STROKE_RING_WIDTH = 0.75;
 const LEGEND_SWATCH_SIZE = 12;
 const TOOLTIP_WIDTH = 160;
 
@@ -345,52 +354,39 @@ const ChartDonutWrapper = ({
     containerSize,
     BASE_CONTAINER_SIZE[donutRadius],
   );
-  const strokeInnerRadius = outerRadius - STROKE_RING_WIDTH;
+  // Each slice's gradient needs ids that no other chart on the screen uses.
+  const gradientNamespace = useGradientNamespace('donut');
   const centerX = parseCoordinate(donut?.cx, size.width, size.width / 2);
   const centerY = parseCoordinate(donut?.cy, size.height, size.height / 2);
 
   const { startAngle, endAngle } = START_AND_END_ANGLES[donutType];
 
-  // Compute the fixed [startAngle, endAngle] for every visible slice, including
-  // the paddingAngle gaps between them.
+  // Compute the fixed [startAngle, endAngle] for every visible slice. The slices share the sweep by
+  // value; the gap between them is drawn by the slice shape, as on web.
   const slices = useMemo(() => {
     if (total <= 0 || filteredData.length === 0) return [];
 
     const spanMagnitude = Math.abs(endAngle - startAngle);
     const direction = endAngle >= startAngle ? 1 : -1;
-    const isFullCircle = spanMagnitude >= 359.999;
-    const sliceCount = filteredData.length;
-    const gapCount = isFullCircle ? sliceCount : Math.max(0, sliceCount - 1);
-    let totalPadding = PADDING_ANGLE * gapCount;
-    if (totalPadding >= spanMagnitude) totalPadding = 0;
-    const sliceableMagnitude = spanMagnitude - totalPadding;
 
     let cursor = startAngle;
     return filteredData.map((item, index) => {
       const rawValue = Number(item[dataKey]);
       const value = Number.isFinite(rawValue) && rawValue > 0 ? rawValue : 0;
       const fraction = total > 0 ? value / total : 0;
-      const sliceMagnitude = fraction * sliceableMagnitude;
       const sliceStart = cursor;
-      const sliceEnd = cursor + direction * sliceMagnitude;
+      const sliceEnd = cursor + direction * fraction * spanMagnitude;
       cursor = sliceEnd;
-      if (isFullCircle || index < sliceCount - 1) {
-        cursor += direction * PADDING_ANGLE;
-      }
 
       const originalIndex = filteredToOriginalIndexMap[index] ?? index;
       const cellColor = donut?.cells[originalIndex]?.color;
       const fillToken = cellColor ?? themeColors[originalIndex];
-      const accentToken = getHighestColorInRange({
-        colorToken: fillToken,
-        followIntensityMapping: Boolean(cellColor),
-      });
 
       return {
         startAngle: sliceStart,
         endAngle: sliceEnd,
         fill: getIn(theme.colors, fillToken) as string,
-        accent: getIn(theme.colors, accentToken) as string,
+        colorToken: fillToken,
         name: getItemName(item, nameKey),
         value,
         originalIndex,
@@ -529,6 +525,31 @@ const ChartDonutWrapper = ({
     <View style={{ flex: 1 }} onLayout={onLayout} testID="donut-chart-canvas">
       {size.width > 0 && size.height > 0 && slices.length > 0 ? (
         <Svg width={size.width} height={size.height}>
+          {/* Each slice runs from its colour's .subtle step at the hole to the colour at the edge. */}
+          <Defs>
+            {slices.map((slice, index) => (
+              <RadialGradient
+                key={`gradient-${slice.originalIndex}-${index}`}
+                id={`${gradientNamespace}-${index}`}
+                gradientUnits="userSpaceOnUse"
+                cx={centerX}
+                cy={centerY}
+                r={outerRadius}
+              >
+                {getDonutGradientStops({
+                  innerRadius,
+                  outerRadius,
+                  colorToken: slice.colorToken,
+                }).map((stop) => (
+                  <Stop
+                    key={stop.offset}
+                    offset={stop.offset}
+                    stopColor={getIn(theme.colors, stop.colorToken)}
+                  />
+                ))}
+              </RadialGradient>
+            ))}
+          </Defs>
           <G>
             {slices.map((slice, index) => (
               <AnimatedDonutSlice
@@ -539,32 +560,10 @@ const ChartDonutWrapper = ({
                 outerRadius={outerRadius}
                 startAngle={slice.startAngle}
                 endAngle={slice.endAngle}
-                fill={slice.fill}
+                paint={`url(#${gradientNamespace}-${index})`}
                 sweepProgress={sweepProgress}
                 isDimmed={activeIndex !== null && activeIndex !== index}
                 onPress={() => handleSlicePress(index)}
-                motionDuration={motionDuration}
-                motionEasing={motionEasing}
-              />
-            ))}
-          </G>
-          {/* Accent outer ring — non-interactive, mirrors the web pointer-events:none Pie. */}
-          <G pointerEvents="none">
-            {slices.map((slice, index) => (
-              <AnimatedDonutSlice
-                key={`stroke-${slice.originalIndex}-${index}`}
-                cx={centerX}
-                cy={centerY}
-                innerRadius={strokeInnerRadius}
-                outerRadius={outerRadius}
-                startAngle={slice.startAngle}
-                endAngle={slice.endAngle}
-                fill="transparent"
-                stroke={slice.accent}
-                strokeWidth={STROKE_RING_WIDTH}
-                sweepProgress={sweepProgress}
-                isDimmed={activeIndex !== null && activeIndex !== index}
-                isInteractive={false}
                 motionDuration={motionDuration}
                 motionEasing={motionEasing}
               />
@@ -584,21 +583,35 @@ const ChartDonutWrapper = ({
             bottom: 0,
             alignItems: 'center',
             justifyContent: 'center',
+            // A semicircle's centre is on its baseline: the text moves up, inside the arc.
+            transform: [
+              { translateY: donutType === 'semicircle' ? NATIVE_SEMICIRCLE_TEXT_LIFT : 0 },
+            ],
           }}
         >
           {isValidElement(content) ? (
             content
           ) : (
             <>
-              {hasCenterLabel ? (
-                <Text size="small" color="surface.text.gray.muted">
-                  {contentAsObject?.label}
-                </Text>
-              ) : null}
+              {/* The figure (20px, semibold) above its label (11px), as on web. */}
               {hasCenterValue ? (
-                <Text size="large" weight="semibold" color="surface.text.gray.normal">
+                <BaseText
+                  fontSize={CENTER_VALUE_FONT_SIZE}
+                  fontWeight="semibold"
+                  fontFamily="heading"
+                  color="surface.text.gray.normal"
+                >
                   {contentAsObject?.value}
-                </Text>
+                </BaseText>
+              ) : null}
+              {hasCenterLabel ? (
+                <BaseText
+                  fontSize={CENTER_LABEL_FONT_SIZE}
+                  fontWeight="regular"
+                  color="surface.text.gray.muted"
+                >
+                  {contentAsObject?.label}
+                </BaseText>
               ) : null}
             </>
           )}

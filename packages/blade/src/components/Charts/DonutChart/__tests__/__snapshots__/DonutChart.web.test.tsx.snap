@@ -47,7 +47,7 @@ exports[`<ChartDonut /> should render ChartDonut with all chart types 1`] = `
           />
           <defs>
             <clippath
-              id="recharts141-clip"
+              id="recharts85-clip"
             >
               <rect
                 height="390"
@@ -70,44 +70,135 @@ exports[`<ChartDonut /> should render ChartDonut with all chart types 1`] = `
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="r18-0"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(218, 100%, 83%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(218, 100%, 63%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#r18-0)"
+                      opacity="1"
+                      stroke="url(#r18-0)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="r18-1"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(150, 38%, 72%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(150, 48%, 44%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#r18-1)"
+                      opacity="1"
+                      stroke="url(#r18-1)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="r18-2"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(46, 80%, 68%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(46, 93%, 43%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#r18-2)"
+                      opacity="1"
+                      stroke="url(#r18-2)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
-              </g>
-            </g>
-            <g
-              class="recharts-layer recharts-pie"
-              tabindex="0"
-            >
-              <g
-                class="recharts-layer"
-              >
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="r18-3"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(263, 100%, 84%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(259, 100%, 74%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#r18-3)"
+                      opacity="1"
+                      stroke="url(#r18-3)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
               </g>
             </g>
           </g>
@@ -192,7 +283,7 @@ exports[`<ChartDonut /> should render ChartDonut with all chart types 2`] = `
           />
           <defs>
             <clippath
-              id="recharts146-clip"
+              id="recharts88-clip"
             >
               <rect
                 height="390"
@@ -215,44 +306,135 @@ exports[`<ChartDonut /> should render ChartDonut with all chart types 2`] = `
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="r1a-0"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(218, 100%, 83%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(218, 100%, 63%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#r1a-0)"
+                      opacity="1"
+                      stroke="url(#r1a-0)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="r1a-1"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(150, 38%, 72%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(150, 48%, 44%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#r1a-1)"
+                      opacity="1"
+                      stroke="url(#r1a-1)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="r1a-2"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(46, 80%, 68%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(46, 93%, 43%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#r1a-2)"
+                      opacity="1"
+                      stroke="url(#r1a-2)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
-              </g>
-            </g>
-            <g
-              class="recharts-layer recharts-pie"
-              tabindex="0"
-            >
-              <g
-                class="recharts-layer"
-              >
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="r1a-3"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(263, 100%, 84%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(259, 100%, 74%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#r1a-3)"
+                      opacity="1"
+                      stroke="url(#r1a-3)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
               </g>
             </g>
           </g>
@@ -337,7 +519,7 @@ exports[`<ChartDonut /> should render ChartDonut with all radius sizes 1`] = `
           />
           <defs>
             <clippath
-              id="recharts126-clip"
+              id="recharts76-clip"
             >
               <rect
                 height="390"
@@ -360,44 +542,135 @@ exports[`<ChartDonut /> should render ChartDonut with all radius sizes 1`] = `
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="r12-0"
+                        r="80"
+                      >
+                        <stop
+                          offset="0.6625"
+                          stop-color="hsla(218, 100%, 83%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(218, 100%, 63%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#r12-0)"
+                      opacity="1"
+                      stroke="url(#r12-0)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="r12-1"
+                        r="80"
+                      >
+                        <stop
+                          offset="0.6625"
+                          stop-color="hsla(150, 38%, 72%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(150, 48%, 44%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#r12-1)"
+                      opacity="1"
+                      stroke="url(#r12-1)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="r12-2"
+                        r="80"
+                      >
+                        <stop
+                          offset="0.6625"
+                          stop-color="hsla(46, 80%, 68%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(46, 93%, 43%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#r12-2)"
+                      opacity="1"
+                      stroke="url(#r12-2)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
-              </g>
-            </g>
-            <g
-              class="recharts-layer recharts-pie"
-              tabindex="0"
-            >
-              <g
-                class="recharts-layer"
-              >
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="r12-3"
+                        r="80"
+                      >
+                        <stop
+                          offset="0.6625"
+                          stop-color="hsla(263, 100%, 84%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(259, 100%, 74%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#r12-3)"
+                      opacity="1"
+                      stroke="url(#r12-3)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
               </g>
             </g>
           </g>
@@ -482,7 +755,7 @@ exports[`<ChartDonut /> should render ChartDonut with all radius sizes 2`] = `
           />
           <defs>
             <clippath
-              id="recharts131-clip"
+              id="recharts79-clip"
             >
               <rect
                 height="390"
@@ -505,44 +778,135 @@ exports[`<ChartDonut /> should render ChartDonut with all radius sizes 2`] = `
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="r14-0"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(218, 100%, 83%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(218, 100%, 63%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#r14-0)"
+                      opacity="1"
+                      stroke="url(#r14-0)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="r14-1"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(150, 38%, 72%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(150, 48%, 44%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#r14-1)"
+                      opacity="1"
+                      stroke="url(#r14-1)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="r14-2"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(46, 80%, 68%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(46, 93%, 43%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#r14-2)"
+                      opacity="1"
+                      stroke="url(#r14-2)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
-              </g>
-            </g>
-            <g
-              class="recharts-layer recharts-pie"
-              tabindex="0"
-            >
-              <g
-                class="recharts-layer"
-              >
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="r14-3"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(263, 100%, 84%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(259, 100%, 74%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#r14-3)"
+                      opacity="1"
+                      stroke="url(#r14-3)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
               </g>
             </g>
           </g>
@@ -627,7 +991,7 @@ exports[`<ChartDonut /> should render ChartDonut with all radius sizes 3`] = `
           />
           <defs>
             <clippath
-              id="recharts136-clip"
+              id="recharts82-clip"
             >
               <rect
                 height="390"
@@ -650,44 +1014,135 @@ exports[`<ChartDonut /> should render ChartDonut with all radius sizes 3`] = `
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="r16-0"
+                        r="162"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(218, 100%, 83%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(218, 100%, 63%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#r16-0)"
+                      opacity="1"
+                      stroke="url(#r16-0)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="r16-1"
+                        r="162"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(150, 38%, 72%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(150, 48%, 44%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#r16-1)"
+                      opacity="1"
+                      stroke="url(#r16-1)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="r16-2"
+                        r="162"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(46, 80%, 68%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(46, 93%, 43%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#r16-2)"
+                      opacity="1"
+                      stroke="url(#r16-2)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
-              </g>
-            </g>
-            <g
-              class="recharts-layer recharts-pie"
-              tabindex="0"
-            >
-              <g
-                class="recharts-layer"
-              >
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="r16-3"
+                        r="162"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(263, 100%, 84%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(259, 100%, 74%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#r16-3)"
+                      opacity="1"
+                      stroke="url(#r16-3)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
               </g>
             </g>
           </g>
@@ -772,7 +1227,7 @@ exports[`<ChartDonut /> should render ChartDonut with custom center coordinates 
           />
           <defs>
             <clippath
-              id="recharts151-clip"
+              id="recharts91-clip"
             >
               <rect
                 height="390"
@@ -795,44 +1250,135 @@ exports[`<ChartDonut /> should render ChartDonut with custom center coordinates 
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="161"
+                        cy="239"
+                        gradientUnits="userSpaceOnUse"
+                        id="r1c-0"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(218, 100%, 83%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(218, 100%, 63%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#r1c-0)"
+                      opacity="1"
+                      stroke="url(#r1c-0)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="161"
+                        cy="239"
+                        gradientUnits="userSpaceOnUse"
+                        id="r1c-1"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(150, 38%, 72%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(150, 48%, 44%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#r1c-1)"
+                      opacity="1"
+                      stroke="url(#r1c-1)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="161"
+                        cy="239"
+                        gradientUnits="userSpaceOnUse"
+                        id="r1c-2"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(46, 80%, 68%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(46, 93%, 43%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#r1c-2)"
+                      opacity="1"
+                      stroke="url(#r1c-2)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
-              </g>
-            </g>
-            <g
-              class="recharts-layer recharts-pie"
-              tabindex="0"
-            >
-              <g
-                class="recharts-layer"
-              >
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="161"
+                        cy="239"
+                        gradientUnits="userSpaceOnUse"
+                        id="r1c-3"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(263, 100%, 84%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(259, 100%, 74%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#r1c-3)"
+                      opacity="1"
+                      stroke="url(#r1c-3)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
               </g>
             </g>
           </g>
@@ -917,7 +1463,7 @@ exports[`<ChartDonut /> should render ChartDonut with custom dataKey and nameKey
           />
           <defs>
             <clippath
-              id="recharts121-clip"
+              id="recharts73-clip"
             >
               <rect
                 height="390"
@@ -940,36 +1486,102 @@ exports[`<ChartDonut /> should render ChartDonut with custom dataKey and nameKey
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="r10-0"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(218, 100%, 83%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(218, 100%, 63%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#r10-0)"
+                      opacity="1"
+                      stroke="url(#r10-0)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="r10-1"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(150, 38%, 72%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(150, 48%, 44%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#r10-1)"
+                      opacity="1"
+                      stroke="url(#r10-1)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
-              </g>
-            </g>
-            <g
-              class="recharts-layer recharts-pie"
-              tabindex="0"
-            >
-              <g
-                class="recharts-layer"
-              >
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="r10-2"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(46, 80%, 68%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(46, 93%, 43%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#r10-2)"
+                      opacity="1"
+                      stroke="url(#r10-2)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
               </g>
             </g>
           </g>
@@ -1054,7 +1666,7 @@ exports[`<ChartDonut /> should render ChartDonut with default props 1`] = `
           />
           <defs>
             <clippath
-              id="recharts116-clip"
+              id="recharts70-clip"
             >
               <rect
                 height="390"
@@ -1077,44 +1689,135 @@ exports[`<ChartDonut /> should render ChartDonut with default props 1`] = `
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="ru-0"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(218, 100%, 83%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(218, 100%, 63%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#ru-0)"
+                      opacity="1"
+                      stroke="url(#ru-0)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="ru-1"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(150, 38%, 72%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(150, 48%, 44%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#ru-1)"
+                      opacity="1"
+                      stroke="url(#ru-1)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="ru-2"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(46, 80%, 68%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(46, 93%, 43%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#ru-2)"
+                      opacity="1"
+                      stroke="url(#ru-2)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
-              </g>
-            </g>
-            <g
-              class="recharts-layer recharts-pie"
-              tabindex="0"
-            >
-              <g
-                class="recharts-layer"
-              >
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="ru-3"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(263, 100%, 84%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(259, 100%, 74%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#ru-3)"
+                      opacity="1"
+                      stroke="url(#ru-3)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
               </g>
             </g>
           </g>
@@ -1199,7 +1902,7 @@ exports[`<DonutChart /> should handle data with missing properties 1`] = `
           />
           <defs>
             <clippath
-              id="recharts52-clip"
+              id="recharts32-clip"
             >
               <rect
                 height="390"
@@ -1222,36 +1925,102 @@ exports[`<DonutChart /> should handle data with missing properties 1`] = `
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="rm-0"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(218, 100%, 83%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(218, 100%, 63%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#rm-0)"
+                      opacity="1"
+                      stroke="url(#rm-0)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="rm-1"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(150, 38%, 72%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(150, 48%, 44%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#rm-1)"
+                      opacity="1"
+                      stroke="url(#rm-1)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
-              </g>
-            </g>
-            <g
-              class="recharts-layer recharts-pie"
-              tabindex="0"
-            >
-              <g
-                class="recharts-layer"
-              >
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="rm-2"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(46, 80%, 68%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(46, 93%, 43%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#rm-2)"
+                      opacity="1"
+                      stroke="url(#rm-2)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
               </g>
             </g>
           </g>
@@ -1336,7 +2105,7 @@ exports[`<DonutChart /> should handle data with null values 1`] = `
           />
           <defs>
             <clippath
-              id="recharts47-clip"
+              id="recharts29-clip"
             >
               <rect
                 height="390"
@@ -1359,44 +2128,135 @@ exports[`<DonutChart /> should handle data with null values 1`] = `
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="rk-0"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(218, 100%, 83%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(218, 100%, 63%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#rk-0)"
+                      opacity="1"
+                      stroke="url(#rk-0)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="rk-1"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(150, 38%, 72%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(150, 48%, 44%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#rk-1)"
+                      opacity="1"
+                      stroke="url(#rk-1)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="rk-2"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(46, 80%, 68%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(46, 93%, 43%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#rk-2)"
+                      opacity="1"
+                      stroke="url(#rk-2)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
-              </g>
-            </g>
-            <g
-              class="recharts-layer recharts-pie"
-              tabindex="0"
-            >
-              <g
-                class="recharts-layer"
-              >
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="rk-3"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(263, 100%, 84%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(259, 100%, 74%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#rk-3)"
+                      opacity="1"
+                      stroke="url(#rk-3)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
               </g>
             </g>
           </g>
@@ -1481,7 +2341,7 @@ exports[`<DonutChart /> should handle empty data array 1`] = `
           />
           <defs>
             <clippath
-              id="recharts46-clip"
+              id="recharts28-clip"
             >
               <rect
                 height="390"
@@ -1491,10 +2351,6 @@ exports[`<DonutChart /> should handle empty data array 1`] = `
               />
             </clippath>
           </defs>
-          <g
-            class="recharts-layer recharts-pie"
-            tabindex="0"
-          />
           <g
             class="recharts-layer recharts-pie"
             tabindex="0"
@@ -1583,7 +2439,7 @@ exports[`<DonutChart /> should render DonutChart with center text 1`] = `
           />
           <defs>
             <clippath
-              id="recharts6-clip"
+              id="recharts4-clip"
             >
               <rect
                 height="390"
@@ -1606,44 +2462,135 @@ exports[`<DonutChart /> should render DonutChart with center text 1`] = `
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="r2-0"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(218, 100%, 83%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(218, 100%, 63%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#r2-0)"
+                      opacity="1"
+                      stroke="url(#r2-0)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="r2-1"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(150, 38%, 72%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(150, 48%, 44%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#r2-1)"
+                      opacity="1"
+                      stroke="url(#r2-1)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="r2-2"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(46, 80%, 68%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(46, 93%, 43%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#r2-2)"
+                      opacity="1"
+                      stroke="url(#r2-2)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
-              </g>
-            </g>
-            <g
-              class="recharts-layer recharts-pie"
-              tabindex="0"
-            >
-              <g
-                class="recharts-layer"
-              >
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="r2-3"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(263, 100%, 84%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(259, 100%, 74%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#r2-3)"
+                      opacity="1"
+                      stroke="url(#r2-3)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
               </g>
             </g>
           </g>
@@ -1678,8 +2625,8 @@ exports[`<DonutChart /> should render DonutChart with center text 1`] = `
               class="recharts-text recharts-label"
               fill="hsla(0, 0%, 2%, 1)"
               font-family=""TASA Orbiter", "TASA Orbiter Fallback Arial", Arial"
-              font-size="32"
-              font-weight="700"
+              font-size="20"
+              font-weight="600"
               letter-spacing="0"
               offset="5"
               text-anchor="middle"
@@ -1748,7 +2695,7 @@ exports[`<DonutChart /> should render DonutChart with custom center position 1`]
           />
           <defs>
             <clippath
-              id="recharts41-clip"
+              id="recharts25-clip"
             >
               <rect
                 height="390"
@@ -1771,44 +2718,135 @@ exports[`<DonutChart /> should render DonutChart with custom center position 1`]
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="239"
+                        cy="161"
+                        gradientUnits="userSpaceOnUse"
+                        id="rg-0"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(218, 100%, 83%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(218, 100%, 63%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#rg-0)"
+                      opacity="1"
+                      stroke="url(#rg-0)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="239"
+                        cy="161"
+                        gradientUnits="userSpaceOnUse"
+                        id="rg-1"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(150, 38%, 72%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(150, 48%, 44%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#rg-1)"
+                      opacity="1"
+                      stroke="url(#rg-1)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="239"
+                        cy="161"
+                        gradientUnits="userSpaceOnUse"
+                        id="rg-2"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(46, 80%, 68%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(46, 93%, 43%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#rg-2)"
+                      opacity="1"
+                      stroke="url(#rg-2)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
-              </g>
-            </g>
-            <g
-              class="recharts-layer recharts-pie"
-              tabindex="0"
-            >
-              <g
-                class="recharts-layer"
-              >
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="239"
+                        cy="161"
+                        gradientUnits="userSpaceOnUse"
+                        id="rg-3"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(263, 100%, 84%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(259, 100%, 74%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#rg-3)"
+                      opacity="1"
+                      stroke="url(#rg-3)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
               </g>
             </g>
           </g>
@@ -1893,7 +2931,7 @@ exports[`<DonutChart /> should render DonutChart with custom colors 1`] = `
           />
           <defs>
             <clippath
-              id="recharts36-clip"
+              id="recharts22-clip"
             >
               <rect
                 height="390"
@@ -1916,44 +2954,81 @@ exports[`<DonutChart /> should render DonutChart with custom colors 1`] = `
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="re-0"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(0, 0%, 97%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(0, 0%, 97%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#re-0)"
+                      opacity="1"
+                      stroke="url(#re-0)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="re-1"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(218, 100%, 83%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(217, 100%, 73%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#re-1)"
+                      opacity="1"
+                      stroke="url(#re-1)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
+                >
+                  <g />
+                </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
-              </g>
-            </g>
-            <g
-              class="recharts-layer recharts-pie"
-              tabindex="0"
-            >
-              <g
-                class="recharts-layer"
-              >
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
+                >
+                  <g />
+                </g>
               </g>
             </g>
           </g>
@@ -2038,7 +3113,7 @@ exports[`<DonutChart /> should render DonutChart with different chart types 1`] 
           />
           <defs>
             <clippath
-              id="recharts26-clip"
+              id="recharts16-clip"
             >
               <rect
                 height="390"
@@ -2061,44 +3136,135 @@ exports[`<DonutChart /> should render DonutChart with different chart types 1`] 
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="ra-0"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(218, 100%, 83%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(218, 100%, 63%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#ra-0)"
+                      opacity="1"
+                      stroke="url(#ra-0)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="ra-1"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(150, 38%, 72%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(150, 48%, 44%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#ra-1)"
+                      opacity="1"
+                      stroke="url(#ra-1)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="ra-2"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(46, 80%, 68%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(46, 93%, 43%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#ra-2)"
+                      opacity="1"
+                      stroke="url(#ra-2)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
-              </g>
-            </g>
-            <g
-              class="recharts-layer recharts-pie"
-              tabindex="0"
-            >
-              <g
-                class="recharts-layer"
-              >
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="ra-3"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(263, 100%, 84%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(259, 100%, 74%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#ra-3)"
+                      opacity="1"
+                      stroke="url(#ra-3)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
               </g>
             </g>
           </g>
@@ -2183,7 +3349,7 @@ exports[`<DonutChart /> should render DonutChart with different chart types 2`] 
           />
           <defs>
             <clippath
-              id="recharts31-clip"
+              id="recharts19-clip"
             >
               <rect
                 height="390"
@@ -2206,44 +3372,135 @@ exports[`<DonutChart /> should render DonutChart with different chart types 2`] 
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="rc-0"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(218, 100%, 83%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(218, 100%, 63%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#rc-0)"
+                      opacity="1"
+                      stroke="url(#rc-0)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="rc-1"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(150, 38%, 72%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(150, 48%, 44%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#rc-1)"
+                      opacity="1"
+                      stroke="url(#rc-1)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="rc-2"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(46, 80%, 68%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(46, 93%, 43%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#rc-2)"
+                      opacity="1"
+                      stroke="url(#rc-2)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
-              </g>
-            </g>
-            <g
-              class="recharts-layer recharts-pie"
-              tabindex="0"
-            >
-              <g
-                class="recharts-layer"
-              >
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="rc-3"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(263, 100%, 84%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(259, 100%, 74%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#rc-3)"
+                      opacity="1"
+                      stroke="url(#rc-3)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
               </g>
             </g>
           </g>
@@ -2328,7 +3585,7 @@ exports[`<DonutChart /> should render DonutChart with different radius sizes 1`]
           />
           <defs>
             <clippath
-              id="recharts11-clip"
+              id="recharts7-clip"
             >
               <rect
                 height="390"
@@ -2351,44 +3608,135 @@ exports[`<DonutChart /> should render DonutChart with different radius sizes 1`]
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="r4-0"
+                        r="80"
+                      >
+                        <stop
+                          offset="0.6625"
+                          stop-color="hsla(218, 100%, 83%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(218, 100%, 63%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#r4-0)"
+                      opacity="1"
+                      stroke="url(#r4-0)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="r4-1"
+                        r="80"
+                      >
+                        <stop
+                          offset="0.6625"
+                          stop-color="hsla(150, 38%, 72%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(150, 48%, 44%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#r4-1)"
+                      opacity="1"
+                      stroke="url(#r4-1)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="r4-2"
+                        r="80"
+                      >
+                        <stop
+                          offset="0.6625"
+                          stop-color="hsla(46, 80%, 68%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(46, 93%, 43%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#r4-2)"
+                      opacity="1"
+                      stroke="url(#r4-2)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
-              </g>
-            </g>
-            <g
-              class="recharts-layer recharts-pie"
-              tabindex="0"
-            >
-              <g
-                class="recharts-layer"
-              >
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="r4-3"
+                        r="80"
+                      >
+                        <stop
+                          offset="0.6625"
+                          stop-color="hsla(263, 100%, 84%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(259, 100%, 74%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#r4-3)"
+                      opacity="1"
+                      stroke="url(#r4-3)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
               </g>
             </g>
           </g>
@@ -2473,7 +3821,7 @@ exports[`<DonutChart /> should render DonutChart with different radius sizes 2`]
           />
           <defs>
             <clippath
-              id="recharts16-clip"
+              id="recharts10-clip"
             >
               <rect
                 height="390"
@@ -2496,44 +3844,135 @@ exports[`<DonutChart /> should render DonutChart with different radius sizes 2`]
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="r6-0"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(218, 100%, 83%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(218, 100%, 63%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#r6-0)"
+                      opacity="1"
+                      stroke="url(#r6-0)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="r6-1"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(150, 38%, 72%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(150, 48%, 44%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#r6-1)"
+                      opacity="1"
+                      stroke="url(#r6-1)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="r6-2"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(46, 80%, 68%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(46, 93%, 43%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#r6-2)"
+                      opacity="1"
+                      stroke="url(#r6-2)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
-              </g>
-            </g>
-            <g
-              class="recharts-layer recharts-pie"
-              tabindex="0"
-            >
-              <g
-                class="recharts-layer"
-              >
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="r6-3"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(263, 100%, 84%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(259, 100%, 74%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#r6-3)"
+                      opacity="1"
+                      stroke="url(#r6-3)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
               </g>
             </g>
           </g>
@@ -2618,7 +4057,7 @@ exports[`<DonutChart /> should render DonutChart with different radius sizes 3`]
           />
           <defs>
             <clippath
-              id="recharts21-clip"
+              id="recharts13-clip"
             >
               <rect
                 height="390"
@@ -2641,44 +4080,135 @@ exports[`<DonutChart /> should render DonutChart with different radius sizes 3`]
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="r8-0"
+                        r="162"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(218, 100%, 83%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(218, 100%, 63%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#r8-0)"
+                      opacity="1"
+                      stroke="url(#r8-0)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="r8-1"
+                        r="162"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(150, 38%, 72%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(150, 48%, 44%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#r8-1)"
+                      opacity="1"
+                      stroke="url(#r8-1)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="r8-2"
+                        r="162"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(46, 80%, 68%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(46, 93%, 43%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#r8-2)"
+                      opacity="1"
+                      stroke="url(#r8-2)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
-              </g>
-            </g>
-            <g
-              class="recharts-layer recharts-pie"
-              tabindex="0"
-            >
-              <g
-                class="recharts-layer"
-              >
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="r8-3"
+                        r="162"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(263, 100%, 84%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(259, 100%, 74%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#r8-3)"
+                      opacity="1"
+                      stroke="url(#r8-3)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
               </g>
             </g>
           </g>
@@ -2786,44 +4316,135 @@ exports[`<DonutChart /> should render basic DonutChart with single data series 1
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="r0-0"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(218, 100%, 83%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(218, 100%, 63%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#r0-0)"
+                      opacity="1"
+                      stroke="url(#r0-0)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="r0-1"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(150, 38%, 72%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(150, 48%, 44%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#r0-1)"
+                      opacity="1"
+                      stroke="url(#r0-1)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="r0-2"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(46, 80%, 68%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(46, 93%, 43%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#r0-2)"
+                      opacity="1"
+                      stroke="url(#r0-2)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
-                />
-              </g>
-            </g>
-            <g
-              class="recharts-layer recharts-pie"
-              tabindex="0"
-            >
-              <g
-                class="recharts-layer"
-              >
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
-                <g
-                  class="recharts-layer recharts-pie-sector"
-                  tabindex="-1"
-                />
+                >
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="r0-3"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(263, 100%, 84%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(259, 100%, 74%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#r0-3)"
+                      opacity="1"
+                      stroke="url(#r0-3)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
+                </g>
               </g>
             </g>
           </g>

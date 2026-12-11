@@ -7,12 +7,8 @@ import {
   Label,
   usePlotArea,
 } from 'recharts';
-import {
-  useChartsColorTheme,
-  getHighestColorInRange,
-  sanitizeString,
-  assignDataColorMapping,
-} from '../utils';
+import { useChartsColorTheme, sanitizeString, assignDataColorMapping } from '../utils';
+import { useGradientNamespace } from '../utils/useGradientNamespace';
 import {
   CHART_FADE_OPACITY,
   componentId as commonChartComponentId,
@@ -22,6 +18,7 @@ import {
   useCommonChartComponentsContext,
 } from '../CommonChartComponents';
 import type { ChartDonutLegendPlacement, DataColorMapping } from '../CommonChartComponents/types';
+import type { ChartColorToken } from '../utils/types';
 import {
   countChildrenOf,
   readChildDisplayProps,
@@ -37,9 +34,11 @@ import {
   RADIUS_MAPPING,
   START_AND_END_ANGLES,
   componentId,
-  LABEL_DISTANCE_FROM_CENTER,
-  LABEL_FONT_STYLES,
+  CENTER_VALUE_FONT_SIZE,
+  CENTER_LABEL_FONT_SIZE,
+  CENTER_TEXT_DY,
 } from './tokens';
+import { DONUT_SLICE_STROKE, getDonutGradientStops, getDonutSlicePath } from './donutShape';
 import type { DataAnalyticsAttribute, TestID } from '~utils/types';
 import { metaAttribute } from '~utils/metaAttribute';
 import getIn from '~utils/lodashButBetter/get';
@@ -49,6 +48,25 @@ import BaseBox from '~components/Box/BaseBox';
 import { assignWithoutSideEffects } from '~utils/assignWithoutSideEffects';
 import { getComponentId } from '~utils/isValidAllowedChildren';
 import { getDonutOuterRadius } from './donutLayout';
+
+/** The slice props recharts hands a Pie `shape`, the ones the slice draws from. */
+type DonutSectorShapeProps = {
+  /** The slice's colour token, from its cell: recharts passes a cell's props on to its slice. */
+  colorToken?: ChartColorToken;
+  cx: number;
+  cy: number;
+  innerRadius: number;
+  outerRadius: number;
+  startAngle: number;
+  endAngle: number;
+  opacity?: number;
+};
+
+/**
+ * The slice's colour token, set on its recharts cell so recharts hands it to the slice shape, which
+ * paints the gradient from it. recharts' Cell type has no such prop.
+ */
+const sliceColorProps = (colorToken: ChartColorToken): Record<string, unknown> => ({ colorToken });
 
 // Cell component
 const _Cell: React.FC<ChartDonutCellProps> = ({ ...rest }) => {
@@ -112,16 +130,17 @@ const ChartDonutWrapper: React.FC<ChartDonutWrapperProps & TestID & DataAnalytic
   // State to track which data keys are currently selected (visible)
   const [selectedDataKeys, setSelectedDataKeys] = useState<string[] | undefined>(undefined);
 
-  const colorTheme = useMemo(() => {
-    if (Array.isArray(children)) {
-      const donutChild = children.find((child) => getComponentId(child) === componentId.chartDonut);
-      if (!donutChild || !isValidElement(donutChild)) {
-        return 'categorical';
-      }
-      return donutChild?.props?.colorTheme || 'categorical';
-    }
-    return 'categorical';
+  // The ChartDonut child's props: its colour theme, radius and type shape the wrapper's colours, the
+  // legend and the centre text.
+  const donutChildProps = useMemo(() => {
+    const donutChild = React.Children.toArray(children).find(
+      (child) => getComponentId(child) === componentId.chartDonut,
+    );
+    return isValidElement(donutChild) ? (donutChild.props as ChartDonutProps) : undefined;
   }, [children]);
+  const colorTheme = donutChildProps?.colorTheme || 'categorical';
+  const pieChartRadius: ChartRadius = donutChildProps?.radius || 'medium';
+  const donutType = donutChildProps?.type ?? 'circle';
 
   const themeColors = useChartsColorTheme({
     colorTheme,
@@ -156,17 +175,6 @@ const ChartDonutWrapper: React.FC<ChartDonutWrapperProps & TestID & DataAnalytic
       mutationObserver.disconnect();
     };
   }, []);
-
-  const pieChartRadius: ChartRadius = useMemo(() => {
-    if (Array.isArray(children)) {
-      const donutChild = children.find((child) => getComponentId(child) === componentId.chartDonut);
-      if (!donutChild || !isValidElement(donutChild)) {
-        return 'medium';
-      }
-      return donutChild?.props?.radius || 'medium';
-    }
-    return 'medium';
-  }, [children]);
 
   const legendLayout = useMemo(() => {
     if (Array.isArray(children)) {
@@ -263,48 +271,39 @@ const ChartDonutWrapper: React.FC<ChartDonutWrapperProps & TestID & DataAnalytic
         <RechartsResponsiveContainer width="100%" height="100%">
           <RechartsPieChart>
             {children}
-            {isLabelPresentInContent && (
-              <Label
-                position="center"
-                fill={theme.colors.surface.text.gray.muted}
-                fontSize={
-                  theme.typography.fonts.size[
-                    LABEL_FONT_STYLES[pieChartRadius].fontSize
-                      .label as keyof typeof theme.typography.fonts.size
-                  ]
-                }
-                fontFamily={theme.typography.fonts.family.text}
-                fontWeight={theme.typography.fonts.weight.medium}
-                letterSpacing={theme.typography.letterSpacings[100]}
-                dy={
-                  isValuePresentInContent
-                    ? LABEL_DISTANCE_FROM_CENTER[pieChartRadius].withText
-                    : LABEL_DISTANCE_FROM_CENTER[pieChartRadius].normal
-                }
-              >
-                {content?.label}
-              </Label>
-            )}
+            {/* The figure sits above its label, the pair centred on the hole. */}
             {isValuePresentInContent && (
               <Label
                 position="center"
                 fill={theme.colors.surface.text.gray.normal}
-                fontSize={
-                  theme.typography.fonts.size[
-                    LABEL_FONT_STYLES[pieChartRadius].fontSize
-                      .text as keyof typeof theme.typography.fonts.size
-                  ]
-                }
+                fontSize={theme.typography.fonts.size[CENTER_VALUE_FONT_SIZE]}
                 fontFamily={theme.typography.fonts.family.heading}
-                fontWeight={theme.typography.fonts.weight.bold}
+                fontWeight={theme.typography.fonts.weight.semibold}
                 letterSpacing={theme.typography.letterSpacings[100]}
                 dy={
                   isLabelPresentInContent
-                    ? LABEL_DISTANCE_FROM_CENTER[pieChartRadius].withLabel
-                    : LABEL_DISTANCE_FROM_CENTER[pieChartRadius].normal
+                    ? CENTER_TEXT_DY[donutType].value.withLabel
+                    : CENTER_TEXT_DY[donutType].value.alone
                 }
               >
                 {content?.value}
+              </Label>
+            )}
+            {isLabelPresentInContent && (
+              <Label
+                position="center"
+                fill={theme.colors.surface.text.gray.muted}
+                fontSize={theme.typography.fonts.size[CENTER_LABEL_FONT_SIZE]}
+                fontFamily={theme.typography.fonts.family.text}
+                fontWeight={theme.typography.fonts.weight.regular}
+                letterSpacing={theme.typography.letterSpacings[100]}
+                dy={
+                  isValuePresentInContent
+                    ? CENTER_TEXT_DY[donutType].label.withValue
+                    : CENTER_TEXT_DY[donutType].label.alone
+                }
+              >
+                {content?.label}
               </Label>
             )}
           </RechartsPieChart>
@@ -385,8 +384,8 @@ const ChartDonutBody: React.FC<ChartDonutProps & { fittedOuterRadius: number }> 
   const scaledInnerRadius = Math.round(
     (fittedOuterRadius * baseRadiusConfig.innerRadius) / baseRadiusConfig.outerRadius,
   );
-  // Stroke inner radius is slightly smaller than outer for the border effect
-  const scaledStrokeInnerRadius = scaledOuterRadius - 0.75;
+  // Each slice's gradient needs ids that no other chart on the page uses.
+  const gradientNamespace = useGradientNamespace('donut');
 
   const getCellOpacity = (hoveredIndex: number | null, currentIndex: number): number => {
     if (hoveredIndex === null) return 1;
@@ -420,11 +419,12 @@ const ChartDonutBody: React.FC<ChartDonutProps & { fittedOuterRadius: number }> 
           const originalIndex = filteredToOriginalIndexMap
             ? filteredToOriginalIndexMap[filteredIndex]
             : filteredIndex;
-          const fill = getIn(theme.colors, child.props.color || themeColors[originalIndex]);
+          const colorToken = child.props.color || themeColors[originalIndex];
           return (
             <RechartsCell
               {...child.props}
-              fill={fill}
+              {...sliceColorProps(colorToken)}
+              fill={getIn(theme.colors, colorToken)}
               key={filteredIndex}
               opacity={getCellOpacity(hoveredIndex, filteredIndex)}
               strokeWidth={0}
@@ -440,90 +440,11 @@ const ChartDonutBody: React.FC<ChartDonutProps & { fittedOuterRadius: number }> 
       const originalIndex = filteredToOriginalIndexMap ? filteredToOriginalIndexMap[index] : index;
       return (
         <RechartsCell
+          {...sliceColorProps(themeColors[originalIndex])}
           fill={getIn(theme.colors, themeColors[originalIndex])}
           key={index}
           opacity={getCellOpacity(hoveredIndex, index)}
           strokeWidth={0}
-        />
-      );
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    children,
-    data,
-    filteredData,
-    colorTheme,
-    hoveredIndex,
-    themeColors,
-    selectedDataKeys,
-    filteredToOriginalIndexMap,
-    nameKey,
-  ]);
-
-  const modifiedExternalDonutChildren = useMemo(() => {
-    if (Array.isArray(children)) {
-      // Filter children based on selectedDataKeys to match filtered data
-      const filteredChildren = selectedDataKeys
-        ? children.filter((child, index) => {
-            if (getComponentId(child) !== componentId.cell) return true;
-            const itemName = getItemName(data[index], nameKey) as string;
-            return selectedDataKeys.includes(sanitizeString(itemName));
-          })
-        : children;
-
-      return filteredChildren.map((child, filteredIndex) => {
-        if (getComponentId(child) === componentId.cell) {
-          /* 
-           Why we are not using React.cloneElement ?  just use ChartDonutCell no?
-           cell can never be  custom component in recharts. (as of v3.1.2)
-           (https://github.com/recharts/recharts/issues/2788)
-           https://github.com/recharts/recharts/discussions/5474
-
-           So we have placeholder component ChartDonutCell. which we replaced by RechartsCell internally so dev can see hover effects
-           working out of box. 
-           */
-          // Use original index for color lookup to maintain consistent colors
-          const originalIndex = filteredToOriginalIndexMap
-            ? filteredToOriginalIndexMap[filteredIndex]
-            : filteredIndex;
-
-          const fill = getIn(
-            theme.colors,
-            getHighestColorInRange({
-              colorToken: child.props.color || themeColors[originalIndex],
-              followIntensityMapping: Boolean(child.props.color),
-            }),
-          );
-          return (
-            <RechartsCell
-              {...child.props}
-              key={`stroke-${filteredIndex}`}
-              fill="transparent"
-              stroke={fill} // Different stroke color for each cell
-              strokeWidth={0.75}
-              strokeOpacity={getCellOpacity(hoveredIndex, filteredIndex)}
-            />
-          );
-        } else {
-          return child;
-        }
-      });
-    }
-    return filteredData?.map((_, index) => {
-      // Use original index for color lookup to maintain consistent colors
-      const originalIndex = filteredToOriginalIndexMap ? filteredToOriginalIndexMap[index] : index;
-      return (
-        <RechartsCell
-          key={`stroke-${index}`}
-          fill="transparent"
-          stroke={getIn(
-            theme.colors,
-            getHighestColorInRange({
-              colorToken: themeColors[originalIndex],
-            }),
-          )} // Different stroke color for each cell
-          strokeWidth={0.75}
-          strokeOpacity={getCellOpacity(hoveredIndex, index)}
         />
       );
     });
@@ -559,29 +480,57 @@ const ChartDonutBody: React.FC<ChartDonutProps & { fittedOuterRadius: number }> 
         onMouseLeave={() => {
           setHoveredIndex(null);
         }}
-        paddingAngle={1.5}
+        // The gap and the rounded corners are drawn by the slice shape, which also paints the
+        // slice's radial gradient: from the colour's .subtle step at the hole to the colour itself
+        // at the edge. The stroke, in the same paint, rounds the corners.
+        shape={(props: unknown, index: number) => {
+          const sector = props as DonutSectorShapeProps;
+          const { colorToken } = sector;
+          if (!colorToken) return <g />;
+          const gradientId = `${gradientNamespace}-${index}`;
+          const paint = `url(#${gradientId})`;
+          return (
+            <g>
+              <defs>
+                <radialGradient
+                  id={gradientId}
+                  gradientUnits="userSpaceOnUse"
+                  cx={sector.cx}
+                  cy={sector.cy}
+                  r={sector.outerRadius}
+                >
+                  {getDonutGradientStops({
+                    innerRadius: sector.innerRadius,
+                    outerRadius: sector.outerRadius,
+                    colorToken,
+                  }).map((stop) => (
+                    <stop
+                      key={stop.offset}
+                      offset={stop.offset}
+                      stopColor={getIn(theme.colors, stop.colorToken)}
+                    />
+                  ))}
+                </radialGradient>
+              </defs>
+              <path
+                d={getDonutSlicePath({
+                  cx: sector.cx,
+                  cy: sector.cy,
+                  innerRadius: sector.innerRadius,
+                  outerRadius: sector.outerRadius,
+                  startAngle: sector.startAngle,
+                  endAngle: sector.endAngle,
+                })}
+                fill={paint}
+                stroke={paint}
+                {...DONUT_SLICE_STROKE}
+                opacity={sector.opacity}
+              />
+            </g>
+          );
+        }}
       >
         {modifiedChildren}
-      </RechartsPie>
-      <RechartsPie
-        {...rest}
-        cx={cx}
-        cy={cy}
-        outerRadius={scaledOuterRadius}
-        innerRadius={scaledStrokeInnerRadius}
-        dataKey={dataKey}
-        nameKey={nameKey}
-        data={filteredData}
-        startAngle={START_AND_END_ANGLES[type].startAngle}
-        endAngle={START_AND_END_ANGLES[type].endAngle}
-        fill="transparent"
-        legendType="none"
-        tooltipType="none"
-        paddingAngle={1.5}
-        // ToolTip is already disabled here.. need to disable pointer events to prevent the tooltip from being shown when the user hovers over the donut chart in some cases
-        style={{ pointerEvents: 'none' }}
-      >
-        {modifiedExternalDonutChildren}
       </RechartsPie>
     </>
   );
