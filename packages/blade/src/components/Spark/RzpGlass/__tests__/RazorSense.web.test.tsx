@@ -99,8 +99,9 @@ describe('<RazorSense /> drawn with RazorSense 2.0', () => {
     expect(createElement.mock.calls.some(([tag]) => tag === 'video')).toBe(false);
   });
 
-  it("rippleWave: Ray's dash (RayLoader's film, held), from its own module, in the same box", async () => {
+  it('rippleWave: drawn as before, from its own module, in the same box', async () => {
     sizeBox(500, 500);
+    jest.spyOn(console, 'warn').mockImplementation(() => undefined); // (it's deprecated: RazorSense.rippleWaveProps checks the warning)
     const ref = React.createRef<HTMLDivElement>();
     const { container } = renderWithTheme(
       <RazorSense ref={ref} preset="rippleWave" width={300} className="ripple" />,
@@ -109,8 +110,8 @@ describe('<RazorSense /> drawn with RazorSense 2.0', () => {
     expect(root).toBe(ref.current);
     expect(root.className).toBe('ripple');
     expect(root.style.width).toBe('300px');
-    // (its module comes in after it mounts: his first frame as a still, till his film has drawn him)
-    await waitFor(() => expect(root.querySelector('img')).not.toBeNull());
+    // (its module comes in after it mounts: today's renderer draws in the box)
+    await waitFor(() => expect(root.firstElementChild).not.toBeNull());
   });
 
   it("accepts today's shader and video props and ignores them, with no warnings", async () => {

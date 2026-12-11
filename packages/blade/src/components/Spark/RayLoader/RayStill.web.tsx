@@ -1,8 +1,8 @@
 /**
- * Ray's Dash film as stills, for RayLoader and RazorSense's rippleWave: his first frame while the film loads, and the film's
- * reduced-motion frame in its place with reduced motion (and then nothing of the film is loaded).
+ * Ray's Dash film as stills, for RayLoader: his first frame while the film loads, and the film's reduced-motion frame in its place
+ * with reduced motion (and then nothing of the film is loaded).
  */
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import type { RAY_BOX } from '../Ray/rayBox';
 
 type RaySize = keyof typeof RAY_BOX;
@@ -48,14 +48,12 @@ const prefersReducedMotion = (): boolean =>
 
 /**
  * With reduced motion (`isReduced`, read as he mounts): the film's reduced-motion frame for his size and scheme, once its module is in;
- * null till then, and while another size's or scheme's comes in (his first frame shows meanwhile). `onLoad` once it first shows;
- * `onError` if its module doesn't load.
+ * null till then, and while another size's or scheme's comes in (his first frame shows meanwhile), and if its module doesn't load.
  */
 const useReducedStill = (
   isReduced: boolean,
   size: RaySize,
   colorScheme: ColorScheme,
-  { onLoad, onError }: { onLoad?: () => void; onError?: (error: unknown) => void } = {},
 ): ReducedStill | null => {
   // (with the size and scheme it's for: one that's still coming in for another shows his first frame meanwhile)
   const [loaded, setLoaded] = useState<{
@@ -63,27 +61,15 @@ const useReducedStill = (
     colorScheme: ColorScheme;
     still: ReducedStill;
   } | null>(null);
-  const onLoadRef = useRef(onLoad);
-  onLoadRef.current = onLoad;
-  const onErrorRef = useRef(onError);
-  onErrorRef.current = onError;
-  const hasShownRef = useRef(false);
 
   useEffect(() => {
     if (!isReduced) return undefined;
     let isCurrent = true;
     loadReducedStill(size, colorScheme)
       .then((still) => {
-        if (!isCurrent) return;
-        setLoaded({ size, colorScheme, still });
-        if (!hasShownRef.current) {
-          hasShownRef.current = true;
-          onLoadRef.current?.();
-        }
+        if (isCurrent) setLoaded({ size, colorScheme, still });
       })
-      .catch((error: unknown) => {
-        if (isCurrent) onErrorRef.current?.(error); // (his first frame stays)
-      });
+      .catch(() => undefined); // (his first frame stays)
     return () => {
       isCurrent = false;
     };
@@ -99,8 +85,7 @@ const useReducedStill = (
  * his floor at 0.76 of its height, so `box` is a share of each plus a few px. (A box under about two of his widths tall draws him smaller
  * in the film; the still stays his size.)
  * - His first frame (1.1–1.7 KB each), from the first render (a server's too) until his film has drawn him, so the box isn't empty
- *   while his director, the engine and his film download (about 70 KB: the first seconds of a slow connection). Each size is a module
- *   of its own, imported by the component that shows it (rippleWave, medium only, has none of small's).
+ *   while his director, the engine and his film download (about 70 KB: the first seconds of a slow connection), a module per size.
  * - With reduced motion, in its place once its module is in (3–4.5 KB each, useReducedStill): the film's reduced-motion frame,
  *   mid-dash with the wind frozen, and none of the 70 KB downloaded.
  */
@@ -134,5 +119,5 @@ const RayStill = ({
   );
 };
 
-export { RayStill, STILL_FADE, loadReducedStill, prefersReducedMotion, useReducedStill };
+export { RayStill, STILL_FADE, prefersReducedMotion, useReducedStill };
 export type { StartStill, ReducedStill };

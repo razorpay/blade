@@ -25,12 +25,12 @@ const loadComps: Record<
  * Preloads what `RazorSense` needs for a preset, so it starts drawing as soon as it mounts. A preset drawn with RazorSense 2.0
  * loads its engine and the preset's comps, nothing from the CDN: `zoomed` the thinking glow's (what it draws in a thinking band;
  * in a bigger box it loads the background's as it mounts), `bottomWave` the bottom wave's, `circleSlideUp` the success orb's, the
- * rest the background's. `rippleWave` loads Ray's director, the engine and his Dash film (with reduced motion, only its still in the color scheme).
+ * rest the background's. `rippleWave`, still drawn as before, loads its video and gradient maps from Blade's CDN.
  *
  * @param preset - The preset to preload for
- * @param assetsPath - Kept for compatibility: nothing is loaded from it any more
- * @param colorScheme - The color scheme: a 2.0 preset loads only its comp (each scheme's is a download of its own); `rippleWave`
- * draws light and dark from the same film (with reduced motion: its still in this scheme)
+ * @param assetsPath - `rippleWave`'s CDN path, as before (the 2.0 presets load nothing from it)
+ * @param colorScheme - The color scheme: a 2.0 preset loads only its comp (each scheme's is a download of its own), `rippleWave`
+ * its dark gradient maps (it can't read Blade's own outside React: pass `useTheme()`'s)
  * @returns A promise that resolves once it's loaded
  *
  * @example

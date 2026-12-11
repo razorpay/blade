@@ -102,25 +102,6 @@ const started = async (
   return { mount, host };
 };
 
-/** A held director (RazorSense's rippleWave) whose film has loaded, said it's ready and drawn its unseen frame. */
-const held = async (
-  events: Record<string, jest.Mock>,
-  isPaused = false,
-): Promise<{ mount: RayLoaderMount; host: any }> => {
-  const mount = new RayLoaderMount(
-    document.createElement('div'),
-    { ...OPTIONS, isPaused },
-    events,
-    true,
-  );
-  mockFilm.current.resolve({});
-  await flush();
-  const host = mockHosts[0];
-  host.onMessage({ ray: 'ready' });
-  host.rehearsed = true;
-  return { mount, host };
-};
-
 describe('RayLoaderMount', () => {
   it("doesn't mount a film that arrives after it gave up on it", async () => {
     const onDone = jest.fn();
@@ -171,6 +152,17 @@ describe('RayLoaderMount', () => {
     expect(scrolledAway).toHaveBeenCalledTimes(1);
     first.mount.dispose();
     second.mount.dispose();
+  });
+
+  it('is done at once when it finishes in a hidden tab, where no frames come to draw his finish', async () => {
+    // (its box is still in sight to the observer there: only the document is hidden)
+    const onDone = jest.fn();
+    const { mount, host } = await started(onDone);
+    jest.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+    mount.finish();
+    expect(onDone).toHaveBeenCalledTimes(1); // (not FINISH_WAIT_MS on)
+    expect(host.send).not.toHaveBeenCalledWith({ ray: 'leave' });
+    mount.dispose();
   });
 
   it("doesn't message his film once it's done: a theme or size change leaves it asleep", async () => {
@@ -235,6 +227,21 @@ describe('RayLoaderMount', () => {
     mount.dispose();
   });
 
+  it('keeps going after a frame that throws: booked first, so a bad frame never stops him', async () => {
+    const { mount, host } = await started(jest.fn());
+    // (the page's frame loop reports it as an uncaught error would be, a microtask later: not here)
+    const reported = jest.spyOn(globalThis, 'queueMicrotask').mockImplementation(() => undefined);
+    host.tick.mockImplementationOnce(() => {
+      throw new Error('a bad frame');
+    });
+    jest.advanceTimersByTime(17);
+    expect(reported).toHaveBeenCalledTimes(1);
+    const ticks = host.tick.mock.calls.length;
+    jest.advanceTimersByTime(100);
+    expect(host.tick.mock.calls.length).toBeGreaterThan(ticks); // (he goes on)
+    mount.dispose();
+  });
+
   it('says once when his film has first drawn him (the still goes then)', async () => {
     const onShown = jest.fn();
     const { mount } = await started(jest.fn(), onShown);
@@ -243,96 +250,5 @@ describe('RayLoaderMount', () => {
     jest.advanceTimersByTime(200);
     expect(onShown).toHaveBeenCalledTimes(1);
     mount.dispose();
-  });
-
-  describe('held (rippleWave)', () => {
-    it("holds the dash for as long as it's mounted: no finish, and it's never done nor given up on", async () => {
-      const onDone = jest.fn();
-      const onShown = jest.fn();
-      const { mount, host } = await held({ onDone, onShown });
-      jest.advanceTimersByTime(100);
-      expect(onShown).toHaveBeenCalledTimes(1); // (his first frame is up)
-      mount.finish();
-      expect(host.send).not.toHaveBeenCalledWith({ ray: 'leave' });
-      jest.advanceTimersByTime(20000); // (past START_WAIT_MS and FINISH_WAIT_MS)
-      expect(onDone).not.toHaveBeenCalled();
-      expect(host.send).not.toHaveBeenCalledWith({ ray: 'sleep' });
-      const ticks = host.tick.mock.calls.length;
-      jest.advanceTimersByTime(100);
-      expect(host.tick.mock.calls.length).toBeGreaterThan(ticks); // (still dashing)
-      mount.dispose();
-    });
-
-    it('waits on a slow film with no give-up, and calls onError (never onDone) if it fails to load', async () => {
-      const onDone = jest.fn();
-      const onError = jest.fn();
-      const mount = new RayLoaderMount(
-        document.createElement('div'),
-        OPTIONS,
-        { onDone, onError },
-        true,
-      );
-      jest.advanceTimersByTime(20000); // (his film still downloading: the component's still covers the box)
-      expect(onDone).not.toHaveBeenCalled();
-      expect(onError).not.toHaveBeenCalled();
-      const error = new Error('chunk failed');
-      mockFilm.current.reject(error);
-      await flush();
-      expect(onError).toHaveBeenCalledWith(error);
-      expect(onDone).not.toHaveBeenCalled();
-      mount.dispose();
-    });
-
-    it('paused: draws his first frame (onShown), then holds it with no frames until unpaused', async () => {
-      const onShown = jest.fn();
-      const { mount, host } = await held({ onShown }, true);
-      jest.advanceTimersByTime(100);
-      expect(onShown).toHaveBeenCalledTimes(1);
-      const ticks = host.tick.mock.calls.length;
-      const raf = jest.spyOn(window, 'requestAnimationFrame');
-      jest.advanceTimersByTime(1000);
-      expect(host.tick.mock.calls.length).toBe(ticks); // (his frame stays as it is)
-      expect(raf.mock.calls.length).toBeLessThanOrEqual(1); // (and costs nothing)
-      mount.update({ isPaused: false });
-      jest.advanceTimersByTime(100);
-      expect(host.tick.mock.calls.length).toBeGreaterThan(ticks); // (he goes on)
-      mount.update({ isPaused: true });
-      jest.advanceTimersByTime(50);
-      const pausedAt = host.tick.mock.calls.length;
-      jest.advanceTimersByTime(500);
-      expect(host.tick.mock.calls.length).toBe(pausedAt);
-      mount.dispose();
-    });
-
-    it('paused: a theme change is drawn into his held frame, then he holds again', async () => {
-      const { mount, host } = await held({}, true);
-      jest.advanceTimersByTime(100);
-      const ticks = host.tick.mock.calls.length;
-      mount.update({ colorScheme: 'dark' });
-      expect(host.send).toHaveBeenLastCalledWith({ ray: 'mode', mode: 'dark' });
-      jest.advanceTimersByTime(200);
-      expect(host.tick.mock.calls.length - ticks).toBe(4); // (a few frames: its message comes a task later, then it draws)
-      jest.advanceTimersByTime(500);
-      expect(host.tick.mock.calls.length - ticks).toBe(4);
-      mount.dispose();
-    });
-
-    it('ignores isPaused when not held: the loader always plays', async () => {
-      const mount = new RayLoaderMount(
-        document.createElement('div'),
-        { ...OPTIONS, isPaused: true },
-        {},
-      );
-      mockFilm.current.resolve({});
-      await flush();
-      const host = mockHosts[0];
-      host.onMessage({ ray: 'ready' });
-      host.rehearsed = true;
-      jest.advanceTimersByTime(200);
-      const ticks = host.tick.mock.calls.length;
-      jest.advanceTimersByTime(200);
-      expect(host.tick.mock.calls.length).toBeGreaterThan(ticks);
-      mount.dispose();
-    });
   });
 });

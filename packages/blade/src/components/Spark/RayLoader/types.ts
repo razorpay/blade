@@ -1,5 +1,6 @@
 import type { DataAnalyticsAttribute, TestID } from '~utils/types';
 import type { StyledPropsBlade } from '~components/Box/styledProps';
+import type { RaySize } from '../Ray';
 
 type RayLoaderProps = {
   /**
@@ -25,7 +26,7 @@ type RayLoaderProps = {
    *
    * @default 'medium'
    */
-  size?: 'small' | 'medium';
+  size?: RaySize;
   /**
    * Width of the loader's box: his path runs across it.
    *

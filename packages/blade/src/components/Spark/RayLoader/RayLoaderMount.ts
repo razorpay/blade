@@ -17,9 +17,6 @@
  *   per size and scheme) and loads none of this.
  * - Off-screen, it doesn't draw; its stage follows the box's size. Finished off-screen (or a film that never says it's done), it's done
  *   at once (or after FINISH_WAIT_MS), so a page never waits on a finish nobody sees.
- * - Held (`isHeld`, RazorSense's rippleWave): he charges, dashes and holds the dash for as long as it's mounted. There's no finish
- *   and it's never done: no `onDone`, and no START_WAIT_MS give-up (a slow film leaves the component's still up). A film that fails
- *   to load calls `onError` instead. `isPaused` stops its frames once he's shown, so his frame stays as it is and costs nothing.
  */
 import { FilmHost } from '../Ray/FilmHost';
 import { RAY_BOX } from '../Ray/rayBox';
@@ -29,30 +26,24 @@ import type { FilmMessage, FilmModule } from '../Ray/engineTypes';
 
 const START_WAIT_MS = 8000; // a film that never says it's ready is given up on: the loader is done when the page is
 const FINISH_WAIT_MS = 5000; // a finish that never says it's done (its frames stopped, a film error) is let go: about 3 s at most otherwise
-const REDRAW_TICKS = 4; // paused: frames ticked to draw a change into his held frame (its message comes a task later, then it draws)
 const SHOW_TICKS = 3; // it shows once it has run this many frames since its start (never the canvas it was asleep on)
 
 type RayLoaderMountOptions = {
   size: keyof typeof RAY_BOX; // (his width: Ray's own sizes)
   colorScheme: 'light' | 'dark';
-  /** Held only: his frame stays as it is (no frames drawn) until it's `false` again. */
-  isPaused?: boolean;
 };
 
 type RayLoaderMountEvents = {
-  /** He's gone after `finish()`, or there's nothing to show (his film gave up or didn't load). Never when held. */
+  /** He's gone after `finish()`, or there's nothing to show (his film gave up or didn't load). */
   onDone?: () => void;
   /** His film's first frame is up: the component's still can go. */
   onShown?: () => void;
-  /** Held only: his film didn't load (the component's still stays). */
-  onError?: (error: unknown) => void;
 };
 
 class RayLoaderMount {
   private readonly root: HTMLElement;
   private options: RayLoaderMountOptions;
   private readonly events: RayLoaderMountEvents;
-  private readonly isHeld: boolean;
   private host: FilmHost | null = null;
   private isReady = false;
   private hasStarted = false;
@@ -63,7 +54,6 @@ class RayLoaderMount {
   private isShown = false;
   private size: [width: number, height: number] | null = null; // the box's (CSS px), from the resize observer
   private finishTimer: ReturnType<typeof setTimeout> | null = null;
-  private redrawTicks = 0; // (paused: frames left to draw a theme or size change into his held frame)
   private startTick = 0;
   private startTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly observer: IntersectionObserver | null = null;
@@ -72,16 +62,10 @@ class RayLoaderMount {
   /** In the page's one frame loop (rayFrames). */
   private readonly client: FrameClient = { frame: (now) => this.frame(now) };
 
-  constructor(
-    root: HTMLElement,
-    options: RayLoaderMountOptions,
-    events: RayLoaderMountEvents,
-    isHeld = false, // (the dash held for as long as it's mounted: no finish, never done)
-  ) {
+  constructor(root: HTMLElement, options: RayLoaderMountOptions, events: RayLoaderMountEvents) {
     this.root = root;
     this.options = options;
     this.events = events;
-    this.isHeld = isHeld;
     if (typeof IntersectionObserver === 'function') {
       this.observer = new IntersectionObserver((entries) => {
         this.isVisible = entries[entries.length - 1].isIntersecting; // (the last entry is the current one: a fast scroll past queues two)
@@ -99,13 +83,10 @@ class RayLoaderMount {
       });
       this.resizeObserver.observe(root);
     }
-    // a film that never says it's ready is given up on (a timer, not a frame loop spinning while it downloads: his still covers the box);
-    // held, there's nothing to give up for: his still stays till it comes
-    if (!isHeld) {
-      this.startTimer = setTimeout(() => {
-        if (!this.isReady) this.finishNow();
-      }, START_WAIT_MS);
-    }
+    // a film that never says it's ready is given up on (a timer, not a frame loop spinning while it downloads: his still covers the box)
+    this.startTimer = setTimeout(() => {
+      if (!this.isReady) this.finishNow();
+    }, START_WAIT_MS);
     if (__DEV__) (root as any).__rayLoader = this; // for checking it in a browser: el.__rayLoader.debug
     import('../Ray/engine')
       .then(({ FILMS, TUNES }) =>
@@ -127,8 +108,7 @@ class RayLoaderMount {
       .catch((error: unknown) => {
         if (this.isDisposed) return;
         if (__DEV__) console.error('[RayLoader] his Dash film failed to load', error);
-        if (this.isHeld) this.events.onError?.(error);
-        else this.finishNow();
+        this.finishNow();
       });
   }
 
@@ -140,8 +120,6 @@ class RayLoaderMount {
       finishing: this.isFinishing,
       done: this.isDone,
       shown: this.isShown,
-      held: this.isHeld,
-      paused: this.isFrozen,
     };
   }
 
@@ -149,27 +127,26 @@ class RayLoaderMount {
     const sizeChanged = options.size !== undefined && options.size !== this.options.size;
     const schemeChanged =
       options.colorScheme !== undefined && options.colorScheme !== this.options.colorScheme;
-    const wasPaused = !!this.options.isPaused;
     this.options = { ...this.options, ...options };
-    if (wasPaused && !this.options.isPaused) this.book(); // (unpaused: he goes on, from now)
     // (done: his film is asleep and stays so; a theme or size change mustn't message it)
     if (!this.host || !this.isReady || this.isDone || this.isDisposed) return;
     if (schemeChanged) this.host.send({ ray: 'mode', mode: this.options.colorScheme });
     if (sizeChanged) this.host.send({ ray: 'dash', px: RAY_BOX[this.options.size].width });
-    if (this.isFrozen && (schemeChanged || sizeChanged)) {
-      // paused: the change is drawn (its message comes a task later, then it draws), then he holds again
-      this.redrawTicks = REDRAW_TICKS;
-      this.book();
-    }
   }
 
   /**
-   * The page is ready: the finish, then onDone (at once if he hasn't started, or out of sight, where nothing draws it; at the latest
-   * FINISH_WAIT_MS on). Held, there's no finish: it does nothing.
+   * The page is ready: the finish, then onDone (at once if he hasn't started, or out of sight or in a hidden tab, where nothing draws
+   * it; at the latest FINISH_WAIT_MS on).
    */
   finish(): void {
-    if (this.isHeld || this.isDone || this.isFinishing || this.isDisposed) return;
-    if (!this.hasStarted || !this.host || !this.isVisible) {
+    if (this.isDone || this.isFinishing || this.isDisposed) return;
+    // (a hidden tab's box is still in sight to the observer, but it has no frames to draw his finish in)
+    if (
+      !this.hasStarted ||
+      !this.host ||
+      !this.isVisible ||
+      document.visibilityState === 'hidden'
+    ) {
       this.finishNow();
       return;
     }
@@ -229,16 +206,8 @@ class RayLoaderMount {
     this.host.resize(Math.max(1, Math.round(width)), Math.max(1, Math.round(height)), dpr);
   }
 
-  /**
-   * Paused (held only), once he's shown: no frames, so his frame stays. His first frame is still drawn (the component's still hands
-   * over to it, and onShown comes).
-   */
-  private get isFrozen(): boolean {
-    return this.isHeld && !!this.options.isPaused && this.isShown && this.redrawTicks === 0;
-  }
-
   private book(): void {
-    if (this.isDisposed || this.isDone || !this.isVisible || this.isFrozen) return;
+    if (this.isDisposed || this.isDone || !this.isVisible) return;
     bookFrame(this.client); // (booked once however often it's asked)
   }
 
@@ -254,6 +223,7 @@ class RayLoaderMount {
     const host = this.host;
     if (this.isDisposed || this.isDone) return;
     if (!host || !this.isReady) return; // (booked again as its film comes in and says it's ready)
+    this.book(); // booked first: a bad frame never stops him
     if (!this.hasStarted) {
       // (the frame after its unseen one: he starts)
       if (host.rehearsed) {
@@ -262,9 +232,7 @@ class RayLoaderMount {
         host.send({ ray: 'start' });
       }
     } else if (host.ticks >= this.startTick + SHOW_TICKS) this.show(host);
-    if (this.redrawTicks > 0) this.redrawTicks -= 1;
     host.tick(now);
-    this.book();
   }
 }
 
