@@ -42,8 +42,6 @@ import {
   CHART_FADE_OPACITY,
   REFERENCE_BAND_DEFAULT_COLOR,
   REFERENCE_BAND_FILL_OPACITY,
-  LEGEND_SWATCH_SIZE,
-  LEGEND_SWATCH_RADIUS,
   TOOLTIP_DOT_SIZE,
   REFERENCE_BAND_TOP_OPACITY,
   REFERENCE_BAND_BOTTOM_OPACITY,
@@ -1851,15 +1849,23 @@ const ChartLineWrapper: React.FC<ChartLineWrapperProps & TestID & DataAnalyticsA
                     }}
                     {...metaAttribute({ name: `chart-legend-item-${line.dataKey}` })}
                   >
-                    <View
-                      style={{
-                        width: LEGEND_SWATCH_SIZE,
-                        height: LEGEND_SWATCH_SIZE,
-                        borderRadius: LEGEND_SWATCH_RADIUS,
-                        backgroundColor: swatchColor,
-                        marginRight: theme.spacing[2],
-                      }}
-                    />
+                    {/* A short line in the series' own style (dash included), as on web. */}
+                    <Svg
+                      width={theme.spacing[5]}
+                      height={theme.spacing[4]}
+                      style={{ marginRight: theme.spacing[3] }}
+                      testID={`legend-swatch-${line.dataKey}`}
+                    >
+                      <Line
+                        x1={0}
+                        x2={theme.spacing[5]}
+                        y1={theme.spacing[4] / 2}
+                        y2={theme.spacing[4] / 2}
+                        stroke={swatchColor}
+                        strokeWidth={theme.border.width.thicker}
+                        strokeDasharray={getStrokeDasharray(theme, line.strokeStyle)}
+                      />
+                    </Svg>
                     <Text size="small" color="surface.text.gray.muted">
                       {line.name ?? line.dataKey}
                     </Text>
@@ -1880,7 +1886,7 @@ const ChartLineWrapper: React.FC<ChartLineWrapperProps & TestID & DataAnalyticsA
                   }}
                   {...metaAttribute({ name: `chart-legend-item-reference-band-${band.id}` })}
                 >
-                  <View style={{ marginRight: theme.spacing[2] }}>
+                  <View style={{ marginRight: theme.spacing[3] }}>
                     {/* The band's own 80% to 24% fade, as on web. */}
                     <ChartLegendSwatch
                       startColor={band.fillColor}
