@@ -90,13 +90,15 @@ const onboardingSteps = [
 const FunnelStory = ({
   data,
   height = '300px',
+  orientation,
   ...funnelProps
 }: {
   data: { step: string; count: number }[];
   height?: string;
+  orientation?: 'vertical' | 'horizontal';
 } & Partial<React.ComponentProps<typeof ChartFunnel>>): React.ReactElement => (
   <Box width="100%" height={height}>
-    <ChartFunnelWrapper data={data}>
+    <ChartFunnelWrapper data={data} orientation={orientation}>
       <ChartTooltip />
       <ChartFunnel dataKey="count" nameKey="step" {...funnelProps} />
     </ChartFunnelWrapper>
@@ -109,6 +111,14 @@ export const Default: StoryFn<typeof ChartFunnel> = (args) => (
 
 export const ManySteps: StoryFn<typeof ChartFunnel> = () => (
   <FunnelStory data={onboardingSteps} height="360px" />
+);
+
+export const Horizontal: StoryFn<typeof ChartFunnel> = () => (
+  <FunnelStory data={abandonedCartSteps} orientation="horizontal" height="260px" />
+);
+
+export const HorizontalManySteps: StoryFn<typeof ChartFunnel> = () => (
+  <FunnelStory data={onboardingSteps} orientation="horizontal" height="260px" />
 );
 
 export const FullDrop: StoryFn<typeof ChartFunnel> = () => (

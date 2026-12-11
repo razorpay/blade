@@ -1,6 +1,6 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
-exports[`<ChartFunnelWrapper /> should draw one recharts trapezoid and label per step 1`] = `
+exports[`<ChartFunnelWrapper /> should draw one stage per step, with its count, share and name 1`] = `
 .c1.c1.c1.c1.c1 {
   color: hsla(0,0%,100%,1);
   font-family: "TASA Orbiter","TASA Orbiter Fallback Arial",Arial;
@@ -91,81 +91,317 @@ exports[`<ChartFunnelWrapper /> should draw one recharts trapezoid and label per
             <g
               class="recharts-layer recharts-funnel-trapezoid"
             >
-              <g>
+              <g
+                aria-label="Carts abandoned · 34 · 100%"
+                opacity="1"
+                role="img"
+              >
                 <path
-                  aria-label="Carts abandoned · 34 · 100%"
-                  class="recharts-trapezoid"
-                  d="M 5,5L 479,5L 374.4412,102.5L 109.5588,102.5L 5,5 Z"
+                  d="M52.626953125,5 L518.626953125,5 Q522.626953125,5 522.626953125,9 C522.626953125,52.75 418.06812959558823,52.75 418.06812959558823,100.5 Q418.06812959558823,100.5 418.06812959558823,100.5 L153.18577665441177,100.5 Q153.18577665441177,100.5 153.18577665441177,100.5 C153.18577665441177,52.75 48.626953125,52.75 48.626953125,9 Q48.626953125,5 52.626953125,5 Z"
                   fill="hsla(218, 100%, 63%, 1)"
-                  height="97.5"
-                  name="Carts abandoned"
-                  role="img"
-                  stroke="hsla(0, 0%, 100%, 1)"
-                  stroke-width="2"
-                  width="474"
-                  x="5"
-                  y="5"
+                  fill-opacity="0.32"
                 />
+                <g
+                  aria-hidden="true"
+                >
+                  <rect
+                    fill="hsla(0, 0%, 100%, 1)"
+                    height="22"
+                    rx="8"
+                    stroke="hsla(206, 10%, 29%, 0.12)"
+                    stroke-width="1"
+                    width="31.626953125"
+                    x="5"
+                    y="41.75"
+                  />
+                  <text
+                    dominant-baseline="central"
+                    fill="hsla(0, 0%, 2%, 1)"
+                    font-family=""Inter", "Inter Fallback Arial", Arial"
+                    font-size="12"
+                    font-weight="600"
+                    text-anchor="middle"
+                    x="20.8134765625"
+                    y="52.75"
+                  >
+                    34
+                  </text>
+                </g>
+                <g
+                  aria-hidden="true"
+                >
+                  <rect
+                    fill="hsla(0, 0%, 100%, 1)"
+                    height="22"
+                    rx="8"
+                    stroke="hsla(206, 10%, 29%, 0.12)"
+                    stroke-width="1"
+                    width="48.958984375"
+                    x="261.1474609375"
+                    y="41.75"
+                  />
+                  <text
+                    dominant-baseline="central"
+                    fill="hsla(0, 0%, 2%, 1)"
+                    font-family=""Inter", "Inter Fallback Arial", Arial"
+                    font-size="12"
+                    font-weight="600"
+                    text-anchor="middle"
+                    x="285.626953125"
+                    y="52.75"
+                  >
+                    100%
+                  </text>
+                </g>
+                <text
+                  aria-hidden="true"
+                  dominant-baseline="central"
+                  fill="hsla(204, 9%, 42%, 1)"
+                  font-family=""Inter", "Inter Fallback Arial", Arial"
+                  font-size="12"
+                  text-anchor="start"
+                  x="534.626953125"
+                  y="52.75"
+                >
+                  Carts abandoned
+                </text>
               </g>
             </g>
             <g
               class="recharts-layer recharts-funnel-trapezoid"
             >
-              <g>
+              <g
+                aria-label="Calls made · 19 · 56%"
+                opacity="1"
+                role="img"
+              >
                 <path
-                  aria-label="Calls made · 19 · 56%"
-                  class="recharts-trapezoid"
-                  d="M 109.5588,102.5L 374.4412,102.5L 374.4412,200L 109.5588,200L 109.5588,102.5 Z"
+                  d="M153.18577665441177,104.5 L418.06812959558823,104.5 Q418.06812959558823,104.5 418.06812959558823,104.5 C418.06812959558823,151.25 418.06812959558823,151.25 418.06812959558823,198 Q418.06812959558823,198 418.06812959558823,198 L153.18577665441177,198 Q153.18577665441177,198 153.18577665441177,198 C153.18577665441177,151.25 153.18577665441177,151.25 153.18577665441177,104.5 Q153.18577665441177,104.5 153.18577665441177,104.5 Z"
                   fill="hsla(218, 100%, 63%, 1)"
-                  height="97.5"
-                  name="Calls made"
-                  role="img"
-                  stroke="hsla(0, 0%, 100%, 1)"
-                  stroke-width="2"
-                  width="264.88235294117646"
-                  x="109.55882352941177"
-                  y="102.5"
+                  fill-opacity="0.64"
                 />
+                <g
+                  aria-hidden="true"
+                >
+                  <rect
+                    fill="hsla(0, 0%, 100%, 1)"
+                    height="22"
+                    rx="8"
+                    stroke="hsla(206, 10%, 29%, 0.12)"
+                    stroke-width="1"
+                    width="28.75"
+                    x="7.876953125"
+                    y="140.25"
+                  />
+                  <text
+                    dominant-baseline="central"
+                    fill="hsla(0, 0%, 2%, 1)"
+                    font-family=""Inter", "Inter Fallback Arial", Arial"
+                    font-size="12"
+                    font-weight="600"
+                    text-anchor="middle"
+                    x="22.251953125"
+                    y="151.25"
+                  >
+                    19
+                  </text>
+                </g>
+                <g
+                  aria-hidden="true"
+                >
+                  <rect
+                    fill="hsla(0, 0%, 100%, 1)"
+                    height="22"
+                    rx="8"
+                    stroke="hsla(206, 10%, 29%, 0.12)"
+                    stroke-width="1"
+                    width="43.076171875"
+                    x="264.0888671875"
+                    y="140.25"
+                  />
+                  <text
+                    dominant-baseline="central"
+                    fill="hsla(0, 0%, 2%, 1)"
+                    font-family=""Inter", "Inter Fallback Arial", Arial"
+                    font-size="12"
+                    font-weight="600"
+                    text-anchor="middle"
+                    x="285.626953125"
+                    y="151.25"
+                  >
+                    56%
+                  </text>
+                </g>
+                <text
+                  aria-hidden="true"
+                  dominant-baseline="central"
+                  fill="hsla(204, 9%, 42%, 1)"
+                  font-family=""Inter", "Inter Fallback Arial", Arial"
+                  font-size="12"
+                  text-anchor="start"
+                  x="534.626953125"
+                  y="151.25"
+                >
+                  Calls made
+                </text>
               </g>
             </g>
             <g
               class="recharts-layer recharts-funnel-trapezoid"
             >
-              <g>
+              <g
+                aria-label="Calls connected · 19 · 56%"
+                opacity="1"
+                role="img"
+              >
                 <path
-                  aria-label="Calls connected · 19 · 56%"
-                  class="recharts-trapezoid"
-                  d="M 109.5588,200L 374.4412,200L 276.8529,297.5L 207.1471,297.5L 109.5588,200 Z"
+                  d="M153.18577665441177,202 L418.06812959558823,202 Q418.06812959558823,202 418.06812959558823,202 C418.06812959558823,248.75 320.4798943014706,248.75 320.4798943014706,295.5 Q320.4798943014706,295.5 320.4798943014706,295.5 L250.77401194852942,295.5 Q250.77401194852942,295.5 250.77401194852942,295.5 C250.77401194852942,248.75 153.18577665441177,248.75 153.18577665441177,202 Q153.18577665441177,202 153.18577665441177,202 Z"
                   fill="hsla(218, 100%, 63%, 1)"
-                  height="97.5"
-                  name="Calls connected"
-                  role="img"
-                  stroke="hsla(0, 0%, 100%, 1)"
-                  stroke-width="2"
-                  width="264.88235294117646"
-                  x="109.55882352941177"
-                  y="200"
+                  fill-opacity="0.8"
                 />
+                <g
+                  aria-hidden="true"
+                >
+                  <rect
+                    fill="hsla(0, 0%, 100%, 1)"
+                    height="22"
+                    rx="8"
+                    stroke="hsla(206, 10%, 29%, 0.12)"
+                    stroke-width="1"
+                    width="28.75"
+                    x="7.876953125"
+                    y="237.75"
+                  />
+                  <text
+                    dominant-baseline="central"
+                    fill="hsla(0, 0%, 2%, 1)"
+                    font-family=""Inter", "Inter Fallback Arial", Arial"
+                    font-size="12"
+                    font-weight="600"
+                    text-anchor="middle"
+                    x="22.251953125"
+                    y="248.75"
+                  >
+                    19
+                  </text>
+                </g>
+                <g
+                  aria-hidden="true"
+                >
+                  <rect
+                    fill="hsla(0, 0%, 100%, 1)"
+                    height="22"
+                    rx="8"
+                    stroke="hsla(206, 10%, 29%, 0.12)"
+                    stroke-width="1"
+                    width="43.076171875"
+                    x="264.0888671875"
+                    y="237.75"
+                  />
+                  <text
+                    dominant-baseline="central"
+                    fill="hsla(0, 0%, 2%, 1)"
+                    font-family=""Inter", "Inter Fallback Arial", Arial"
+                    font-size="12"
+                    font-weight="600"
+                    text-anchor="middle"
+                    x="285.626953125"
+                    y="248.75"
+                  >
+                    56%
+                  </text>
+                </g>
+                <text
+                  aria-hidden="true"
+                  dominant-baseline="central"
+                  fill="hsla(204, 9%, 42%, 1)"
+                  font-family=""Inter", "Inter Fallback Arial", Arial"
+                  font-size="12"
+                  text-anchor="start"
+                  x="534.626953125"
+                  y="248.75"
+                >
+                  Calls connected
+                </text>
               </g>
             </g>
             <g
               class="recharts-layer recharts-funnel-trapezoid"
             >
-              <g>
+              <g
+                aria-label="Ordered within 24 hours · 5 · 15%"
+                opacity="1"
+                role="img"
+              >
                 <path
-                  aria-label="Ordered within 24 hours · 5 · 15%"
-                  class="recharts-trapezoid"
-                  d="M 207.1471,297.5L 276.8529,297.5L 276.8529,395L 207.1471,395L 207.1471,297.5 Z"
+                  d="M250.77401194852942,299.5 L320.4798943014706,299.5 Q320.4798943014706,299.5 320.4798943014706,299.5 C320.4798943014706,347.25 320.4798943014706,347.25 320.4798943014706,391 Q320.4798943014706,395 316.4798943014706,395 L254.77401194852942,395 Q250.77401194852942,395 250.77401194852942,391 C250.77401194852942,347.25 250.77401194852942,347.25 250.77401194852942,299.5 Q250.77401194852942,299.5 250.77401194852942,299.5 Z"
                   fill="hsla(218, 100%, 63%, 1)"
-                  height="97.5"
-                  name="Ordered within 24 hours"
-                  role="img"
-                  stroke="hsla(0, 0%, 100%, 1)"
-                  stroke-width="2"
-                  width="69.70588235294117"
-                  x="207.14705882352942"
-                  y="297.5"
+                  fill-opacity="1"
                 />
+                <g
+                  aria-hidden="true"
+                >
+                  <rect
+                    fill="hsla(0, 0%, 100%, 1)"
+                    height="22"
+                    rx="8"
+                    stroke="hsla(206, 10%, 29%, 0.12)"
+                    stroke-width="1"
+                    width="23.34765625"
+                    x="13.279296875"
+                    y="336.25"
+                  />
+                  <text
+                    dominant-baseline="central"
+                    fill="hsla(0, 0%, 2%, 1)"
+                    font-family=""Inter", "Inter Fallback Arial", Arial"
+                    font-size="12"
+                    font-weight="600"
+                    text-anchor="middle"
+                    x="24.953125"
+                    y="347.25"
+                  >
+                    5
+                  </text>
+                </g>
+                <g
+                  aria-hidden="true"
+                >
+                  <rect
+                    fill="hsla(0, 0%, 100%, 1)"
+                    height="22"
+                    rx="8"
+                    stroke="hsla(206, 10%, 29%, 0.12)"
+                    stroke-width="1"
+                    width="40.474609375"
+                    x="265.3896484375"
+                    y="336.25"
+                  />
+                  <text
+                    dominant-baseline="central"
+                    fill="hsla(0, 0%, 2%, 1)"
+                    font-family=""Inter", "Inter Fallback Arial", Arial"
+                    font-size="12"
+                    font-weight="600"
+                    text-anchor="middle"
+                    x="285.626953125"
+                    y="347.25"
+                  >
+                    15%
+                  </text>
+                </g>
+                <text
+                  aria-hidden="true"
+                  dominant-baseline="central"
+                  fill="hsla(204, 9%, 42%, 1)"
+                  font-family=""Inter", "Inter Fallback Arial", Arial"
+                  font-size="12"
+                  text-anchor="start"
+                  x="534.626953125"
+                  y="347.25"
+                >
+                  Ordered within 24 hours
+                </text>
               </g>
             </g>
           </g>
@@ -199,92 +435,7 @@ exports[`<ChartFunnelWrapper /> should draw one recharts trapezoid and label per
         />
         <g
           tabindex="-1"
-        >
-          <g
-            class="recharts-layer recharts-label-list"
-          >
-            <text
-              class="recharts-text recharts-label"
-              fill="hsla(204, 9%, 42%, 1)"
-              font-family=""Inter", "Inter Fallback Arial", Arial"
-              font-size="12"
-              height="97.5"
-              offset="5"
-              stroke="none"
-              text-anchor="start"
-              width="363.27941176470586"
-              x="431.72058823529414"
-              y="53.75"
-            >
-              <tspan
-                dy="0.355em"
-                x="431.72058823529414"
-              >
-                Carts abandoned · 34 · 100%
-              </tspan>
-            </text>
-            <text
-              class="recharts-text recharts-label"
-              fill="hsla(204, 9%, 42%, 1)"
-              font-family=""Inter", "Inter Fallback Arial", Arial"
-              font-size="12"
-              height="97.5"
-              offset="5"
-              stroke="none"
-              text-anchor="start"
-              width="415.55882352941177"
-              x="379.44117647058823"
-              y="151.25"
-            >
-              <tspan
-                dy="0.355em"
-                x="379.44117647058823"
-              >
-                Calls made · 19 · 56%
-              </tspan>
-            </text>
-            <text
-              class="recharts-text recharts-label"
-              fill="hsla(204, 9%, 42%, 1)"
-              font-family=""Inter", "Inter Fallback Arial", Arial"
-              font-size="12"
-              height="97.5"
-              offset="5"
-              stroke="none"
-              text-anchor="start"
-              width="464.3529411764706"
-              x="330.6470588235294"
-              y="248.75"
-            >
-              <tspan
-                dy="0.355em"
-                x="330.6470588235294"
-              >
-                Calls connected · 19 · 56%
-              </tspan>
-            </text>
-            <text
-              class="recharts-text recharts-label"
-              fill="hsla(204, 9%, 42%, 1)"
-              font-family=""Inter", "Inter Fallback Arial", Arial"
-              font-size="12"
-              height="97.5"
-              offset="5"
-              stroke="none"
-              text-anchor="start"
-              width="513.1470588235294"
-              x="281.8529411764706"
-              y="346.25"
-            >
-              <tspan
-                dy="0.355em"
-                x="281.8529411764706"
-              >
-                Ordered within 24 hours · 5 · 15%
-              </tspan>
-            </text>
-          </g>
-        </g>
+        />
       </svg>
     </div>
   </div>

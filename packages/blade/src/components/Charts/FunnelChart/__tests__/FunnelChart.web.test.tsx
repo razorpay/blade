@@ -35,18 +35,49 @@ const Funnel = ({
 );
 
 describe('<ChartFunnelWrapper />', () => {
-  it('should draw one recharts trapezoid and label per step', () => {
-    const { container, getByText } = renderWithTheme(<Funnel />);
+  it('should draw one stage per step, with its count, share and name', () => {
+    const { container, getByText, getAllByText } = renderWithTheme(<Funnel />);
     expect(container.querySelectorAll('.recharts-funnel-trapezoid')).toHaveLength(4);
-    expect(getByText('Calls made · 19 · 56%')).toBeInTheDocument();
-    expect(getByText('Ordered within 24 hours · 5 · 15%')).toBeInTheDocument();
+    expect(getByText('Calls made')).toBeInTheDocument();
+    expect(getAllByText('19')).toHaveLength(2);
+    expect(getByText('15%')).toBeInTheDocument();
+    expect(getByText('Ordered within 24 hours')).toBeInTheDocument();
     expect(container).toMatchSnapshot();
   });
 
+  it('should step each stage deeper, from the lightest step to full', () => {
+    const { container } = renderWithTheme(<Funnel />);
+    const opacities = Array.from(
+      container.querySelectorAll('.recharts-funnel-trapezoid [role="img"] > path'),
+    ).map((path) => Number(path.getAttribute('fill-opacity')));
+    expect(opacities[0]).toBe(0.32);
+    expect(opacities[opacities.length - 1]).toBe(1);
+    expect([...opacities].sort((a, b) => a - b)).toEqual(opacities);
+  });
+
+  it('should flow to the right with orientation horizontal', () => {
+    const firstX = (container: HTMLElement): number[] =>
+      Array.from(
+        container.querySelectorAll('.recharts-funnel-trapezoid [role="img"] > path'),
+      ).map((path) => Number(/^M([\d.]+)/.exec(path.getAttribute('d') ?? '')?.[1]));
+    const { container } = renderWithTheme(
+      <ChartFunnelWrapper data={steps} orientation="horizontal">
+        <ChartFunnel dataKey="count" nameKey="step" />
+      </ChartFunnelWrapper>,
+    );
+    const xs = firstX(container);
+    expect(xs).toHaveLength(4);
+    expect([...xs].sort((a, b) => a - b)).toEqual(xs);
+    expect(new Set(xs).size).toBe(4);
+  });
+
   it('should show the step and its count in the tooltip', () => {
-    const { getByText } = renderWithTheme(<Funnel tooltip={<ChartTooltip defaultIndex={1} />} />);
-    expect(getByText('Calls made')).toBeInTheDocument();
-    expect(getByText('19')).toBeInTheDocument();
+    const { container } = renderWithTheme(
+      <Funnel tooltip={<ChartTooltip defaultIndex={1} />} />,
+    );
+    const tooltip = container.querySelector('.recharts-tooltip-wrapper');
+    expect(tooltip).toHaveTextContent('Calls made');
+    expect(tooltip).toHaveTextContent('19');
   });
 
   it('should draw nothing for empty data', () => {
@@ -120,12 +151,12 @@ describe('<ChartFunnelWrapper />', () => {
   });
 
   it('should count a row without the dataKey as 0', () => {
-    const { getByText } = renderWithTheme(
+    const { getByRole } = renderWithTheme(
       <ChartFunnelWrapper data={[{ step: 'A', count: 5 }, { step: 'B' }]}>
         <ChartFunnel dataKey="count" nameKey="step" />
       </ChartFunnelWrapper>,
     );
-    expect(getByText('B · 0 · 0%')).toBeInTheDocument();
+    expect(getByRole('img', { name: 'B · 0 · 0%' })).toBeInTheDocument();
   });
 
   it('should fill the steps with the given color', () => {
