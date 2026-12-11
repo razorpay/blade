@@ -82,7 +82,7 @@ interface ChartLineProps {
   rangeName?: string;
   /**
    * Fill color of this line's reference band.
-   * @default the faintest step of the line's color (`.faint`, `.subtle` for gray); a sequential color is used as it is
+   * @default the faintest step of the line's color (`.faint`, `.intense` for gray); a sequential color is used as it is
    */
   rangeColor?: ChartsCategoricalColorToken | ChartSequentialColorToken;
   /**

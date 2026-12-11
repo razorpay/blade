@@ -432,7 +432,7 @@ const INDUSTRY_METRICS = [
     color: 'data.background.categorical.blue.moderate' as const,
   },
   { key: 'refunds', name: 'Refunds', color: 'data.background.categorical.green.moderate' as const },
-  { key: 'payouts', name: 'Payouts', color: 'data.background.categorical.gray.moderate' as const },
+  { key: 'payouts', name: 'Payouts', color: 'data.background.categorical.gray.intense' as const },
   {
     key: 'settlements',
     name: 'Settlements',
