@@ -301,6 +301,175 @@ export const DatePickerPresetsWithDisplayFormatCompact: StoryFn<typeof DatePicke
 
 DatePickerPresetsWithDisplayFormatCompact.storyName = 'With Presets (displayFormat compact)';
 
+const dueDatePresets = [
+  { label: 'Today', value: (date: Date) => date },
+  { label: 'Tomorrow', value: (date: Date) => dayjs(date).add(1, 'day').toDate() },
+  { label: 'In 7 days', value: (date: Date) => dayjs(date).add(7, 'day').toDate() },
+  { label: 'In 14 days', value: (date: Date) => dayjs(date).add(14, 'day').toDate() },
+  { label: 'In 30 days', value: (date: Date) => dayjs(date).add(30, 'day').toDate() },
+  { label: 'In 45 days', value: (date: Date) => dayjs(date).add(45, 'day').toDate() },
+  { label: 'In 90 days', value: (date: Date) => dayjs(date).add(90, 'day').toDate() },
+  { label: 'Custom', value: () => null },
+];
+
+export const SingleDatePickerPresets: StoryFn<typeof DatePickerComponent> = () => {
+  const [dueDate, setDueDate] = React.useState<Date | null>(null);
+
+  return (
+    <Box>
+      <Text marginBottom="spacing.5">
+        <Code size="medium">presets</Code> also work with{' '}
+        <Code size="medium">{'selectionType="single"'}</Code>. Each preset&apos;s{' '}
+        <Code size="medium">value</Code> returns one date, counted from the date it receives. A
+        preset that returns <Code size="medium">null</Code> is the Custom item. By default the pick
+        is confirmed with Apply.
+      </Text>
+      <Box maxWidth="320px">
+        <DatePickerComponent
+          label="Invoice due date"
+          selectionType="single"
+          minDate={new Date()}
+          presets={dueDatePresets}
+          value={dueDate}
+          onChange={(date) => setDueDate(date as Date | null)}
+        />
+      </Box>
+    </Box>
+  );
+};
+
+SingleDatePickerPresets.storyName = 'With Presets (single)';
+
+export const SingleDatePickerPresetsCloseOnPick: StoryFn<typeof DatePickerComponent> = () => {
+  const [dueDate, setDueDate] = React.useState<Date | null>(null);
+  const [dueTerm, setDueTerm] = React.useState<string | null>(null);
+
+  return (
+    <Box>
+      <Text marginBottom="spacing.5">
+        With <Code size="medium">{'showFooterActions={false}'}</Code> there is no Apply / Cancel:
+        picking a preset applies it and closes the card. Picking Custom keeps the card open so a day
+        can be chosen.
+      </Text>
+      <Box maxWidth="320px">
+        <DatePickerComponent
+          label="Invoice due date"
+          helpText="If sent today, otherwise counted from the day you finalize."
+          selectionType="single"
+          minDate={new Date()}
+          presets={dueDatePresets}
+          preset={dueTerm}
+          onPresetChange={setDueTerm}
+          showFooterActions={false}
+          displayFormat="compact"
+          value={dueDate}
+          onChange={(date) => setDueDate(date as Date | null)}
+        />
+      </Box>
+    </Box>
+  );
+};
+
+SingleDatePickerPresetsCloseOnPick.storyName = 'With Presets (single, close on pick)';
+
+export const SingleDatePickerControlledPreset: StoryFn<typeof DatePickerComponent> = () => {
+  // A draft saved 5 days ago with the "In 30 days" term: its date is now 25 days away
+  const [dueDate, setDueDate] = React.useState<Date | null>(dayjs().add(25, 'day').toDate());
+  const [dueTerm, setDueTerm] = React.useState<string | null>('In 30 days');
+
+  return (
+    <Box>
+      <Text marginBottom="spacing.5">
+        <Code size="medium">preset</Code> / <Code size="medium">onPresetChange</Code> keep the
+        picked preset&apos;s label as controlled state, so a term picked on Monday still shows as
+        that term when the picker is reopened on Thursday. Preset labels must be unique.
+      </Text>
+      <Box maxWidth="320px">
+        <DatePickerComponent
+          label="Invoice due date"
+          selectionType="single"
+          presets={dueDatePresets}
+          preset={dueTerm}
+          onPresetChange={setDueTerm}
+          displayFormat="compact"
+          value={dueDate}
+          onChange={(date) => setDueDate(date as Date | null)}
+        />
+      </Box>
+      <Text marginTop="spacing.5" size="small">
+        preset: <Code size="small">{JSON.stringify(dueTerm)}</Code>, value:{' '}
+        <Code size="small">{dueDate ? dayjs(dueDate).format('D MMM YYYY') : 'null'}</Code>
+      </Text>
+    </Box>
+  );
+};
+
+SingleDatePickerControlledPreset.storyName = 'With Presets (single, controlled preset)';
+
+export const PresetsCompactDisplay: StoryFn<typeof DatePickerComponent> = () => {
+  return (
+    <Box display="flex" gap="spacing.8" flexWrap="wrap">
+      <Box width="320px">
+        <DatePickerComponent
+          label="Invoice due date"
+          selectionType="single"
+          presets={dueDatePresets}
+          displayFormat="compact"
+          defaultValue={dayjs().add(7, 'day').toDate()}
+        />
+      </Box>
+      <Box width="360px">
+        <DatePickerComponent
+          label={{ start: 'Date range' }}
+          selectionType="range"
+          displayFormat="compact"
+          defaultValue={[dayjs().subtract(30, 'day').toDate(), dayjs().toDate()]}
+          presets={[
+            {
+              label: 'Past 7 days',
+              value: (date) => [dayjs(date).subtract(7, 'day').toDate(), date],
+            },
+            {
+              label: 'Past 30 days',
+              value: (date) => [dayjs(date).subtract(30, 'day').toDate(), date],
+            },
+            { label: 'Custom', value: () => [null, null] as DatesRangeValue },
+          ]}
+        />
+      </Box>
+    </Box>
+  );
+};
+
+PresetsCompactDisplay.storyName = 'With Presets (compact display, single and range)';
+
+export const PresetsCompactDisplayNarrowField: StoryFn<typeof DatePickerComponent> = () => {
+  return (
+    <Box>
+      <Text marginBottom="spacing.5">
+        The trailing date is shown whole or not at all. It hides when it doesn&apos;t fit beside the
+        full label, measured from the content rather than at a fixed width; narrower still, the
+        label truncates.
+      </Text>
+      <Box display="flex" flexDirection="column" gap="spacing.5">
+        {['320px', '200px', '140px'].map((width) => (
+          <Box key={width} width={width}>
+            <DatePickerComponent
+              label={`Due date (${width})`}
+              selectionType="single"
+              presets={dueDatePresets}
+              displayFormat="compact"
+              defaultValue={dayjs().add(7, 'day').toDate()}
+            />
+          </Box>
+        ))}
+      </Box>
+    </Box>
+  );
+};
+
+PresetsCompactDisplayNarrowField.storyName = 'With Presets (compact display, narrow field)';
+
 export const DatePickerControlled: StoryFn<typeof DatePickerComponent> = () => {
   const [isOpen, setIsOpen] = React.useState(false);
   const [dateRange, setDateRange] = React.useState<DatesRangeValue>([

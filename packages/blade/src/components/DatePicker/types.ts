@@ -10,24 +10,32 @@ import type { TextInputProps } from '~components/Input/TextInput';
 import type { FormInputValidationProps } from '~components/Form';
 
 type Level = 'month' | 'year' | 'decade';
+type DateSelectionType = 'single' | 'range';
 type PickerType = 'day' | 'month' | 'year';
-type Preset = {
+type Preset<SelectionType extends DateSelectionType = 'range'> = {
   /**
-   * Label for the preset
+   * Label for the preset. Labels must be unique within `presets`: the label is how the
+   * selected preset is identified (see `preset` / `onPresetChange`).
    *
    * @example 'Last 7 days'
    */
   label: string;
   /**
-   * Value can be a range of dates
+   * Function that receives the current date and returns the preset's value: one date for
+   * `selectionType="single"`, a range of dates for `selectionType="range"`.
+   *
+   * Return `null` (single) or `[null, null]` (range) to make the preset a "Custom" item, which is
+   * marked when the selection does not match any other preset.
+   *
+   * @example with single selection
+   * (date) => dayjs(date).add(7, 'day').toDate()
    *
    * @example with range selection
-   * [dayjs().subtract(7, 'day'), dayjs()]
+   * (date) => [dayjs(date).subtract(7, 'day').toDate(), date]
    */
-  value: (date: Date) => DatesRangeValue;
+  value: (date: Date) => SelectionType extends 'single' ? DateValue : DatesRangeValue;
 };
 
-type DateSelectionType = 'single' | 'range';
 type MantineInternalProps =
   | '__onDayMouseEnter'
   | '__onDayClick'
@@ -103,21 +111,42 @@ type CalendarProps<SelectionType extends DateSelectionType> = Pick<
   onOpenChange?: ({ isOpen }: { isOpen: boolean }) => void;
 
   /**
-   * Defines presets for the date picker
+   * Defines presets for the date picker. Rendered as a list beside the calendar on desktop and as
+   * chips under the calendar on mobile, for both single and range selection.
+   *
+   * Preset labels must be unique.
    *
    * @example with single selection
    * [
-   *   { label: 'In 7 days', value: dayjs().add(7, 'day') },
-   *   { label: 'In a month', value: dayjs().add(1, 'month') },
+   *   { label: 'In 7 days', value: (date) => dayjs(date).add(7, 'day').toDate() },
+   *   { label: 'In a month', value: (date) => dayjs(date).add(1, 'month').toDate() },
+   *   { label: 'Custom', value: () => null },
    * ]
    *
    * @example with range selection
    * [
-   *   { label: 'Last 7 days', value: [dayjs().subtract(7, 'day'), dayjs()] },
-   *   { label: 'Last month', value: [dayjs().subtract(1, 'month'), dayjs()] },
+   *   { label: 'Last 7 days', value: (date) => [dayjs(date).subtract(7, 'day').toDate(), date] },
+   *   { label: 'Last month', value: (date) => [dayjs(date).subtract(1, 'month').toDate(), date] },
    * ]
    */
-  presets?: Preset[];
+  presets?: Preset<SelectionType>[];
+  /**
+   * Label of the selected preset, for controlled usage.
+   *
+   * Use it to keep the picked preset (e.g. "In 30 days") alongside the date, so the preset still
+   * shows as selected when the picker is reopened later, even if its date has moved on.
+   * Requires unique preset labels.
+   *
+   * - `undefined`: uncontrolled. The selected preset is the one whose date matches the value.
+   * - `null`: no preset was picked. The selected preset is matched from the date.
+   * - a preset's label: that preset is shown as selected.
+   */
+  preset?: string | null;
+  /**
+   * Callback which fires when the selected preset changes. Receives the preset's label when a
+   * preset is picked, and `null` when a date is picked on the calendar, typed or cleared.
+   */
+  onPresetChange?: (preset: string | null) => void;
   /**
    * Sets the first day of the week in the calendar.
    *
@@ -185,8 +214,10 @@ type CalendarProps<SelectionType extends DateSelectionType> = Pick<
   /**
    * Controls how the selected date is displayed in the input field.
    *
-   * - `compact`: Shows only the preset label (e.g., "Last 7 days") instead of the actual dates.
-   *   Useful for presets where showing the label is more meaningful than showing actual dates.
+   * - `compact`: When a preset is selected, shows the preset label (e.g., "Last 7 days") followed by
+   *   the date(s) it stands for as muted trailing text. The trailing date is shown whole or not at
+   *   all: it hides when it does not fit beside the full label. A custom selection shows the date(s)
+   *   alone. Applies to both single and range selection.
    * - `default`: Shows the actual date values in the input field.
    *
    * @default 'default'
@@ -297,7 +328,7 @@ type DatePickerInputProps = DatePickerCommonInputProps &
     placeholder?: string;
     setControlledValue?: (date: Date | null | [Date | null, Date | null]) => void;
     leadingDropdown?: React.ReactElement | null;
-    selectedPreset?: DatesRangeValue | null;
+    selectedPreset?: DateValue | DatesRangeValue | null;
     excludeDate?: (date: Date) => boolean;
     minDate?: Date;
     maxDate?: Date;
