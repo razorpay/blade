@@ -93,14 +93,14 @@ const getExtendedBandEndFade = (
 /**
  * The colour of a band that takes its series' colour: the faintest step of that colour, so the band
  * sits behind its bars or line instead of competing with them. The chart-wide band defaults to
- * `blue.faint` for the same reason. Gray's faint step is close to white and all but disappears, so
- * gray takes the next step up, `.subtle`. A sequential colour has no faint step and is used as it is.
+ * `blue.faint` for the same reason. Gray's light steps (faint, subtle, moderate) are white or 97% white
+ * and disappear, so gray takes `.intense`. A sequential colour has no faint step and is used as it is.
  */
 const getSeriesBandColorToken = (seriesColorToken: BandColorToken): BandColorToken => {
   const [, , palette, hue] = seriesColorToken.split('.');
   if (palette !== 'categorical') return seriesColorToken;
   // The token types guarantee the third segment of a categorical token is one of its hues.
-  const step = hue === 'gray' ? 'subtle' : 'faint';
+  const step = hue === 'gray' ? 'intense' : 'faint';
   const bandToken: BandColorToken = `data.background.categorical.${
     hue as DataColorCategories
   }.${step}`;

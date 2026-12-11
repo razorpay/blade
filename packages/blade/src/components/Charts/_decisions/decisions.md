@@ -463,8 +463,8 @@ mush, and only the hovered bar's range is being asked about.
   monotone curve as the line chart's band (through every bound, never past one) and run flat out to
   both plot edges. The band is a soft top-to-bottom fade in its colour (80% to 24%), and the flat
   stretches before the first bar and after the last fade out to the edges. A bar's own band
-  defaults to the faintest step of the bar's colour (`.faint`; `.subtle` for gray, whose faint
-  step is close to white), like the chart-wide band's
+  defaults to the faintest step of the bar's colour (`.faint`; `.intense` for gray, whose lighter
+  steps are near white), like the chart-wide band's
   `blue.faint`, so it sits behind the bars; `rangeColor` overrides it. See
   _Bar Chart with Reference Band_ and _Grouped Bar Chart with Multiple Reference Bands_ stories.
 
