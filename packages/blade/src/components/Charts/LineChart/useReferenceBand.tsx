@@ -11,12 +11,22 @@ import {
   componentId as commonComponentIds,
   REFERENCE_BAND_DEFAULT_COLOR,
   REFERENCE_BAND_FILL_OPACITY,
+  REFERENCE_BAND_TOP_OPACITY,
+  REFERENCE_BAND_BOTTOM_OPACITY,
   REFERENCE_BAND_LOWER_CLASS,
   REFERENCE_BAND_UPPER_CLASS,
   REFERENCE_BAND_LAYER_CLASS,
 } from '../CommonChartComponents/tokens';
 import { parsePathAnchors } from '../utils/nullBridgeUtils';
-import { buildBandAreaPath, perLineBandClass } from '../utils/referenceBandUtils';
+import {
+  buildBandAreaPath,
+  getPointBandEndFade,
+  perLineBandClass,
+} from '../utils/referenceBandUtils';
+import type { BandEndFade } from '../utils/referenceBandUtils';
+import { ChartFadeGradient } from '../utils/ChartFadeGradient';
+import { ReferenceBandEndFade } from '../utils/ReferenceBandEndFade';
+import { useGradientNamespace } from '../utils/useGradientNamespace';
 import { componentIds } from './componentIds';
 import type { ChartLineProps } from './types';
 
@@ -41,6 +51,8 @@ type BandGeometry = {
   id: string;
   d: string;
   fillColor: string;
+  /** The band starts and ends on real points, so its ends only soften. */
+  endFade: BandEndFade | null;
 };
 
 type UseReferenceBandResult = {
@@ -53,6 +65,7 @@ const geomsEqual = (a: BandGeometry[], b: BandGeometry[]): boolean =>
   a.length === b.length &&
   a.every((item, index) => {
     const other = b[index];
+    // `endFade` comes from the same anchors as `d`, so equal paths mean equal fades.
     return item.id === other.id && item.d === other.d && item.fillColor === other.fillColor;
   });
 
@@ -71,6 +84,7 @@ const useReferenceBand = (
   dataColorMapping: DataColorMapping,
 ): UseReferenceBandResult => {
   const { theme } = useTheme();
+  const gradientNamespace = useGradientNamespace('line-reference-band');
 
   const bandSources = useMemo<BandSource[]>(() => {
     const sources: BandSource[] = [];
@@ -158,6 +172,7 @@ const useReferenceBand = (
           id: source.id,
           d,
           fillColor: source.fillColor,
+          endFade: getPointBandEndFade(upperAnchors),
         });
       });
       setBandGeoms((prev) => (geomsEqual(prev, next) ? prev : next));
@@ -204,15 +219,29 @@ const useReferenceBand = (
     if (!hasReferenceBand || bandGeoms.length === 0) return null;
     return (
       <g className={REFERENCE_BAND_LAYER_CLASS}>
-        {bandGeoms.map((band) => (
-          <path
-            key={`reference-band-${band.id}`}
-            d={band.d}
-            fill={band.fillColor}
-            fillOpacity={REFERENCE_BAND_FILL_OPACITY}
-            stroke="none"
-          />
-        ))}
+        {bandGeoms.map((band, index) => {
+          const fillId = `${gradientNamespace}-band-${index}`;
+          const fadeId = `${gradientNamespace}-band-ends-${index}`;
+          return (
+            <React.Fragment key={`reference-band-${band.id}`}>
+              <defs>
+                <ChartFadeGradient
+                  id={fillId}
+                  color={band.fillColor}
+                  topOpacity={REFERENCE_BAND_TOP_OPACITY}
+                  bottomOpacity={REFERENCE_BAND_BOTTOM_OPACITY}
+                />
+                {band.endFade ? <ReferenceBandEndFade id={fadeId} fade={band.endFade} /> : null}
+              </defs>
+              <path
+                d={band.d}
+                fill={`url(#${fillId})`}
+                mask={band.endFade ? `url(#${fadeId})` : undefined}
+                stroke="none"
+              />
+            </React.Fragment>
+          );
+        })}
       </g>
     );
   };

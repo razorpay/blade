@@ -46,13 +46,17 @@ import {
   LINE_WASH_OPACITY,
   REFERENCE_BAND_DEFAULT_COLOR,
   REFERENCE_BAND_FILL_OPACITY,
+  REFERENCE_BAND_TOP_OPACITY,
+  REFERENCE_BAND_BOTTOM_OPACITY,
 } from '../CommonChartComponents/tokens';
 import { componentIds } from './componentIds';
 import { getActiveDotStyle } from '../utils/activeDotStyle';
 import { ChartFadeGradient } from '../utils/ChartFadeGradient';
 import { LineChartContext } from './LineChartContext';
 import { monotoneInterpolate } from '../utils/nullBridgeUtils';
-import { buildBandAreaPath } from '../utils/referenceBandUtils';
+import { buildBandAreaPath, getPointBandEndFade } from '../utils/referenceBandUtils';
+import type { BandEndFade } from '../utils/referenceBandUtils';
+import { ReferenceBandEndFade } from '../utils/ReferenceBandEndFade';
 import type { ChartLineProps, ChartLineWrapperProps } from './types';
 import { useTheme } from '~components/BladeProvider';
 import { Text } from '~components/Typography';
@@ -272,6 +276,7 @@ type BandGeometryNative = {
   id: string;
   d: string;
   color: string;
+  endFade: BandEndFade | null;
 };
 
 type TooltipFormatter = NonNullable<ChartTooltipProps['formatter']>;
@@ -1152,6 +1157,7 @@ const ChartLineWrapper: React.FC<ChartLineWrapperProps & TestID & DataAnalyticsA
           id: band.id,
           d,
           color: band.fillColor,
+          endFade: getPointBandEndFade(upper),
         };
       })
       .filter((band): band is BandGeometryNative => band !== null);
@@ -1517,15 +1523,31 @@ const ChartLineWrapper: React.FC<ChartLineWrapperProps & TestID & DataAnalyticsA
 
                   {/* Reference bands — painted before the lines so they sit behind them. One per
                       line with a range (color-matched), plus the standalone band. */}
-                  {bandGeometries.map((band) => (
-                    <Path
-                      key={`reference-band-${band.id}`}
-                      d={band.d}
-                      fill={band.color}
-                      fillOpacity={REFERENCE_BAND_FILL_OPACITY}
-                      stroke="none"
-                    />
-                  ))}
+                  {bandGeometries.map((band, bandIndex) => {
+                    const fillId = `${chartId}-reference-band-${bandIndex}`;
+                    const fadeId = `${chartId}-reference-band-ends-${bandIndex}`;
+                    return (
+                      <G key={`reference-band-${band.id}`}>
+                        <Defs>
+                          <ChartFadeGradient
+                            id={fillId}
+                            color={band.color}
+                            topOpacity={REFERENCE_BAND_TOP_OPACITY}
+                            bottomOpacity={REFERENCE_BAND_BOTTOM_OPACITY}
+                          />
+                          {band.endFade ? (
+                            <ReferenceBandEndFade id={fadeId} fade={band.endFade} />
+                          ) : null}
+                        </Defs>
+                        <Path
+                          d={band.d}
+                          fill={`url(#${fillId})`}
+                          mask={band.endFade ? `url(#${fadeId})` : undefined}
+                          stroke="none"
+                        />
+                      </G>
+                    );
+                  })}
 
                   {/* The hover guide: a 1px line at the scrubbed point, top to bottom of the plot. */}
                   {activeIndex !== undefined ? (

@@ -1,6 +1,7 @@
 import { monotoneInterpolate } from './nullBridgeUtils';
 import type { PixelPoint } from './nullBridgeUtils';
 import { opacity } from '~tokens/global';
+import { REFERENCE_BAND_EDGE_OPACITY } from '../CommonChartComponents/tokens';
 
 /**
  * How a band fades at its two ends, across `left`…`right` (pixels): `edgeOpacity` at both edges,
@@ -87,6 +88,26 @@ const getExtendedBandEndFade = (
 };
 
 /**
+ * End fade for a band that starts and ends on real points (the line chart's). Fading to nothing
+ * would hide the first and last ranges, so the ends only soften: over half the average gap between
+ * points at each end, the band eases down to `REFERENCE_BAND_EDGE_OPACITY` at the edge.
+ */
+const getPointBandEndFade = (points: PixelPoint[]): BandEndFade | null => {
+  if (points.length < 2) return null;
+  const left = points[0].x;
+  const right = points[points.length - 1].x;
+  if (!(right > left)) return null;
+  const halfGap = 1 / (2 * (points.length - 1));
+  return {
+    left,
+    right,
+    start: halfGap,
+    end: 1 - halfGap,
+    edgeOpacity: REFERENCE_BAND_EDGE_OPACITY,
+  };
+};
+
+/**
  * Sanitize a dataKey into a CSS-class-safe token (nested keys like `metrics.sales` contain dots,
  * which are invalid in a single className). Shared by the ChartLine bound-line renderer and the
  * reference-band hook so both derive the same className for a given line.
@@ -100,5 +121,11 @@ const sanitizeBandKey = (dataKey: string): string => dataKey.replace(/[^a-zA-Z0-
 const perLineBandClass = (dataKey: string, edge: 'lower' | 'upper'): string =>
   `blade-reference-band-${sanitizeBandKey(dataKey)}-${edge}`;
 
-export { buildBandAreaPath, getExtendedBandEndFade, sanitizeBandKey, perLineBandClass };
+export {
+  buildBandAreaPath,
+  getExtendedBandEndFade,
+  getPointBandEndFade,
+  sanitizeBandKey,
+  perLineBandClass,
+};
 export type { BandEndFade };

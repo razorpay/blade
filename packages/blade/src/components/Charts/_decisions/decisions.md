@@ -885,6 +885,8 @@ What that costs:
 
 > **Why not Recharts `ReferenceArea`?** `ReferenceArea` only draws a _fixed_ rectangle (constant `x1/x2/y1/y2`), whereas this band's bounds vary per data point. Recharts' `LineChart` also does not render `Area` children. So the band is drawn as a custom `<Customized>` SVG layer (web) / computed `<Path>` (native): the invisible bound lines let Recharts compute geometry and fold it into the y-domain, then `ChartLineWrapper` reads those curves and fills the region between them (`buildBandAreaPath`). This mirrors the existing null-bridge layer, which draws custom geometry the same way because Recharts v3 doesn't expose axis scales to `<Customized>`.
 
+> **Look.** The band is a soft top-to-bottom fade in its colour (80% along the upper bound, 24% along the lower). It starts and ends on the first and last data points, so fading its ends to nothing would hide real ranges: over the outer half-gap at each end it only eases down to 32%. (The bar chart's band runs flat past its first and last bar to the plot edges, so it fades out completely over those made-up stretches.)
+
 #### 3.9.3\. Per-line reference bands (range on `ChartLine`) — Industry SR
 
 For the Industry SR use case (Optimizer), a chart can show **multiple trend lines, each with its own color-matched range band** (the industry min–max for that metric). Rather than N standalone `ChartReferenceBand`s, the range lives on `ChartLine` so the band auto-matches the line color and the tooltip pairs value+range:

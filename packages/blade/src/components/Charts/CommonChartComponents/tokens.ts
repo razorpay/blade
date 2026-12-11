@@ -55,6 +55,10 @@ const REFERENCE_BAND_DEFAULT_COLOR = 'data.background.categorical.blue.faint';
 // 24% (opacity.400) along its lower bound, like the bars and area fills.
 const REFERENCE_BAND_TOP_OPACITY = opacity[1000];
 const REFERENCE_BAND_BOTTOM_OPACITY = opacity[400];
+// A line chart's band starts and ends on real data, so its ends only soften: over the outer half
+// step at each end it eases down to 32% (opacity.500). The bar chart's band fades out completely
+// over its made-up stretches past the first and last bar.
+const REFERENCE_BAND_EDGE_OPACITY = opacity[500];
 // The band's legend swatch: one flat step between the two ends of the fade.
 const REFERENCE_BAND_FILL_OPACITY = 0.5;
 
@@ -129,6 +133,7 @@ export {
   REFERENCE_BAND_FILL_OPACITY,
   REFERENCE_BAND_TOP_OPACITY,
   REFERENCE_BAND_BOTTOM_OPACITY,
+  REFERENCE_BAND_EDGE_OPACITY,
   REFERENCE_BAND_LOWER_CLASS,
   REFERENCE_BAND_UPPER_CLASS,
   REFERENCE_BAND_LAYER_CLASS,
