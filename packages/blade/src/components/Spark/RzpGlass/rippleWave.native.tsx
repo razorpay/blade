@@ -3,7 +3,6 @@ import type { RzpGlassProps } from './types';
 
 type RippleWaveProps = {
   isPaused?: boolean;
-  colorScheme: 'light' | 'dark';
   onLoad?: () => void;
   onError?: (error?: unknown) => void;
   glassProps?: RzpGlassProps;
