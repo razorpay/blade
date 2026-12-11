@@ -48,9 +48,14 @@ const ACTIVE_DOT_FILL_COLOR = 'surface.background.gray.intense';
 const HOVER_GUIDE_WIDTH = border.width.thin;
 const HOVER_GUIDE_COLOR = 'surface.text.gray.muted';
 
-// Default fill colour + opacity for the reference band. A faint categorical blue rendered at a
-// low opacity reads as a subtle shaded range behind the trend line (matches the Figma design).
+// Default fill colour for the reference band: a faint categorical blue, a subtle shaded range
+// behind the bars or the trend line.
 const REFERENCE_BAND_DEFAULT_COLOR = 'data.background.categorical.blue.faint';
+// The band is a soft top-to-bottom fade in its colour: 80% (opacity.1000) along its upper bound,
+// 24% (opacity.400) along its lower bound, like the bars and area fills.
+const REFERENCE_BAND_TOP_OPACITY = opacity[1000];
+const REFERENCE_BAND_BOTTOM_OPACITY = opacity[400];
+// The band's legend swatch: one flat step between the two ends of the fade.
 const REFERENCE_BAND_FILL_OPACITY = 0.5;
 
 // Default label for a band that declares no name. Sourced from here by *both* the legend swatch and
@@ -122,6 +127,8 @@ export {
   REFERENCE_BAND_DEFAULT_COLOR,
   REFERENCE_BAND_DEFAULT_NAME,
   REFERENCE_BAND_FILL_OPACITY,
+  REFERENCE_BAND_TOP_OPACITY,
+  REFERENCE_BAND_BOTTOM_OPACITY,
   REFERENCE_BAND_LOWER_CLASS,
   REFERENCE_BAND_UPPER_CLASS,
   REFERENCE_BAND_LAYER_CLASS,
