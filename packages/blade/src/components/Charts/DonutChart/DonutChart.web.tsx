@@ -462,77 +462,78 @@ const ChartDonutBody: React.FC<ChartDonutProps & { fittedOuterRadius: number }> 
   ]);
 
   return (
-    <>
-      <RechartsPie
-        {...rest}
-        dataKey={dataKey}
-        nameKey={nameKey}
-        cx={cx}
-        cy={cy}
-        outerRadius={scaledOuterRadius}
-        innerRadius={scaledInnerRadius}
-        data={filteredData}
-        startAngle={START_AND_END_ANGLES[type].startAngle}
-        endAngle={START_AND_END_ANGLES[type].endAngle}
-        onMouseEnter={(_, index) => {
-          setHoveredIndex(index);
-        }}
-        onMouseLeave={() => {
-          setHoveredIndex(null);
-        }}
-        // The gap and the rounded corners are drawn by the slice shape, which also paints the
-        // slice's radial gradient: from the colour's .subtle step at the hole to the colour itself
-        // at the edge. The stroke, in the same paint, rounds the corners.
-        shape={(props: unknown, index: number) => {
-          const sector = props as DonutSectorShapeProps;
-          const { colorToken } = sector;
-          if (!colorToken) return <g />;
-          const gradientId = `${gradientNamespace}-${index}`;
-          const paint = `url(#${gradientId})`;
-          return (
-            <g>
-              <defs>
-                <radialGradient
-                  id={gradientId}
-                  gradientUnits="userSpaceOnUse"
-                  cx={sector.cx}
-                  cy={sector.cy}
-                  r={sector.outerRadius}
-                >
-                  {getDonutGradientStops({
-                    innerRadius: sector.innerRadius,
-                    outerRadius: sector.outerRadius,
-                    colorToken,
-                  }).map((stop) => (
-                    <stop
-                      key={stop.offset}
-                      offset={stop.offset}
-                      stopColor={getIn(theme.colors, stop.colorToken)}
-                    />
-                  ))}
-                </radialGradient>
-              </defs>
-              <path
-                d={getDonutSlicePath({
-                  cx: sector.cx,
-                  cy: sector.cy,
+    <RechartsPie
+      // One entrance for every chart: motion.duration.gentle, as the native sweep. recharts'
+      // default is 1.5s.
+      animationDuration={theme.motion.duration.gentle}
+      {...rest}
+      dataKey={dataKey}
+      nameKey={nameKey}
+      cx={cx}
+      cy={cy}
+      outerRadius={scaledOuterRadius}
+      innerRadius={scaledInnerRadius}
+      data={filteredData}
+      startAngle={START_AND_END_ANGLES[type].startAngle}
+      endAngle={START_AND_END_ANGLES[type].endAngle}
+      onMouseEnter={(_, index) => {
+        setHoveredIndex(index);
+      }}
+      onMouseLeave={() => {
+        setHoveredIndex(null);
+      }}
+      // The gap and the rounded corners are drawn by the slice shape, which also paints the
+      // slice's radial gradient: from the colour's .subtle step at the hole to the colour itself
+      // at the edge. The stroke, in the same paint, rounds the corners.
+      shape={(props: unknown, index: number) => {
+        const sector = props as DonutSectorShapeProps;
+        const { colorToken } = sector;
+        if (!colorToken) return <g />;
+        const gradientId = `${gradientNamespace}-${index}`;
+        const paint = `url(#${gradientId})`;
+        return (
+          <g>
+            <defs>
+              <radialGradient
+                id={gradientId}
+                gradientUnits="userSpaceOnUse"
+                cx={sector.cx}
+                cy={sector.cy}
+                r={sector.outerRadius}
+              >
+                {getDonutGradientStops({
                   innerRadius: sector.innerRadius,
                   outerRadius: sector.outerRadius,
-                  startAngle: sector.startAngle,
-                  endAngle: sector.endAngle,
-                })}
-                fill={paint}
-                stroke={paint}
-                {...DONUT_SLICE_STROKE}
-                opacity={sector.opacity}
-              />
-            </g>
-          );
-        }}
-      >
-        {modifiedChildren}
-      </RechartsPie>
-    </>
+                  colorToken,
+                }).map((stop) => (
+                  <stop
+                    key={stop.offset}
+                    offset={stop.offset}
+                    stopColor={getIn(theme.colors, stop.colorToken)}
+                  />
+                ))}
+              </radialGradient>
+            </defs>
+            <path
+              d={getDonutSlicePath({
+                cx: sector.cx,
+                cy: sector.cy,
+                innerRadius: sector.innerRadius,
+                outerRadius: sector.outerRadius,
+                startAngle: sector.startAngle,
+                endAngle: sector.endAngle,
+              })}
+              fill={paint}
+              stroke={paint}
+              {...DONUT_SLICE_STROKE}
+              opacity={sector.opacity}
+            />
+          </g>
+        );
+      }}
+    >
+      {modifiedChildren}
+    </RechartsPie>
   );
 };
 
