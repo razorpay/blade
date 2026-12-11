@@ -1,4 +1,4 @@
-import { opacity } from '~tokens/global';
+import { border, opacity, size } from '~tokens/global';
 
 const RECT_WIDTH = 80;
 const RECT_HEIGHT = 30;
@@ -32,6 +32,21 @@ const DEFAULT_COLOR = 'data.background.categorical.blue.intense';
 
 // On hover, every mark but the hovered one fades to this one level, in every chart (opacity.400).
 const CHART_FADE_OPACITY = opacity[400];
+
+// Lines in line and area charts: 2px (border.width.thicker), with round caps and joins.
+const LINE_STROKE_WIDTH = border.width.thicker;
+// The wash under each line of a line chart runs from the line's colour at 18% (opacity.300) at the
+// top to nothing at the bottom. An area chart's fill does the same from 24% (opacity.400).
+const LINE_WASH_OPACITY = opacity[300];
+const AREA_FILL_OPACITY = opacity[400];
+const CHART_GRADIENT_END_OPACITY = opacity[0];
+// The hovered point on a line or area: an 8px dot (size.8) in the surface colour with a 2px ring
+// (border.width.thicker) in the series colour. The hover guide is a 1px line (border.width.thin).
+const ACTIVE_DOT_RADIUS = size[8] / 2;
+const ACTIVE_DOT_RING_WIDTH = border.width.thicker;
+const ACTIVE_DOT_FILL_COLOR = 'surface.background.gray.intense';
+const HOVER_GUIDE_WIDTH = border.width.thin;
+const HOVER_GUIDE_COLOR = 'surface.text.gray.muted';
 
 // Default fill colour + opacity for the reference band. A faint categorical blue rendered at a
 // low opacity reads as a subtle shaded range behind the trend line (matches the Figma design).
@@ -95,6 +110,15 @@ export {
   MAX_WIDTH,
   DEFAULT_COLOR,
   CHART_FADE_OPACITY,
+  LINE_STROKE_WIDTH,
+  LINE_WASH_OPACITY,
+  AREA_FILL_OPACITY,
+  CHART_GRADIENT_END_OPACITY,
+  ACTIVE_DOT_RADIUS,
+  ACTIVE_DOT_RING_WIDTH,
+  ACTIVE_DOT_FILL_COLOR,
+  HOVER_GUIDE_WIDTH,
+  HOVER_GUIDE_COLOR,
   REFERENCE_BAND_DEFAULT_COLOR,
   REFERENCE_BAND_DEFAULT_NAME,
   REFERENCE_BAND_FILL_OPACITY,

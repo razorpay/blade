@@ -517,6 +517,23 @@ exports[`<ChartLineWrapper /> (native) should ignore null cells when computing y
                     y={0}
                   />
                 </RNSVGClipPath>
+                <RNSVGLinearGradient
+                  gradient={
+                    [
+                      0,
+                      776112127,
+                      1,
+                      4360191,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={0}
+                  name="line-line-16-wash-0"
+                  x1="0"
+                  x2="0"
+                  y1="0"
+                  y2="1"
+                />
               </RNSVGDefs>
               <RNSVGGroup
                 clipPath="line-line-16-reveal-0"
@@ -527,6 +544,20 @@ exports[`<ChartLineWrapper /> (native) should ignore null cells when computing y
                   }
                 }
               >
+                <RNSVGPath
+                  d="M 0 50.39999999999998 C 76.44444444444444 47.03999999999999 152.8888888888889 40.32000000000002 229.33333333333334 40.32000000000002 C 267.55555555555554 40.32000000000002 305.77777777777777 43.680000000000014 344 45.360000000000014 L 344 252 L 0 252 Z"
+                  fill={
+                    {
+                      "brushRef": "line-line-16-wash-0",
+                      "type": 1,
+                    }
+                  }
+                  propList={
+                    [
+                      "fill",
+                    ]
+                  }
+                />
                 <RNSVGPath
                   d="M 0 50.39999999999998 C 76.44444444444444 47.03999999999999 152.8888888888889 40.32000000000002 229.33333333333334 40.32000000000002 C 267.55555555555554 40.32000000000002 305.77777777777777 43.680000000000014 344 45.360000000000014"
                   fill={null}
@@ -547,7 +578,7 @@ exports[`<ChartLineWrapper /> (native) should ignore null cells when computing y
                   }
                   strokeLinecap={1}
                   strokeLinejoin={1}
-                  strokeWidth={1.5}
+                  strokeWidth={2}
                   testID="line-path-sales"
                 />
               </RNSVGGroup>
@@ -1245,6 +1276,23 @@ exports[`<ChartLineWrapper /> (native) should render a color-matched band + lege
                     y={0}
                   />
                 </RNSVGClipPath>
+                <RNSVGLinearGradient
+                  gradient={
+                    [
+                      0,
+                      776112127,
+                      1,
+                      4360191,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={0}
+                  name="line-line-23-wash-0"
+                  x1="0"
+                  x2="0"
+                  y1="0"
+                  y2="1"
+                />
               </RNSVGDefs>
               <RNSVGGroup
                 clipPath="line-line-23-reveal-0"
@@ -1255,6 +1303,20 @@ exports[`<ChartLineWrapper /> (native) should render a color-matched band + lege
                   }
                 }
               >
+                <RNSVGPath
+                  d="M 0 95.75999999999999 C 38.22222222222222 92.39999999999999 76.44444444444446 89.03999999999998 114.66666666666667 85.67999999999998 C 152.88888888888889 82.31999999999998 191.11111111111111 78.96000000000002 229.33333333333334 75.60000000000002 C 267.55555555555554 72.24000000000002 305.77777777777777 68.88000000000001 344 65.52000000000001 L 344 252 L 0 252 Z"
+                  fill={
+                    {
+                      "brushRef": "line-line-23-wash-0",
+                      "type": 1,
+                    }
+                  }
+                  propList={
+                    [
+                      "fill",
+                    ]
+                  }
+                />
                 <RNSVGPath
                   d="M 0 95.75999999999999 C 38.22222222222222 92.39999999999999 76.44444444444446 89.03999999999998 114.66666666666667 85.67999999999998 C 152.88888888888889 82.31999999999998 191.11111111111111 78.96000000000002 229.33333333333334 75.60000000000002 C 267.55555555555554 72.24000000000002 305.77777777777777 68.88000000000001 344 65.52000000000001"
                   fill={null}
@@ -1275,7 +1337,7 @@ exports[`<ChartLineWrapper /> (native) should render a color-matched band + lege
                   }
                   strokeLinecap={1}
                   strokeLinejoin={1}
-                  strokeWidth={1.5}
+                  strokeWidth={2}
                   testID="line-path-payments"
                 />
               </RNSVGGroup>
@@ -1311,6 +1373,23 @@ exports[`<ChartLineWrapper /> (native) should render a color-matched band + lege
                     y={0}
                   />
                 </RNSVGClipPath>
+                <RNSVGLinearGradient
+                  gradient={
+                    [
+                      0,
+                      775595632,
+                      1,
+                      3843696,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={0}
+                  name="line-line-23-wash-1"
+                  x1="0"
+                  x2="0"
+                  y1="0"
+                  y2="1"
+                />
               </RNSVGDefs>
               <RNSVGGroup
                 clipPath="line-line-23-reveal-1"
@@ -1321,6 +1400,20 @@ exports[`<ChartLineWrapper /> (native) should render a color-matched band + lege
                   }
                 }
               >
+                <RNSVGPath
+                  d="M 0 126 C 38.22222222222222 124.32000000000001 76.44444444444446 123.48 114.66666666666667 120.96000000000001 C 152.88888888888889 118.44000000000001 191.11111111111111 108.36 229.33333333333334 105.84 C 267.55555555555554 103.32000000000001 305.77777777777777 102.48 344 100.80000000000001 L 344 252 L 0 252 Z"
+                  fill={
+                    {
+                      "brushRef": "line-line-23-wash-1",
+                      "type": 1,
+                    }
+                  }
+                  propList={
+                    [
+                      "fill",
+                    ]
+                  }
+                />
                 <RNSVGPath
                   d="M 0 126 C 38.22222222222222 124.32000000000001 76.44444444444446 123.48 114.66666666666667 120.96000000000001 C 152.88888888888889 118.44000000000001 191.11111111111111 108.36 229.33333333333334 105.84 C 267.55555555555554 103.32000000000001 305.77777777777777 102.48 344 100.80000000000001"
                   fill={null}
@@ -1341,7 +1434,7 @@ exports[`<ChartLineWrapper /> (native) should render a color-matched band + lege
                   }
                   strokeLinecap={1}
                   strokeLinejoin={1}
-                  strokeWidth={1.5}
+                  strokeWidth={2}
                   testID="line-path-refunds"
                 />
               </RNSVGGroup>
@@ -2318,6 +2411,23 @@ exports[`<ChartLineWrapper /> (native) should render a horizontal reference line
                     y={0}
                   />
                 </RNSVGClipPath>
+                <RNSVGLinearGradient
+                  gradient={
+                    [
+                      0,
+                      776112127,
+                      1,
+                      4360191,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={0}
+                  name="line-line-9-wash-0"
+                  x1="0"
+                  x2="0"
+                  y1="0"
+                  y2="1"
+                />
               </RNSVGDefs>
               <RNSVGGroup
                 clipPath="line-line-9-reveal-0"
@@ -2328,6 +2438,20 @@ exports[`<ChartLineWrapper /> (native) should render a horizontal reference line
                   }
                 }
               >
+                <RNSVGPath
+                  d="M 0 50.39999999999998 C 38.22222222222222 67.19999999999999 76.44444444444446 84.00000000000001 114.66666666666667 100.80000000000001 C 152.88888888888889 117.60000000000001 191.11111111111111 151.2 229.33333333333334 151.2 C 267.55555555555554 151.2 305.77777777777777 50.4 344 0 L 344 252 L 0 252 Z"
+                  fill={
+                    {
+                      "brushRef": "line-line-9-wash-0",
+                      "type": 1,
+                    }
+                  }
+                  propList={
+                    [
+                      "fill",
+                    ]
+                  }
+                />
                 <RNSVGPath
                   d="M 0 50.39999999999998 C 38.22222222222222 67.19999999999999 76.44444444444446 84.00000000000001 114.66666666666667 100.80000000000001 C 152.88888888888889 117.60000000000001 191.11111111111111 151.2 229.33333333333334 151.2 C 267.55555555555554 151.2 305.77777777777777 50.4 344 0"
                   fill={null}
@@ -2348,7 +2472,7 @@ exports[`<ChartLineWrapper /> (native) should render a horizontal reference line
                   }
                   strokeLinecap={1}
                   strokeLinejoin={1}
-                  strokeWidth={1.5}
+                  strokeWidth={2}
                   testID="line-path-sales"
                 />
               </RNSVGGroup>
@@ -2897,6 +3021,23 @@ exports[`<ChartLineWrapper /> (native) should render a reference band with a leg
                     y={0}
                   />
                 </RNSVGClipPath>
+                <RNSVGLinearGradient
+                  gradient={
+                    [
+                      0,
+                      776112127,
+                      1,
+                      4360191,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={0}
+                  name="line-line-22-wash-0"
+                  x1="0"
+                  x2="0"
+                  y1="0"
+                  y2="1"
+                />
               </RNSVGDefs>
               <RNSVGGroup
                 clipPath="line-line-22-reveal-0"
@@ -2907,6 +3048,20 @@ exports[`<ChartLineWrapper /> (native) should render a reference band with a leg
                   }
                 }
               >
+                <RNSVGPath
+                  d="M 0 151.2 C 38.22222222222222 159.6 76.44444444444446 168 114.66666666666667 176.4 C 152.88888888888889 184.8 191.11111111111111 201.6 229.33333333333334 201.6 C 267.55555555555554 201.6 305.77777777777777 151.2 344 126 L 344 252 L 0 252 Z"
+                  fill={
+                    {
+                      "brushRef": "line-line-22-wash-0",
+                      "type": 1,
+                    }
+                  }
+                  propList={
+                    [
+                      "fill",
+                    ]
+                  }
+                />
                 <RNSVGPath
                   d="M 0 151.2 C 38.22222222222222 159.6 76.44444444444446 168 114.66666666666667 176.4 C 152.88888888888889 184.8 191.11111111111111 201.6 229.33333333333334 201.6 C 267.55555555555554 201.6 305.77777777777777 151.2 344 126"
                   fill={null}
@@ -2927,7 +3082,7 @@ exports[`<ChartLineWrapper /> (native) should render a reference band with a leg
                   }
                   strokeLinecap={1}
                   strokeLinejoin={1}
-                  strokeWidth={1.5}
+                  strokeWidth={2}
                   testID="line-path-sales"
                 />
               </RNSVGGroup>
@@ -3529,6 +3684,23 @@ exports[`<ChartLineWrapper /> (native) should render a vertical reference line (
                     y={0}
                   />
                 </RNSVGClipPath>
+                <RNSVGLinearGradient
+                  gradient={
+                    [
+                      0,
+                      776112127,
+                      1,
+                      4360191,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={0}
+                  name="line-line-10-wash-0"
+                  x1="0"
+                  x2="0"
+                  y1="0"
+                  y2="1"
+                />
               </RNSVGDefs>
               <RNSVGGroup
                 clipPath="line-line-10-reveal-0"
@@ -3539,6 +3711,20 @@ exports[`<ChartLineWrapper /> (native) should render a vertical reference line (
                   }
                 }
               >
+                <RNSVGPath
+                  d="M 0 50.39999999999998 C 38.22222222222222 67.19999999999999 76.44444444444446 84.00000000000001 114.66666666666667 100.80000000000001 C 152.88888888888889 117.60000000000001 191.11111111111111 151.2 229.33333333333334 151.2 C 267.55555555555554 151.2 305.77777777777777 50.4 344 0 L 344 252 L 0 252 Z"
+                  fill={
+                    {
+                      "brushRef": "line-line-10-wash-0",
+                      "type": 1,
+                    }
+                  }
+                  propList={
+                    [
+                      "fill",
+                    ]
+                  }
+                />
                 <RNSVGPath
                   d="M 0 50.39999999999998 C 38.22222222222222 67.19999999999999 76.44444444444446 84.00000000000001 114.66666666666667 100.80000000000001 C 152.88888888888889 117.60000000000001 191.11111111111111 151.2 229.33333333333334 151.2 C 267.55555555555554 151.2 305.77777777777777 50.4 344 0"
                   fill={null}
@@ -3559,7 +3745,7 @@ exports[`<ChartLineWrapper /> (native) should render a vertical reference line (
                   }
                   strokeLinecap={1}
                   strokeLinejoin={1}
-                  strokeWidth={1.5}
+                  strokeWidth={2}
                   testID="line-path-sales"
                 />
               </RNSVGGroup>
@@ -4942,6 +5128,23 @@ exports[`<ChartLineWrapper /> (native) should render with all-negative data with
                     y={0}
                   />
                 </RNSVGClipPath>
+                <RNSVGLinearGradient
+                  gradient={
+                    [
+                      0,
+                      776112127,
+                      1,
+                      4360191,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={0}
+                  name="line-line-15-wash-0"
+                  x1="0"
+                  x2="0"
+                  y1="0"
+                  y2="1"
+                />
               </RNSVGDefs>
               <RNSVGGroup
                 clipPath="line-line-15-reveal-0"
@@ -4952,6 +5155,20 @@ exports[`<ChartLineWrapper /> (native) should render with all-negative data with
                   }
                 }
               >
+                <RNSVGPath
+                  d="M 0 100.80000000000001 C 38.22222222222222 92.40000000000002 76.44444444444446 75.60000000000002 114.66666666666667 75.60000000000002 C 152.88888888888889 75.60000000000002 191.11111111111111 151.2 229.33333333333334 151.2 C 267.55555555555554 151.2 305.77777777777777 67.19999999999999 344 25.19999999999999 L 344 252 L 0 252 Z"
+                  fill={
+                    {
+                      "brushRef": "line-line-15-wash-0",
+                      "type": 1,
+                    }
+                  }
+                  propList={
+                    [
+                      "fill",
+                    ]
+                  }
+                />
                 <RNSVGPath
                   d="M 0 100.80000000000001 C 38.22222222222222 92.40000000000002 76.44444444444446 75.60000000000002 114.66666666666667 75.60000000000002 C 152.88888888888889 75.60000000000002 191.11111111111111 151.2 229.33333333333334 151.2 C 267.55555555555554 151.2 305.77777777777777 67.19999999999999 344 25.19999999999999"
                   fill={null}
@@ -4972,7 +5189,7 @@ exports[`<ChartLineWrapper /> (native) should render with all-negative data with
                   }
                   strokeLinecap={1}
                   strokeLinejoin={1}
-                  strokeWidth={1.5}
+                  strokeWidth={2}
                   testID="line-path-profit"
                 />
               </RNSVGGroup>
@@ -5851,6 +6068,23 @@ exports[`<ChartLineWrapper /> (native) should render with negative data values 1
                     y={0}
                   />
                 </RNSVGClipPath>
+                <RNSVGLinearGradient
+                  gradient={
+                    [
+                      0,
+                      776112127,
+                      1,
+                      4360191,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={0}
+                  name="line-line-14-wash-0"
+                  x1="0"
+                  x2="0"
+                  y1="0"
+                  y2="1"
+                />
               </RNSVGDefs>
               <RNSVGGroup
                 clipPath="line-line-14-reveal-0"
@@ -5861,6 +6095,20 @@ exports[`<ChartLineWrapper /> (native) should render with negative data values 1
                   }
                 }
               >
+                <RNSVGPath
+                  d="M 0 108 C 38.22222222222222 150 76.44444444444446 234 114.66666666666667 234 C 152.88888888888889 234 191.11111111111111 72 229.33333333333334 72 C 267.55555555555554 72 305.77777777777777 156 344 198 L 344 252 L 0 252 Z"
+                  fill={
+                    {
+                      "brushRef": "line-line-14-wash-0",
+                      "type": 1,
+                    }
+                  }
+                  propList={
+                    [
+                      "fill",
+                    ]
+                  }
+                />
                 <RNSVGPath
                   d="M 0 108 C 38.22222222222222 150 76.44444444444446 234 114.66666666666667 234 C 152.88888888888889 234 191.11111111111111 72 229.33333333333334 72 C 267.55555555555554 72 305.77777777777777 156 344 198"
                   fill={null}
@@ -5881,7 +6129,7 @@ exports[`<ChartLineWrapper /> (native) should render with negative data values 1
                   }
                   strokeLinecap={1}
                   strokeLinejoin={1}
-                  strokeWidth={1.5}
+                  strokeWidth={2}
                   testID="line-path-profit"
                 />
               </RNSVGGroup>

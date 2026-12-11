@@ -220,7 +220,7 @@ exports[`<ChartReferenceBand /> should render a LineChart with a reference band 
             />
             <defs>
               <clippath
-                id="recharts333-clip"
+                id="recharts475-clip"
               >
                 <rect
                   height="777.5"
@@ -233,6 +233,26 @@ exports[`<ChartReferenceBand /> should render a LineChart with a reference band 
             <g
               class="recharts-layer recharts-customized-wrapper"
             />
+            <defs>
+              <lineargradient
+                id="r6e-wash"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0.18"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0"
+                />
+              </lineargradient>
+            </defs>
             <g
               data-blade-chart-plot-border=""
             >
@@ -279,7 +299,49 @@ exports[`<ChartReferenceBand /> should render a LineChart with a reference band 
             </g>
             <g
               tabindex="-1"
-            />
+            >
+              <g
+                class="recharts-layer recharts-area"
+              >
+                <g
+                  class="recharts-layer"
+                >
+                  <defs>
+                    <clippath
+                      id="animationClipPath-recharts-area-:r6g:"
+                    >
+                      <rect
+                        height="778"
+                        width="0"
+                        x="8"
+                        y="0"
+                      />
+                    </clippath>
+                  </defs>
+                  <g
+                    class="recharts-layer"
+                    clip-path="url(#animationClipPath-recharts-area-:r6g:)"
+                  >
+                    <g
+                      class="recharts-layer"
+                    >
+                      <path
+                        class="recharts-curve recharts-area-area"
+                        d="M8,259.1666666666667C96,302.36111111111114,184,345.55555555555554,272,388.75C360,431.94444444444446,448,518.3333333333334,536,518.3333333333334C624,518.3333333333334,712,323.95833333333337,800,129.58333333333331L800,777.5C712,777.5,624,777.5,536,777.5C448,777.5,360,777.5,272,777.5C184,777.5,96,777.5,8,777.5Z"
+                        fill="url(#r6e-wash)"
+                        fill-opacity="1"
+                        height="777.5"
+                        id="recharts-area-:r6g:"
+                        stroke="none"
+                        stroke-width="1"
+                        style="pointer-events: none;"
+                        width="792"
+                      />
+                    </g>
+                  </g>
+                </g>
+              </g>
+            </g>
             <g
               tabindex="-1"
             />
@@ -297,7 +359,7 @@ exports[`<ChartReferenceBand /> should render a LineChart with a reference band 
                   d="M8,388.75C96,424.38541666666663,184,460.0208333333333,272,492.41666666666663C360,524.8125,448,583.125,536,583.125C624,583.125,712,453.54166666666663,800,323.9583333333333"
                   fill="none"
                   height="777.5"
-                  id="recharts-line-:r36:"
+                  id="recharts-line-:r6c:"
                   stroke="transparent"
                   stroke-width="1"
                   width="792"
@@ -311,7 +373,7 @@ exports[`<ChartReferenceBand /> should render a LineChart with a reference band 
                   d="M8,129.58333333333331C96,161.97916666666666,184,194.37500000000003,272,233.25000000000003C360,272.125,448,362.8333333333333,536,362.8333333333333C624,362.8333333333333,712,181.41666666666666,800,0"
                   fill="none"
                   height="777.5"
-                  id="recharts-line-:r37:"
+                  id="recharts-line-:r6d:"
                   stroke="transparent"
                   stroke-width="1"
                   width="792"
@@ -325,7 +387,7 @@ exports[`<ChartReferenceBand /> should render a LineChart with a reference band 
                   d="M8,259.1666666666667C96,302.36111111111114,184,345.55555555555554,272,388.75C360,431.94444444444446,448,518.3333333333334,536,518.3333333333334C624,518.3333333333334,712,323.95833333333337,800,129.58333333333331"
                   fill="none"
                   height="777.5"
-                  id="recharts-line-:r38:"
+                  id="recharts-line-:r6f:"
                   stroke="transparent"
                   stroke-dasharray="0px 0px"
                   stroke-width="15"
@@ -340,14 +402,14 @@ exports[`<ChartReferenceBand /> should render a LineChart with a reference band 
                   d="M8,259.1666666666667C96,302.36111111111114,184,345.55555555555554,272,388.75C360,431.94444444444446,448,518.3333333333334,536,518.3333333333334C624,518.3333333333334,712,323.95833333333337,800,129.58333333333331"
                   fill="none"
                   height="777.5"
-                  id="recharts-line-:r39:"
+                  id="recharts-line-:r6h:"
                   name="Sales"
                   stroke="hsla(218, 100%, 63%, 1)"
                   stroke-dasharray="0px 0px"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-opacity="1"
-                  stroke-width="1.5"
+                  stroke-width="2"
                   width="792"
                 />
               </g>
@@ -736,7 +798,7 @@ exports[`<Line /> should render Line with all line types 1`] = `
             />
             <defs>
               <clippath
-                id="recharts199-clip"
+                id="recharts285-clip"
               >
                 <rect
                   height="800"
@@ -746,9 +808,71 @@ exports[`<Line /> should render Line with all line types 1`] = `
                 />
               </clippath>
             </defs>
+            <defs>
+              <lineargradient
+                id="r44-wash"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0.18"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0"
+                />
+              </lineargradient>
+            </defs>
             <g
               tabindex="-1"
-            />
+            >
+              <g
+                class="recharts-layer recharts-area"
+              >
+                <g
+                  class="recharts-layer"
+                >
+                  <defs>
+                    <clippath
+                      id="animationClipPath-recharts-area-:r46:"
+                    >
+                      <rect
+                        height="801"
+                        width="0"
+                        x="0"
+                        y="0"
+                      />
+                    </clippath>
+                  </defs>
+                  <g
+                    class="recharts-layer"
+                    clip-path="url(#animationClipPath-recharts-area-:r46:)"
+                  >
+                    <g
+                      class="recharts-layer"
+                    >
+                      <path
+                        class="recharts-curve recharts-area-area"
+                        d="M0,266.6666666666667L133.33333333333334,266.6666666666667L133.33333333333334,400L400,400L400,533.3333333333334L666.6666666666667,533.3333333333334L666.6666666666667,133.33333333333331L800,133.33333333333331L800,800L666.6666666666667,800L666.6666666666667,800L400,800L400,800L133.33333333333334,800L133.33333333333334,800L0,800Z"
+                        fill="url(#r44-wash)"
+                        fill-opacity="1"
+                        height="800"
+                        id="recharts-area-:r46:"
+                        stroke="none"
+                        stroke-width="1"
+                        style="pointer-events: none;"
+                        width="800"
+                      />
+                    </g>
+                  </g>
+                </g>
+              </g>
+            </g>
             <g
               tabindex="-1"
             />
@@ -766,7 +890,7 @@ exports[`<Line /> should render Line with all line types 1`] = `
                   d="M0,266.6666666666667C88.8888888888889,311.11111111111114,177.77777777777777,355.55555555555554,266.6666666666667,400C355.5555555555556,444.44444444444446,444.44444444444446,533.3333333333334,533.3333333333334,533.3333333333334C622.2222222222223,533.3333333333334,711.1111111111111,333.33333333333337,800,133.33333333333331"
                   fill="none"
                   height="800"
-                  id="recharts-line-:r22:"
+                  id="recharts-line-:r45:"
                   stroke="transparent"
                   stroke-dasharray="0px 0px"
                   stroke-width="15"
@@ -781,13 +905,13 @@ exports[`<Line /> should render Line with all line types 1`] = `
                   d="M0,266.6666666666667L133.33333333333334,266.6666666666667L133.33333333333334,400L400,400L400,533.3333333333334L666.6666666666667,533.3333333333334L666.6666666666667,133.33333333333331L800,133.33333333333331"
                   fill="none"
                   height="800"
-                  id="recharts-line-:r23:"
+                  id="recharts-line-:r47:"
                   stroke="hsla(218, 100%, 63%, 1)"
                   stroke-dasharray="0px 0px"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-opacity="1"
-                  stroke-width="1.5"
+                  stroke-width="2"
                   width="800"
                 />
               </g>
@@ -880,7 +1004,7 @@ exports[`<Line /> should render Line with all line types 2`] = `
             />
             <defs>
               <clippath
-                id="recharts204-clip"
+                id="recharts292-clip"
               >
                 <rect
                   height="800"
@@ -890,9 +1014,71 @@ exports[`<Line /> should render Line with all line types 2`] = `
                 />
               </clippath>
             </defs>
+            <defs>
+              <lineargradient
+                id="r48-wash"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0.18"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0"
+                />
+              </lineargradient>
+            </defs>
             <g
               tabindex="-1"
-            />
+            >
+              <g
+                class="recharts-layer recharts-area"
+              >
+                <g
+                  class="recharts-layer"
+                >
+                  <defs>
+                    <clippath
+                      id="animationClipPath-recharts-area-:r4a:"
+                    >
+                      <rect
+                        height="801"
+                        width="0"
+                        x="0"
+                        y="0"
+                      />
+                    </clippath>
+                  </defs>
+                  <g
+                    class="recharts-layer"
+                    clip-path="url(#animationClipPath-recharts-area-:r4a:)"
+                  >
+                    <g
+                      class="recharts-layer"
+                    >
+                      <path
+                        class="recharts-curve recharts-area-area"
+                        d="M0,266.6666666666667L266.6666666666667,266.6666666666667L266.6666666666667,400L533.3333333333334,400L533.3333333333334,533.3333333333334L800,533.3333333333334L800,133.33333333333331L800,800L800,800L533.3333333333334,800L533.3333333333334,800L266.6666666666667,800L266.6666666666667,800L0,800Z"
+                        fill="url(#r48-wash)"
+                        fill-opacity="1"
+                        height="800"
+                        id="recharts-area-:r4a:"
+                        stroke="none"
+                        stroke-width="1"
+                        style="pointer-events: none;"
+                        width="800"
+                      />
+                    </g>
+                  </g>
+                </g>
+              </g>
+            </g>
             <g
               tabindex="-1"
             />
@@ -910,7 +1096,7 @@ exports[`<Line /> should render Line with all line types 2`] = `
                   d="M0,266.6666666666667C88.8888888888889,311.11111111111114,177.77777777777777,355.55555555555554,266.6666666666667,400C355.5555555555556,444.44444444444446,444.44444444444446,533.3333333333334,533.3333333333334,533.3333333333334C622.2222222222223,533.3333333333334,711.1111111111111,333.33333333333337,800,133.33333333333331"
                   fill="none"
                   height="800"
-                  id="recharts-line-:r24:"
+                  id="recharts-line-:r49:"
                   stroke="transparent"
                   stroke-dasharray="0px 0px"
                   stroke-width="15"
@@ -925,13 +1111,13 @@ exports[`<Line /> should render Line with all line types 2`] = `
                   d="M0,266.6666666666667L266.6666666666667,266.6666666666667L266.6666666666667,400L533.3333333333334,400L533.3333333333334,533.3333333333334L800,533.3333333333334L800,133.33333333333331"
                   fill="none"
                   height="800"
-                  id="recharts-line-:r25:"
+                  id="recharts-line-:r4b:"
                   stroke="hsla(218, 100%, 63%, 1)"
                   stroke-dasharray="0px 0px"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-opacity="1"
-                  stroke-width="1.5"
+                  stroke-width="2"
                   width="800"
                 />
               </g>
@@ -1024,7 +1210,7 @@ exports[`<Line /> should render Line with all line types 3`] = `
             />
             <defs>
               <clippath
-                id="recharts209-clip"
+                id="recharts299-clip"
               >
                 <rect
                   height="800"
@@ -1034,9 +1220,71 @@ exports[`<Line /> should render Line with all line types 3`] = `
                 />
               </clippath>
             </defs>
+            <defs>
+              <lineargradient
+                id="r4c-wash"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0.18"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0"
+                />
+              </lineargradient>
+            </defs>
             <g
               tabindex="-1"
-            />
+            >
+              <g
+                class="recharts-layer recharts-area"
+              >
+                <g
+                  class="recharts-layer"
+                >
+                  <defs>
+                    <clippath
+                      id="animationClipPath-recharts-area-:r4e:"
+                    >
+                      <rect
+                        height="801"
+                        width="0"
+                        x="0"
+                        y="0"
+                      />
+                    </clippath>
+                  </defs>
+                  <g
+                    class="recharts-layer"
+                    clip-path="url(#animationClipPath-recharts-area-:r4e:)"
+                  >
+                    <g
+                      class="recharts-layer"
+                    >
+                      <path
+                        class="recharts-curve recharts-area-area"
+                        d="M0,266.6666666666667L0,400L266.6666666666667,400L266.6666666666667,533.3333333333334L533.3333333333334,533.3333333333334L533.3333333333334,133.33333333333331L800,133.33333333333331L800,800L533.3333333333334,800L533.3333333333334,800L266.6666666666667,800L266.6666666666667,800L0,800L0,800Z"
+                        fill="url(#r4c-wash)"
+                        fill-opacity="1"
+                        height="800"
+                        id="recharts-area-:r4e:"
+                        stroke="none"
+                        stroke-width="1"
+                        style="pointer-events: none;"
+                        width="800"
+                      />
+                    </g>
+                  </g>
+                </g>
+              </g>
+            </g>
             <g
               tabindex="-1"
             />
@@ -1054,7 +1302,7 @@ exports[`<Line /> should render Line with all line types 3`] = `
                   d="M0,266.6666666666667C88.8888888888889,311.11111111111114,177.77777777777777,355.55555555555554,266.6666666666667,400C355.5555555555556,444.44444444444446,444.44444444444446,533.3333333333334,533.3333333333334,533.3333333333334C622.2222222222223,533.3333333333334,711.1111111111111,333.33333333333337,800,133.33333333333331"
                   fill="none"
                   height="800"
-                  id="recharts-line-:r26:"
+                  id="recharts-line-:r4d:"
                   stroke="transparent"
                   stroke-dasharray="0px 0px"
                   stroke-width="15"
@@ -1069,13 +1317,13 @@ exports[`<Line /> should render Line with all line types 3`] = `
                   d="M0,266.6666666666667L0,400L266.6666666666667,400L266.6666666666667,533.3333333333334L533.3333333333334,533.3333333333334L533.3333333333334,133.33333333333331L800,133.33333333333331"
                   fill="none"
                   height="800"
-                  id="recharts-line-:r27:"
+                  id="recharts-line-:r4f:"
                   stroke="hsla(218, 100%, 63%, 1)"
                   stroke-dasharray="0px 0px"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-opacity="1"
-                  stroke-width="1.5"
+                  stroke-width="2"
                   width="800"
                 />
               </g>
@@ -1168,7 +1416,7 @@ exports[`<Line /> should render Line with all line types 4`] = `
             />
             <defs>
               <clippath
-                id="recharts214-clip"
+                id="recharts306-clip"
               >
                 <rect
                   height="800"
@@ -1178,9 +1426,71 @@ exports[`<Line /> should render Line with all line types 4`] = `
                 />
               </clippath>
             </defs>
+            <defs>
+              <lineargradient
+                id="r4g-wash"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0.18"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0"
+                />
+              </lineargradient>
+            </defs>
             <g
               tabindex="-1"
-            />
+            >
+              <g
+                class="recharts-layer recharts-area"
+              >
+                <g
+                  class="recharts-layer"
+                >
+                  <defs>
+                    <clippath
+                      id="animationClipPath-recharts-area-:r4i:"
+                    >
+                      <rect
+                        height="801"
+                        width="0"
+                        x="0"
+                        y="0"
+                      />
+                    </clippath>
+                  </defs>
+                  <g
+                    class="recharts-layer"
+                    clip-path="url(#animationClipPath-recharts-area-:r4i:)"
+                  >
+                    <g
+                      class="recharts-layer"
+                    >
+                      <path
+                        class="recharts-curve recharts-area-area"
+                        d="M0,266.6666666666667L266.6666666666667,400L533.3333333333334,533.3333333333334L800,133.33333333333331L800,800L533.3333333333334,800L266.6666666666667,800L0,800Z"
+                        fill="url(#r4g-wash)"
+                        fill-opacity="1"
+                        height="800"
+                        id="recharts-area-:r4i:"
+                        stroke="none"
+                        stroke-width="1"
+                        style="pointer-events: none;"
+                        width="800"
+                      />
+                    </g>
+                  </g>
+                </g>
+              </g>
+            </g>
             <g
               tabindex="-1"
             />
@@ -1198,7 +1508,7 @@ exports[`<Line /> should render Line with all line types 4`] = `
                   d="M0,266.6666666666667C88.8888888888889,311.11111111111114,177.77777777777777,355.55555555555554,266.6666666666667,400C355.5555555555556,444.44444444444446,444.44444444444446,533.3333333333334,533.3333333333334,533.3333333333334C622.2222222222223,533.3333333333334,711.1111111111111,333.33333333333337,800,133.33333333333331"
                   fill="none"
                   height="800"
-                  id="recharts-line-:r28:"
+                  id="recharts-line-:r4h:"
                   stroke="transparent"
                   stroke-dasharray="0px 0px"
                   stroke-width="15"
@@ -1213,13 +1523,13 @@ exports[`<Line /> should render Line with all line types 4`] = `
                   d="M0,266.6666666666667L266.6666666666667,400L533.3333333333334,533.3333333333334L800,133.33333333333331"
                   fill="none"
                   height="800"
-                  id="recharts-line-:r29:"
+                  id="recharts-line-:r4j:"
                   stroke="hsla(218, 100%, 63%, 1)"
                   stroke-dasharray="0px 0px"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-opacity="1"
-                  stroke-width="1.5"
+                  stroke-width="2"
                   width="800"
                 />
               </g>
@@ -1312,7 +1622,7 @@ exports[`<Line /> should render Line with all line types 5`] = `
             />
             <defs>
               <clippath
-                id="recharts219-clip"
+                id="recharts313-clip"
               >
                 <rect
                   height="800"
@@ -1322,9 +1632,71 @@ exports[`<Line /> should render Line with all line types 5`] = `
                 />
               </clippath>
             </defs>
+            <defs>
+              <lineargradient
+                id="r4k-wash"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0.18"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0"
+                />
+              </lineargradient>
+            </defs>
             <g
               tabindex="-1"
-            />
+            >
+              <g
+                class="recharts-layer recharts-area"
+              >
+                <g
+                  class="recharts-layer"
+                >
+                  <defs>
+                    <clippath
+                      id="animationClipPath-recharts-area-:r4m:"
+                    >
+                      <rect
+                        height="801"
+                        width="0"
+                        x="0"
+                        y="0"
+                      />
+                    </clippath>
+                  </defs>
+                  <g
+                    class="recharts-layer"
+                    clip-path="url(#animationClipPath-recharts-area-:r4m:)"
+                  >
+                    <g
+                      class="recharts-layer"
+                    >
+                      <path
+                        class="recharts-curve recharts-area-area"
+                        d="M0,266.6666666666667C88.8888888888889,311.11111111111114,177.77777777777777,355.55555555555554,266.6666666666667,400C355.5555555555556,444.44444444444446,444.44444444444446,533.3333333333334,533.3333333333334,533.3333333333334C622.2222222222223,533.3333333333334,711.1111111111111,333.33333333333337,800,133.33333333333331L800,800C711.1111111111111,800,622.2222222222223,800,533.3333333333334,800C444.44444444444446,800,355.5555555555556,800,266.6666666666667,800C177.77777777777777,800,88.8888888888889,800,0,800Z"
+                        fill="url(#r4k-wash)"
+                        fill-opacity="1"
+                        height="800"
+                        id="recharts-area-:r4m:"
+                        stroke="none"
+                        stroke-width="1"
+                        style="pointer-events: none;"
+                        width="800"
+                      />
+                    </g>
+                  </g>
+                </g>
+              </g>
+            </g>
             <g
               tabindex="-1"
             />
@@ -1342,7 +1714,7 @@ exports[`<Line /> should render Line with all line types 5`] = `
                   d="M0,266.6666666666667C88.8888888888889,311.11111111111114,177.77777777777777,355.55555555555554,266.6666666666667,400C355.5555555555556,444.44444444444446,444.44444444444446,533.3333333333334,533.3333333333334,533.3333333333334C622.2222222222223,533.3333333333334,711.1111111111111,333.33333333333337,800,133.33333333333331"
                   fill="none"
                   height="800"
-                  id="recharts-line-:r2a:"
+                  id="recharts-line-:r4l:"
                   stroke="transparent"
                   stroke-dasharray="0px 0px"
                   stroke-width="15"
@@ -1357,13 +1729,13 @@ exports[`<Line /> should render Line with all line types 5`] = `
                   d="M0,266.6666666666667C88.8888888888889,311.11111111111114,177.77777777777777,355.55555555555554,266.6666666666667,400C355.5555555555556,444.44444444444446,444.44444444444446,533.3333333333334,533.3333333333334,533.3333333333334C622.2222222222223,533.3333333333334,711.1111111111111,333.33333333333337,800,133.33333333333331"
                   fill="none"
                   height="800"
-                  id="recharts-line-:r2b:"
+                  id="recharts-line-:r4n:"
                   stroke="hsla(218, 100%, 63%, 1)"
                   stroke-dasharray="0px 0px"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-opacity="1"
-                  stroke-width="1.5"
+                  stroke-width="2"
                   width="800"
                 />
               </g>
@@ -1456,7 +1828,7 @@ exports[`<Line /> should render Line with all stroke styles 1`] = `
             />
             <defs>
               <clippath
-                id="recharts224-clip"
+                id="recharts320-clip"
               >
                 <rect
                   height="800"
@@ -1466,9 +1838,71 @@ exports[`<Line /> should render Line with all stroke styles 1`] = `
                 />
               </clippath>
             </defs>
+            <defs>
+              <lineargradient
+                id="r4o-wash"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0.18"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0"
+                />
+              </lineargradient>
+            </defs>
             <g
               tabindex="-1"
-            />
+            >
+              <g
+                class="recharts-layer recharts-area"
+              >
+                <g
+                  class="recharts-layer"
+                >
+                  <defs>
+                    <clippath
+                      id="animationClipPath-recharts-area-:r4q:"
+                    >
+                      <rect
+                        height="801"
+                        width="0"
+                        x="0"
+                        y="0"
+                      />
+                    </clippath>
+                  </defs>
+                  <g
+                    class="recharts-layer"
+                    clip-path="url(#animationClipPath-recharts-area-:r4q:)"
+                  >
+                    <g
+                      class="recharts-layer"
+                    >
+                      <path
+                        class="recharts-curve recharts-area-area"
+                        d="M0,266.6666666666667C88.8888888888889,311.11111111111114,177.77777777777777,355.55555555555554,266.6666666666667,400C355.5555555555556,444.44444444444446,444.44444444444446,533.3333333333334,533.3333333333334,533.3333333333334C622.2222222222223,533.3333333333334,711.1111111111111,333.33333333333337,800,133.33333333333331L800,800C711.1111111111111,800,622.2222222222223,800,533.3333333333334,800C444.44444444444446,800,355.5555555555556,800,266.6666666666667,800C177.77777777777777,800,88.8888888888889,800,0,800Z"
+                        fill="url(#r4o-wash)"
+                        fill-opacity="1"
+                        height="800"
+                        id="recharts-area-:r4q:"
+                        stroke="none"
+                        stroke-width="1"
+                        style="pointer-events: none;"
+                        width="800"
+                      />
+                    </g>
+                  </g>
+                </g>
+              </g>
+            </g>
             <g
               tabindex="-1"
             />
@@ -1486,7 +1920,7 @@ exports[`<Line /> should render Line with all stroke styles 1`] = `
                   d="M0,266.6666666666667C88.8888888888889,311.11111111111114,177.77777777777777,355.55555555555554,266.6666666666667,400C355.5555555555556,444.44444444444446,444.44444444444446,533.3333333333334,533.3333333333334,533.3333333333334C622.2222222222223,533.3333333333334,711.1111111111111,333.33333333333337,800,133.33333333333331"
                   fill="none"
                   height="800"
-                  id="recharts-line-:r2c:"
+                  id="recharts-line-:r4p:"
                   stroke="transparent"
                   stroke-dasharray="0px 0px"
                   stroke-width="15"
@@ -1501,13 +1935,13 @@ exports[`<Line /> should render Line with all stroke styles 1`] = `
                   d="M0,266.6666666666667C88.8888888888889,311.11111111111114,177.77777777777777,355.55555555555554,266.6666666666667,400C355.5555555555556,444.44444444444446,444.44444444444446,533.3333333333334,533.3333333333334,533.3333333333334C622.2222222222223,533.3333333333334,711.1111111111111,333.33333333333337,800,133.33333333333331"
                   fill="none"
                   height="800"
-                  id="recharts-line-:r2d:"
+                  id="recharts-line-:r4r:"
                   stroke="hsla(218, 100%, 63%, 1)"
                   stroke-dasharray="0px, 0px"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-opacity="1"
-                  stroke-width="1.5"
+                  stroke-width="2"
                   width="800"
                 />
               </g>
@@ -1600,7 +2034,7 @@ exports[`<Line /> should render Line with all stroke styles 2`] = `
             />
             <defs>
               <clippath
-                id="recharts229-clip"
+                id="recharts327-clip"
               >
                 <rect
                   height="800"
@@ -1610,9 +2044,71 @@ exports[`<Line /> should render Line with all stroke styles 2`] = `
                 />
               </clippath>
             </defs>
+            <defs>
+              <lineargradient
+                id="r4s-wash"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0.18"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0"
+                />
+              </lineargradient>
+            </defs>
             <g
               tabindex="-1"
-            />
+            >
+              <g
+                class="recharts-layer recharts-area"
+              >
+                <g
+                  class="recharts-layer"
+                >
+                  <defs>
+                    <clippath
+                      id="animationClipPath-recharts-area-:r4u:"
+                    >
+                      <rect
+                        height="801"
+                        width="0"
+                        x="0"
+                        y="0"
+                      />
+                    </clippath>
+                  </defs>
+                  <g
+                    class="recharts-layer"
+                    clip-path="url(#animationClipPath-recharts-area-:r4u:)"
+                  >
+                    <g
+                      class="recharts-layer"
+                    >
+                      <path
+                        class="recharts-curve recharts-area-area"
+                        d="M0,266.6666666666667C88.8888888888889,311.11111111111114,177.77777777777777,355.55555555555554,266.6666666666667,400C355.5555555555556,444.44444444444446,444.44444444444446,533.3333333333334,533.3333333333334,533.3333333333334C622.2222222222223,533.3333333333334,711.1111111111111,333.33333333333337,800,133.33333333333331L800,800C711.1111111111111,800,622.2222222222223,800,533.3333333333334,800C444.44444444444446,800,355.5555555555556,800,266.6666666666667,800C177.77777777777777,800,88.8888888888889,800,0,800Z"
+                        fill="url(#r4s-wash)"
+                        fill-opacity="1"
+                        height="800"
+                        id="recharts-area-:r4u:"
+                        stroke="none"
+                        stroke-width="1"
+                        style="pointer-events: none;"
+                        width="800"
+                      />
+                    </g>
+                  </g>
+                </g>
+              </g>
+            </g>
             <g
               tabindex="-1"
             />
@@ -1630,7 +2126,7 @@ exports[`<Line /> should render Line with all stroke styles 2`] = `
                   d="M0,266.6666666666667C88.8888888888889,311.11111111111114,177.77777777777777,355.55555555555554,266.6666666666667,400C355.5555555555556,444.44444444444446,444.44444444444446,533.3333333333334,533.3333333333334,533.3333333333334C622.2222222222223,533.3333333333334,711.1111111111111,333.33333333333337,800,133.33333333333331"
                   fill="none"
                   height="800"
-                  id="recharts-line-:r2e:"
+                  id="recharts-line-:r4t:"
                   stroke="transparent"
                   stroke-dasharray="0px 0px"
                   stroke-width="15"
@@ -1645,13 +2141,13 @@ exports[`<Line /> should render Line with all stroke styles 2`] = `
                   d="M0,266.6666666666667C88.8888888888889,311.11111111111114,177.77777777777777,355.55555555555554,266.6666666666667,400C355.5555555555556,444.44444444444446,444.44444444444446,533.3333333333334,533.3333333333334,533.3333333333334C622.2222222222223,533.3333333333334,711.1111111111111,333.33333333333337,800,133.33333333333331"
                   fill="none"
                   height="800"
-                  id="recharts-line-:r2f:"
+                  id="recharts-line-:r4v:"
                   stroke="hsla(218, 100%, 63%, 1)"
                   stroke-dasharray="0px, 0px"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-opacity="1"
-                  stroke-width="1.5"
+                  stroke-width="2"
                   width="800"
                 />
               </g>
@@ -1744,7 +2240,7 @@ exports[`<Line /> should render Line with all stroke styles 3`] = `
             />
             <defs>
               <clippath
-                id="recharts234-clip"
+                id="recharts334-clip"
               >
                 <rect
                   height="800"
@@ -1754,9 +2250,71 @@ exports[`<Line /> should render Line with all stroke styles 3`] = `
                 />
               </clippath>
             </defs>
+            <defs>
+              <lineargradient
+                id="r50-wash"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0.18"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0"
+                />
+              </lineargradient>
+            </defs>
             <g
               tabindex="-1"
-            />
+            >
+              <g
+                class="recharts-layer recharts-area"
+              >
+                <g
+                  class="recharts-layer"
+                >
+                  <defs>
+                    <clippath
+                      id="animationClipPath-recharts-area-:r52:"
+                    >
+                      <rect
+                        height="801"
+                        width="0"
+                        x="0"
+                        y="0"
+                      />
+                    </clippath>
+                  </defs>
+                  <g
+                    class="recharts-layer"
+                    clip-path="url(#animationClipPath-recharts-area-:r52:)"
+                  >
+                    <g
+                      class="recharts-layer"
+                    >
+                      <path
+                        class="recharts-curve recharts-area-area"
+                        d="M0,266.6666666666667C88.8888888888889,311.11111111111114,177.77777777777777,355.55555555555554,266.6666666666667,400C355.5555555555556,444.44444444444446,444.44444444444446,533.3333333333334,533.3333333333334,533.3333333333334C622.2222222222223,533.3333333333334,711.1111111111111,333.33333333333337,800,133.33333333333331L800,800C711.1111111111111,800,622.2222222222223,800,533.3333333333334,800C444.44444444444446,800,355.5555555555556,800,266.6666666666667,800C177.77777777777777,800,88.8888888888889,800,0,800Z"
+                        fill="url(#r50-wash)"
+                        fill-opacity="1"
+                        height="800"
+                        id="recharts-area-:r52:"
+                        stroke="none"
+                        stroke-width="1"
+                        style="pointer-events: none;"
+                        width="800"
+                      />
+                    </g>
+                  </g>
+                </g>
+              </g>
+            </g>
             <g
               tabindex="-1"
             />
@@ -1774,7 +2332,7 @@ exports[`<Line /> should render Line with all stroke styles 3`] = `
                   d="M0,266.6666666666667C88.8888888888889,311.11111111111114,177.77777777777777,355.55555555555554,266.6666666666667,400C355.5555555555556,444.44444444444446,444.44444444444446,533.3333333333334,533.3333333333334,533.3333333333334C622.2222222222223,533.3333333333334,711.1111111111111,333.33333333333337,800,133.33333333333331"
                   fill="none"
                   height="800"
-                  id="recharts-line-:r2g:"
+                  id="recharts-line-:r51:"
                   stroke="transparent"
                   stroke-dasharray="0px 0px"
                   stroke-width="15"
@@ -1789,13 +2347,13 @@ exports[`<Line /> should render Line with all stroke styles 3`] = `
                   d="M0,266.6666666666667C88.8888888888889,311.11111111111114,177.77777777777777,355.55555555555554,266.6666666666667,400C355.5555555555556,444.44444444444446,444.44444444444446,533.3333333333334,533.3333333333334,533.3333333333334C622.2222222222223,533.3333333333334,711.1111111111111,333.33333333333337,800,133.33333333333331"
                   fill="none"
                   height="800"
-                  id="recharts-line-:r2h:"
+                  id="recharts-line-:r53:"
                   stroke="hsla(218, 100%, 63%, 1)"
                   stroke-dasharray="0px 0px"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-opacity="1"
-                  stroke-width="1.5"
+                  stroke-width="2"
                   width="800"
                 />
               </g>
@@ -1888,7 +2446,7 @@ exports[`<Line /> should render Line with custom activeDot configuration 1`] = `
             />
             <defs>
               <clippath
-                id="recharts244-clip"
+                id="recharts348-clip"
               >
                 <rect
                   height="800"
@@ -1898,9 +2456,71 @@ exports[`<Line /> should render Line with custom activeDot configuration 1`] = `
                 />
               </clippath>
             </defs>
+            <defs>
+              <lineargradient
+                id="r58-wash"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0.18"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0"
+                />
+              </lineargradient>
+            </defs>
             <g
               tabindex="-1"
-            />
+            >
+              <g
+                class="recharts-layer recharts-area"
+              >
+                <g
+                  class="recharts-layer"
+                >
+                  <defs>
+                    <clippath
+                      id="animationClipPath-recharts-area-:r5a:"
+                    >
+                      <rect
+                        height="801"
+                        width="0"
+                        x="0"
+                        y="0"
+                      />
+                    </clippath>
+                  </defs>
+                  <g
+                    class="recharts-layer"
+                    clip-path="url(#animationClipPath-recharts-area-:r5a:)"
+                  >
+                    <g
+                      class="recharts-layer"
+                    >
+                      <path
+                        class="recharts-curve recharts-area-area"
+                        d="M0,266.6666666666667C88.8888888888889,311.11111111111114,177.77777777777777,355.55555555555554,266.6666666666667,400C355.5555555555556,444.44444444444446,444.44444444444446,533.3333333333334,533.3333333333334,533.3333333333334C622.2222222222223,533.3333333333334,711.1111111111111,333.33333333333337,800,133.33333333333331L800,800C711.1111111111111,800,622.2222222222223,800,533.3333333333334,800C444.44444444444446,800,355.5555555555556,800,266.6666666666667,800C177.77777777777777,800,88.8888888888889,800,0,800Z"
+                        fill="url(#r58-wash)"
+                        fill-opacity="1"
+                        height="800"
+                        id="recharts-area-:r5a:"
+                        stroke="none"
+                        stroke-width="1"
+                        style="pointer-events: none;"
+                        width="800"
+                      />
+                    </g>
+                  </g>
+                </g>
+              </g>
+            </g>
             <g
               tabindex="-1"
             />
@@ -1918,7 +2538,7 @@ exports[`<Line /> should render Line with custom activeDot configuration 1`] = `
                   d="M0,266.6666666666667C88.8888888888889,311.11111111111114,177.77777777777777,355.55555555555554,266.6666666666667,400C355.5555555555556,444.44444444444446,444.44444444444446,533.3333333333334,533.3333333333334,533.3333333333334C622.2222222222223,533.3333333333334,711.1111111111111,333.33333333333337,800,133.33333333333331"
                   fill="none"
                   height="800"
-                  id="recharts-line-:r2k:"
+                  id="recharts-line-:r59:"
                   stroke="transparent"
                   stroke-dasharray="0px 0px"
                   stroke-width="15"
@@ -1933,13 +2553,13 @@ exports[`<Line /> should render Line with custom activeDot configuration 1`] = `
                   d="M0,266.6666666666667C88.8888888888889,311.11111111111114,177.77777777777777,355.55555555555554,266.6666666666667,400C355.5555555555556,444.44444444444446,444.44444444444446,533.3333333333334,533.3333333333334,533.3333333333334C622.2222222222223,533.3333333333334,711.1111111111111,333.33333333333337,800,133.33333333333331"
                   fill="none"
                   height="800"
-                  id="recharts-line-:r2l:"
+                  id="recharts-line-:r5b:"
                   stroke="hsla(218, 100%, 63%, 1)"
                   stroke-dasharray="0px 0px"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-opacity="1"
-                  stroke-width="1.5"
+                  stroke-width="2"
                   width="800"
                 />
               </g>
@@ -2032,7 +2652,7 @@ exports[`<Line /> should render Line with custom dot configuration 1`] = `
             />
             <defs>
               <clippath
-                id="recharts239-clip"
+                id="recharts341-clip"
               >
                 <rect
                   height="800"
@@ -2042,9 +2662,71 @@ exports[`<Line /> should render Line with custom dot configuration 1`] = `
                 />
               </clippath>
             </defs>
+            <defs>
+              <lineargradient
+                id="r54-wash"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0.18"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0"
+                />
+              </lineargradient>
+            </defs>
             <g
               tabindex="-1"
-            />
+            >
+              <g
+                class="recharts-layer recharts-area"
+              >
+                <g
+                  class="recharts-layer"
+                >
+                  <defs>
+                    <clippath
+                      id="animationClipPath-recharts-area-:r56:"
+                    >
+                      <rect
+                        height="801"
+                        width="0"
+                        x="0"
+                        y="0"
+                      />
+                    </clippath>
+                  </defs>
+                  <g
+                    class="recharts-layer"
+                    clip-path="url(#animationClipPath-recharts-area-:r56:)"
+                  >
+                    <g
+                      class="recharts-layer"
+                    >
+                      <path
+                        class="recharts-curve recharts-area-area"
+                        d="M0,266.6666666666667C88.8888888888889,311.11111111111114,177.77777777777777,355.55555555555554,266.6666666666667,400C355.5555555555556,444.44444444444446,444.44444444444446,533.3333333333334,533.3333333333334,533.3333333333334C622.2222222222223,533.3333333333334,711.1111111111111,333.33333333333337,800,133.33333333333331L800,800C711.1111111111111,800,622.2222222222223,800,533.3333333333334,800C444.44444444444446,800,355.5555555555556,800,266.6666666666667,800C177.77777777777777,800,88.8888888888889,800,0,800Z"
+                        fill="url(#r54-wash)"
+                        fill-opacity="1"
+                        height="800"
+                        id="recharts-area-:r56:"
+                        stroke="none"
+                        stroke-width="1"
+                        style="pointer-events: none;"
+                        width="800"
+                      />
+                    </g>
+                  </g>
+                </g>
+              </g>
+            </g>
             <g
               tabindex="-1"
             />
@@ -2062,7 +2744,7 @@ exports[`<Line /> should render Line with custom dot configuration 1`] = `
                   d="M0,266.6666666666667C88.8888888888889,311.11111111111114,177.77777777777777,355.55555555555554,266.6666666666667,400C355.5555555555556,444.44444444444446,444.44444444444446,533.3333333333334,533.3333333333334,533.3333333333334C622.2222222222223,533.3333333333334,711.1111111111111,333.33333333333337,800,133.33333333333331"
                   fill="none"
                   height="800"
-                  id="recharts-line-:r2i:"
+                  id="recharts-line-:r55:"
                   stroke="transparent"
                   stroke-dasharray="0px 0px"
                   stroke-width="15"
@@ -2077,13 +2759,13 @@ exports[`<Line /> should render Line with custom dot configuration 1`] = `
                   d="M0,266.6666666666667C88.8888888888889,311.11111111111114,177.77777777777777,355.55555555555554,266.6666666666667,400C355.5555555555556,444.44444444444446,444.44444444444446,533.3333333333334,533.3333333333334,533.3333333333334C622.2222222222223,533.3333333333334,711.1111111111111,333.33333333333337,800,133.33333333333331"
                   fill="none"
                   height="800"
-                  id="recharts-line-:r2j:"
+                  id="recharts-line-:r57:"
                   stroke="hsla(218, 100%, 63%, 1)"
                   stroke-dasharray="0px 0px"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-opacity="1"
-                  stroke-width="1.5"
+                  stroke-width="2"
                   width="800"
                 />
               </g>
@@ -2237,7 +2919,7 @@ exports[`<Line /> should render Line with custom name 1`] = `
             />
             <defs>
               <clippath
-                id="recharts194-clip"
+                id="recharts278-clip"
               >
                 <rect
                   height="800"
@@ -2247,9 +2929,71 @@ exports[`<Line /> should render Line with custom name 1`] = `
                 />
               </clippath>
             </defs>
+            <defs>
+              <lineargradient
+                id="r40-wash"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0.18"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0"
+                />
+              </lineargradient>
+            </defs>
             <g
               tabindex="-1"
-            />
+            >
+              <g
+                class="recharts-layer recharts-area"
+              >
+                <g
+                  class="recharts-layer"
+                >
+                  <defs>
+                    <clippath
+                      id="animationClipPath-recharts-area-:r42:"
+                    >
+                      <rect
+                        height="801"
+                        width="0"
+                        x="0"
+                        y="0"
+                      />
+                    </clippath>
+                  </defs>
+                  <g
+                    class="recharts-layer"
+                    clip-path="url(#animationClipPath-recharts-area-:r42:)"
+                  >
+                    <g
+                      class="recharts-layer"
+                    >
+                      <path
+                        class="recharts-curve recharts-area-area"
+                        d="M0,266.6666666666667C88.8888888888889,311.11111111111114,177.77777777777777,355.55555555555554,266.6666666666667,400C355.5555555555556,444.44444444444446,444.44444444444446,533.3333333333334,533.3333333333334,533.3333333333334C622.2222222222223,533.3333333333334,711.1111111111111,333.33333333333337,800,133.33333333333331L800,800C711.1111111111111,800,622.2222222222223,800,533.3333333333334,800C444.44444444444446,800,355.5555555555556,800,266.6666666666667,800C177.77777777777777,800,88.8888888888889,800,0,800Z"
+                        fill="url(#r40-wash)"
+                        fill-opacity="1"
+                        height="800"
+                        id="recharts-area-:r42:"
+                        stroke="none"
+                        stroke-width="1"
+                        style="pointer-events: none;"
+                        width="800"
+                      />
+                    </g>
+                  </g>
+                </g>
+              </g>
+            </g>
             <g
               tabindex="-1"
             />
@@ -2267,7 +3011,7 @@ exports[`<Line /> should render Line with custom name 1`] = `
                   d="M0,266.6666666666667C88.8888888888889,311.11111111111114,177.77777777777777,355.55555555555554,266.6666666666667,400C355.5555555555556,444.44444444444446,444.44444444444446,533.3333333333334,533.3333333333334,533.3333333333334C622.2222222222223,533.3333333333334,711.1111111111111,333.33333333333337,800,133.33333333333331"
                   fill="none"
                   height="800"
-                  id="recharts-line-:r20:"
+                  id="recharts-line-:r41:"
                   stroke="transparent"
                   stroke-dasharray="0px 0px"
                   stroke-width="15"
@@ -2282,14 +3026,14 @@ exports[`<Line /> should render Line with custom name 1`] = `
                   d="M0,266.6666666666667C88.8888888888889,311.11111111111114,177.77777777777777,355.55555555555554,266.6666666666667,400C355.5555555555556,444.44444444444446,444.44444444444446,533.3333333333334,533.3333333333334,533.3333333333334C622.2222222222223,533.3333333333334,711.1111111111111,333.33333333333337,800,133.33333333333331"
                   fill="none"
                   height="800"
-                  id="recharts-line-:r21:"
+                  id="recharts-line-:r43:"
                   name="Monthly Sales"
                   stroke="hsla(218, 100%, 63%, 1)"
                   stroke-dasharray="0px 0px"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-opacity="1"
-                  stroke-width="1.5"
+                  stroke-width="2"
                   width="800"
                 />
               </g>
@@ -2382,7 +3126,7 @@ exports[`<Line /> should render Line with default props 1`] = `
             />
             <defs>
               <clippath
-                id="recharts189-clip"
+                id="recharts271-clip"
               >
                 <rect
                   height="800"
@@ -2392,9 +3136,71 @@ exports[`<Line /> should render Line with default props 1`] = `
                 />
               </clippath>
             </defs>
+            <defs>
+              <lineargradient
+                id="r3s-wash"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0.18"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0"
+                />
+              </lineargradient>
+            </defs>
             <g
               tabindex="-1"
-            />
+            >
+              <g
+                class="recharts-layer recharts-area"
+              >
+                <g
+                  class="recharts-layer"
+                >
+                  <defs>
+                    <clippath
+                      id="animationClipPath-recharts-area-:r3u:"
+                    >
+                      <rect
+                        height="801"
+                        width="0"
+                        x="0"
+                        y="0"
+                      />
+                    </clippath>
+                  </defs>
+                  <g
+                    class="recharts-layer"
+                    clip-path="url(#animationClipPath-recharts-area-:r3u:)"
+                  >
+                    <g
+                      class="recharts-layer"
+                    >
+                      <path
+                        class="recharts-curve recharts-area-area"
+                        d="M0,266.6666666666667C88.8888888888889,311.11111111111114,177.77777777777777,355.55555555555554,266.6666666666667,400C355.5555555555556,444.44444444444446,444.44444444444446,533.3333333333334,533.3333333333334,533.3333333333334C622.2222222222223,533.3333333333334,711.1111111111111,333.33333333333337,800,133.33333333333331L800,800C711.1111111111111,800,622.2222222222223,800,533.3333333333334,800C444.44444444444446,800,355.5555555555556,800,266.6666666666667,800C177.77777777777777,800,88.8888888888889,800,0,800Z"
+                        fill="url(#r3s-wash)"
+                        fill-opacity="1"
+                        height="800"
+                        id="recharts-area-:r3u:"
+                        stroke="none"
+                        stroke-width="1"
+                        style="pointer-events: none;"
+                        width="800"
+                      />
+                    </g>
+                  </g>
+                </g>
+              </g>
+            </g>
             <g
               tabindex="-1"
             />
@@ -2412,7 +3218,7 @@ exports[`<Line /> should render Line with default props 1`] = `
                   d="M0,266.6666666666667C88.8888888888889,311.11111111111114,177.77777777777777,355.55555555555554,266.6666666666667,400C355.5555555555556,444.44444444444446,444.44444444444446,533.3333333333334,533.3333333333334,533.3333333333334C622.2222222222223,533.3333333333334,711.1111111111111,333.33333333333337,800,133.33333333333331"
                   fill="none"
                   height="800"
-                  id="recharts-line-:r1u:"
+                  id="recharts-line-:r3t:"
                   stroke="transparent"
                   stroke-dasharray="0px 0px"
                   stroke-width="15"
@@ -2427,13 +3233,13 @@ exports[`<Line /> should render Line with default props 1`] = `
                   d="M0,266.6666666666667C88.8888888888889,311.11111111111114,177.77777777777777,355.55555555555554,266.6666666666667,400C355.5555555555556,444.44444444444446,444.44444444444446,533.3333333333334,533.3333333333334,533.3333333333334C622.2222222222223,533.3333333333334,711.1111111111111,333.33333333333337,800,133.33333333333331"
                   fill="none"
                   height="800"
-                  id="recharts-line-:r1v:"
+                  id="recharts-line-:r3v:"
                   stroke="hsla(218, 100%, 63%, 1)"
                   stroke-dasharray="0px 0px"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-opacity="1"
-                  stroke-width="1.5"
+                  stroke-width="2"
                   width="800"
                 />
               </g>
@@ -2526,7 +3332,7 @@ exports[`<LineChart /> should handle data with missing properties 1`] = `
             />
             <defs>
               <clippath
-                id="recharts112-clip"
+                id="recharts160-clip"
               >
                 <rect
                   height="800"
@@ -2536,9 +3342,71 @@ exports[`<LineChart /> should handle data with missing properties 1`] = `
                 />
               </clippath>
             </defs>
+            <defs>
+              <lineargradient
+                id="r34-wash"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0.18"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0"
+                />
+              </lineargradient>
+            </defs>
             <g
               tabindex="-1"
-            />
+            >
+              <g
+                class="recharts-layer recharts-area"
+              >
+                <g
+                  class="recharts-layer"
+                >
+                  <defs>
+                    <clippath
+                      id="animationClipPath-recharts-area-:r36:"
+                    >
+                      <rect
+                        height="801"
+                        width="0"
+                        x="0"
+                        y="0"
+                      />
+                    </clippath>
+                  </defs>
+                  <g
+                    class="recharts-layer"
+                    clip-path="url(#animationClipPath-recharts-area-:r36:)"
+                  >
+                    <g
+                      class="recharts-layer"
+                    >
+                      <path
+                        class="recharts-curve recharts-area-area"
+                        d="M0,0L0,800ZM800,400L800,800Z"
+                        fill="url(#r34-wash)"
+                        fill-opacity="1"
+                        height="800"
+                        id="recharts-area-:r36:"
+                        stroke="none"
+                        stroke-width="1"
+                        style="pointer-events: none;"
+                        width="800"
+                      />
+                    </g>
+                  </g>
+                </g>
+              </g>
+            </g>
             <g
               tabindex="-1"
             />
@@ -2556,7 +3424,7 @@ exports[`<LineChart /> should handle data with missing properties 1`] = `
                   d="M0,0L800,400"
                   fill="none"
                   height="800"
-                  id="recharts-line-:r1i:"
+                  id="recharts-line-:r35:"
                   stroke="transparent"
                   stroke-dasharray="0px 0px"
                   stroke-width="15"
@@ -2571,13 +3439,13 @@ exports[`<LineChart /> should handle data with missing properties 1`] = `
                   d="M0,0ZM800,400Z"
                   fill="none"
                   height="800"
-                  id="recharts-line-:r1j:"
+                  id="recharts-line-:r37:"
                   stroke="hsla(218, 100%, 63%, 1)"
                   stroke-dasharray="0px 0px"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-opacity="1"
-                  stroke-width="1.5"
+                  stroke-width="2"
                   width="800"
                 />
               </g>
@@ -2670,7 +3538,7 @@ exports[`<LineChart /> should handle empty data array 1`] = `
             />
             <defs>
               <clippath
-                id="recharts111-clip"
+                id="recharts159-clip"
               >
                 <rect
                   height="800"
@@ -2679,6 +3547,26 @@ exports[`<LineChart /> should handle empty data array 1`] = `
                   y="0"
                 />
               </clippath>
+            </defs>
+            <defs>
+              <lineargradient
+                id="r30-wash"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0.18"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0"
+                />
+              </lineargradient>
             </defs>
             <g
               tabindex="-1"
@@ -2780,7 +3668,7 @@ exports[`<LineChart /> should render LineChart with activeDot disabled 1`] = `
             />
             <defs>
               <clippath
-                id="recharts72-clip"
+                id="recharts104-clip"
               >
                 <rect
                   height="800"
@@ -2790,9 +3678,132 @@ exports[`<LineChart /> should render LineChart with activeDot disabled 1`] = `
                 />
               </clippath>
             </defs>
+            <defs>
+              <lineargradient
+                id="r20-wash"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0.18"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0"
+                />
+              </lineargradient>
+            </defs>
+            <defs>
+              <lineargradient
+                id="r24-wash"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(150, 48%, 44%, 1)"
+                  stop-opacity="0.18"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(150, 48%, 44%, 1)"
+                  stop-opacity="0"
+                />
+              </lineargradient>
+            </defs>
             <g
               tabindex="-1"
-            />
+            >
+              <g
+                class="recharts-layer recharts-area"
+              >
+                <g
+                  class="recharts-layer"
+                >
+                  <defs>
+                    <clippath
+                      id="animationClipPath-recharts-area-:r22:"
+                    >
+                      <rect
+                        height="801"
+                        width="0"
+                        x="0"
+                        y="0"
+                      />
+                    </clippath>
+                  </defs>
+                  <g
+                    class="recharts-layer"
+                    clip-path="url(#animationClipPath-recharts-area-:r22:)"
+                  >
+                    <g
+                      class="recharts-layer"
+                    >
+                      <path
+                        class="recharts-curve recharts-area-area"
+                        d="M0,266.6666666666667C88.8888888888889,311.11111111111114,177.77777777777777,355.55555555555554,266.6666666666667,400C355.5555555555556,444.44444444444446,444.44444444444446,533.3333333333334,533.3333333333334,533.3333333333334C622.2222222222223,533.3333333333334,711.1111111111111,333.33333333333337,800,133.33333333333331L800,800C711.1111111111111,800,622.2222222222223,800,533.3333333333334,800C444.44444444444446,800,355.5555555555556,800,266.6666666666667,800C177.77777777777777,800,88.8888888888889,800,0,800Z"
+                        fill="url(#r20-wash)"
+                        fill-opacity="1"
+                        height="800"
+                        id="recharts-area-:r22:"
+                        stroke="none"
+                        stroke-width="1"
+                        style="pointer-events: none;"
+                        width="800"
+                      />
+                    </g>
+                  </g>
+                </g>
+              </g>
+              <g
+                class="recharts-layer recharts-area"
+              >
+                <g
+                  class="recharts-layer"
+                >
+                  <defs>
+                    <clippath
+                      id="animationClipPath-recharts-area-:r26:"
+                    >
+                      <rect
+                        height="801"
+                        width="0"
+                        x="0"
+                        y="0"
+                      />
+                    </clippath>
+                  </defs>
+                  <g
+                    class="recharts-layer"
+                    clip-path="url(#animationClipPath-recharts-area-:r26:)"
+                  >
+                    <g
+                      class="recharts-layer"
+                    >
+                      <path
+                        class="recharts-curve recharts-area-area"
+                        d="M0,533.3333333333334C88.8888888888889,555.5555555555555,177.77777777777777,577.7777777777778,266.6666666666667,600C355.5555555555556,622.2222222222222,444.44444444444446,666.6666666666667,533.3333333333334,666.6666666666667C622.2222222222223,666.6666666666667,711.1111111111111,566.6666666666667,800,466.66666666666663L800,800C711.1111111111111,800,622.2222222222223,800,533.3333333333334,800C444.44444444444446,800,355.5555555555556,800,266.6666666666667,800C177.77777777777777,800,88.8888888888889,800,0,800Z"
+                        fill="url(#r24-wash)"
+                        fill-opacity="1"
+                        height="800"
+                        id="recharts-area-:r26:"
+                        stroke="none"
+                        stroke-width="1"
+                        style="pointer-events: none;"
+                        width="800"
+                      />
+                    </g>
+                  </g>
+                </g>
+              </g>
+            </g>
             <g
               tabindex="-1"
             />
@@ -2810,7 +3821,7 @@ exports[`<LineChart /> should render LineChart with activeDot disabled 1`] = `
                   d="M0,266.6666666666667C88.8888888888889,311.11111111111114,177.77777777777777,355.55555555555554,266.6666666666667,400C355.5555555555556,444.44444444444446,444.44444444444446,533.3333333333334,533.3333333333334,533.3333333333334C622.2222222222223,533.3333333333334,711.1111111111111,333.33333333333337,800,133.33333333333331"
                   fill="none"
                   height="800"
-                  id="recharts-line-:r10:"
+                  id="recharts-line-:r21:"
                   stroke="transparent"
                   stroke-dasharray="0px 0px"
                   stroke-width="15"
@@ -2825,13 +3836,13 @@ exports[`<LineChart /> should render LineChart with activeDot disabled 1`] = `
                   d="M0,266.6666666666667C88.8888888888889,311.11111111111114,177.77777777777777,355.55555555555554,266.6666666666667,400C355.5555555555556,444.44444444444446,444.44444444444446,533.3333333333334,533.3333333333334,533.3333333333334C622.2222222222223,533.3333333333334,711.1111111111111,333.33333333333337,800,133.33333333333331"
                   fill="none"
                   height="800"
-                  id="recharts-line-:r11:"
+                  id="recharts-line-:r23:"
                   stroke="hsla(218, 100%, 63%, 1)"
                   stroke-dasharray="0px 0px"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-opacity="1"
-                  stroke-width="1.5"
+                  stroke-width="2"
                   width="800"
                 />
               </g>
@@ -2843,7 +3854,7 @@ exports[`<LineChart /> should render LineChart with activeDot disabled 1`] = `
                   d="M0,533.3333333333334C88.8888888888889,555.5555555555555,177.77777777777777,577.7777777777778,266.6666666666667,600C355.5555555555556,622.2222222222222,444.44444444444446,666.6666666666667,533.3333333333334,666.6666666666667C622.2222222222223,666.6666666666667,711.1111111111111,566.6666666666667,800,466.66666666666663"
                   fill="none"
                   height="800"
-                  id="recharts-line-:r12:"
+                  id="recharts-line-:r25:"
                   stroke="transparent"
                   stroke-dasharray="0px 0px"
                   stroke-width="15"
@@ -2858,13 +3869,13 @@ exports[`<LineChart /> should render LineChart with activeDot disabled 1`] = `
                   d="M0,533.3333333333334C88.8888888888889,555.5555555555555,177.77777777777777,577.7777777777778,266.6666666666667,600C355.5555555555556,622.2222222222222,444.44444444444446,666.6666666666667,533.3333333333334,666.6666666666667C622.2222222222223,666.6666666666667,711.1111111111111,566.6666666666667,800,466.66666666666663"
                   fill="none"
                   height="800"
-                  id="recharts-line-:r13:"
+                  id="recharts-line-:r27:"
                   stroke="hsla(150, 48%, 44%, 1)"
                   stroke-dasharray="0px 0px"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-opacity="1"
-                  stroke-width="1.5"
+                  stroke-width="2"
                   width="800"
                 />
               </g>
@@ -2957,7 +3968,7 @@ exports[`<LineChart /> should render LineChart with connectNulls true 1`] = `
             />
             <defs>
               <clippath
-                id="recharts90-clip"
+                id="recharts130-clip"
               >
                 <rect
                   height="800"
@@ -2967,9 +3978,71 @@ exports[`<LineChart /> should render LineChart with connectNulls true 1`] = `
                 />
               </clippath>
             </defs>
+            <defs>
+              <lineargradient
+                id="r2g-wash"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0.18"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0"
+                />
+              </lineargradient>
+            </defs>
             <g
               tabindex="-1"
-            />
+            >
+              <g
+                class="recharts-layer recharts-area"
+              >
+                <g
+                  class="recharts-layer"
+                >
+                  <defs>
+                    <clippath
+                      id="animationClipPath-recharts-area-:r2i:"
+                    >
+                      <rect
+                        height="801"
+                        width="0"
+                        x="0"
+                        y="0"
+                      />
+                    </clippath>
+                  </defs>
+                  <g
+                    class="recharts-layer"
+                    clip-path="url(#animationClipPath-recharts-area-:r2i:)"
+                  >
+                    <g
+                      class="recharts-layer"
+                    >
+                      <path
+                        class="recharts-curve recharts-area-area"
+                        d="M0,0L800,400L800,800L0,800Z"
+                        fill="url(#r2g-wash)"
+                        fill-opacity="1"
+                        height="800"
+                        id="recharts-area-:r2i:"
+                        stroke="none"
+                        stroke-width="1"
+                        style="pointer-events: none;"
+                        width="800"
+                      />
+                    </g>
+                  </g>
+                </g>
+              </g>
+            </g>
             <g
               tabindex="-1"
             />
@@ -2987,7 +4060,7 @@ exports[`<LineChart /> should render LineChart with connectNulls true 1`] = `
                   d="M0,0L800,400"
                   fill="none"
                   height="800"
-                  id="recharts-line-:r18:"
+                  id="recharts-line-:r2h:"
                   stroke="transparent"
                   stroke-dasharray="0px 0px"
                   stroke-width="15"
@@ -3002,13 +4075,13 @@ exports[`<LineChart /> should render LineChart with connectNulls true 1`] = `
                   d="M0,0L800,400"
                   fill="none"
                   height="800"
-                  id="recharts-line-:r19:"
+                  id="recharts-line-:r2j:"
                   stroke="hsla(218, 100%, 63%, 1)"
                   stroke-dasharray="0px 0px"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-opacity="1"
-                  stroke-width="1.5"
+                  stroke-width="2"
                   width="800"
                 />
               </g>
@@ -3101,7 +4174,7 @@ exports[`<LineChart /> should render LineChart with custom colors 1`] = `
             />
             <defs>
               <clippath
-                id="recharts45-clip"
+                id="recharts65-clip"
               >
                 <rect
                   height="800"
@@ -3111,9 +4184,132 @@ exports[`<LineChart /> should render LineChart with custom colors 1`] = `
                 />
               </clippath>
             </defs>
+            <defs>
+              <lineargradient
+                id="r18-wash"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(0, 0%, 97%, 1)"
+                  stop-opacity="0.18"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(0, 0%, 97%, 1)"
+                  stop-opacity="0"
+                />
+              </lineargradient>
+            </defs>
+            <defs>
+              <lineargradient
+                id="r1c-wash"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(217, 100%, 73%, 1)"
+                  stop-opacity="0.18"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(217, 100%, 73%, 1)"
+                  stop-opacity="0"
+                />
+              </lineargradient>
+            </defs>
             <g
               tabindex="-1"
-            />
+            >
+              <g
+                class="recharts-layer recharts-area"
+              >
+                <g
+                  class="recharts-layer"
+                >
+                  <defs>
+                    <clippath
+                      id="animationClipPath-recharts-area-:r1a:"
+                    >
+                      <rect
+                        height="801"
+                        width="0"
+                        x="0"
+                        y="0"
+                      />
+                    </clippath>
+                  </defs>
+                  <g
+                    class="recharts-layer"
+                    clip-path="url(#animationClipPath-recharts-area-:r1a:)"
+                  >
+                    <g
+                      class="recharts-layer"
+                    >
+                      <path
+                        class="recharts-curve recharts-area-area"
+                        d="M0,266.6666666666667C88.8888888888889,311.11111111111114,177.77777777777777,355.55555555555554,266.6666666666667,400C355.5555555555556,444.44444444444446,444.44444444444446,533.3333333333334,533.3333333333334,533.3333333333334C622.2222222222223,533.3333333333334,711.1111111111111,333.33333333333337,800,133.33333333333331L800,800C711.1111111111111,800,622.2222222222223,800,533.3333333333334,800C444.44444444444446,800,355.5555555555556,800,266.6666666666667,800C177.77777777777777,800,88.8888888888889,800,0,800Z"
+                        fill="url(#r18-wash)"
+                        fill-opacity="1"
+                        height="800"
+                        id="recharts-area-:r1a:"
+                        stroke="none"
+                        stroke-width="1"
+                        style="pointer-events: none;"
+                        width="800"
+                      />
+                    </g>
+                  </g>
+                </g>
+              </g>
+              <g
+                class="recharts-layer recharts-area"
+              >
+                <g
+                  class="recharts-layer"
+                >
+                  <defs>
+                    <clippath
+                      id="animationClipPath-recharts-area-:r1e:"
+                    >
+                      <rect
+                        height="801"
+                        width="0"
+                        x="0"
+                        y="0"
+                      />
+                    </clippath>
+                  </defs>
+                  <g
+                    class="recharts-layer"
+                    clip-path="url(#animationClipPath-recharts-area-:r1e:)"
+                  >
+                    <g
+                      class="recharts-layer"
+                    >
+                      <path
+                        class="recharts-curve recharts-area-area"
+                        d="M0,533.3333333333334C88.8888888888889,555.5555555555555,177.77777777777777,577.7777777777778,266.6666666666667,600C355.5555555555556,622.2222222222222,444.44444444444446,666.6666666666667,533.3333333333334,666.6666666666667C622.2222222222223,666.6666666666667,711.1111111111111,566.6666666666667,800,466.66666666666663L800,800C711.1111111111111,800,622.2222222222223,800,533.3333333333334,800C444.44444444444446,800,355.5555555555556,800,266.6666666666667,800C177.77777777777777,800,88.8888888888889,800,0,800Z"
+                        fill="url(#r1c-wash)"
+                        fill-opacity="1"
+                        height="800"
+                        id="recharts-area-:r1e:"
+                        stroke="none"
+                        stroke-width="1"
+                        style="pointer-events: none;"
+                        width="800"
+                      />
+                    </g>
+                  </g>
+                </g>
+              </g>
+            </g>
             <g
               tabindex="-1"
             />
@@ -3131,7 +4327,7 @@ exports[`<LineChart /> should render LineChart with custom colors 1`] = `
                   d="M0,266.6666666666667C88.8888888888889,311.11111111111114,177.77777777777777,355.55555555555554,266.6666666666667,400C355.5555555555556,444.44444444444446,444.44444444444446,533.3333333333334,533.3333333333334,533.3333333333334C622.2222222222223,533.3333333333334,711.1111111111111,333.33333333333337,800,133.33333333333331"
                   fill="none"
                   height="800"
-                  id="recharts-line-:rk:"
+                  id="recharts-line-:r19:"
                   stroke="transparent"
                   stroke-dasharray="0px 0px"
                   stroke-width="15"
@@ -3146,13 +4342,13 @@ exports[`<LineChart /> should render LineChart with custom colors 1`] = `
                   d="M0,266.6666666666667C88.8888888888889,311.11111111111114,177.77777777777777,355.55555555555554,266.6666666666667,400C355.5555555555556,444.44444444444446,444.44444444444446,533.3333333333334,533.3333333333334,533.3333333333334C622.2222222222223,533.3333333333334,711.1111111111111,333.33333333333337,800,133.33333333333331"
                   fill="none"
                   height="800"
-                  id="recharts-line-:rl:"
+                  id="recharts-line-:r1b:"
                   stroke="hsla(0, 0%, 97%, 1)"
                   stroke-dasharray="0px 0px"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-opacity="1"
-                  stroke-width="1.5"
+                  stroke-width="2"
                   width="800"
                 />
               </g>
@@ -3164,7 +4360,7 @@ exports[`<LineChart /> should render LineChart with custom colors 1`] = `
                   d="M0,533.3333333333334C88.8888888888889,555.5555555555555,177.77777777777777,577.7777777777778,266.6666666666667,600C355.5555555555556,622.2222222222222,444.44444444444446,666.6666666666667,533.3333333333334,666.6666666666667C622.2222222222223,666.6666666666667,711.1111111111111,566.6666666666667,800,466.66666666666663"
                   fill="none"
                   height="800"
-                  id="recharts-line-:rm:"
+                  id="recharts-line-:r1d:"
                   stroke="transparent"
                   stroke-dasharray="0px 0px"
                   stroke-width="15"
@@ -3179,13 +4375,13 @@ exports[`<LineChart /> should render LineChart with custom colors 1`] = `
                   d="M0,533.3333333333334C88.8888888888889,555.5555555555555,177.77777777777777,577.7777777777778,266.6666666666667,600C355.5555555555556,622.2222222222222,444.44444444444446,666.6666666666667,533.3333333333334,666.6666666666667C622.2222222222223,666.6666666666667,711.1111111111111,566.6666666666667,800,466.66666666666663"
                   fill="none"
                   height="800"
-                  id="recharts-line-:rn:"
+                  id="recharts-line-:r1f:"
                   stroke="hsla(217, 100%, 73%, 1)"
                   stroke-dasharray="0px 0px"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-opacity="1"
-                  stroke-width="1.5"
+                  stroke-width="2"
                   width="800"
                 />
               </g>
@@ -3278,7 +4474,7 @@ exports[`<LineChart /> should render LineChart with different line types 1`] = `
             />
             <defs>
               <clippath
-                id="recharts19-clip"
+                id="recharts27-clip"
               >
                 <rect
                   height="800"
@@ -3288,9 +4484,193 @@ exports[`<LineChart /> should render LineChart with different line types 1`] = `
                 />
               </clippath>
             </defs>
+            <defs>
+              <lineargradient
+                id="rg-wash"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0.18"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0"
+                />
+              </lineargradient>
+            </defs>
+            <defs>
+              <lineargradient
+                id="rk-wash"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(150, 48%, 44%, 1)"
+                  stop-opacity="0.18"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(150, 48%, 44%, 1)"
+                  stop-opacity="0"
+                />
+              </lineargradient>
+            </defs>
+            <defs>
+              <lineargradient
+                id="ro-wash"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(46, 93%, 43%, 1)"
+                  stop-opacity="0.18"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(46, 93%, 43%, 1)"
+                  stop-opacity="0"
+                />
+              </lineargradient>
+            </defs>
             <g
               tabindex="-1"
-            />
+            >
+              <g
+                class="recharts-layer recharts-area"
+              >
+                <g
+                  class="recharts-layer"
+                >
+                  <defs>
+                    <clippath
+                      id="animationClipPath-recharts-area-:ri:"
+                    >
+                      <rect
+                        height="801"
+                        width="0"
+                        x="0"
+                        y="0"
+                      />
+                    </clippath>
+                  </defs>
+                  <g
+                    class="recharts-layer"
+                    clip-path="url(#animationClipPath-recharts-area-:ri:)"
+                  >
+                    <g
+                      class="recharts-layer"
+                    >
+                      <path
+                        class="recharts-curve recharts-area-area"
+                        d="M0,400L266.6666666666667,500L533.3333333333334,600L800,300L800,800L533.3333333333334,800L266.6666666666667,800L0,800Z"
+                        fill="url(#rg-wash)"
+                        fill-opacity="1"
+                        height="800"
+                        id="recharts-area-:ri:"
+                        stroke="none"
+                        stroke-width="1"
+                        style="pointer-events: none;"
+                        width="800"
+                      />
+                    </g>
+                  </g>
+                </g>
+              </g>
+              <g
+                class="recharts-layer recharts-area"
+              >
+                <g
+                  class="recharts-layer"
+                >
+                  <defs>
+                    <clippath
+                      id="animationClipPath-recharts-area-:rm:"
+                    >
+                      <rect
+                        height="801"
+                        width="0"
+                        x="0"
+                        y="0"
+                      />
+                    </clippath>
+                  </defs>
+                  <g
+                    class="recharts-layer"
+                    clip-path="url(#animationClipPath-recharts-area-:rm:)"
+                  >
+                    <g
+                      class="recharts-layer"
+                    >
+                      <path
+                        class="recharts-curve recharts-area-area"
+                        d="M0,600C88.8888888888889,616.6666666666666,177.77777777777777,633.3333333333334,266.6666666666667,650C355.5555555555556,666.6666666666666,444.44444444444446,700,533.3333333333334,700C622.2222222222223,700,711.1111111111111,625,800,550L800,800C711.1111111111111,800,622.2222222222223,800,533.3333333333334,800C444.44444444444446,800,355.5555555555556,800,266.6666666666667,800C177.77777777777777,800,88.8888888888889,800,0,800Z"
+                        fill="url(#rk-wash)"
+                        fill-opacity="1"
+                        height="800"
+                        id="recharts-area-:rm:"
+                        stroke="none"
+                        stroke-width="1"
+                        style="pointer-events: none;"
+                        width="800"
+                      />
+                    </g>
+                  </g>
+                </g>
+              </g>
+              <g
+                class="recharts-layer recharts-area"
+              >
+                <g
+                  class="recharts-layer"
+                >
+                  <defs>
+                    <clippath
+                      id="animationClipPath-recharts-area-:rq:"
+                    >
+                      <rect
+                        height="801"
+                        width="0"
+                        x="0"
+                        y="0"
+                      />
+                    </clippath>
+                  </defs>
+                  <g
+                    class="recharts-layer"
+                    clip-path="url(#animationClipPath-recharts-area-:rq:)"
+                  >
+                    <g
+                      class="recharts-layer"
+                    >
+                      <path
+                        class="recharts-curve recharts-area-area"
+                        d="M0,200L133.33333333333334,200L133.33333333333334,350L400,350L400,500L666.6666666666667,500L666.6666666666667,50L800,50L800,800L666.6666666666667,800L666.6666666666667,800L400,800L400,800L133.33333333333334,800L133.33333333333334,800L0,800Z"
+                        fill="url(#ro-wash)"
+                        fill-opacity="1"
+                        height="800"
+                        id="recharts-area-:rq:"
+                        stroke="none"
+                        stroke-width="1"
+                        style="pointer-events: none;"
+                        width="800"
+                      />
+                    </g>
+                  </g>
+                </g>
+              </g>
+            </g>
             <g
               tabindex="-1"
             />
@@ -3308,7 +4688,7 @@ exports[`<LineChart /> should render LineChart with different line types 1`] = `
                   d="M0,400C88.8888888888889,433.3333333333333,177.77777777777777,466.6666666666667,266.6666666666667,500C355.5555555555556,533.3333333333334,444.44444444444446,600,533.3333333333334,600C622.2222222222223,600,711.1111111111111,450,800,300"
                   fill="none"
                   height="800"
-                  id="recharts-line-:r8:"
+                  id="recharts-line-:rh:"
                   stroke="transparent"
                   stroke-dasharray="0px 0px"
                   stroke-width="15"
@@ -3323,13 +4703,13 @@ exports[`<LineChart /> should render LineChart with different line types 1`] = `
                   d="M0,400L266.6666666666667,500L533.3333333333334,600L800,300"
                   fill="none"
                   height="800"
-                  id="recharts-line-:r9:"
+                  id="recharts-line-:rj:"
                   stroke="hsla(218, 100%, 63%, 1)"
                   stroke-dasharray="0px 0px"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-opacity="1"
-                  stroke-width="1.5"
+                  stroke-width="2"
                   width="800"
                 />
               </g>
@@ -3341,7 +4721,7 @@ exports[`<LineChart /> should render LineChart with different line types 1`] = `
                   d="M0,600C88.8888888888889,616.6666666666666,177.77777777777777,633.3333333333334,266.6666666666667,650C355.5555555555556,666.6666666666666,444.44444444444446,700,533.3333333333334,700C622.2222222222223,700,711.1111111111111,625,800,550"
                   fill="none"
                   height="800"
-                  id="recharts-line-:ra:"
+                  id="recharts-line-:rl:"
                   stroke="transparent"
                   stroke-dasharray="0px 0px"
                   stroke-width="15"
@@ -3356,13 +4736,13 @@ exports[`<LineChart /> should render LineChart with different line types 1`] = `
                   d="M0,600C88.8888888888889,616.6666666666666,177.77777777777777,633.3333333333334,266.6666666666667,650C355.5555555555556,666.6666666666666,444.44444444444446,700,533.3333333333334,700C622.2222222222223,700,711.1111111111111,625,800,550"
                   fill="none"
                   height="800"
-                  id="recharts-line-:rb:"
+                  id="recharts-line-:rn:"
                   stroke="hsla(150, 48%, 44%, 1)"
                   stroke-dasharray="0px 0px"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-opacity="1"
-                  stroke-width="1.5"
+                  stroke-width="2"
                   width="800"
                 />
               </g>
@@ -3374,7 +4754,7 @@ exports[`<LineChart /> should render LineChart with different line types 1`] = `
                   d="M0,200C88.8888888888889,250,177.77777777777777,300,266.6666666666667,350C355.5555555555556,400,444.44444444444446,500,533.3333333333334,500C622.2222222222223,500,711.1111111111111,275,800,50"
                   fill="none"
                   height="800"
-                  id="recharts-line-:rc:"
+                  id="recharts-line-:rp:"
                   stroke="transparent"
                   stroke-dasharray="0px 0px"
                   stroke-width="15"
@@ -3389,13 +4769,13 @@ exports[`<LineChart /> should render LineChart with different line types 1`] = `
                   d="M0,200L133.33333333333334,200L133.33333333333334,350L400,350L400,500L666.6666666666667,500L666.6666666666667,50L800,50"
                   fill="none"
                   height="800"
-                  id="recharts-line-:rd:"
+                  id="recharts-line-:rr:"
                   stroke="hsla(46, 93%, 43%, 1)"
                   stroke-dasharray="0px 0px"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-opacity="1"
-                  stroke-width="1.5"
+                  stroke-width="2"
                   width="800"
                 />
               </g>
@@ -3488,7 +4868,7 @@ exports[`<LineChart /> should render LineChart with different stroke styles 1`] 
             />
             <defs>
               <clippath
-                id="recharts32-clip"
+                id="recharts46-clip"
               >
                 <rect
                   height="800"
@@ -3498,9 +4878,193 @@ exports[`<LineChart /> should render LineChart with different stroke styles 1`] 
                 />
               </clippath>
             </defs>
+            <defs>
+              <lineargradient
+                id="rs-wash"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0.18"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0"
+                />
+              </lineargradient>
+            </defs>
+            <defs>
+              <lineargradient
+                id="r10-wash"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(150, 48%, 44%, 1)"
+                  stop-opacity="0.18"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(150, 48%, 44%, 1)"
+                  stop-opacity="0"
+                />
+              </lineargradient>
+            </defs>
+            <defs>
+              <lineargradient
+                id="r14-wash"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(46, 93%, 43%, 1)"
+                  stop-opacity="0.18"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(46, 93%, 43%, 1)"
+                  stop-opacity="0"
+                />
+              </lineargradient>
+            </defs>
             <g
               tabindex="-1"
-            />
+            >
+              <g
+                class="recharts-layer recharts-area"
+              >
+                <g
+                  class="recharts-layer"
+                >
+                  <defs>
+                    <clippath
+                      id="animationClipPath-recharts-area-:ru:"
+                    >
+                      <rect
+                        height="801"
+                        width="0"
+                        x="0"
+                        y="0"
+                      />
+                    </clippath>
+                  </defs>
+                  <g
+                    class="recharts-layer"
+                    clip-path="url(#animationClipPath-recharts-area-:ru:)"
+                  >
+                    <g
+                      class="recharts-layer"
+                    >
+                      <path
+                        class="recharts-curve recharts-area-area"
+                        d="M0,400C88.8888888888889,433.3333333333333,177.77777777777777,466.6666666666667,266.6666666666667,500C355.5555555555556,533.3333333333334,444.44444444444446,600,533.3333333333334,600C622.2222222222223,600,711.1111111111111,450,800,300L800,800C711.1111111111111,800,622.2222222222223,800,533.3333333333334,800C444.44444444444446,800,355.5555555555556,800,266.6666666666667,800C177.77777777777777,800,88.8888888888889,800,0,800Z"
+                        fill="url(#rs-wash)"
+                        fill-opacity="1"
+                        height="800"
+                        id="recharts-area-:ru:"
+                        stroke="none"
+                        stroke-width="1"
+                        style="pointer-events: none;"
+                        width="800"
+                      />
+                    </g>
+                  </g>
+                </g>
+              </g>
+              <g
+                class="recharts-layer recharts-area"
+              >
+                <g
+                  class="recharts-layer"
+                >
+                  <defs>
+                    <clippath
+                      id="animationClipPath-recharts-area-:r12:"
+                    >
+                      <rect
+                        height="801"
+                        width="0"
+                        x="0"
+                        y="0"
+                      />
+                    </clippath>
+                  </defs>
+                  <g
+                    class="recharts-layer"
+                    clip-path="url(#animationClipPath-recharts-area-:r12:)"
+                  >
+                    <g
+                      class="recharts-layer"
+                    >
+                      <path
+                        class="recharts-curve recharts-area-area"
+                        d="M0,600C88.8888888888889,616.6666666666666,177.77777777777777,633.3333333333334,266.6666666666667,650C355.5555555555556,666.6666666666666,444.44444444444446,700,533.3333333333334,700C622.2222222222223,700,711.1111111111111,625,800,550L800,800C711.1111111111111,800,622.2222222222223,800,533.3333333333334,800C444.44444444444446,800,355.5555555555556,800,266.6666666666667,800C177.77777777777777,800,88.8888888888889,800,0,800Z"
+                        fill="url(#r10-wash)"
+                        fill-opacity="1"
+                        height="800"
+                        id="recharts-area-:r12:"
+                        stroke="none"
+                        stroke-width="1"
+                        style="pointer-events: none;"
+                        width="800"
+                      />
+                    </g>
+                  </g>
+                </g>
+              </g>
+              <g
+                class="recharts-layer recharts-area"
+              >
+                <g
+                  class="recharts-layer"
+                >
+                  <defs>
+                    <clippath
+                      id="animationClipPath-recharts-area-:r16:"
+                    >
+                      <rect
+                        height="801"
+                        width="0"
+                        x="0"
+                        y="0"
+                      />
+                    </clippath>
+                  </defs>
+                  <g
+                    class="recharts-layer"
+                    clip-path="url(#animationClipPath-recharts-area-:r16:)"
+                  >
+                    <g
+                      class="recharts-layer"
+                    >
+                      <path
+                        class="recharts-curve recharts-area-area"
+                        d="M0,200C88.8888888888889,250,177.77777777777777,300,266.6666666666667,350C355.5555555555556,400,444.44444444444446,500,533.3333333333334,500C622.2222222222223,500,711.1111111111111,275,800,50L800,800C711.1111111111111,800,622.2222222222223,800,533.3333333333334,800C444.44444444444446,800,355.5555555555556,800,266.6666666666667,800C177.77777777777777,800,88.8888888888889,800,0,800Z"
+                        fill="url(#r14-wash)"
+                        fill-opacity="1"
+                        height="800"
+                        id="recharts-area-:r16:"
+                        stroke="none"
+                        stroke-width="1"
+                        style="pointer-events: none;"
+                        width="800"
+                      />
+                    </g>
+                  </g>
+                </g>
+              </g>
+            </g>
             <g
               tabindex="-1"
             />
@@ -3518,7 +5082,7 @@ exports[`<LineChart /> should render LineChart with different stroke styles 1`] 
                   d="M0,400C88.8888888888889,433.3333333333333,177.77777777777777,466.6666666666667,266.6666666666667,500C355.5555555555556,533.3333333333334,444.44444444444446,600,533.3333333333334,600C622.2222222222223,600,711.1111111111111,450,800,300"
                   fill="none"
                   height="800"
-                  id="recharts-line-:re:"
+                  id="recharts-line-:rt:"
                   stroke="transparent"
                   stroke-dasharray="0px 0px"
                   stroke-width="15"
@@ -3533,13 +5097,13 @@ exports[`<LineChart /> should render LineChart with different stroke styles 1`] 
                   d="M0,400C88.8888888888889,433.3333333333333,177.77777777777777,466.6666666666667,266.6666666666667,500C355.5555555555556,533.3333333333334,444.44444444444446,600,533.3333333333334,600C622.2222222222223,600,711.1111111111111,450,800,300"
                   fill="none"
                   height="800"
-                  id="recharts-line-:rf:"
+                  id="recharts-line-:rv:"
                   stroke="hsla(218, 100%, 63%, 1)"
                   stroke-dasharray="0px 0px"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-opacity="1"
-                  stroke-width="1.5"
+                  stroke-width="2"
                   width="800"
                 />
               </g>
@@ -3551,7 +5115,7 @@ exports[`<LineChart /> should render LineChart with different stroke styles 1`] 
                   d="M0,600C88.8888888888889,616.6666666666666,177.77777777777777,633.3333333333334,266.6666666666667,650C355.5555555555556,666.6666666666666,444.44444444444446,700,533.3333333333334,700C622.2222222222223,700,711.1111111111111,625,800,550"
                   fill="none"
                   height="800"
-                  id="recharts-line-:rg:"
+                  id="recharts-line-:r11:"
                   stroke="transparent"
                   stroke-dasharray="0px 0px"
                   stroke-width="15"
@@ -3566,13 +5130,13 @@ exports[`<LineChart /> should render LineChart with different stroke styles 1`] 
                   d="M0,600C88.8888888888889,616.6666666666666,177.77777777777777,633.3333333333334,266.6666666666667,650C355.5555555555556,666.6666666666666,444.44444444444446,700,533.3333333333334,700C622.2222222222223,700,711.1111111111111,625,800,550"
                   fill="none"
                   height="800"
-                  id="recharts-line-:rh:"
+                  id="recharts-line-:r13:"
                   stroke="hsla(150, 48%, 44%, 1)"
                   stroke-dasharray="0px, 0px"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-opacity="1"
-                  stroke-width="1.5"
+                  stroke-width="2"
                   width="800"
                 />
               </g>
@@ -3584,7 +5148,7 @@ exports[`<LineChart /> should render LineChart with different stroke styles 1`] 
                   d="M0,200C88.8888888888889,250,177.77777777777777,300,266.6666666666667,350C355.5555555555556,400,444.44444444444446,500,533.3333333333334,500C622.2222222222223,500,711.1111111111111,275,800,50"
                   fill="none"
                   height="800"
-                  id="recharts-line-:ri:"
+                  id="recharts-line-:r15:"
                   stroke="transparent"
                   stroke-dasharray="0px 0px"
                   stroke-width="15"
@@ -3599,13 +5163,13 @@ exports[`<LineChart /> should render LineChart with different stroke styles 1`] 
                   d="M0,200C88.8888888888889,250,177.77777777777777,300,266.6666666666667,350C355.5555555555556,400,444.44444444444446,500,533.3333333333334,500C622.2222222222223,500,711.1111111111111,275,800,50"
                   fill="none"
                   height="800"
-                  id="recharts-line-:rj:"
+                  id="recharts-line-:r17:"
                   stroke="hsla(46, 93%, 43%, 1)"
                   stroke-dasharray="0px, 0px"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-opacity="1"
-                  stroke-width="1.5"
+                  stroke-width="2"
                   width="800"
                 />
               </g>
@@ -3698,7 +5262,7 @@ exports[`<LineChart /> should render LineChart with dots enabled 1`] = `
             />
             <defs>
               <clippath
-                id="recharts63-clip"
+                id="recharts91-clip"
               >
                 <rect
                   height="800"
@@ -3708,9 +5272,132 @@ exports[`<LineChart /> should render LineChart with dots enabled 1`] = `
                 />
               </clippath>
             </defs>
+            <defs>
+              <lineargradient
+                id="r1o-wash"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0.18"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0"
+                />
+              </lineargradient>
+            </defs>
+            <defs>
+              <lineargradient
+                id="r1s-wash"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(150, 48%, 44%, 1)"
+                  stop-opacity="0.18"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(150, 48%, 44%, 1)"
+                  stop-opacity="0"
+                />
+              </lineargradient>
+            </defs>
             <g
               tabindex="-1"
-            />
+            >
+              <g
+                class="recharts-layer recharts-area"
+              >
+                <g
+                  class="recharts-layer"
+                >
+                  <defs>
+                    <clippath
+                      id="animationClipPath-recharts-area-:r1q:"
+                    >
+                      <rect
+                        height="801"
+                        width="0"
+                        x="0"
+                        y="0"
+                      />
+                    </clippath>
+                  </defs>
+                  <g
+                    class="recharts-layer"
+                    clip-path="url(#animationClipPath-recharts-area-:r1q:)"
+                  >
+                    <g
+                      class="recharts-layer"
+                    >
+                      <path
+                        class="recharts-curve recharts-area-area"
+                        d="M0,266.6666666666667C88.8888888888889,311.11111111111114,177.77777777777777,355.55555555555554,266.6666666666667,400C355.5555555555556,444.44444444444446,444.44444444444446,533.3333333333334,533.3333333333334,533.3333333333334C622.2222222222223,533.3333333333334,711.1111111111111,333.33333333333337,800,133.33333333333331L800,800C711.1111111111111,800,622.2222222222223,800,533.3333333333334,800C444.44444444444446,800,355.5555555555556,800,266.6666666666667,800C177.77777777777777,800,88.8888888888889,800,0,800Z"
+                        fill="url(#r1o-wash)"
+                        fill-opacity="1"
+                        height="800"
+                        id="recharts-area-:r1q:"
+                        stroke="none"
+                        stroke-width="1"
+                        style="pointer-events: none;"
+                        width="800"
+                      />
+                    </g>
+                  </g>
+                </g>
+              </g>
+              <g
+                class="recharts-layer recharts-area"
+              >
+                <g
+                  class="recharts-layer"
+                >
+                  <defs>
+                    <clippath
+                      id="animationClipPath-recharts-area-:r1u:"
+                    >
+                      <rect
+                        height="801"
+                        width="0"
+                        x="0"
+                        y="0"
+                      />
+                    </clippath>
+                  </defs>
+                  <g
+                    class="recharts-layer"
+                    clip-path="url(#animationClipPath-recharts-area-:r1u:)"
+                  >
+                    <g
+                      class="recharts-layer"
+                    >
+                      <path
+                        class="recharts-curve recharts-area-area"
+                        d="M0,533.3333333333334C88.8888888888889,555.5555555555555,177.77777777777777,577.7777777777778,266.6666666666667,600C355.5555555555556,622.2222222222222,444.44444444444446,666.6666666666667,533.3333333333334,666.6666666666667C622.2222222222223,666.6666666666667,711.1111111111111,566.6666666666667,800,466.66666666666663L800,800C711.1111111111111,800,622.2222222222223,800,533.3333333333334,800C444.44444444444446,800,355.5555555555556,800,266.6666666666667,800C177.77777777777777,800,88.8888888888889,800,0,800Z"
+                        fill="url(#r1s-wash)"
+                        fill-opacity="1"
+                        height="800"
+                        id="recharts-area-:r1u:"
+                        stroke="none"
+                        stroke-width="1"
+                        style="pointer-events: none;"
+                        width="800"
+                      />
+                    </g>
+                  </g>
+                </g>
+              </g>
+            </g>
             <g
               tabindex="-1"
             />
@@ -3728,7 +5415,7 @@ exports[`<LineChart /> should render LineChart with dots enabled 1`] = `
                   d="M0,266.6666666666667C88.8888888888889,311.11111111111114,177.77777777777777,355.55555555555554,266.6666666666667,400C355.5555555555556,444.44444444444446,444.44444444444446,533.3333333333334,533.3333333333334,533.3333333333334C622.2222222222223,533.3333333333334,711.1111111111111,333.33333333333337,800,133.33333333333331"
                   fill="none"
                   height="800"
-                  id="recharts-line-:rs:"
+                  id="recharts-line-:r1p:"
                   stroke="transparent"
                   stroke-dasharray="0px 0px"
                   stroke-width="15"
@@ -3743,13 +5430,13 @@ exports[`<LineChart /> should render LineChart with dots enabled 1`] = `
                   d="M0,266.6666666666667C88.8888888888889,311.11111111111114,177.77777777777777,355.55555555555554,266.6666666666667,400C355.5555555555556,444.44444444444446,444.44444444444446,533.3333333333334,533.3333333333334,533.3333333333334C622.2222222222223,533.3333333333334,711.1111111111111,333.33333333333337,800,133.33333333333331"
                   fill="none"
                   height="800"
-                  id="recharts-line-:rt:"
+                  id="recharts-line-:r1r:"
                   stroke="hsla(218, 100%, 63%, 1)"
                   stroke-dasharray="0px 0px"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-opacity="1"
-                  stroke-width="1.5"
+                  stroke-width="2"
                   width="800"
                 />
               </g>
@@ -3761,7 +5448,7 @@ exports[`<LineChart /> should render LineChart with dots enabled 1`] = `
                   d="M0,533.3333333333334C88.8888888888889,555.5555555555555,177.77777777777777,577.7777777777778,266.6666666666667,600C355.5555555555556,622.2222222222222,444.44444444444446,666.6666666666667,533.3333333333334,666.6666666666667C622.2222222222223,666.6666666666667,711.1111111111111,566.6666666666667,800,466.66666666666663"
                   fill="none"
                   height="800"
-                  id="recharts-line-:ru:"
+                  id="recharts-line-:r1t:"
                   stroke="transparent"
                   stroke-dasharray="0px 0px"
                   stroke-width="15"
@@ -3776,13 +5463,13 @@ exports[`<LineChart /> should render LineChart with dots enabled 1`] = `
                   d="M0,533.3333333333334C88.8888888888889,555.5555555555555,177.77777777777777,577.7777777777778,266.6666666666667,600C355.5555555555556,622.2222222222222,444.44444444444446,666.6666666666667,533.3333333333334,666.6666666666667C622.2222222222223,666.6666666666667,711.1111111111111,566.6666666666667,800,466.66666666666663"
                   fill="none"
                   height="800"
-                  id="recharts-line-:rv:"
+                  id="recharts-line-:r1v:"
                   stroke="hsla(150, 48%, 44%, 1)"
                   stroke-dasharray="0px 0px"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-opacity="1"
-                  stroke-width="1.5"
+                  stroke-width="2"
                   width="800"
                 />
               </g>
@@ -3807,7 +5494,7 @@ exports[`<LineChart /> should render LineChart with dots enabled 1`] = `
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-opacity="1"
-                  stroke-width="1.5"
+                  stroke-width="2"
                   width="800"
                 />
                 <circle
@@ -3821,7 +5508,7 @@ exports[`<LineChart /> should render LineChart with dots enabled 1`] = `
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-opacity="1"
-                  stroke-width="1.5"
+                  stroke-width="2"
                   width="800"
                 />
                 <circle
@@ -3835,7 +5522,7 @@ exports[`<LineChart /> should render LineChart with dots enabled 1`] = `
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-opacity="1"
-                  stroke-width="1.5"
+                  stroke-width="2"
                   width="800"
                 />
                 <circle
@@ -3849,7 +5536,7 @@ exports[`<LineChart /> should render LineChart with dots enabled 1`] = `
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-opacity="1"
-                  stroke-width="1.5"
+                  stroke-width="2"
                   width="800"
                 />
               </g>
@@ -3936,7 +5623,7 @@ exports[`<LineChart /> should render LineChart with multiple lines 1`] = `
             />
             <defs>
               <clippath
-                id="recharts6-clip"
+                id="recharts8-clip"
               >
                 <rect
                   height="800"
@@ -3946,9 +5633,193 @@ exports[`<LineChart /> should render LineChart with multiple lines 1`] = `
                 />
               </clippath>
             </defs>
+            <defs>
+              <lineargradient
+                id="r4-wash"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0.18"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0"
+                />
+              </lineargradient>
+            </defs>
+            <defs>
+              <lineargradient
+                id="r8-wash"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(150, 48%, 44%, 1)"
+                  stop-opacity="0.18"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(150, 48%, 44%, 1)"
+                  stop-opacity="0"
+                />
+              </lineargradient>
+            </defs>
+            <defs>
+              <lineargradient
+                id="rc-wash"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(46, 93%, 43%, 1)"
+                  stop-opacity="0.18"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(46, 93%, 43%, 1)"
+                  stop-opacity="0"
+                />
+              </lineargradient>
+            </defs>
             <g
               tabindex="-1"
-            />
+            >
+              <g
+                class="recharts-layer recharts-area"
+              >
+                <g
+                  class="recharts-layer"
+                >
+                  <defs>
+                    <clippath
+                      id="animationClipPath-recharts-area-:r6:"
+                    >
+                      <rect
+                        height="801"
+                        width="0"
+                        x="0"
+                        y="0"
+                      />
+                    </clippath>
+                  </defs>
+                  <g
+                    class="recharts-layer"
+                    clip-path="url(#animationClipPath-recharts-area-:r6:)"
+                  >
+                    <g
+                      class="recharts-layer"
+                    >
+                      <path
+                        class="recharts-curve recharts-area-area"
+                        d="M0,400C88.8888888888889,433.3333333333333,177.77777777777777,466.6666666666667,266.6666666666667,500C355.5555555555556,533.3333333333334,444.44444444444446,600,533.3333333333334,600C622.2222222222223,600,711.1111111111111,450,800,300L800,800C711.1111111111111,800,622.2222222222223,800,533.3333333333334,800C444.44444444444446,800,355.5555555555556,800,266.6666666666667,800C177.77777777777777,800,88.8888888888889,800,0,800Z"
+                        fill="url(#r4-wash)"
+                        fill-opacity="1"
+                        height="800"
+                        id="recharts-area-:r6:"
+                        stroke="none"
+                        stroke-width="1"
+                        style="pointer-events: none;"
+                        width="800"
+                      />
+                    </g>
+                  </g>
+                </g>
+              </g>
+              <g
+                class="recharts-layer recharts-area"
+              >
+                <g
+                  class="recharts-layer"
+                >
+                  <defs>
+                    <clippath
+                      id="animationClipPath-recharts-area-:ra:"
+                    >
+                      <rect
+                        height="801"
+                        width="0"
+                        x="0"
+                        y="0"
+                      />
+                    </clippath>
+                  </defs>
+                  <g
+                    class="recharts-layer"
+                    clip-path="url(#animationClipPath-recharts-area-:ra:)"
+                  >
+                    <g
+                      class="recharts-layer"
+                    >
+                      <path
+                        class="recharts-curve recharts-area-area"
+                        d="M0,600C88.8888888888889,616.6666666666666,177.77777777777777,633.3333333333334,266.6666666666667,650C355.5555555555556,666.6666666666666,444.44444444444446,700,533.3333333333334,700C622.2222222222223,700,711.1111111111111,625,800,550L800,800C711.1111111111111,800,622.2222222222223,800,533.3333333333334,800C444.44444444444446,800,355.5555555555556,800,266.6666666666667,800C177.77777777777777,800,88.8888888888889,800,0,800Z"
+                        fill="url(#r8-wash)"
+                        fill-opacity="1"
+                        height="800"
+                        id="recharts-area-:ra:"
+                        stroke="none"
+                        stroke-width="1"
+                        style="pointer-events: none;"
+                        width="800"
+                      />
+                    </g>
+                  </g>
+                </g>
+              </g>
+              <g
+                class="recharts-layer recharts-area"
+              >
+                <g
+                  class="recharts-layer"
+                >
+                  <defs>
+                    <clippath
+                      id="animationClipPath-recharts-area-:re:"
+                    >
+                      <rect
+                        height="801"
+                        width="0"
+                        x="0"
+                        y="0"
+                      />
+                    </clippath>
+                  </defs>
+                  <g
+                    class="recharts-layer"
+                    clip-path="url(#animationClipPath-recharts-area-:re:)"
+                  >
+                    <g
+                      class="recharts-layer"
+                    >
+                      <path
+                        class="recharts-curve recharts-area-area"
+                        d="M0,200C88.8888888888889,250,177.77777777777777,300,266.6666666666667,350C355.5555555555556,400,444.44444444444446,500,533.3333333333334,500C622.2222222222223,500,711.1111111111111,275,800,50L800,800C711.1111111111111,800,622.2222222222223,800,533.3333333333334,800C444.44444444444446,800,355.5555555555556,800,266.6666666666667,800C177.77777777777777,800,88.8888888888889,800,0,800Z"
+                        fill="url(#rc-wash)"
+                        fill-opacity="1"
+                        height="800"
+                        id="recharts-area-:re:"
+                        stroke="none"
+                        stroke-width="1"
+                        style="pointer-events: none;"
+                        width="800"
+                      />
+                    </g>
+                  </g>
+                </g>
+              </g>
+            </g>
             <g
               tabindex="-1"
             />
@@ -3966,7 +5837,7 @@ exports[`<LineChart /> should render LineChart with multiple lines 1`] = `
                   d="M0,400C88.8888888888889,433.3333333333333,177.77777777777777,466.6666666666667,266.6666666666667,500C355.5555555555556,533.3333333333334,444.44444444444446,600,533.3333333333334,600C622.2222222222223,600,711.1111111111111,450,800,300"
                   fill="none"
                   height="800"
-                  id="recharts-line-:r2:"
+                  id="recharts-line-:r5:"
                   stroke="transparent"
                   stroke-dasharray="0px 0px"
                   stroke-width="15"
@@ -3981,14 +5852,14 @@ exports[`<LineChart /> should render LineChart with multiple lines 1`] = `
                   d="M0,400C88.8888888888889,433.3333333333333,177.77777777777777,466.6666666666667,266.6666666666667,500C355.5555555555556,533.3333333333334,444.44444444444446,600,533.3333333333334,600C622.2222222222223,600,711.1111111111111,450,800,300"
                   fill="none"
                   height="800"
-                  id="recharts-line-:r3:"
+                  id="recharts-line-:r7:"
                   name="Sales"
                   stroke="hsla(218, 100%, 63%, 1)"
                   stroke-dasharray="0px 0px"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-opacity="1"
-                  stroke-width="1.5"
+                  stroke-width="2"
                   width="800"
                 />
               </g>
@@ -4000,7 +5871,7 @@ exports[`<LineChart /> should render LineChart with multiple lines 1`] = `
                   d="M0,600C88.8888888888889,616.6666666666666,177.77777777777777,633.3333333333334,266.6666666666667,650C355.5555555555556,666.6666666666666,444.44444444444446,700,533.3333333333334,700C622.2222222222223,700,711.1111111111111,625,800,550"
                   fill="none"
                   height="800"
-                  id="recharts-line-:r4:"
+                  id="recharts-line-:r9:"
                   stroke="transparent"
                   stroke-dasharray="0px 0px"
                   stroke-width="15"
@@ -4015,14 +5886,14 @@ exports[`<LineChart /> should render LineChart with multiple lines 1`] = `
                   d="M0,600C88.8888888888889,616.6666666666666,177.77777777777777,633.3333333333334,266.6666666666667,650C355.5555555555556,666.6666666666666,444.44444444444446,700,533.3333333333334,700C622.2222222222223,700,711.1111111111111,625,800,550"
                   fill="none"
                   height="800"
-                  id="recharts-line-:r5:"
+                  id="recharts-line-:rb:"
                   name="Profit"
                   stroke="hsla(150, 48%, 44%, 1)"
                   stroke-dasharray="0px 0px"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-opacity="1"
-                  stroke-width="1.5"
+                  stroke-width="2"
                   width="800"
                 />
               </g>
@@ -4034,7 +5905,7 @@ exports[`<LineChart /> should render LineChart with multiple lines 1`] = `
                   d="M0,200C88.8888888888889,250,177.77777777777777,300,266.6666666666667,350C355.5555555555556,400,444.44444444444446,500,533.3333333333334,500C622.2222222222223,500,711.1111111111111,275,800,50"
                   fill="none"
                   height="800"
-                  id="recharts-line-:r6:"
+                  id="recharts-line-:rd:"
                   stroke="transparent"
                   stroke-dasharray="0px 0px"
                   stroke-width="15"
@@ -4049,14 +5920,14 @@ exports[`<LineChart /> should render LineChart with multiple lines 1`] = `
                   d="M0,200C88.8888888888889,250,177.77777777777777,300,266.6666666666667,350C355.5555555555556,400,444.44444444444446,500,533.3333333333334,500C622.2222222222223,500,711.1111111111111,275,800,50"
                   fill="none"
                   height="800"
-                  id="recharts-line-:r7:"
+                  id="recharts-line-:rf:"
                   name="Revenue"
                   stroke="hsla(46, 93%, 43%, 1)"
                   stroke-dasharray="0px 0px"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-opacity="1"
-                  stroke-width="1.5"
+                  stroke-width="2"
                   width="800"
                 />
               </g>
@@ -4149,7 +6020,7 @@ exports[`<LineChart /> should render LineChart with sequential colors 1`] = `
             />
             <defs>
               <clippath
-                id="recharts54-clip"
+                id="recharts78-clip"
               >
                 <rect
                   height="800"
@@ -4159,9 +6030,132 @@ exports[`<LineChart /> should render LineChart with sequential colors 1`] = `
                 />
               </clippath>
             </defs>
+            <defs>
+              <lineargradient
+                id="r1g-wash"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0.18"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0"
+                />
+              </lineargradient>
+            </defs>
+            <defs>
+              <lineargradient
+                id="r1k-wash"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(150, 100%, 28%, 1)"
+                  stop-opacity="0.18"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(150, 100%, 28%, 1)"
+                  stop-opacity="0"
+                />
+              </lineargradient>
+            </defs>
             <g
               tabindex="-1"
-            />
+            >
+              <g
+                class="recharts-layer recharts-area"
+              >
+                <g
+                  class="recharts-layer"
+                >
+                  <defs>
+                    <clippath
+                      id="animationClipPath-recharts-area-:r1i:"
+                    >
+                      <rect
+                        height="801"
+                        width="0"
+                        x="0"
+                        y="0"
+                      />
+                    </clippath>
+                  </defs>
+                  <g
+                    class="recharts-layer"
+                    clip-path="url(#animationClipPath-recharts-area-:r1i:)"
+                  >
+                    <g
+                      class="recharts-layer"
+                    >
+                      <path
+                        class="recharts-curve recharts-area-area"
+                        d="M0,266.6666666666667C88.8888888888889,311.11111111111114,177.77777777777777,355.55555555555554,266.6666666666667,400C355.5555555555556,444.44444444444446,444.44444444444446,533.3333333333334,533.3333333333334,533.3333333333334C622.2222222222223,533.3333333333334,711.1111111111111,333.33333333333337,800,133.33333333333331L800,800C711.1111111111111,800,622.2222222222223,800,533.3333333333334,800C444.44444444444446,800,355.5555555555556,800,266.6666666666667,800C177.77777777777777,800,88.8888888888889,800,0,800Z"
+                        fill="url(#r1g-wash)"
+                        fill-opacity="1"
+                        height="800"
+                        id="recharts-area-:r1i:"
+                        stroke="none"
+                        stroke-width="1"
+                        style="pointer-events: none;"
+                        width="800"
+                      />
+                    </g>
+                  </g>
+                </g>
+              </g>
+              <g
+                class="recharts-layer recharts-area"
+              >
+                <g
+                  class="recharts-layer"
+                >
+                  <defs>
+                    <clippath
+                      id="animationClipPath-recharts-area-:r1m:"
+                    >
+                      <rect
+                        height="801"
+                        width="0"
+                        x="0"
+                        y="0"
+                      />
+                    </clippath>
+                  </defs>
+                  <g
+                    class="recharts-layer"
+                    clip-path="url(#animationClipPath-recharts-area-:r1m:)"
+                  >
+                    <g
+                      class="recharts-layer"
+                    >
+                      <path
+                        class="recharts-curve recharts-area-area"
+                        d="M0,533.3333333333334C88.8888888888889,555.5555555555555,177.77777777777777,577.7777777777778,266.6666666666667,600C355.5555555555556,622.2222222222222,444.44444444444446,666.6666666666667,533.3333333333334,666.6666666666667C622.2222222222223,666.6666666666667,711.1111111111111,566.6666666666667,800,466.66666666666663L800,800C711.1111111111111,800,622.2222222222223,800,533.3333333333334,800C444.44444444444446,800,355.5555555555556,800,266.6666666666667,800C177.77777777777777,800,88.8888888888889,800,0,800Z"
+                        fill="url(#r1k-wash)"
+                        fill-opacity="1"
+                        height="800"
+                        id="recharts-area-:r1m:"
+                        stroke="none"
+                        stroke-width="1"
+                        style="pointer-events: none;"
+                        width="800"
+                      />
+                    </g>
+                  </g>
+                </g>
+              </g>
+            </g>
             <g
               tabindex="-1"
             />
@@ -4179,7 +6173,7 @@ exports[`<LineChart /> should render LineChart with sequential colors 1`] = `
                   d="M0,266.6666666666667C88.8888888888889,311.11111111111114,177.77777777777777,355.55555555555554,266.6666666666667,400C355.5555555555556,444.44444444444446,444.44444444444446,533.3333333333334,533.3333333333334,533.3333333333334C622.2222222222223,533.3333333333334,711.1111111111111,333.33333333333337,800,133.33333333333331"
                   fill="none"
                   height="800"
-                  id="recharts-line-:ro:"
+                  id="recharts-line-:r1h:"
                   stroke="transparent"
                   stroke-dasharray="0px 0px"
                   stroke-width="15"
@@ -4194,13 +6188,13 @@ exports[`<LineChart /> should render LineChart with sequential colors 1`] = `
                   d="M0,266.6666666666667C88.8888888888889,311.11111111111114,177.77777777777777,355.55555555555554,266.6666666666667,400C355.5555555555556,444.44444444444446,444.44444444444446,533.3333333333334,533.3333333333334,533.3333333333334C622.2222222222223,533.3333333333334,711.1111111111111,333.33333333333337,800,133.33333333333331"
                   fill="none"
                   height="800"
-                  id="recharts-line-:rp:"
+                  id="recharts-line-:r1j:"
                   stroke="hsla(218, 100%, 63%, 1)"
                   stroke-dasharray="0px 0px"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-opacity="1"
-                  stroke-width="1.5"
+                  stroke-width="2"
                   width="800"
                 />
               </g>
@@ -4212,7 +6206,7 @@ exports[`<LineChart /> should render LineChart with sequential colors 1`] = `
                   d="M0,533.3333333333334C88.8888888888889,555.5555555555555,177.77777777777777,577.7777777777778,266.6666666666667,600C355.5555555555556,622.2222222222222,444.44444444444446,666.6666666666667,533.3333333333334,666.6666666666667C622.2222222222223,666.6666666666667,711.1111111111111,566.6666666666667,800,466.66666666666663"
                   fill="none"
                   height="800"
-                  id="recharts-line-:rq:"
+                  id="recharts-line-:r1l:"
                   stroke="transparent"
                   stroke-dasharray="0px 0px"
                   stroke-width="15"
@@ -4227,13 +6221,13 @@ exports[`<LineChart /> should render LineChart with sequential colors 1`] = `
                   d="M0,533.3333333333334C88.8888888888889,555.5555555555555,177.77777777777777,577.7777777777778,266.6666666666667,600C355.5555555555556,622.2222222222222,444.44444444444446,666.6666666666667,533.3333333333334,666.6666666666667C622.2222222222223,666.6666666666667,711.1111111111111,566.6666666666667,800,466.66666666666663"
                   fill="none"
                   height="800"
-                  id="recharts-line-:rr:"
+                  id="recharts-line-:r1n:"
                   stroke="hsla(150, 100%, 28%, 1)"
                   stroke-dasharray="0px 0px"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-opacity="1"
-                  stroke-width="1.5"
+                  stroke-width="2"
                   width="800"
                 />
               </g>
@@ -4326,7 +6320,7 @@ exports[`<LineChart /> should render LineChart with showLegend false 1`] = `
             />
             <defs>
               <clippath
-                id="recharts81-clip"
+                id="recharts117-clip"
               >
                 <rect
                   height="800"
@@ -4336,9 +6330,132 @@ exports[`<LineChart /> should render LineChart with showLegend false 1`] = `
                 />
               </clippath>
             </defs>
+            <defs>
+              <lineargradient
+                id="r28-wash"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0.18"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0"
+                />
+              </lineargradient>
+            </defs>
+            <defs>
+              <lineargradient
+                id="r2c-wash"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(150, 48%, 44%, 1)"
+                  stop-opacity="0.18"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(150, 48%, 44%, 1)"
+                  stop-opacity="0"
+                />
+              </lineargradient>
+            </defs>
             <g
               tabindex="-1"
-            />
+            >
+              <g
+                class="recharts-layer recharts-area"
+              >
+                <g
+                  class="recharts-layer"
+                >
+                  <defs>
+                    <clippath
+                      id="animationClipPath-recharts-area-:r2a:"
+                    >
+                      <rect
+                        height="801"
+                        width="0"
+                        x="0"
+                        y="0"
+                      />
+                    </clippath>
+                  </defs>
+                  <g
+                    class="recharts-layer"
+                    clip-path="url(#animationClipPath-recharts-area-:r2a:)"
+                  >
+                    <g
+                      class="recharts-layer"
+                    >
+                      <path
+                        class="recharts-curve recharts-area-area"
+                        d="M0,266.6666666666667C88.8888888888889,311.11111111111114,177.77777777777777,355.55555555555554,266.6666666666667,400C355.5555555555556,444.44444444444446,444.44444444444446,533.3333333333334,533.3333333333334,533.3333333333334C622.2222222222223,533.3333333333334,711.1111111111111,333.33333333333337,800,133.33333333333331L800,800C711.1111111111111,800,622.2222222222223,800,533.3333333333334,800C444.44444444444446,800,355.5555555555556,800,266.6666666666667,800C177.77777777777777,800,88.8888888888889,800,0,800Z"
+                        fill="url(#r28-wash)"
+                        fill-opacity="1"
+                        height="800"
+                        id="recharts-area-:r2a:"
+                        stroke="none"
+                        stroke-width="1"
+                        style="pointer-events: none;"
+                        width="800"
+                      />
+                    </g>
+                  </g>
+                </g>
+              </g>
+              <g
+                class="recharts-layer recharts-area"
+              >
+                <g
+                  class="recharts-layer"
+                >
+                  <defs>
+                    <clippath
+                      id="animationClipPath-recharts-area-:r2e:"
+                    >
+                      <rect
+                        height="801"
+                        width="0"
+                        x="0"
+                        y="0"
+                      />
+                    </clippath>
+                  </defs>
+                  <g
+                    class="recharts-layer"
+                    clip-path="url(#animationClipPath-recharts-area-:r2e:)"
+                  >
+                    <g
+                      class="recharts-layer"
+                    >
+                      <path
+                        class="recharts-curve recharts-area-area"
+                        d="M0,533.3333333333334C88.8888888888889,555.5555555555555,177.77777777777777,577.7777777777778,266.6666666666667,600C355.5555555555556,622.2222222222222,444.44444444444446,666.6666666666667,533.3333333333334,666.6666666666667C622.2222222222223,666.6666666666667,711.1111111111111,566.6666666666667,800,466.66666666666663L800,800C711.1111111111111,800,622.2222222222223,800,533.3333333333334,800C444.44444444444446,800,355.5555555555556,800,266.6666666666667,800C177.77777777777777,800,88.8888888888889,800,0,800Z"
+                        fill="url(#r2c-wash)"
+                        fill-opacity="1"
+                        height="800"
+                        id="recharts-area-:r2e:"
+                        stroke="none"
+                        stroke-width="1"
+                        style="pointer-events: none;"
+                        width="800"
+                      />
+                    </g>
+                  </g>
+                </g>
+              </g>
+            </g>
             <g
               tabindex="-1"
             />
@@ -4356,7 +6473,7 @@ exports[`<LineChart /> should render LineChart with showLegend false 1`] = `
                   d="M0,266.6666666666667C88.8888888888889,311.11111111111114,177.77777777777777,355.55555555555554,266.6666666666667,400C355.5555555555556,444.44444444444446,444.44444444444446,533.3333333333334,533.3333333333334,533.3333333333334C622.2222222222223,533.3333333333334,711.1111111111111,333.33333333333337,800,133.33333333333331"
                   fill="none"
                   height="800"
-                  id="recharts-line-:r14:"
+                  id="recharts-line-:r29:"
                   stroke="transparent"
                   stroke-dasharray="0px 0px"
                   stroke-width="15"
@@ -4371,13 +6488,13 @@ exports[`<LineChart /> should render LineChart with showLegend false 1`] = `
                   d="M0,266.6666666666667C88.8888888888889,311.11111111111114,177.77777777777777,355.55555555555554,266.6666666666667,400C355.5555555555556,444.44444444444446,444.44444444444446,533.3333333333334,533.3333333333334,533.3333333333334C622.2222222222223,533.3333333333334,711.1111111111111,333.33333333333337,800,133.33333333333331"
                   fill="none"
                   height="800"
-                  id="recharts-line-:r15:"
+                  id="recharts-line-:r2b:"
                   stroke="hsla(218, 100%, 63%, 1)"
                   stroke-dasharray="0px 0px"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-opacity="1"
-                  stroke-width="1.5"
+                  stroke-width="2"
                   width="800"
                 />
               </g>
@@ -4389,7 +6506,7 @@ exports[`<LineChart /> should render LineChart with showLegend false 1`] = `
                   d="M0,533.3333333333334C88.8888888888889,555.5555555555555,177.77777777777777,577.7777777777778,266.6666666666667,600C355.5555555555556,622.2222222222222,444.44444444444446,666.6666666666667,533.3333333333334,666.6666666666667C622.2222222222223,666.6666666666667,711.1111111111111,566.6666666666667,800,466.66666666666663"
                   fill="none"
                   height="800"
-                  id="recharts-line-:r16:"
+                  id="recharts-line-:r2d:"
                   stroke="transparent"
                   stroke-dasharray="0px 0px"
                   stroke-width="15"
@@ -4404,13 +6521,13 @@ exports[`<LineChart /> should render LineChart with showLegend false 1`] = `
                   d="M0,533.3333333333334C88.8888888888889,555.5555555555555,177.77777777777777,577.7777777777778,266.6666666666667,600C355.5555555555556,622.2222222222222,444.44444444444446,666.6666666666667,533.3333333333334,666.6666666666667C622.2222222222223,666.6666666666667,711.1111111111111,566.6666666666667,800,466.66666666666663"
                   fill="none"
                   height="800"
-                  id="recharts-line-:r17:"
+                  id="recharts-line-:r2f:"
                   stroke="hsla(150, 48%, 44%, 1)"
                   stroke-dasharray="0px 0px"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-opacity="1"
-                  stroke-width="1.5"
+                  stroke-width="2"
                   width="800"
                 />
               </g>
@@ -4513,9 +6630,71 @@ exports[`<LineChart /> should render basic LineChart with single line 1`] = `
                 />
               </clippath>
             </defs>
+            <defs>
+              <lineargradient
+                id="r0-wash"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0.18"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0"
+                />
+              </lineargradient>
+            </defs>
             <g
               tabindex="-1"
-            />
+            >
+              <g
+                class="recharts-layer recharts-area"
+              >
+                <g
+                  class="recharts-layer"
+                >
+                  <defs>
+                    <clippath
+                      id="animationClipPath-recharts-area-:r2:"
+                    >
+                      <rect
+                        height="801"
+                        width="0"
+                        x="0"
+                        y="0"
+                      />
+                    </clippath>
+                  </defs>
+                  <g
+                    class="recharts-layer"
+                    clip-path="url(#animationClipPath-recharts-area-:r2:)"
+                  >
+                    <g
+                      class="recharts-layer"
+                    >
+                      <path
+                        class="recharts-curve recharts-area-area"
+                        d="M0,266.6666666666667C88.8888888888889,311.11111111111114,177.77777777777777,355.55555555555554,266.6666666666667,400C355.5555555555556,444.44444444444446,444.44444444444446,533.3333333333334,533.3333333333334,533.3333333333334C622.2222222222223,533.3333333333334,711.1111111111111,333.33333333333337,800,133.33333333333331L800,800C711.1111111111111,800,622.2222222222223,800,533.3333333333334,800C444.44444444444446,800,355.5555555555556,800,266.6666666666667,800C177.77777777777777,800,88.8888888888889,800,0,800Z"
+                        fill="url(#r0-wash)"
+                        fill-opacity="1"
+                        height="800"
+                        id="recharts-area-:r2:"
+                        stroke="none"
+                        stroke-width="1"
+                        style="pointer-events: none;"
+                        width="800"
+                      />
+                    </g>
+                  </g>
+                </g>
+              </g>
+            </g>
             <g
               tabindex="-1"
             />
@@ -4533,7 +6712,7 @@ exports[`<LineChart /> should render basic LineChart with single line 1`] = `
                   d="M0,266.6666666666667C88.8888888888889,311.11111111111114,177.77777777777777,355.55555555555554,266.6666666666667,400C355.5555555555556,444.44444444444446,444.44444444444446,533.3333333333334,533.3333333333334,533.3333333333334C622.2222222222223,533.3333333333334,711.1111111111111,333.33333333333337,800,133.33333333333331"
                   fill="none"
                   height="800"
-                  id="recharts-line-:r0:"
+                  id="recharts-line-:r1:"
                   stroke="transparent"
                   stroke-dasharray="0px 0px"
                   stroke-width="15"
@@ -4548,13 +6727,13 @@ exports[`<LineChart /> should render basic LineChart with single line 1`] = `
                   d="M0,266.6666666666667C88.8888888888889,311.11111111111114,177.77777777777777,355.55555555555554,266.6666666666667,400C355.5555555555556,444.44444444444446,444.44444444444446,533.3333333333334,533.3333333333334,533.3333333333334C622.2222222222223,533.3333333333334,711.1111111111111,333.33333333333337,800,133.33333333333331"
                   fill="none"
                   height="800"
-                  id="recharts-line-:r1:"
+                  id="recharts-line-:r3:"
                   stroke="hsla(218, 100%, 63%, 1)"
                   stroke-dasharray="0px 0px"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-opacity="1"
-                  stroke-width="1.5"
+                  stroke-width="2"
                   width="800"
                 />
               </g>
@@ -4881,7 +7060,7 @@ exports[`<LineChart /> should render complete chart with all components 1`] = `
             />
             <defs>
               <clippath
-                id="recharts117-clip"
+                id="recharts167-clip"
               >
                 <rect
                   height="777.5"
@@ -4890,6 +7069,46 @@ exports[`<LineChart /> should render complete chart with all components 1`] = `
                   y="0"
                 />
               </clippath>
+            </defs>
+            <defs>
+              <lineargradient
+                id="r38-wash"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0.18"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0"
+                />
+              </lineargradient>
+            </defs>
+            <defs>
+              <lineargradient
+                id="r3c-wash"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(150, 48%, 44%, 1)"
+                  stop-opacity="0.18"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(150, 48%, 44%, 1)"
+                  stop-opacity="0"
+                />
+              </lineargradient>
             </defs>
             <g
               data-blade-chart-plot-border=""
@@ -4937,7 +7156,90 @@ exports[`<LineChart /> should render complete chart with all components 1`] = `
             </g>
             <g
               tabindex="-1"
-            />
+            >
+              <g
+                class="recharts-layer recharts-area"
+              >
+                <g
+                  class="recharts-layer"
+                >
+                  <defs>
+                    <clippath
+                      id="animationClipPath-recharts-area-:r3a:"
+                    >
+                      <rect
+                        height="778"
+                        width="0"
+                        x="8"
+                        y="0"
+                      />
+                    </clippath>
+                  </defs>
+                  <g
+                    class="recharts-layer"
+                    clip-path="url(#animationClipPath-recharts-area-:r3a:)"
+                  >
+                    <g
+                      class="recharts-layer"
+                    >
+                      <path
+                        class="recharts-curve recharts-area-area"
+                        d="M8,259.1666666666667C96,302.36111111111114,184,345.55555555555554,272,388.75C360,431.94444444444446,448,518.3333333333334,536,518.3333333333334C624,518.3333333333334,712,323.95833333333337,800,129.58333333333331L800,777.5C712,777.5,624,777.5,536,777.5C448,777.5,360,777.5,272,777.5C184,777.5,96,777.5,8,777.5Z"
+                        fill="url(#r38-wash)"
+                        fill-opacity="1"
+                        height="777.5"
+                        id="recharts-area-:r3a:"
+                        stroke="none"
+                        stroke-width="1"
+                        style="pointer-events: none;"
+                        width="792"
+                      />
+                    </g>
+                  </g>
+                </g>
+              </g>
+              <g
+                class="recharts-layer recharts-area"
+              >
+                <g
+                  class="recharts-layer"
+                >
+                  <defs>
+                    <clippath
+                      id="animationClipPath-recharts-area-:r3e:"
+                    >
+                      <rect
+                        height="778"
+                        width="0"
+                        x="8"
+                        y="0"
+                      />
+                    </clippath>
+                  </defs>
+                  <g
+                    class="recharts-layer"
+                    clip-path="url(#animationClipPath-recharts-area-:r3e:)"
+                  >
+                    <g
+                      class="recharts-layer"
+                    >
+                      <path
+                        class="recharts-curve recharts-area-area"
+                        d="M8,518.3333333333334C96,539.9305555555555,184,561.5277777777778,272,583.125C360,604.7222222222222,448,647.9166666666667,536,647.9166666666667C624,647.9166666666667,712,550.7291666666667,800,453.54166666666663L800,777.5C712,777.5,624,777.5,536,777.5C448,777.5,360,777.5,272,777.5C184,777.5,96,777.5,8,777.5Z"
+                        fill="url(#r3c-wash)"
+                        fill-opacity="1"
+                        height="777.5"
+                        id="recharts-area-:r3e:"
+                        stroke="none"
+                        stroke-width="1"
+                        style="pointer-events: none;"
+                        width="792"
+                      />
+                    </g>
+                  </g>
+                </g>
+              </g>
+            </g>
             <g
               tabindex="-1"
             />
@@ -4955,7 +7257,7 @@ exports[`<LineChart /> should render complete chart with all components 1`] = `
                   d="M8,259.1666666666667C96,302.36111111111114,184,345.55555555555554,272,388.75C360,431.94444444444446,448,518.3333333333334,536,518.3333333333334C624,518.3333333333334,712,323.95833333333337,800,129.58333333333331"
                   fill="none"
                   height="777.5"
-                  id="recharts-line-:r1k:"
+                  id="recharts-line-:r39:"
                   stroke="transparent"
                   stroke-dasharray="0px 0px"
                   stroke-width="15"
@@ -4970,14 +7272,14 @@ exports[`<LineChart /> should render complete chart with all components 1`] = `
                   d="M8,259.1666666666667C96,302.36111111111114,184,345.55555555555554,272,388.75C360,431.94444444444446,448,518.3333333333334,536,518.3333333333334C624,518.3333333333334,712,323.95833333333337,800,129.58333333333331"
                   fill="none"
                   height="777.5"
-                  id="recharts-line-:r1l:"
+                  id="recharts-line-:r3b:"
                   name="Sales"
                   stroke="hsla(218, 100%, 63%, 1)"
                   stroke-dasharray="0px 0px"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-opacity="1"
-                  stroke-width="1.5"
+                  stroke-width="2"
                   width="792"
                 />
               </g>
@@ -4989,7 +7291,7 @@ exports[`<LineChart /> should render complete chart with all components 1`] = `
                   d="M8,518.3333333333334C96,539.9305555555555,184,561.5277777777778,272,583.125C360,604.7222222222222,448,647.9166666666667,536,647.9166666666667C624,647.9166666666667,712,550.7291666666667,800,453.54166666666663"
                   fill="none"
                   height="777.5"
-                  id="recharts-line-:r1m:"
+                  id="recharts-line-:r3d:"
                   stroke="transparent"
                   stroke-dasharray="0px 0px"
                   stroke-width="15"
@@ -5004,14 +7306,14 @@ exports[`<LineChart /> should render complete chart with all components 1`] = `
                   d="M8,518.3333333333334C96,539.9305555555555,184,561.5277777777778,272,583.125C360,604.7222222222222,448,647.9166666666667,536,647.9166666666667C624,647.9166666666667,712,550.7291666666667,800,453.54166666666663"
                   fill="none"
                   height="777.5"
-                  id="recharts-line-:r1n:"
+                  id="recharts-line-:r3f:"
                   name="Profit"
                   stroke="hsla(150, 48%, 44%, 1)"
                   stroke-dasharray="0px 0px"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-opacity="1"
-                  stroke-width="1.5"
+                  stroke-width="2"
                   width="792"
                 />
               </g>
@@ -5401,7 +7703,7 @@ exports[`LineChart Integration Tests should handle complex data structure 1`] = 
             />
             <defs>
               <clippath
-                id="recharts269-clip"
+                id="recharts383-clip"
               >
                 <rect
                   height="777.5"
@@ -5410,6 +7712,46 @@ exports[`LineChart Integration Tests should handle complex data structure 1`] = 
                   y="0"
                 />
               </clippath>
+            </defs>
+            <defs>
+              <lineargradient
+                id="r5k-wash"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0.18"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0"
+                />
+              </lineargradient>
+            </defs>
+            <defs>
+              <lineargradient
+                id="r5o-wash"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(150, 48%, 44%, 1)"
+                  stop-opacity="0.18"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(150, 48%, 44%, 1)"
+                  stop-opacity="0"
+                />
+              </lineargradient>
             </defs>
             <g
               data-blade-chart-plot-border=""
@@ -5457,7 +7799,90 @@ exports[`LineChart Integration Tests should handle complex data structure 1`] = 
             </g>
             <g
               tabindex="-1"
-            />
+            >
+              <g
+                class="recharts-layer recharts-area"
+              >
+                <g
+                  class="recharts-layer"
+                >
+                  <defs>
+                    <clippath
+                      id="animationClipPath-recharts-area-:r5m:"
+                    >
+                      <rect
+                        height="778"
+                        width="0"
+                        x="8"
+                        y="0"
+                      />
+                    </clippath>
+                  </defs>
+                  <g
+                    class="recharts-layer"
+                    clip-path="url(#animationClipPath-recharts-area-:r5m:)"
+                  >
+                    <g
+                      class="recharts-layer"
+                    >
+                      <path
+                        class="recharts-curve recharts-area-area"
+                        d="M8,0L800,194.375L800,777.5L8,777.5Z"
+                        fill="url(#r5k-wash)"
+                        fill-opacity="1"
+                        height="777.5"
+                        id="recharts-area-:r5m:"
+                        stroke="none"
+                        stroke-width="1"
+                        style="pointer-events: none;"
+                        width="792"
+                      />
+                    </g>
+                  </g>
+                </g>
+              </g>
+              <g
+                class="recharts-layer recharts-area"
+              >
+                <g
+                  class="recharts-layer"
+                >
+                  <defs>
+                    <clippath
+                      id="animationClipPath-recharts-area-:r5q:"
+                    >
+                      <rect
+                        height="778"
+                        width="0"
+                        x="8"
+                        y="0"
+                      />
+                    </clippath>
+                  </defs>
+                  <g
+                    class="recharts-layer"
+                    clip-path="url(#animationClipPath-recharts-area-:r5q:)"
+                  >
+                    <g
+                      class="recharts-layer"
+                    >
+                      <path
+                        class="recharts-curve recharts-area-area"
+                        d="M8,388.75L800,485.9375L800,777.5L8,777.5Z"
+                        fill="url(#r5o-wash)"
+                        fill-opacity="1"
+                        height="777.5"
+                        id="recharts-area-:r5q:"
+                        stroke="none"
+                        stroke-width="1"
+                        style="pointer-events: none;"
+                        width="792"
+                      />
+                    </g>
+                  </g>
+                </g>
+              </g>
+            </g>
             <g
               tabindex="-1"
             />
@@ -5475,7 +7900,7 @@ exports[`LineChart Integration Tests should handle complex data structure 1`] = 
                   d="M8,0L800,194.375"
                   fill="none"
                   height="777.5"
-                  id="recharts-line-:r2q:"
+                  id="recharts-line-:r5l:"
                   stroke="transparent"
                   stroke-dasharray="0px 0px"
                   stroke-width="15"
@@ -5490,14 +7915,14 @@ exports[`LineChart Integration Tests should handle complex data structure 1`] = 
                   d="M8,0L800,194.375"
                   fill="none"
                   height="777.5"
-                  id="recharts-line-:r2r:"
+                  id="recharts-line-:r5n:"
                   name="Sales"
                   stroke="hsla(218, 100%, 63%, 1)"
                   stroke-dasharray="0px 0px"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-opacity="1"
-                  stroke-width="1.5"
+                  stroke-width="2"
                   width="792"
                 />
               </g>
@@ -5509,7 +7934,7 @@ exports[`LineChart Integration Tests should handle complex data structure 1`] = 
                   d="M8,388.75L800,485.9375"
                   fill="none"
                   height="777.5"
-                  id="recharts-line-:r2s:"
+                  id="recharts-line-:r5p:"
                   stroke="transparent"
                   stroke-dasharray="0px 0px"
                   stroke-width="15"
@@ -5524,14 +7949,14 @@ exports[`LineChart Integration Tests should handle complex data structure 1`] = 
                   d="M8,388.75L800,485.9375"
                   fill="none"
                   height="777.5"
-                  id="recharts-line-:r2t:"
+                  id="recharts-line-:r5r:"
                   name="Profit"
                   stroke="hsla(150, 48%, 44%, 1)"
                   stroke-dasharray="0px 0px"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-opacity="1"
-                  stroke-width="1.5"
+                  stroke-width="2"
                   width="792"
                 />
               </g>
@@ -5865,7 +8290,7 @@ exports[`LineChart Integration Tests should handle mixed data types 1`] = `
             />
             <defs>
               <clippath
-                id="recharts296-clip"
+                id="recharts422-clip"
               >
                 <rect
                   height="777.5"
@@ -5874,6 +8299,46 @@ exports[`LineChart Integration Tests should handle mixed data types 1`] = `
                   y="0"
                 />
               </clippath>
+            </defs>
+            <defs>
+              <lineargradient
+                id="r5s-wash"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0.18"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0"
+                />
+              </lineargradient>
+            </defs>
+            <defs>
+              <lineargradient
+                id="r60-wash"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(150, 48%, 44%, 1)"
+                  stop-opacity="0.18"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(150, 48%, 44%, 1)"
+                  stop-opacity="0"
+                />
+              </lineargradient>
             </defs>
             <g
               data-blade-chart-plot-border=""
@@ -5921,7 +8386,90 @@ exports[`LineChart Integration Tests should handle mixed data types 1`] = `
             </g>
             <g
               tabindex="-1"
-            />
+            >
+              <g
+                class="recharts-layer recharts-area"
+              >
+                <g
+                  class="recharts-layer"
+                >
+                  <defs>
+                    <clippath
+                      id="animationClipPath-recharts-area-:r5u:"
+                    >
+                      <rect
+                        height="778"
+                        width="0"
+                        x="8"
+                        y="0"
+                      />
+                    </clippath>
+                  </defs>
+                  <g
+                    class="recharts-layer"
+                    clip-path="url(#animationClipPath-recharts-area-:r5u:)"
+                  >
+                    <g
+                      class="recharts-layer"
+                    >
+                      <path
+                        class="recharts-curve recharts-area-area"
+                        d="M8,388.75C140,194.375,272,0,404,0C536,0,668,97.1875,800,194.375L800,777.5C668,777.5,536,777.5,404,777.5C272,777.5,140,777.5,8,777.5Z"
+                        fill="url(#r5s-wash)"
+                        fill-opacity="1"
+                        height="777.5"
+                        id="recharts-area-:r5u:"
+                        stroke="none"
+                        stroke-width="1"
+                        style="pointer-events: none;"
+                        width="792"
+                      />
+                    </g>
+                  </g>
+                </g>
+              </g>
+              <g
+                class="recharts-layer recharts-area"
+              >
+                <g
+                  class="recharts-layer"
+                >
+                  <defs>
+                    <clippath
+                      id="animationClipPath-recharts-area-:r62:"
+                    >
+                      <rect
+                        height="778"
+                        width="0"
+                        x="8"
+                        y="0"
+                      />
+                    </clippath>
+                  </defs>
+                  <g
+                    class="recharts-layer"
+                    clip-path="url(#animationClipPath-recharts-area-:r62:)"
+                  >
+                    <g
+                      class="recharts-layer"
+                    >
+                      <path
+                        class="recharts-curve recharts-area-area"
+                        d="M8,776.528125C140,776.0421875000001,272,775.5562500000001,404,775.5562500000001C536,775.5562500000001,668,775.7992187500001,800,776.0421875000001L800,777.5C668,777.5,536,777.5,404,777.5C272,777.5,140,777.5,8,777.5Z"
+                        fill="url(#r60-wash)"
+                        fill-opacity="1"
+                        height="777.5"
+                        id="recharts-area-:r62:"
+                        stroke="none"
+                        stroke-width="1"
+                        style="pointer-events: none;"
+                        width="792"
+                      />
+                    </g>
+                  </g>
+                </g>
+              </g>
+            </g>
             <g
               tabindex="-1"
             />
@@ -5939,7 +8487,7 @@ exports[`LineChart Integration Tests should handle mixed data types 1`] = `
                   d="M8,388.75C140,194.375,272,0,404,0C536,0,668,97.1875,800,194.375"
                   fill="none"
                   height="777.5"
-                  id="recharts-line-:r2u:"
+                  id="recharts-line-:r5t:"
                   stroke="transparent"
                   stroke-dasharray="0px 0px"
                   stroke-width="15"
@@ -5954,14 +8502,14 @@ exports[`LineChart Integration Tests should handle mixed data types 1`] = `
                   d="M8,388.75C140,194.375,272,0,404,0C536,0,668,97.1875,800,194.375"
                   fill="none"
                   height="777.5"
-                  id="recharts-line-:r2v:"
+                  id="recharts-line-:r5v:"
                   name="Value"
                   stroke="hsla(218, 100%, 63%, 1)"
                   stroke-dasharray="0px 0px"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-opacity="1"
-                  stroke-width="1.5"
+                  stroke-width="2"
                   width="792"
                 />
               </g>
@@ -5973,7 +8521,7 @@ exports[`LineChart Integration Tests should handle mixed data types 1`] = `
                   d="M8,776.528125C140,776.0421875000001,272,775.5562500000001,404,775.5562500000001C536,775.5562500000001,668,775.7992187500001,800,776.0421875000001"
                   fill="none"
                   height="777.5"
-                  id="recharts-line-:r30:"
+                  id="recharts-line-:r61:"
                   stroke="transparent"
                   stroke-dasharray="0px 0px"
                   stroke-width="15"
@@ -5988,14 +8536,14 @@ exports[`LineChart Integration Tests should handle mixed data types 1`] = `
                   d="M8,776.528125C140,776.0421875000001,272,775.5562500000001,404,775.5562500000001C536,775.5562500000001,668,775.7992187500001,800,776.0421875000001"
                   fill="none"
                   height="777.5"
-                  id="recharts-line-:r31:"
+                  id="recharts-line-:r63:"
                   name="Percentage"
                   stroke="hsla(150, 48%, 44%, 1)"
                   stroke-dasharray="0px 0px"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-opacity="1"
-                  stroke-width="1.5"
+                  stroke-width="2"
                   width="792"
                 />
               </g>
@@ -6357,7 +8905,7 @@ exports[`LineChart Integration Tests should render with ResponsiveContainer 1`] 
             />
             <defs>
               <clippath
-                id="recharts254-clip"
+                id="recharts362-clip"
               >
                 <rect
                   height="777.5"
@@ -6366,6 +8914,26 @@ exports[`LineChart Integration Tests should render with ResponsiveContainer 1`] 
                   y="0"
                 />
               </clippath>
+            </defs>
+            <defs>
+              <lineargradient
+                id="r5g-wash"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0.18"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0"
+                />
+              </lineargradient>
             </defs>
             <g
               data-blade-chart-plot-border=""
@@ -6413,7 +8981,49 @@ exports[`LineChart Integration Tests should render with ResponsiveContainer 1`] 
             </g>
             <g
               tabindex="-1"
-            />
+            >
+              <g
+                class="recharts-layer recharts-area"
+              >
+                <g
+                  class="recharts-layer"
+                >
+                  <defs>
+                    <clippath
+                      id="animationClipPath-recharts-area-:r5i:"
+                    >
+                      <rect
+                        height="778"
+                        width="0"
+                        x="8"
+                        y="0"
+                      />
+                    </clippath>
+                  </defs>
+                  <g
+                    class="recharts-layer"
+                    clip-path="url(#animationClipPath-recharts-area-:r5i:)"
+                  >
+                    <g
+                      class="recharts-layer"
+                    >
+                      <path
+                        class="recharts-curve recharts-area-area"
+                        d="M8,259.1666666666667C96,302.36111111111114,184,345.55555555555554,272,388.75C360,431.94444444444446,448,518.3333333333334,536,518.3333333333334C624,518.3333333333334,712,323.95833333333337,800,129.58333333333331L800,777.5C712,777.5,624,777.5,536,777.5C448,777.5,360,777.5,272,777.5C184,777.5,96,777.5,8,777.5Z"
+                        fill="url(#r5g-wash)"
+                        fill-opacity="1"
+                        height="777.5"
+                        id="recharts-area-:r5i:"
+                        stroke="none"
+                        stroke-width="1"
+                        style="pointer-events: none;"
+                        width="792"
+                      />
+                    </g>
+                  </g>
+                </g>
+              </g>
+            </g>
             <g
               tabindex="-1"
             />
@@ -6431,7 +9041,7 @@ exports[`LineChart Integration Tests should render with ResponsiveContainer 1`] 
                   d="M8,259.1666666666667C96,302.36111111111114,184,345.55555555555554,272,388.75C360,431.94444444444446,448,518.3333333333334,536,518.3333333333334C624,518.3333333333334,712,323.95833333333337,800,129.58333333333331"
                   fill="none"
                   height="777.5"
-                  id="recharts-line-:r2o:"
+                  id="recharts-line-:r5h:"
                   stroke="transparent"
                   stroke-dasharray="0px 0px"
                   stroke-width="15"
@@ -6446,13 +9056,13 @@ exports[`LineChart Integration Tests should render with ResponsiveContainer 1`] 
                   d="M8,259.1666666666667C96,302.36111111111114,184,345.55555555555554,272,388.75C360,431.94444444444446,448,518.3333333333334,536,518.3333333333334C624,518.3333333333334,712,323.95833333333337,800,129.58333333333331"
                   fill="none"
                   height="777.5"
-                  id="recharts-line-:r2p:"
+                  id="recharts-line-:r5j:"
                   stroke="hsla(218, 100%, 63%, 1)"
                   stroke-dasharray="0px 0px"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-opacity="1"
-                  stroke-width="1.5"
+                  stroke-width="2"
                   width="792"
                 />
               </g>
@@ -6841,7 +9451,7 @@ exports[`LineChart Styling Tests should apply correct animation properties for d
             />
             <defs>
               <clippath
-                id="recharts323-clip"
+                id="recharts461-clip"
               >
                 <rect
                   height="800"
@@ -6851,9 +9461,71 @@ exports[`LineChart Styling Tests should apply correct animation properties for d
                 />
               </clippath>
             </defs>
+            <defs>
+              <lineargradient
+                id="r64-wash"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0.18"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0"
+                />
+              </lineargradient>
+            </defs>
             <g
               tabindex="-1"
-            />
+            >
+              <g
+                class="recharts-layer recharts-area"
+              >
+                <g
+                  class="recharts-layer"
+                >
+                  <defs>
+                    <clippath
+                      id="animationClipPath-recharts-area-:r66:"
+                    >
+                      <rect
+                        height="801"
+                        width="0"
+                        x="0"
+                        y="0"
+                      />
+                    </clippath>
+                  </defs>
+                  <g
+                    class="recharts-layer"
+                    clip-path="url(#animationClipPath-recharts-area-:r66:)"
+                  >
+                    <g
+                      class="recharts-layer"
+                    >
+                      <path
+                        class="recharts-curve recharts-area-area"
+                        d="M0,266.6666666666667C88.8888888888889,311.11111111111114,177.77777777777777,355.55555555555554,266.6666666666667,400C355.5555555555556,444.44444444444446,444.44444444444446,533.3333333333334,533.3333333333334,533.3333333333334C622.2222222222223,533.3333333333334,711.1111111111111,333.33333333333337,800,133.33333333333331L800,800C711.1111111111111,800,622.2222222222223,800,533.3333333333334,800C444.44444444444446,800,355.5555555555556,800,266.6666666666667,800C177.77777777777777,800,88.8888888888889,800,0,800Z"
+                        fill="url(#r64-wash)"
+                        fill-opacity="1"
+                        height="800"
+                        id="recharts-area-:r66:"
+                        stroke="none"
+                        stroke-width="1"
+                        style="pointer-events: none;"
+                        width="800"
+                      />
+                    </g>
+                  </g>
+                </g>
+              </g>
+            </g>
             <g
               tabindex="-1"
             />
@@ -6871,7 +9543,7 @@ exports[`LineChart Styling Tests should apply correct animation properties for d
                   d="M0,266.6666666666667C88.8888888888889,311.11111111111114,177.77777777777777,355.55555555555554,266.6666666666667,400C355.5555555555556,444.44444444444446,444.44444444444446,533.3333333333334,533.3333333333334,533.3333333333334C622.2222222222223,533.3333333333334,711.1111111111111,333.33333333333337,800,133.33333333333331"
                   fill="none"
                   height="800"
-                  id="recharts-line-:r32:"
+                  id="recharts-line-:r65:"
                   stroke="transparent"
                   stroke-dasharray="0px 0px"
                   stroke-width="15"
@@ -6886,13 +9558,13 @@ exports[`LineChart Styling Tests should apply correct animation properties for d
                   d="M0,266.6666666666667C88.8888888888889,311.11111111111114,177.77777777777777,355.55555555555554,266.6666666666667,400C355.5555555555556,444.44444444444446,444.44444444444446,533.3333333333334,533.3333333333334,533.3333333333334C622.2222222222223,533.3333333333334,711.1111111111111,333.33333333333337,800,133.33333333333331"
                   fill="none"
                   height="800"
-                  id="recharts-line-:r33:"
+                  id="recharts-line-:r67:"
                   stroke="hsla(218, 100%, 63%, 1)"
                   stroke-dasharray="0px, 0px"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-opacity="1"
-                  stroke-width="1.5"
+                  stroke-width="2"
                   width="800"
                 />
               </g>
@@ -6985,7 +9657,7 @@ exports[`LineChart Styling Tests should apply correct animation properties for s
             />
             <defs>
               <clippath
-                id="recharts328-clip"
+                id="recharts468-clip"
               >
                 <rect
                   height="800"
@@ -6995,9 +9667,71 @@ exports[`LineChart Styling Tests should apply correct animation properties for s
                 />
               </clippath>
             </defs>
+            <defs>
+              <lineargradient
+                id="r68-wash"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0.18"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0"
+                />
+              </lineargradient>
+            </defs>
             <g
               tabindex="-1"
-            />
+            >
+              <g
+                class="recharts-layer recharts-area"
+              >
+                <g
+                  class="recharts-layer"
+                >
+                  <defs>
+                    <clippath
+                      id="animationClipPath-recharts-area-:r6a:"
+                    >
+                      <rect
+                        height="801"
+                        width="0"
+                        x="0"
+                        y="0"
+                      />
+                    </clippath>
+                  </defs>
+                  <g
+                    class="recharts-layer"
+                    clip-path="url(#animationClipPath-recharts-area-:r6a:)"
+                  >
+                    <g
+                      class="recharts-layer"
+                    >
+                      <path
+                        class="recharts-curve recharts-area-area"
+                        d="M0,266.6666666666667C88.8888888888889,311.11111111111114,177.77777777777777,355.55555555555554,266.6666666666667,400C355.5555555555556,444.44444444444446,444.44444444444446,533.3333333333334,533.3333333333334,533.3333333333334C622.2222222222223,533.3333333333334,711.1111111111111,333.33333333333337,800,133.33333333333331L800,800C711.1111111111111,800,622.2222222222223,800,533.3333333333334,800C444.44444444444446,800,355.5555555555556,800,266.6666666666667,800C177.77777777777777,800,88.8888888888889,800,0,800Z"
+                        fill="url(#r68-wash)"
+                        fill-opacity="1"
+                        height="800"
+                        id="recharts-area-:r6a:"
+                        stroke="none"
+                        stroke-width="1"
+                        style="pointer-events: none;"
+                        width="800"
+                      />
+                    </g>
+                  </g>
+                </g>
+              </g>
+            </g>
             <g
               tabindex="-1"
             />
@@ -7015,7 +9749,7 @@ exports[`LineChart Styling Tests should apply correct animation properties for s
                   d="M0,266.6666666666667C88.8888888888889,311.11111111111114,177.77777777777777,355.55555555555554,266.6666666666667,400C355.5555555555556,444.44444444444446,444.44444444444446,533.3333333333334,533.3333333333334,533.3333333333334C622.2222222222223,533.3333333333334,711.1111111111111,333.33333333333337,800,133.33333333333331"
                   fill="none"
                   height="800"
-                  id="recharts-line-:r34:"
+                  id="recharts-line-:r69:"
                   stroke="transparent"
                   stroke-dasharray="0px 0px"
                   stroke-width="15"
@@ -7030,13 +9764,13 @@ exports[`LineChart Styling Tests should apply correct animation properties for s
                   d="M0,266.6666666666667C88.8888888888889,311.11111111111114,177.77777777777777,355.55555555555554,266.6666666666667,400C355.5555555555556,444.44444444444446,444.44444444444446,533.3333333333334,533.3333333333334,533.3333333333334C622.2222222222223,533.3333333333334,711.1111111111111,333.33333333333337,800,133.33333333333331"
                   fill="none"
                   height="800"
-                  id="recharts-line-:r35:"
+                  id="recharts-line-:r6b:"
                   stroke="hsla(218, 100%, 63%, 1)"
                   stroke-dasharray="0px 0px"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-opacity="1"
-                  stroke-width="1.5"
+                  stroke-width="2"
                   width="800"
                 />
               </g>

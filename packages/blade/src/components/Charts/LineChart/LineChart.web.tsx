@@ -9,8 +9,9 @@ import React, {
   cloneElement,
 } from 'react';
 import {
-  LineChart as RechartsLineChart,
+  ComposedChart as RechartsComposedChart,
   Line as RechartsLine,
+  Area as RechartsArea,
   ResponsiveContainer as RechartsResponsiveContainer,
   Customized as RechartsCustomized,
 } from 'recharts';
@@ -26,8 +27,13 @@ import type {
 import {
   CHART_FADE_OPACITY,
   CHART_MARGIN,
+  LINE_STROKE_WIDTH,
+  LINE_WASH_OPACITY,
   componentId as commonComponentIds,
 } from '../CommonChartComponents/tokens';
+import { useGradientNamespace } from '../utils/useGradientNamespace';
+import { getActiveDotStyle } from '../utils/activeDotStyle';
+import { ChartFadeGradient } from '../utils/ChartFadeGradient';
 import { ChartSurface } from '../CommonChartComponents/ChartSurface';
 import { ChartPlotBorder } from '../CommonChartComponents/CommonChartComponents.web';
 import {
@@ -146,17 +152,22 @@ const Line: React.FC<ChartLineProps> = ({
     updateHoveredDataKey(null);
   }, [updateHoveredDataKey]);
 
-  // activeDot config with hover handlers
+  // The hovered point: an 8px dot in the surface colour with a 2px ring in the line's colour.
   const activeDotConfig = useMemo(
     () =>
       activeDot
         ? {
+            ...getActiveDotStyle(theme, colorToken),
             onMouseEnter: () => updateHoveredDataKey(dataKey as string),
             onMouseLeave: () => updateHoveredDataKey(null),
           }
         : false,
-    [activeDot, dataKey, updateHoveredDataKey],
+    [activeDot, dataKey, updateHoveredDataKey, colorToken, theme],
   );
+
+  // The wash under the line: its colour at 18% at the top, fading to nothing. The namespace is this
+  // line's own.
+  const washGradientId = `${useGradientNamespace('line')}-wash`;
 
   // When this line declares a range, render two invisible bound lines so Recharts computes their
   // geometry and folds them into the y-domain. ChartLineWrapper's reference-band layer reads these
@@ -214,6 +225,28 @@ const Line: React.FC<ChartLineProps> = ({
         tooltipType="none"
         hide={hide}
       />
+      <defs>
+        <ChartFadeGradient id={washGradientId} color={colorToken} topOpacity={LINE_WASH_OPACITY} />
+      </defs>
+      {dataKey !== undefined ? (
+        <RechartsArea
+          key={`line-${dataKey}-wash`}
+          type={type}
+          dataKey={dataKey}
+          stroke="none"
+          fill={`url(#${washGradientId})`}
+          fillOpacity={animatedOpacity}
+          dot={false}
+          activeDot={false}
+          connectNulls={isSolidBridge}
+          legendType="none"
+          tooltipType="none"
+          animationBegin={animationBegin}
+          animationDuration={animationDuration}
+          hide={hide}
+          style={{ pointerEvents: 'none' }}
+        />
+      ) : null}
       {/*
        * The dashed bridge across null points is rendered by ChartLineWrapper's <Customized> layer
        * (NullBridgeLayer) as a curved path following the monotone spline, so it can span only the
@@ -222,7 +255,7 @@ const Line: React.FC<ChartLineProps> = ({
       <RechartsLine
         key={`line-${dataKey}-main`}
         stroke={colorToken}
-        strokeWidth={1.5}
+        strokeWidth={LINE_STROKE_WIDTH}
         strokeDasharray={strokeDasharray}
         type={type}
         dataKey={dataKey}
@@ -543,7 +576,7 @@ const ChartLineWrapper: React.FC<ChartLineWrapperProps & TestID & DataAnalyticsA
               d={d}
               fill="none"
               stroke={stroke}
-              strokeWidth={1.5}
+              strokeWidth={LINE_STROKE_WIDTH}
               strokeDasharray={NULL_BRIDGE_DASHARRAY}
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -615,7 +648,8 @@ const ChartLineWrapper: React.FC<ChartLineWrapperProps & TestID & DataAnalyticsA
             yLabelPosition={display.yLabelPosition}
           >
             <RechartsResponsiveContainer width="100%" height="100%">
-              <RechartsLineChart
+              {/* A composed chart, so each line can draw its wash (an area) under it. */}
+              <RechartsComposedChart
                 data={data}
                 onMouseLeave={() => setHoveredDataKey(null)}
                 margin={CHART_MARGIN}
@@ -625,7 +659,7 @@ const ChartLineWrapper: React.FC<ChartLineWrapperProps & TestID & DataAnalyticsA
                 {lineChartModifiedChildrens}
                 {display.showBorder ? <ChartPlotBorder /> : null}
                 {hasDashedBridge ? <RechartsCustomized component={renderNullBridges} /> : null}
-              </RechartsLineChart>
+              </RechartsComposedChart>
             </RechartsResponsiveContainer>
           </ChartSurface>
         </BaseBox>

@@ -40,10 +40,16 @@ import type {
 import { useWarnWebOnlyChartProps } from '../CommonChartComponents/chartDisplayOptions';
 import {
   CHART_FADE_OPACITY,
+  HOVER_GUIDE_COLOR,
+  HOVER_GUIDE_WIDTH,
+  LINE_STROKE_WIDTH,
+  LINE_WASH_OPACITY,
   REFERENCE_BAND_DEFAULT_COLOR,
   REFERENCE_BAND_FILL_OPACITY,
 } from '../CommonChartComponents/tokens';
 import { componentIds } from './componentIds';
+import { getActiveDotStyle } from '../utils/activeDotStyle';
+import { ChartFadeGradient } from '../utils/ChartFadeGradient';
 import { LineChartContext } from './LineChartContext';
 import { monotoneInterpolate } from '../utils/nullBridgeUtils';
 import { buildBandAreaPath } from '../utils/referenceBandUtils';
@@ -88,10 +94,7 @@ const X_TICK_LABEL_GAP = 8;
 const TICK_LINE_HEIGHT = TICK_FONT_SIZE + 2;
 // Cap wrapped label rows so a very long label can't consume the whole chart.
 const MAX_TICK_LABEL_LINES = 3;
-const LINE_STROKE_WIDTH = 1.5;
 const DOT_RADIUS = 3;
-const ACTIVE_DOT_OUTER_RADIUS = 6;
-const ACTIVE_DOT_INNER_RADIUS = 3.5;
 
 /** Fixed tooltip width so wrapped labels are measured in the first layout pass. */
 const TOOLTIP_WIDTH = 160;
@@ -697,16 +700,28 @@ const LineSeries = ({
 
   const clipProps = useAnimatedProps(() => ({ width: Math.max(0, plotWidth * draw.value) }));
   const dimProps = useAnimatedProps(() => ({ strokeOpacity: dim.value }));
+  const washDimProps = useAnimatedProps(() => ({ fillOpacity: dim.value }));
 
-  const segments = useMemo(() => buildSegments(points, line.connectNulls, line.connectNullsStyle), [
-    points,
-    line.connectNulls,
-    line.connectNullsStyle,
-  ]);
+  // Each segment's path, built once, and the wash under it: the path closed down to the baseline.
+  const segments = useMemo(
+    () =>
+      buildSegments(points, line.connectNulls, line.connectNullsStyle).map((segment) => {
+        const d = buildPath(segment.points, line.type);
+        const first = segment.points[0];
+        const last = segment.points[segment.points.length - 1];
+        const washD =
+          segment.isNullBridge || segment.points.length < 2
+            ? null
+            : `${d} L ${last.x} ${plotHeight} L ${first.x} ${plotHeight} Z`;
+        return { ...segment, d, washD };
+      }),
+    [points, line.connectNulls, line.connectNullsStyle, line.type, plotHeight],
+  );
   const dash = getStrokeDasharray(theme, line.strokeStyle);
   // Dash pattern for the stretch drawn across null points (only present for dashed bridges).
   const nullBridgeDash = '5 5';
   const clipId = `line-${chartId}-reveal-${index}`;
+  const washId = `line-${chartId}-wash-${index}`;
 
   return (
     <G>
@@ -714,13 +729,25 @@ const LineSeries = ({
         <ClipPath id={clipId}>
           <AnimatedRect x={0} y={0} height={plotHeight} animatedProps={clipProps} />
         </ClipPath>
+        {/* The wash under the line: its colour at 18% at the top, fading to nothing, as on web. */}
+        <ChartFadeGradient id={washId} color={color} topOpacity={LINE_WASH_OPACITY} />
       </Defs>
       <G clipPath={`url(#${clipId})`}>
+        {segments.map((segment, segmentIndex) =>
+          segment.washD ? (
+            <AnimatedPath
+              key={`wash-${segmentIndex}`}
+              d={segment.washD}
+              fill={`url(#${washId})`}
+              animatedProps={washDimProps}
+            />
+          ) : null,
+        )}
         {segments.map((segment, segmentIndex) => (
           <AnimatedPath
             key={`segment-${segmentIndex}`}
             testID={`line-path-${line.dataKey}`}
-            d={buildPath(segment.points, line.type)}
+            d={segment.d}
             stroke={color}
             strokeWidth={LINE_STROKE_WIDTH}
             strokeDasharray={segment.isNullBridge ? nullBridgeDash : dash}
@@ -1500,6 +1527,18 @@ const ChartLineWrapper: React.FC<ChartLineWrapperProps & TestID & DataAnalyticsA
                     />
                   ))}
 
+                  {/* The hover guide: a 1px line at the scrubbed point, top to bottom of the plot. */}
+                  {activeIndex !== undefined ? (
+                    <Line
+                      x1={xForIndex(activeIndex)}
+                      x2={xForIndex(activeIndex)}
+                      y1={0}
+                      y2={plotHeight}
+                      stroke={getIn(theme.colors, HOVER_GUIDE_COLOR)}
+                      strokeWidth={HOVER_GUIDE_WIDTH}
+                    />
+                  ) : null}
+
                   {lineGeometries.map((geometry, idx) => (
                     <LineSeries
                       key={`line-${geometry.line.dataKey}`}
@@ -1521,23 +1560,12 @@ const ChartLineWrapper: React.FC<ChartLineWrapperProps & TestID & DataAnalyticsA
                         const point = geometry.points[activeIndex];
                         if (!point || point.value === null) return null;
                         return (
-                          <G key={`active-dot-${geometry.line.dataKey}`}>
-                            <Circle
-                              cx={point.x}
-                              cy={point.y}
-                              r={ACTIVE_DOT_OUTER_RADIUS}
-                              fill={geometry.color}
-                              fillOpacity={0.2}
-                            />
-                            <Circle
-                              cx={point.x}
-                              cy={point.y}
-                              r={ACTIVE_DOT_INNER_RADIUS}
-                              fill={geometry.color}
-                              stroke={getIn(theme.colors, 'surface.background.gray.intense')}
-                              strokeWidth={1.5}
-                            />
-                          </G>
+                          <Circle
+                            key={`active-dot-${geometry.line.dataKey}`}
+                            cx={point.x}
+                            cy={point.y}
+                            {...getActiveDotStyle(theme, geometry.color)}
+                          />
                         );
                       })
                     : null}

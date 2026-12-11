@@ -18,12 +18,17 @@ import type {
   ChartXAxisProps,
 } from '../CommonChartComponents';
 import { CommonChartComponentsContext } from '../CommonChartComponents';
-import { CHART_MARGIN, componentId as commonComponentIds } from '../CommonChartComponents/tokens';
+import {
+  AREA_FILL_OPACITY,
+  CHART_MARGIN,
+  LINE_STROKE_WIDTH,
+  componentId as commonComponentIds,
+} from '../CommonChartComponents/tokens';
 import {
   resolveChartDisplayOptions,
   readChildDisplayProps,
 } from '../CommonChartComponents/chartDisplayOptions';
-import type { ChartAreaProps, ChartAreaWrapperProps, ChartColorGradientProps } from './types';
+import type { ChartAreaProps, ChartAreaWrapperProps } from './types';
 import { componentIds } from './componentIds';
 import { makeAnalyticsAttribute } from '~utils/makeAnalyticsAttribute';
 
@@ -31,6 +36,8 @@ import type { DataAnalyticsAttribute, TestID } from '~utils/types';
 import { useTheme } from '~components/BladeProvider';
 import { metaAttribute } from '~utils/metaAttribute';
 import { useGradientNamespace } from '../utils/useGradientNamespace';
+import { getActiveDotStyle } from '../utils/activeDotStyle';
+import { ChartFadeGradient } from '../utils/ChartFadeGradient';
 
 import { ChartSurface } from '../CommonChartComponents/ChartSurface';
 import { ChartPlotBorder } from '../CommonChartComponents/CommonChartComponents.web';
@@ -38,6 +45,17 @@ import BaseBox from '~components/Box/BaseBox';
 import getIn from '~utils/lodashButBetter/get';
 import { assignWithoutSideEffects } from '~utils/assignWithoutSideEffects';
 import { getComponentId } from '~utils/isValidAllowedChildren';
+
+/**
+ * An area's colour, for its line and its fill: a custom colour's strongest step, else the theme
+ * colour it was given.
+ */
+const getAreaColorToken = (
+  mapping: DataColorMapping[string] | undefined,
+): DataColorMapping[string]['colorToken'] | undefined =>
+  mapping?.isCustomColor && mapping.colorToken
+    ? getHighestColorInRange({ colorToken: mapping.colorToken })
+    : mapping?.colorToken;
 
 // Dash pattern used for the line drawn across null points on a dashed bridge.
 const NULL_BRIDGE_DASHARRAY = '5 5';
@@ -87,14 +105,16 @@ const Area: React.FC<ChartAreaProps> = ({
       dataKey={dataKey}
       name={name}
       stroke={colorToken}
-      fillOpacity={0.5}
       type={type}
       connectNulls={isSolidBridge}
       legendType={showLegend ? 'rect' : 'none'}
-      strokeWidth={1.5}
+      strokeWidth={LINE_STROKE_WIDTH}
+      strokeLinecap="round"
+      strokeLinejoin="round"
       dot={dot}
       stackId={stackId}
-      activeDot={activeDot}
+      // The hovered point: an 8px dot in the surface colour with a 2px ring in the area's colour.
+      activeDot={activeDot === true ? getActiveDotStyle(theme, colorToken) : activeDot}
       animationBegin={animationBegin}
       animationDuration={animationDuration}
       hide={hide}
@@ -105,35 +125,6 @@ const Area: React.FC<ChartAreaProps> = ({
 const ChartArea = assignWithoutSideEffects(Area, {
   componentId: componentIds.ChartArea,
 });
-
-const ChartColorGradient: React.FC<ChartColorGradientProps> = ({
-  index,
-  color,
-  totalAreaChartChildren,
-  id,
-}) => {
-  const { colorScheme, theme } = useTheme();
-  const isDarkMode = colorScheme === 'dark';
-  const themeColors = useChartsColorTheme({
-    colorTheme: 'categorical',
-    chartName: 'area',
-    chartDataIndicators: totalAreaChartChildren,
-  });
-
-  const colorToken = getIn(
-    theme.colors,
-    getHighestColorInRange({
-      colorToken: color ?? themeColors[index],
-      followIntensityMapping: true,
-    }),
-  );
-  return (
-    <linearGradient id={id} key={id} x1="0" y1="0" x2="0" y2="1">
-      <stop offset="5%" stopColor={colorToken} stopOpacity={isDarkMode ? 0.28 : 1} />
-      <stop offset="95%" stopColor={colorToken} stopOpacity={isDarkMode ? 0.12 : 0.32} />
-    </linearGradient>
-  );
-};
 
 // Main components
 const ChartAreaWrapper: React.FC<ChartAreaWrapperProps & TestID & DataAnalyticsAttribute> = ({
@@ -160,12 +151,8 @@ const ChartAreaWrapper: React.FC<ChartAreaWrapperProps & TestID & DataAnalyticsA
   // State to track which areas are currently selected (visible)
   const [selectedDataKeys, setSelectedDataKeys] = useState<string[] | undefined>(undefined);
 
-  const {
-    modifiedChildren,
-    totalAreaChartChildren,
-    dataColorMapping,
-    secondaryDataKey,
-  } = useMemo(() => {
+  const { theme } = useTheme();
+  const { modifiedChildren, dataColorMapping, secondaryDataKey } = useMemo(() => {
     const childrenArray = React.Children.toArray(children);
     const dataColorMapping: DataColorMapping = {};
 
@@ -385,7 +372,7 @@ const ChartAreaWrapper: React.FC<ChartAreaWrapperProps & TestID & DataAnalyticsA
             d={d}
             fill="none"
             stroke={stroke}
-            strokeWidth={1.5}
+            strokeWidth={LINE_STROKE_WIDTH}
             strokeDasharray={NULL_BRIDGE_DASHARRAY}
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -425,12 +412,16 @@ const ChartAreaWrapper: React.FC<ChartAreaWrapperProps & TestID & DataAnalyticsA
             <RechartsAreaChart data={data} margin={CHART_MARGIN}>
               <defs>
                 {Object.keys(dataColorMapping).map((dataKey, index) => (
-                  <ChartColorGradient
+                  // The fill is the area's own line colour, at 24% at the top, fading to nothing at
+                  // the bottom. It reads the same in dark mode.
+                  <ChartFadeGradient
                     key={`color-${gradientNamespace}-${index}-${dataKey}`}
                     id={`color-${gradientNamespace}-${index}-${dataKey}`}
-                    index={index}
-                    color={dataColorMapping[dataKey].colorToken}
-                    totalAreaChartChildren={totalAreaChartChildren}
+                    color={getIn(
+                      theme.colors,
+                      getAreaColorToken(dataColorMapping[dataKey]) ?? themeColors[index],
+                    )}
+                    topOpacity={AREA_FILL_OPACITY}
                   />
                 ))}
               </defs>
