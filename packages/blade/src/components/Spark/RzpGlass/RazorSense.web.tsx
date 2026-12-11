@@ -107,7 +107,6 @@ const toError = (error: unknown): Error =>
 
 /** `rippleWave` (deprecated: `RayLoader` replaces it): its own module, loaded only for it */
 const RippleWaveBox = forwardRef<HTMLDivElement, RzpGlassProps>(function RippleWaveBox(props, ref) {
-  const mode = useTheme().colorScheme === 'dark' ? 'dark' : 'light';
   const [RippleWave, setRippleWave] = useState<typeof RippleWaveComponent | null>(null);
   const onErrorRef = useRef(props.onError);
   onErrorRef.current = props.onError;
@@ -139,7 +138,6 @@ const RippleWaveBox = forwardRef<HTMLDivElement, RzpGlassProps>(function RippleW
       {RippleWave ? (
         <RippleWave
           isPaused={Boolean(props.paused)}
-          colorScheme={mode}
           glassProps={props}
           onLoad={props.onLoad}
           onError={(error) => onErrorRef.current?.(toError(error))}

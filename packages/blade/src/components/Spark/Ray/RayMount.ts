@@ -1118,6 +1118,7 @@ class RayMount {
       }),
     );
     film.host.start();
+    this.shiftLooks(film); // (its script is made as it starts, and its first pass worked out a task later: from his looks)
   }
 
   /**
@@ -1245,9 +1246,11 @@ class RayMount {
   }
 
   /**
-   * His looks moved by options.lookY: every pose of the film's script (looks are his Figma px), once (its start simulates
-   * the script again), as flow 9's inv8.js moves his eyes and the glass in its film; his own Ray's eyes move with them
-   * (RayPlayer's eyeY), so a film takes him from rest with his eyes where they were.
+   * His looks moved by options.lookY: every pose of the film's script (looks are his Figma px), once, as flow 9's inv8.js moves his
+   * eyes and the glass in its film; his own Ray's eyes move with them (RayPlayer's eyeY), so a film takes him from rest with his eyes
+   * where they were. As the film loads, so its first pass is worked out with them (mountFilm), and as it starts, for a film taken from
+   * another Ray (filmPool) or one his lookY changed under: its start plays the page's first pass for its script as it is then (worked
+   * out then, if the page hasn't one).
    */
   private shiftLooks(film: Film): void {
     type Pose = { look?: [number, number] };
