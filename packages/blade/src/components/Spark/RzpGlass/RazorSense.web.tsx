@@ -11,6 +11,7 @@ import { FRESH_RANGES, holdInRange } from '../RazorSenseEngine/freshRanges';
 import type { FreshSuccessPiece } from '../RazorSenseEngine';
 import { useTheme } from '~components/BladeProvider';
 import { useMergeRefs } from '~utils/useMergeRefs';
+import { logger } from '~utils/logger';
 import { makeAccessible } from '~utils/makeAccessible';
 
 /**
@@ -104,11 +105,21 @@ const boxStyle = (
 const toError = (error: unknown): Error =>
   error instanceof Error ? error : new Error(String(error));
 
-/** `rippleWave`: its own module, loaded only for it */
+/** `rippleWave` (deprecated: `RayLoader` replaces it): its own module, loaded only for it */
 const RippleWaveBox = forwardRef<HTMLDivElement, RzpGlassProps>(function RippleWaveBox(props, ref) {
   const [RippleWave, setRippleWave] = useState<typeof RippleWaveComponent | null>(null);
   const onErrorRef = useRef(props.onError);
   onErrorRef.current = props.onError;
+  useEffect(() => {
+    if (__DEV__) {
+      logger({
+        type: 'warn',
+        moduleName: 'RazorSense',
+        message:
+          'preset="rippleWave" is deprecated and will be removed in the next major version. Use RayLoader instead (<RayLoader isLoading={…} onComplete={…} accessibilityLabel="…" />), and drop any logo or Ray mark drawn over it.',
+      });
+    }
+  }, []);
   useEffect(() => {
     let isMounted = true;
     import('./rippleWave')
@@ -223,7 +234,7 @@ const FreshRazorSense = forwardRef<HTMLDivElement, RzpGlassProps>(function Fresh
  * - `bottomWave`: the 2.0 bottom wave, settled under the chat input laid over the box, pulsing as it's typed in.
  * - `circleSlideUp`: `RazorSenseSuccess`'s orb alone, rising to where the screen's tick goes and timed to it (no badge or check of
  *   its own: the screen's tick is the one).
- * - `rippleWave`: drawn as before, for now.
+ * - `rippleWave`: drawn as before. Deprecated: use `RayLoader` instead; it will be removed in the next major version.
  *
  * `paused` holds it on a still frame; `onLoad` and `onError` are called as before. The props that set up today's shader and video
  * (`zoom`, `panX`, `startTime`, the gradient maps, `backgroundColor`...) have nothing to set in 2.0: they're accepted and left alone.

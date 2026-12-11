@@ -16,6 +16,7 @@ export const FILMS = {
   "readbox": () => import('./films/readbox').then(film),
   "droop": () => import('./films/droop').then(film),
   "mic": () => import('./films/mic').then(film),
+  "dash": () => import('./films/dash').then(film),
 };
 
 // loaded only when a Ray needs one (the wardrobe: a Ray given `wear`; his own coin flip: a Ray that can be clicked), each into its own

@@ -22,6 +22,7 @@ afterEach(() => jest.restoreAllMocks());
 
 describe('<RazorSense preset="rippleWave" /> takes today’s shader and video props, as before', () => {
   it('hands them to today’s renderer; its box, preset, paused and callbacks stay its own', async () => {
+    jest.spyOn(console, 'warn').mockImplementation(() => undefined); // (it's deprecated: the last test checks the warning)
     const onLoad = jest.fn();
     const { container } = renderWithTheme(
       <RazorSense
@@ -76,5 +77,13 @@ describe('<RazorSense preset="rippleWave" /> takes today’s shader and video pr
     const legacy = jest.spyOn(legacyUtils, 'preloadLegacyAssets').mockResolvedValue(undefined);
     await preloadRazorSenseAssets('rippleWave', 'https://cdn.example/rzp', 'dark');
     expect(legacy).toHaveBeenCalledWith('rippleWave', 'https://cdn.example/rzp', 'dark');
+  });
+
+  it('says in development, once as it mounts, that it’s deprecated, pointing to RayLoader', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    renderWithTheme(<RazorSense preset="rippleWave" />);
+    await waitFor(() => expect(mockGlass.length).toBeGreaterThan(0)); // (still drawn as before)
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0][0]).toMatch(/preset="rippleWave" is deprecated.*RayLoader/);
   });
 });
