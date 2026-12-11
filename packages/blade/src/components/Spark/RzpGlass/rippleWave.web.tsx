@@ -3,15 +3,9 @@ import { RzpGlass } from './RzpGlass';
 import { preloadLegacyAssets } from './utils';
 import type { RzpGlassProps } from './types';
 
-/**
- * `RazorSense`'s `rippleWave`, in a module of its own: the wrapper imports it only for that preset, and #4137 (Ray's loader)
- * replaces this module's body with `RayLoader`'s look, keeping its exports and props.
- */
+/** `RazorSense`'s `rippleWave`, in a module of its own: the wrapper imports it only for that preset */
 type RippleWaveProps = {
   isPaused?: boolean;
-  // (today's renderer reads Blade's color scheme itself; RayLoader's look in #4137 takes it from here)
-  // eslint-disable-next-line react/no-unused-prop-types
-  colorScheme: 'light' | 'dark';
   /** once it's showing */
   onLoad?: () => void;
   /** it can't animate here */
