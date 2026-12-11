@@ -1,3 +1,5 @@
+import { opacity } from '~tokens/global';
+
 const RECT_WIDTH = 80;
 const RECT_HEIGHT = 30;
 const TEXT_BASELINE = 15;
@@ -24,7 +26,12 @@ const X_AXIS_LABEL_HEIGHT = 16;
 const MIN_WIDTH = RECT_WIDTH;
 const MAX_WIDTH = 200;
 
-const DEFAULT_COLOR = 'data.background.categorical.blue.moderate';
+// Kept as a public export. The charts themselves take their default from `useChartsColorTheme`,
+// which picks the step for the colour scheme (`strong` in dark mode).
+const DEFAULT_COLOR = 'data.background.categorical.blue.intense';
+
+// On hover, every mark but the hovered one fades to this one level, in every chart (opacity.400).
+const CHART_FADE_OPACITY = opacity[400];
 
 // Default fill colour + opacity for the reference band. A faint categorical blue rendered at a
 // low opacity reads as a subtle shaded range behind the trend line (matches the Figma design).
@@ -87,6 +94,7 @@ export {
   MIN_WIDTH,
   MAX_WIDTH,
   DEFAULT_COLOR,
+  CHART_FADE_OPACITY,
   REFERENCE_BAND_DEFAULT_COLOR,
   REFERENCE_BAND_DEFAULT_NAME,
   REFERENCE_BAND_FILL_OPACITY,

@@ -6,7 +6,7 @@ import {
   Customized as RechartsCustomized,
   ResponsiveContainer as RechartsResponsiveContainer,
 } from 'recharts';
-import { useChartsColorTheme, getHighestColorInRange, assignDataColorMapping } from '../utils';
+import { useChartsColorTheme, assignDataColorMapping } from '../utils';
 import { CommonChartComponentsContext } from '../CommonChartComponents';
 import type {
   DataColorMapping,
@@ -15,6 +15,7 @@ import type {
 } from '../CommonChartComponents';
 import type { RangeMap, ChartReferenceBandProps } from '../CommonChartComponents/types';
 import {
+  CHART_FADE_OPACITY,
   CHART_MARGIN,
   componentId as commonComponentIds,
   REFERENCE_BAND_DEFAULT_NAME,
@@ -28,15 +29,16 @@ import { BarChartContext, useBarChartContext } from './BarChartContext';
 import { useBarReferenceBand } from './useBarReferenceBand';
 import type { ChartBarProps, ChartBarWrapperProps } from './types';
 import {
-  DISTANCE_BETWEEN_STACKED_BARS,
   componentIds,
-  BAR_SIZE,
-  DISTANCE_BETWEEN_BARS,
-  DISTANCE_BETWEEN_CATEGORY_BARS,
-  NON_HOVERED_SERIES_OPACITY,
+  BAR_CHART_CORNER_RADIUS,
+  BAR_GAP,
+  BAR_MAX_SIZE,
+  HORIZONTAL_BAR_MAX_SIZE,
   barSeriesClass,
   BAR_RANGE_DEFAULT_NAME,
 } from './tokens';
+import { getBarGradient, getBarPath, getBarValueEnd, getStackPosition } from './barShape';
+import type { BarValueEnd } from './barShape';
 import getIn from '~utils/lodashButBetter/get';
 import { makeAnalyticsAttribute } from '~utils/makeAnalyticsAttribute';
 import isNumber from '~utils/lodashButBetter/isNumber';
@@ -48,14 +50,17 @@ import { ChartPlotBorder } from '../CommonChartComponents/CommonChartComponents.
 import BaseBox from '~components/Box/BaseBox';
 import { assignWithoutSideEffects } from '~utils/assignWithoutSideEffects';
 import { getComponentId } from '~utils/isValidAllowedChildren';
+import { useGradientNamespace } from '../utils/useGradientNamespace';
 
-export type RechartsShapeProps = {
+type RechartsShapeProps = {
   x: number;
   y: number;
   width: number;
   height: number;
   fill: string;
   index: number;
+  value?: number | [number, number];
+  payload?: Record<string, unknown>;
 };
 
 // Bar component - resolves Blade color tokens to actual colors
@@ -90,6 +95,7 @@ const _ChartBar: React.FC<ChartBarProps> = React.memo(
       hoveredDataKey,
       setHoveredBar,
       hasReferenceBand,
+      stackDataKeys,
     } = useBarChartContext();
     const defaultColorArray = useChartsColorTheme({
       colorTheme: _colorTheme,
@@ -97,13 +103,12 @@ const _ChartBar: React.FC<ChartBarProps> = React.memo(
       chartDataIndicators: totalBars,
     });
     const fill = getIn(theme.colors, color ?? defaultColorArray[_index]);
-    const strokeFill = getIn(
-      theme.colors,
-      getHighestColorInRange({
-        colorToken: color ?? defaultColorArray[_index],
-        followIntensityMapping: Boolean(color),
-      }),
-    );
+    // One gradient per value end, shared by all of this series' bars: each bar fills it in its own
+    // box. The ids must not clash with another chart on the page.
+    const gradientNamespace = useGradientNamespace('bar');
+    const isHorizontalBar = layout === 'vertical';
+    const valueEnds: BarValueEnd[] = isHorizontalBar ? ['right', 'left'] : ['top', 'bottom'];
+    const stackId = rest.stackId === undefined ? undefined : String(rest.stackId);
 
     const animationBegin = theme.motion.duration.gentle;
     const animationDuration = theme.motion.duration.gentle;
@@ -186,6 +191,21 @@ const _ChartBar: React.FC<ChartBarProps> = React.memo(
 
     return (
       <>
+        <defs>
+          {valueEnds.map((valueEnd) => {
+            const { baseOpacity, ...vector } = getBarGradient(valueEnd);
+            return (
+              <linearGradient
+                key={valueEnd}
+                id={`${gradientNamespace}-${valueEnd}`}
+                {...vector}
+              >
+                <stop offset="0" stopColor={fill} />
+                <stop offset="1" stopColor={fill} stopOpacity={baseOpacity} />
+              </linearGradient>
+            );
+          })}
+        </defs>
         {boundSeries}
         <RechartsBar
           {...rest}
@@ -216,66 +236,55 @@ const _ChartBar: React.FC<ChartBarProps> = React.memo(
           }
           onMouseLeave={isSeriesHoverEnabled ? () => updateHoveredBar(null) : undefined}
           shape={(props: unknown) => {
-            const { fill, x, y, width, height, index: barIndex } = props as RechartsShapeProps;
+            const { x, y, width, height, index: barIndex, value: rawValue, payload } =
+              props as RechartsShapeProps;
             // Two independent fades meet here: which category is hovered (activeIndex) and which
             // series is hovered (hoveredDataKey).
             //
             // They are combined with `min`, not multiplied. A bar is either de-emphasised or it
             // isn't — being de-emphasised on both axes at once shouldn't compound, which would put
-            // it at 0.2 * 0.2 = 0.04 and render it effectively invisible.
+            // it at 0.24 * 0.24, about 0.06, and render it effectively invisible.
             const categoryOpacity = isNumber(activeIndex)
               ? barIndex === activeIndex
                 ? 1
-                : NON_HOVERED_SERIES_OPACITY
+                : CHART_FADE_OPACITY
               : 1;
-            const seriesOpacity = isOtherSeriesHovered ? NON_HOVERED_SERIES_OPACITY : 1;
+            const seriesOpacity = isOtherSeriesHovered ? CHART_FADE_OPACITY : 1;
             const fillOpacity = Math.min(categoryOpacity, seriesOpacity);
-            const gap = DISTANCE_BETWEEN_STACKED_BARS;
-            const isVertical = layout === 'vertical';
+            const value = Array.isArray(rawValue) ? rawValue[1] - rawValue[0] : rawValue ?? 0;
+            const valueEnd = getBarValueEnd({ isHorizontalBar, isNegative: value < 0 });
 
-            if (isVertical) {
-              return (
-                <>
-                  <rect
-                    fill={fill}
-                    x={x + gap / 1.5}
-                    y={y}
-                    // Never a negative width. A bar narrower than the gap, as at the start of its
-                    // animation, draws nothing.
-                    width={Math.max(0, width - gap)}
-                    height={height}
-                    fillOpacity={fillOpacity}
-                  />
-                  <rect
-                    fill={strokeFill}
-                    x={x + gap / 1.5 + (width - gap) - 1.5} // Position at the right end
-                    y={y}
-                    width={width > gap ? 1.5 : 0}
-                    height={height}
-                    fillOpacity={fillOpacity}
-                  />
-                </>
-              );
-            }
+            // A stacked segment leaves a gap under it unless it is the base, and only the outer
+            // segment is rounded. A bar that is not stacked is both.
+            const { isBase, isOuter } =
+              stackId && seriesKey
+                ? getStackPosition({
+                    dataKey: seriesKey,
+                    stackDataKeys: stackDataKeys?.[stackId] ?? [seriesKey],
+                    row: payload,
+                  })
+                : { isBase: true, isOuter: true };
+            const path = getBarPath({
+              x,
+              y,
+              width,
+              height,
+              radius: isOuter ? BAR_CHART_CORNER_RADIUS : 0,
+              valueEnd,
+              baseGap: isBase ? 0 : BAR_GAP,
+            });
+            // Every bar, an empty one too, carries recharts' x and width for it: the reference band
+            // reads the bar centres off these, one per data row.
             return (
-              <>
-                <rect
-                  fill={fill}
-                  x={x}
-                  y={y + gap / 1.5}
-                  width={width}
-                  height={height > gap ? height - gap : 0}
-                  fillOpacity={fillOpacity}
-                />
-                <rect
-                  fill={strokeFill}
-                  x={x}
-                  y={y + gap / 1.5}
-                  width={width}
-                  height={height > gap ? 1.5 : 0}
-                  fillOpacity={fillOpacity}
-                />
-              </>
+              <g data-bar-x={x} data-bar-width={width}>
+                {path ? (
+                  <path
+                    d={path}
+                    fill={`url(#${gradientNamespace}-${valueEnd})`}
+                    fillOpacity={fillOpacity}
+                  />
+                ) : null}
+              </g>
             );
           }}
         />
@@ -457,6 +466,27 @@ const ChartBarWrapper: React.FC<ChartBarWrapperProps & TestID & DataAnalyticsAtt
     return map;
   }, [children]);
 
+  // The visible series of each stack, from the base out: a stacked bar reads it to know which
+  // segment is its base and which is outer.
+  // `children` is a new object on each render of the parent, so the stacks are compared by value:
+  // the context, and every memoised series with it, changes only when the stacks do.
+  const stackSignature = useMemo(() => {
+    const stacks: Record<string, string[]> = {};
+    React.Children.forEach(children, (child) => {
+      if (!React.isValidElement(child) || getComponentId(child) !== componentIds.chartBar) return;
+      const { stackId, dataKey } = child.props as ChartBarProps;
+      if (stackId === undefined || typeof dataKey !== 'string') return;
+      if (selectedDataKeys && !selectedDataKeys.includes(dataKey)) return;
+      const key = String(stackId);
+      stacks[key] = [...(stacks[key] ?? []), dataKey];
+    });
+    return JSON.stringify(stacks);
+  }, [children, selectedDataKeys]);
+  const stackDataKeys = useMemo(
+    () => JSON.parse(stackSignature) as Record<string, string[]>,
+    [stackSignature],
+  );
+
   const barChartContextValue = useMemo(
     () => ({
       layout,
@@ -467,16 +497,27 @@ const ChartBarWrapper: React.FC<ChartBarWrapperProps & TestID & DataAnalyticsAtt
       hoveredBarIndex,
       setHoveredBar,
       hasReferenceBand,
+      stackDataKeys,
     }),
-    [layout, activeIndex, colorTheme, totalBars, hoveredDataKey, hoveredBarIndex, hasReferenceBand],
+    [
+      layout,
+      activeIndex,
+      colorTheme,
+      totalBars,
+      hoveredDataKey,
+      hoveredBarIndex,
+      hasReferenceBand,
+      stackDataKeys,
+    ],
   );
 
   const responsiveContainer = (
     <RechartsResponsiveContainer width="100%" height="100%">
       <RechartsBarChart
-        barSize={BAR_SIZE}
-        barGap={DISTANCE_BETWEEN_BARS}
-        barCategoryGap={DISTANCE_BETWEEN_CATEGORY_BARS}
+        // Bars are at most 16px wide (20px for a horizontal bar), 4px apart within a group. The rest
+        // of each category's space is the gap between groups.
+        maxBarSize={layout === 'vertical' ? HORIZONTAL_BAR_MAX_SIZE : BAR_MAX_SIZE}
+        barGap={BAR_GAP}
         onMouseMove={(state) => {
           setActiveIndex(state?.activeIndex ? Number(state?.activeIndex) : undefined);
         }}

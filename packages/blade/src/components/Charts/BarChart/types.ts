@@ -151,6 +151,12 @@ interface BarChartContextType {
    * that has already shipped. Plain bar charts keep the category-wide highlight they always had.
    */
   hasReferenceBand?: boolean;
+  /**
+   * The visible series of each stack, by `stackId`, from the base out. A stacked bar reads it to
+   * know whether it is the base segment (no gap under it) or the outer one (rounded corners). Web
+   * only: native groups its stacks where it draws them.
+   */
+  stackDataKeys?: Record<string, string[]>;
 }
 
 export type { ChartBarProps, ChartBarWrapperProps, BarChartContextType };

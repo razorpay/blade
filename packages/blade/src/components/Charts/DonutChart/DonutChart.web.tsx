@@ -13,7 +13,10 @@ import {
   sanitizeString,
   assignDataColorMapping,
 } from '../utils';
-import { componentId as commonChartComponentId } from '../CommonChartComponents/tokens';
+import {
+  CHART_FADE_OPACITY,
+  componentId as commonChartComponentId,
+} from '../CommonChartComponents/tokens';
 import {
   CommonChartComponentsContext,
   useCommonChartComponentsContext,
@@ -388,7 +391,7 @@ const ChartDonutBody: React.FC<ChartDonutProps & { fittedOuterRadius: number }> 
   const getCellOpacity = (hoveredIndex: number | null, currentIndex: number): number => {
     if (hoveredIndex === null) return 1;
     if (hoveredIndex === currentIndex) return 1;
-    return 0.2;
+    return CHART_FADE_OPACITY;
   };
 
   const modifiedChildren = useMemo(() => {

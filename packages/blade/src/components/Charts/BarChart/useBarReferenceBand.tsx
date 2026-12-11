@@ -95,20 +95,20 @@ const geomsEqual = (a: BandGeometry[], b: BandGeometry[]): boolean =>
  * off in the legend (which renders no group at all) can't shift the lookup onto the wrong bars.
  *
  * One centre per `.recharts-bar-rectangle` group, in document order. `ChartBar`'s custom shape
- * draws two `<rect>`s per bar (the body fill plus a thin accent edge at the same x), so only the
- * first rect of each group is read. Deduplicating the flat rect list by x value instead would make
- * the array length depend on the values rather than on the number of bars — and the whole point of
- * this array is that position `i` is data row `i`. Recharts emits a rectangle for every row,
- * including null ones (they get `height = 0`, see `Bar.js`), so that correspondence holds.
+ * draws each bar as a rounded path, and puts recharts' box for the bar on its group as
+ * `data-bar-x` and `data-bar-width`, for an empty bar too. The centre is read from those, not from
+ * the path, which is cut short by the stack gap. Position `i` must be data row `i`: recharts emits a
+ * rectangle for every row, including null ones (they get `height = 0`, see `Bar.js`), so that
+ * correspondence holds.
  */
 const getBarCentres = (surface: Element, dataKey: string): number[] | null => {
   const series = surface.querySelector(`.${barSeriesClass(dataKey)}`);
   if (!series) return null;
   const centres = Array.from(series.querySelectorAll<SVGGElement>('.recharts-bar-rectangle'))
     .map((group) => {
-      const rect = group.querySelector<SVGRectElement>('rect');
-      const x = Number(rect?.getAttribute('x'));
-      const width = Number(rect?.getAttribute('width'));
+      const bar = group.querySelector('[data-bar-x]');
+      const x = Number(bar?.getAttribute('data-bar-x'));
+      const width = Number(bar?.getAttribute('data-bar-width'));
       return Number.isFinite(x) && Number.isFinite(width) ? x + width / 2 : NaN;
     })
     .filter((centre) => Number.isFinite(centre));

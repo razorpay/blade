@@ -30,7 +30,7 @@ import { makeAnalyticsAttribute } from '~utils/makeAnalyticsAttribute';
 import type { DataAnalyticsAttribute, TestID } from '~utils/types';
 import { useTheme } from '~components/BladeProvider';
 import { metaAttribute } from '~utils/metaAttribute';
-import { useId } from '~utils/useId';
+import { useGradientNamespace } from '../utils/useGradientNamespace';
 
 import { ChartSurface } from '../CommonChartComponents/ChartSurface';
 import { ChartPlotBorder } from '../CommonChartComponents/CommonChartComponents.web';
@@ -38,19 +38,6 @@ import BaseBox from '~components/Box/BaseBox';
 import getIn from '~utils/lodashButBetter/get';
 import { assignWithoutSideEffects } from '~utils/assignWithoutSideEffects';
 import { getComponentId } from '~utils/isValidAllowedChildren';
-
-/**
- * A gradient id namespace, unique per chart. `React.useId` where React has it (React 18 and
- * later): it is the same on the server and in the browser, so server HTML has no two charts with
- * one id. React 17 has no `React.useId`, so Blade's `useId` stands in: its id is set after the
- * first render.
- */
-const useGradientNamespace = (): string => {
-  const reactUseId = ((React as unknown) as { useId?: () => string }).useId;
-  // The branch depends on the React version only, so it is the same on every render.
-  // eslint-disable-next-line react-hooks/rules-of-hooks
-  return reactUseId ? reactUseId() : useId('area');
-};
 
 // Dash pattern used for the line drawn across null points on a dashed bridge.
 const NULL_BRIDGE_DASHARRAY = '5 5';
@@ -167,8 +154,8 @@ const ChartAreaWrapper: React.FC<ChartAreaWrapperProps & TestID & DataAnalyticsA
   // Unique per-instance namespace for gradient ids. Without it, multiple AreaCharts on the same
   // page emit gradients with the same id (e.g. `color-0-uv`) and every area's `fill="url(#...)"`
   // resolves to the first one in the document, so all charts share (and can be washed out by) the
-  // first chart's fill color. Other characters are stripped so the id stays `url()`-safe.
-  const gradientNamespace = useGradientNamespace().replace(/[^a-zA-Z0-9]/g, '');
+  // first chart's fill color.
+  const gradientNamespace = useGradientNamespace('area');
 
   // State to track which areas are currently selected (visible)
   const [selectedDataKeys, setSelectedDataKeys] = useState<string[] | undefined>(undefined);

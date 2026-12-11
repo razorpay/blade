@@ -1,8 +1,18 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Svg, Rect, Line, Text as SvgText, G } from 'react-native-svg';
+import {
+  Svg,
+  Rect,
+  Line,
+  Path,
+  Defs,
+  LinearGradient,
+  Stop,
+  Text as SvgText,
+  G,
+} from 'react-native-svg';
 import { Pressable, View } from 'react-native';
 import type { GestureResponderEvent, LayoutChangeEvent } from 'react-native';
-import { useChartsColorTheme, assignDataColorMapping, getHighestColorInRange } from '../utils';
+import { useChartsColorTheme, assignDataColorMapping } from '../utils';
 import {
   CommonChartComponentsContext,
   componentId as commonComponentIds,
@@ -20,7 +30,13 @@ import type {
 } from '../CommonChartComponents/types';
 import { useWarnWebOnlyChartProps } from '../CommonChartComponents/chartDisplayOptions';
 import { BarChartContext } from './BarChartContext';
-import { componentIds, BAR_CHART_CORNER_RADIUS } from './tokens';
+import {
+  componentIds,
+  BAR_CHART_CORNER_RADIUS,
+  BAR_GAP,
+  BAR_MAX_SIZE,
+} from './tokens';
+import { getBarGradient, getBarPath, getStackPosition } from './barShape';
 import type { ChartBarProps, ChartBarWrapperProps } from './types';
 import { useTheme } from '~components/BladeProvider';
 import { Text } from '~components/Typography';
@@ -29,11 +45,11 @@ import { Box } from '~components/Box';
 import { assignWithoutSideEffects } from '~utils/assignWithoutSideEffects';
 import { getComponentId } from '~utils/isValidAllowedChildren';
 import getIn from '~utils/lodashButBetter/get';
-import isNumber from '~utils/lodashButBetter/isNumber';
 import type { TestID, DataAnalyticsAttribute } from '~utils/types';
 import { makeAnalyticsAttribute } from '~utils/makeAnalyticsAttribute';
 import { logger } from '~utils/logger';
 import { metaAttribute } from '~utils/metaAttribute';
+import { useGradientNamespace } from '../utils/useGradientNamespace';
 
 // Plot padding is in raw SVG pixels because react-native-svg works in pixel
 // space; it does not consume Blade's spacing tokens directly. The values
@@ -261,7 +277,10 @@ const ChartBarWrapper: React.FC<ChartBarWrapperProps & TestID & DataAnalyticsAtt
       }
       map.get(key)!.push(bar);
     });
-    return groupOrder.map((key) => ({ key, bars: map.get(key)! }));
+    return groupOrder.map((key) => {
+      const bars = map.get(key)!;
+      return { key, bars, dataKeys: bars.map((bar) => bar.dataKey) };
+    });
   }, [visibleBars]);
 
   const dataMax = useMemo(() => {
@@ -308,7 +327,23 @@ const ChartBarWrapper: React.FC<ChartBarWrapperProps & TestID & DataAnalyticsAtt
   const groupSlot = groupCount > 0 ? plotWidth / groupCount : 0;
   const groupInnerPadding = Math.min(8, groupSlot * 0.2);
   const groupContentWidth = Math.max(0, groupSlot - groupInnerPadding * 2);
-  const barWidth = barsPerGroup > 0 ? groupContentWidth / barsPerGroup : 0;
+  // Bars are at most 16px wide and 4px apart within a group, as on web. The group is centred in its
+  // slot; the rest of the slot is the gap between groups.
+  const barWidth =
+    barsPerGroup > 0
+      ? Math.min(
+          BAR_MAX_SIZE,
+          Math.max(0, (groupContentWidth - BAR_GAP * (barsPerGroup - 1)) / barsPerGroup),
+        )
+      : 0;
+  const groupBarsWidth = barWidth * barsPerGroup + BAR_GAP * Math.max(0, barsPerGroup - 1);
+  const groupBarsOffset = Math.max(0, (groupContentWidth - groupBarsWidth) / 2);
+  // One gradient per series, shared by all its bars: each bar fills it in its own box. The ids must
+  // not clash with another chart on the screen.
+  const gradientNamespace = useGradientNamespace('bar');
+  const barGradient = getBarGradient('top');
+  const getGradientId = (dataKey: string): string =>
+    `${gradientNamespace}-${dataKey.replace(/[^a-zA-Z0-9]/g, '')}`;
 
   const xLabelStep = Math.max(1, (slots.xInterval ?? 0) + 1);
 
@@ -482,6 +517,25 @@ const ChartBarWrapper: React.FC<ChartBarWrapperProps & TestID & DataAnalyticsAtt
                     </>
                   )}
 
+                  <Defs>
+                    {visibleBars.map((bar, barIndex) => {
+                      const fillToken = dataColorMapping[bar.dataKey]?.colorToken ?? bar.color;
+                      const fill = fillToken ? getIn(theme.colors, fillToken) : tickColor;
+                      return (
+                        <LinearGradient
+                          key={`${bar.dataKey}-${barIndex}`}
+                          id={getGradientId(bar.dataKey)}
+                          x1={barGradient.x1}
+                          y1={barGradient.y1}
+                          x2={barGradient.x2}
+                          y2={barGradient.y2}
+                        >
+                          <Stop offset="0" stopColor={fill} />
+                          <Stop offset="1" stopColor={fill} stopOpacity={barGradient.baseOpacity} />
+                        </LinearGradient>
+                      );
+                    })}
+                  </Defs>
                   {data.map((row, groupIndex) => {
                     const groupX = groupIndex * groupSlot + groupInnerPadding;
                     return (
@@ -493,43 +547,31 @@ const ChartBarWrapper: React.FC<ChartBarWrapperProps & TestID & DataAnalyticsAtt
                             const valueAtTop = stackBaseValue + value;
                             const yTop = plotHeight - (valueAtTop / yMax) * plotHeight;
                             const yBottom = plotHeight - (stackBaseValue / yMax) * plotHeight;
-                            const barHeight = Math.max(0, yBottom - yTop);
-                            const x = stackIndex * barWidth;
-                            const fillToken =
-                              dataColorMapping[bar.dataKey]?.colorToken ?? bar.color;
-                            const fill = fillToken ? getIn(theme.colors, fillToken) : tickColor;
-                            const accentToken = getHighestColorInRange({
-                              colorToken: fillToken,
-                              followIntensityMapping: Boolean(
-                                dataColorMapping[bar.dataKey]?.isCustomColor,
-                              ),
-                            });
-                            const accentFill = accentToken
-                              ? getIn(theme.colors, accentToken)
-                              : fill;
                             stackBaseValue = valueAtTop;
-                            if (!isNumber(value) || barHeight <= 0) return null;
+                            // A stacked segment leaves a 4px gap under it unless it is the base, and
+                            // only the outer segment is rounded, as on web.
+                            const { isBase, isOuter } = getStackPosition({
+                              dataKey: bar.dataKey,
+                              stackDataKeys: stack.dataKeys,
+                              row,
+                            });
+                            const path = getBarPath({
+                              x: groupBarsOffset + stackIndex * (barWidth + BAR_GAP),
+                              y: yTop,
+                              width: barWidth,
+                              // Native draws no bar for a negative value, as before.
+                              height: Math.max(0, yBottom - yTop),
+                              radius: isOuter ? BAR_CHART_CORNER_RADIUS : 0,
+                              valueEnd: 'top',
+                              baseGap: isBase ? 0 : BAR_GAP,
+                            });
+                            if (!path) return null;
                             return (
-                              <G key={`bar-${groupIndex}-${stackIndex}-${barInStackIndex}`}>
-                                <Rect
-                                  x={x}
-                                  y={yTop}
-                                  width={barWidth}
-                                  height={barHeight}
-                                  rx={BAR_CHART_CORNER_RADIUS}
-                                  ry={BAR_CHART_CORNER_RADIUS}
-                                  fill={fill}
-                                />
-                                {barInStackIndex === stack.bars.length - 1 && barHeight > 2 ? (
-                                  <Rect
-                                    x={x}
-                                    y={yTop}
-                                    width={barWidth}
-                                    height={1.5}
-                                    fill={accentFill}
-                                  />
-                                ) : null}
-                              </G>
+                              <Path
+                                key={`bar-${groupIndex}-${stackIndex}-${barInStackIndex}`}
+                                d={path}
+                                fill={`url(#${getGradientId(bar.dataKey)})`}
+                              />
                             );
                           });
                         })}

@@ -72,6 +72,78 @@ exports[`<BarChart /> should render BarChart with custom colors 1`] = `
                 />
               </clippath>
             </defs>
+            <defs>
+              <lineargradient
+                id="re-top"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(217, 100%, 73%, 1)"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(217, 100%, 73%, 1)"
+                  stop-opacity="0.48"
+                />
+              </lineargradient>
+              <lineargradient
+                id="re-bottom"
+                x1="0"
+                x2="0"
+                y1="1"
+                y2="0"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(217, 100%, 73%, 1)"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(217, 100%, 73%, 1)"
+                  stop-opacity="0.48"
+                />
+              </lineargradient>
+            </defs>
+            <defs>
+              <lineargradient
+                id="rg-top"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(217, 100%, 73%, 1)"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(217, 100%, 73%, 1)"
+                  stop-opacity="0.48"
+                />
+              </lineargradient>
+              <lineargradient
+                id="rg-bottom"
+                x1="0"
+                x2="0"
+                y1="1"
+                y2="0"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(217, 100%, 73%, 1)"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(217, 100%, 73%, 1)"
+                  stop-opacity="0.48"
+                />
+              </lineargradient>
+            </defs>
             <g
               tabindex="-1"
             />
@@ -83,7 +155,7 @@ exports[`<BarChart /> should render BarChart with custom colors 1`] = `
             >
               <g
                 class="recharts-layer recharts-bar blade-bar-series-sales"
-                id="recharts-bar-:r7:"
+                id="recharts-bar-:rf:"
               >
                 <g
                   class="recharts-layer recharts-bar-rectangles"
@@ -94,81 +166,33 @@ exports[`<BarChart /> should render BarChart with custom colors 1`] = `
                     <g
                       class="recharts-layer recharts-bar-rectangle"
                     >
-                      <rect
-                        fill="hsla(217, 100%, 73%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="50"
-                        y="801.3333333333334"
-                      />
-                      <rect
-                        fill="hsla(217, 100%, 73%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="50"
-                        y="801.3333333333334"
+                      <g
+                        data-bar-width="16"
+                        data-bar-x="51"
                       />
                     </g>
                     <g
                       class="recharts-layer recharts-bar-rectangle"
                     >
-                      <rect
-                        fill="hsla(217, 100%, 73%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="250"
-                        y="801.3333333333334"
-                      />
-                      <rect
-                        fill="hsla(217, 100%, 73%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="250"
-                        y="801.3333333333334"
+                      <g
+                        data-bar-width="16"
+                        data-bar-x="251"
                       />
                     </g>
                     <g
                       class="recharts-layer recharts-bar-rectangle"
                     >
-                      <rect
-                        fill="hsla(217, 100%, 73%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="450"
-                        y="801.3333333333334"
-                      />
-                      <rect
-                        fill="hsla(217, 100%, 73%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="450"
-                        y="801.3333333333334"
+                      <g
+                        data-bar-width="16"
+                        data-bar-x="451"
                       />
                     </g>
                     <g
                       class="recharts-layer recharts-bar-rectangle"
                     >
-                      <rect
-                        fill="hsla(217, 100%, 73%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="650"
-                        y="801.3333333333334"
-                      />
-                      <rect
-                        fill="hsla(217, 100%, 73%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="650"
-                        y="801.3333333333334"
+                      <g
+                        data-bar-width="16"
+                        data-bar-x="651"
                       />
                     </g>
                   </g>
@@ -176,7 +200,7 @@ exports[`<BarChart /> should render BarChart with custom colors 1`] = `
               </g>
               <g
                 class="recharts-layer recharts-bar blade-bar-series-profit"
-                id="recharts-bar-:r8:"
+                id="recharts-bar-:rh:"
               >
                 <g
                   class="recharts-layer recharts-bar-rectangles"
@@ -187,81 +211,33 @@ exports[`<BarChart /> should render BarChart with custom colors 1`] = `
                     <g
                       class="recharts-layer recharts-bar-rectangle"
                     >
-                      <rect
-                        fill="hsla(217, 100%, 73%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="101"
-                        y="801.3333333333334"
-                      />
-                      <rect
-                        fill="hsla(217, 100%, 73%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="101"
-                        y="801.3333333333334"
+                      <g
+                        data-bar-width="16"
+                        data-bar-x="133"
                       />
                     </g>
                     <g
                       class="recharts-layer recharts-bar-rectangle"
                     >
-                      <rect
-                        fill="hsla(217, 100%, 73%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="301"
-                        y="801.3333333333334"
-                      />
-                      <rect
-                        fill="hsla(217, 100%, 73%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="301"
-                        y="801.3333333333334"
+                      <g
+                        data-bar-width="16"
+                        data-bar-x="333"
                       />
                     </g>
                     <g
                       class="recharts-layer recharts-bar-rectangle"
                     >
-                      <rect
-                        fill="hsla(217, 100%, 73%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="501"
-                        y="801.3333333333334"
-                      />
-                      <rect
-                        fill="hsla(217, 100%, 73%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="501"
-                        y="801.3333333333334"
+                      <g
+                        data-bar-width="16"
+                        data-bar-x="533"
                       />
                     </g>
                     <g
                       class="recharts-layer recharts-bar-rectangle"
                     >
-                      <rect
-                        fill="hsla(217, 100%, 73%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="701"
-                        y="801.3333333333334"
-                      />
-                      <rect
-                        fill="hsla(217, 100%, 73%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="701"
-                        y="801.3333333333334"
+                      <g
+                        data-bar-width="16"
+                        data-bar-x="733"
                       />
                     </g>
                   </g>
@@ -369,6 +345,114 @@ exports[`<BarChart /> should render BarChart with multiple bars 1`] = `
                 />
               </clippath>
             </defs>
+            <defs>
+              <lineargradient
+                id="r2-top"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0.48"
+                />
+              </lineargradient>
+              <lineargradient
+                id="r2-bottom"
+                x1="0"
+                x2="0"
+                y1="1"
+                y2="0"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0.48"
+                />
+              </lineargradient>
+            </defs>
+            <defs>
+              <lineargradient
+                id="r4-top"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(150, 48%, 44%, 1)"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(150, 48%, 44%, 1)"
+                  stop-opacity="0.48"
+                />
+              </lineargradient>
+              <lineargradient
+                id="r4-bottom"
+                x1="0"
+                x2="0"
+                y1="1"
+                y2="0"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(150, 48%, 44%, 1)"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(150, 48%, 44%, 1)"
+                  stop-opacity="0.48"
+                />
+              </lineargradient>
+            </defs>
+            <defs>
+              <lineargradient
+                id="r6-top"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(46, 93%, 43%, 1)"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(46, 93%, 43%, 1)"
+                  stop-opacity="0.48"
+                />
+              </lineargradient>
+              <lineargradient
+                id="r6-bottom"
+                x1="0"
+                x2="0"
+                y1="1"
+                y2="0"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(46, 93%, 43%, 1)"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(46, 93%, 43%, 1)"
+                  stop-opacity="0.48"
+                />
+              </lineargradient>
+            </defs>
             <g
               tabindex="-1"
             />
@@ -380,192 +464,6 @@ exports[`<BarChart /> should render BarChart with multiple bars 1`] = `
             >
               <g
                 class="recharts-layer recharts-bar blade-bar-series-sales"
-                id="recharts-bar-:r1:"
-              >
-                <g
-                  class="recharts-layer recharts-bar-rectangles"
-                >
-                  <g
-                    class="recharts-layer"
-                  >
-                    <g
-                      class="recharts-layer recharts-bar-rectangle"
-                    >
-                      <rect
-                        fill="hsla(218, 100%, 92%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="24"
-                        y="801.3333333333334"
-                      />
-                      <rect
-                        fill="hsla(218, 89%, 51%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="24"
-                        y="801.3333333333334"
-                      />
-                    </g>
-                    <g
-                      class="recharts-layer recharts-bar-rectangle"
-                    >
-                      <rect
-                        fill="hsla(218, 100%, 92%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="224"
-                        y="801.3333333333334"
-                      />
-                      <rect
-                        fill="hsla(218, 89%, 51%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="224"
-                        y="801.3333333333334"
-                      />
-                    </g>
-                    <g
-                      class="recharts-layer recharts-bar-rectangle"
-                    >
-                      <rect
-                        fill="hsla(218, 100%, 92%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="424"
-                        y="801.3333333333334"
-                      />
-                      <rect
-                        fill="hsla(218, 89%, 51%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="424"
-                        y="801.3333333333334"
-                      />
-                    </g>
-                    <g
-                      class="recharts-layer recharts-bar-rectangle"
-                    >
-                      <rect
-                        fill="hsla(218, 100%, 92%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="624"
-                        y="801.3333333333334"
-                      />
-                      <rect
-                        fill="hsla(218, 89%, 51%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="624"
-                        y="801.3333333333334"
-                      />
-                    </g>
-                  </g>
-                </g>
-              </g>
-              <g
-                class="recharts-layer recharts-bar blade-bar-series-profit"
-                id="recharts-bar-:r2:"
-              >
-                <g
-                  class="recharts-layer recharts-bar-rectangles"
-                >
-                  <g
-                    class="recharts-layer"
-                  >
-                    <g
-                      class="recharts-layer recharts-bar-rectangle"
-                    >
-                      <rect
-                        fill="hsla(149, 38%, 86%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="75"
-                        y="801.3333333333334"
-                      />
-                      <rect
-                        fill="hsla(153, 100%, 30%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="75"
-                        y="801.3333333333334"
-                      />
-                    </g>
-                    <g
-                      class="recharts-layer recharts-bar-rectangle"
-                    >
-                      <rect
-                        fill="hsla(149, 38%, 86%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="275"
-                        y="801.3333333333334"
-                      />
-                      <rect
-                        fill="hsla(153, 100%, 30%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="275"
-                        y="801.3333333333334"
-                      />
-                    </g>
-                    <g
-                      class="recharts-layer recharts-bar-rectangle"
-                    >
-                      <rect
-                        fill="hsla(149, 38%, 86%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="475"
-                        y="801.3333333333334"
-                      />
-                      <rect
-                        fill="hsla(153, 100%, 30%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="475"
-                        y="801.3333333333334"
-                      />
-                    </g>
-                    <g
-                      class="recharts-layer recharts-bar-rectangle"
-                    >
-                      <rect
-                        fill="hsla(149, 38%, 86%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="675"
-                        y="801.3333333333334"
-                      />
-                      <rect
-                        fill="hsla(153, 100%, 30%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="675"
-                        y="801.3333333333334"
-                      />
-                    </g>
-                  </g>
-                </g>
-              </g>
-              <g
-                class="recharts-layer recharts-bar blade-bar-series-revenue"
                 id="recharts-bar-:r3:"
               >
                 <g
@@ -577,81 +475,123 @@ exports[`<BarChart /> should render BarChart with multiple bars 1`] = `
                     <g
                       class="recharts-layer recharts-bar-rectangle"
                     >
-                      <rect
-                        fill="hsla(46, 86%, 83%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="126"
-                        y="801.3333333333334"
-                      />
-                      <rect
-                        fill="hsla(44, 100%, 37%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="126"
-                        y="801.3333333333334"
+                      <g
+                        data-bar-width="16"
+                        data-bar-x="37"
                       />
                     </g>
                     <g
                       class="recharts-layer recharts-bar-rectangle"
                     >
-                      <rect
-                        fill="hsla(46, 86%, 83%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="326"
-                        y="801.3333333333334"
-                      />
-                      <rect
-                        fill="hsla(44, 100%, 37%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="326"
-                        y="801.3333333333334"
+                      <g
+                        data-bar-width="16"
+                        data-bar-x="237"
                       />
                     </g>
                     <g
                       class="recharts-layer recharts-bar-rectangle"
                     >
-                      <rect
-                        fill="hsla(46, 86%, 83%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="526"
-                        y="801.3333333333334"
-                      />
-                      <rect
-                        fill="hsla(44, 100%, 37%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="526"
-                        y="801.3333333333334"
+                      <g
+                        data-bar-width="16"
+                        data-bar-x="437"
                       />
                     </g>
                     <g
                       class="recharts-layer recharts-bar-rectangle"
                     >
-                      <rect
-                        fill="hsla(46, 86%, 83%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="726"
-                        y="801.3333333333334"
+                      <g
+                        data-bar-width="16"
+                        data-bar-x="637"
                       />
-                      <rect
-                        fill="hsla(44, 100%, 37%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="726"
-                        y="801.3333333333334"
+                    </g>
+                  </g>
+                </g>
+              </g>
+              <g
+                class="recharts-layer recharts-bar blade-bar-series-profit"
+                id="recharts-bar-:r5:"
+              >
+                <g
+                  class="recharts-layer recharts-bar-rectangles"
+                >
+                  <g
+                    class="recharts-layer"
+                  >
+                    <g
+                      class="recharts-layer recharts-bar-rectangle"
+                    >
+                      <g
+                        data-bar-width="16"
+                        data-bar-x="91"
+                      />
+                    </g>
+                    <g
+                      class="recharts-layer recharts-bar-rectangle"
+                    >
+                      <g
+                        data-bar-width="16"
+                        data-bar-x="291"
+                      />
+                    </g>
+                    <g
+                      class="recharts-layer recharts-bar-rectangle"
+                    >
+                      <g
+                        data-bar-width="16"
+                        data-bar-x="491"
+                      />
+                    </g>
+                    <g
+                      class="recharts-layer recharts-bar-rectangle"
+                    >
+                      <g
+                        data-bar-width="16"
+                        data-bar-x="691"
+                      />
+                    </g>
+                  </g>
+                </g>
+              </g>
+              <g
+                class="recharts-layer recharts-bar blade-bar-series-revenue"
+                id="recharts-bar-:r7:"
+              >
+                <g
+                  class="recharts-layer recharts-bar-rectangles"
+                >
+                  <g
+                    class="recharts-layer"
+                  >
+                    <g
+                      class="recharts-layer recharts-bar-rectangle"
+                    >
+                      <g
+                        data-bar-width="16"
+                        data-bar-x="145"
+                      />
+                    </g>
+                    <g
+                      class="recharts-layer recharts-bar-rectangle"
+                    >
+                      <g
+                        data-bar-width="16"
+                        data-bar-x="345"
+                      />
+                    </g>
+                    <g
+                      class="recharts-layer recharts-bar-rectangle"
+                    >
+                      <g
+                        data-bar-width="16"
+                        data-bar-x="545"
+                      />
+                    </g>
+                    <g
+                      class="recharts-layer recharts-bar-rectangle"
+                    >
+                      <g
+                        data-bar-width="16"
+                        data-bar-x="745"
                       />
                     </g>
                   </g>
@@ -759,6 +699,42 @@ exports[`<BarChart /> should render basic BarChart with single bar 1`] = `
                 />
               </clippath>
             </defs>
+            <defs>
+              <lineargradient
+                id="r0-top"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0.48"
+                />
+              </lineargradient>
+              <lineargradient
+                id="r0-bottom"
+                x1="0"
+                x2="0"
+                y1="1"
+                y2="0"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0.48"
+                />
+              </lineargradient>
+            </defs>
             <g
               tabindex="-1"
             />
@@ -770,7 +746,7 @@ exports[`<BarChart /> should render basic BarChart with single bar 1`] = `
             >
               <g
                 class="recharts-layer recharts-bar blade-bar-series-sales"
-                id="recharts-bar-:r0:"
+                id="recharts-bar-:r1:"
               >
                 <g
                   class="recharts-layer recharts-bar-rectangles"
@@ -781,81 +757,33 @@ exports[`<BarChart /> should render basic BarChart with single bar 1`] = `
                     <g
                       class="recharts-layer recharts-bar-rectangle"
                     >
-                      <rect
-                        fill="hsla(217, 100%, 73%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="75"
-                        y="801.3333333333334"
-                      />
-                      <rect
-                        fill="hsla(218, 89%, 51%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="75"
-                        y="801.3333333333334"
+                      <g
+                        data-bar-width="16"
+                        data-bar-x="92"
                       />
                     </g>
                     <g
                       class="recharts-layer recharts-bar-rectangle"
                     >
-                      <rect
-                        fill="hsla(217, 100%, 73%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="275"
-                        y="801.3333333333334"
-                      />
-                      <rect
-                        fill="hsla(218, 89%, 51%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="275"
-                        y="801.3333333333334"
+                      <g
+                        data-bar-width="16"
+                        data-bar-x="292"
                       />
                     </g>
                     <g
                       class="recharts-layer recharts-bar-rectangle"
                     >
-                      <rect
-                        fill="hsla(217, 100%, 73%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="475"
-                        y="801.3333333333334"
-                      />
-                      <rect
-                        fill="hsla(218, 89%, 51%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="475"
-                        y="801.3333333333334"
+                      <g
+                        data-bar-width="16"
+                        data-bar-x="492"
                       />
                     </g>
                     <g
                       class="recharts-layer recharts-bar-rectangle"
                     >
-                      <rect
-                        fill="hsla(217, 100%, 73%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="675"
-                        y="801.3333333333334"
-                      />
-                      <rect
-                        fill="hsla(218, 89%, 51%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="675"
-                        y="801.3333333333334"
+                      <g
+                        data-bar-width="16"
+                        data-bar-x="692"
                       />
                     </g>
                   </g>
@@ -1171,6 +1099,78 @@ exports[`<BarChart /> should render complete chart with all components 1`] = `
                 />
               </clippath>
             </defs>
+            <defs>
+              <lineargradient
+                id="ri-top"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0.48"
+                />
+              </lineargradient>
+              <lineargradient
+                id="ri-bottom"
+                x1="0"
+                x2="0"
+                y1="1"
+                y2="0"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0.48"
+                />
+              </lineargradient>
+            </defs>
+            <defs>
+              <lineargradient
+                id="rk-top"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(150, 48%, 44%, 1)"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(150, 48%, 44%, 1)"
+                  stop-opacity="0.48"
+                />
+              </lineargradient>
+              <lineargradient
+                id="rk-bottom"
+                x1="0"
+                x2="0"
+                y1="1"
+                y2="0"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(150, 48%, 44%, 1)"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(150, 48%, 44%, 1)"
+                  stop-opacity="0.48"
+                />
+              </lineargradient>
+            </defs>
             <g
               data-blade-chart-plot-border=""
             >
@@ -1226,7 +1226,7 @@ exports[`<BarChart /> should render complete chart with all components 1`] = `
             >
               <g
                 class="recharts-layer recharts-bar blade-bar-series-sales"
-                id="recharts-bar-:r9:"
+                id="recharts-bar-:rj:"
               >
                 <g
                   class="recharts-layer recharts-bar-rectangles"
@@ -1237,81 +1237,33 @@ exports[`<BarChart /> should render complete chart with all components 1`] = `
                     <g
                       class="recharts-layer recharts-bar-rectangle"
                     >
-                      <rect
-                        fill="hsla(218, 100%, 92%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="57"
-                        y="778.8333333333334"
-                      />
-                      <rect
-                        fill="hsla(218, 89%, 51%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="57"
-                        y="778.8333333333334"
+                      <g
+                        data-bar-width="16"
+                        data-bar-x="58.3"
                       />
                     </g>
                     <g
                       class="recharts-layer recharts-bar-rectangle"
                     >
-                      <rect
-                        fill="hsla(218, 100%, 92%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="255"
-                        y="778.8333333333334"
-                      />
-                      <rect
-                        fill="hsla(218, 89%, 51%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="255"
-                        y="778.8333333333334"
+                      <g
+                        data-bar-width="16"
+                        data-bar-x="256.3"
                       />
                     </g>
                     <g
                       class="recharts-layer recharts-bar-rectangle"
                     >
-                      <rect
-                        fill="hsla(218, 100%, 92%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="453"
-                        y="778.8333333333334"
-                      />
-                      <rect
-                        fill="hsla(218, 89%, 51%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="453"
-                        y="778.8333333333334"
+                      <g
+                        data-bar-width="16"
+                        data-bar-x="454.3"
                       />
                     </g>
                     <g
                       class="recharts-layer recharts-bar-rectangle"
                     >
-                      <rect
-                        fill="hsla(218, 100%, 92%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="651"
-                        y="778.8333333333334"
-                      />
-                      <rect
-                        fill="hsla(218, 89%, 51%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="651"
-                        y="778.8333333333334"
+                      <g
+                        data-bar-width="16"
+                        data-bar-x="652.3"
                       />
                     </g>
                   </g>
@@ -1319,7 +1271,7 @@ exports[`<BarChart /> should render complete chart with all components 1`] = `
               </g>
               <g
                 class="recharts-layer recharts-bar blade-bar-series-profit"
-                id="recharts-bar-:ra:"
+                id="recharts-bar-:rl:"
               >
                 <g
                   class="recharts-layer recharts-bar-rectangles"
@@ -1330,81 +1282,33 @@ exports[`<BarChart /> should render complete chart with all components 1`] = `
                     <g
                       class="recharts-layer recharts-bar-rectangle"
                     >
-                      <rect
-                        fill="hsla(149, 38%, 86%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="108"
-                        y="778.8333333333334"
-                      />
-                      <rect
-                        fill="hsla(153, 100%, 30%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="108"
-                        y="778.8333333333334"
+                      <g
+                        data-bar-width="16"
+                        data-bar-x="139.3"
                       />
                     </g>
                     <g
                       class="recharts-layer recharts-bar-rectangle"
                     >
-                      <rect
-                        fill="hsla(149, 38%, 86%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="306"
-                        y="778.8333333333334"
-                      />
-                      <rect
-                        fill="hsla(153, 100%, 30%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="306"
-                        y="778.8333333333334"
+                      <g
+                        data-bar-width="16"
+                        data-bar-x="337.3"
                       />
                     </g>
                     <g
                       class="recharts-layer recharts-bar-rectangle"
                     >
-                      <rect
-                        fill="hsla(149, 38%, 86%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="504"
-                        y="778.8333333333334"
-                      />
-                      <rect
-                        fill="hsla(153, 100%, 30%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="504"
-                        y="778.8333333333334"
+                      <g
+                        data-bar-width="16"
+                        data-bar-x="535.3"
                       />
                     </g>
                     <g
                       class="recharts-layer recharts-bar-rectangle"
                     >
-                      <rect
-                        fill="hsla(149, 38%, 86%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="702"
-                        y="778.8333333333334"
-                      />
-                      <rect
-                        fill="hsla(153, 100%, 30%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="702"
-                        y="778.8333333333334"
+                      <g
+                        data-bar-width="16"
+                        data-bar-x="733.3"
                       />
                     </g>
                   </g>
@@ -1808,6 +1712,114 @@ exports[`<BarChart /> should render stacked BarChart 1`] = `
                 />
               </clippath>
             </defs>
+            <defs>
+              <lineargradient
+                id="r8-top"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0.48"
+                />
+              </lineargradient>
+              <lineargradient
+                id="r8-bottom"
+                x1="0"
+                x2="0"
+                y1="1"
+                y2="0"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0.48"
+                />
+              </lineargradient>
+            </defs>
+            <defs>
+              <lineargradient
+                id="ra-top"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(150, 48%, 44%, 1)"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(150, 48%, 44%, 1)"
+                  stop-opacity="0.48"
+                />
+              </lineargradient>
+              <lineargradient
+                id="ra-bottom"
+                x1="0"
+                x2="0"
+                y1="1"
+                y2="0"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(150, 48%, 44%, 1)"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(150, 48%, 44%, 1)"
+                  stop-opacity="0.48"
+                />
+              </lineargradient>
+            </defs>
+            <defs>
+              <lineargradient
+                id="rc-top"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(46, 93%, 43%, 1)"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(46, 93%, 43%, 1)"
+                  stop-opacity="0.48"
+                />
+              </lineargradient>
+              <lineargradient
+                id="rc-bottom"
+                x1="0"
+                x2="0"
+                y1="1"
+                y2="0"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(46, 93%, 43%, 1)"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(46, 93%, 43%, 1)"
+                  stop-opacity="0.48"
+                />
+              </lineargradient>
+            </defs>
             <g
               tabindex="-1"
             />
@@ -1819,7 +1831,7 @@ exports[`<BarChart /> should render stacked BarChart 1`] = `
             >
               <g
                 class="recharts-layer recharts-bar blade-bar-series-sales"
-                id="recharts-bar-:r4:"
+                id="recharts-bar-:r9:"
               >
                 <g
                   class="recharts-layer recharts-bar-rectangles"
@@ -1830,81 +1842,33 @@ exports[`<BarChart /> should render stacked BarChart 1`] = `
                     <g
                       class="recharts-layer recharts-bar-rectangle"
                     >
-                      <rect
-                        fill="hsla(218, 100%, 92%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="75"
-                        y="801.3333333333334"
-                      />
-                      <rect
-                        fill="hsla(218, 89%, 51%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="75"
-                        y="801.3333333333334"
+                      <g
+                        data-bar-width="16"
+                        data-bar-x="92"
                       />
                     </g>
                     <g
                       class="recharts-layer recharts-bar-rectangle"
                     >
-                      <rect
-                        fill="hsla(218, 100%, 92%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="275"
-                        y="801.3333333333334"
-                      />
-                      <rect
-                        fill="hsla(218, 89%, 51%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="275"
-                        y="801.3333333333334"
+                      <g
+                        data-bar-width="16"
+                        data-bar-x="292"
                       />
                     </g>
                     <g
                       class="recharts-layer recharts-bar-rectangle"
                     >
-                      <rect
-                        fill="hsla(218, 100%, 92%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="475"
-                        y="801.3333333333334"
-                      />
-                      <rect
-                        fill="hsla(218, 89%, 51%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="475"
-                        y="801.3333333333334"
+                      <g
+                        data-bar-width="16"
+                        data-bar-x="492"
                       />
                     </g>
                     <g
                       class="recharts-layer recharts-bar-rectangle"
                     >
-                      <rect
-                        fill="hsla(218, 100%, 92%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="675"
-                        y="801.3333333333334"
-                      />
-                      <rect
-                        fill="hsla(218, 89%, 51%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="675"
-                        y="801.3333333333334"
+                      <g
+                        data-bar-width="16"
+                        data-bar-x="692"
                       />
                     </g>
                   </g>
@@ -1912,7 +1876,7 @@ exports[`<BarChart /> should render stacked BarChart 1`] = `
               </g>
               <g
                 class="recharts-layer recharts-bar blade-bar-series-profit"
-                id="recharts-bar-:r5:"
+                id="recharts-bar-:rb:"
               >
                 <g
                   class="recharts-layer recharts-bar-rectangles"
@@ -1923,81 +1887,33 @@ exports[`<BarChart /> should render stacked BarChart 1`] = `
                     <g
                       class="recharts-layer recharts-bar-rectangle"
                     >
-                      <rect
-                        fill="hsla(149, 38%, 86%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="75"
-                        y="801.3333333333334"
-                      />
-                      <rect
-                        fill="hsla(153, 100%, 30%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="75"
-                        y="801.3333333333334"
+                      <g
+                        data-bar-width="16"
+                        data-bar-x="92"
                       />
                     </g>
                     <g
                       class="recharts-layer recharts-bar-rectangle"
                     >
-                      <rect
-                        fill="hsla(149, 38%, 86%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="275"
-                        y="801.3333333333334"
-                      />
-                      <rect
-                        fill="hsla(153, 100%, 30%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="275"
-                        y="801.3333333333334"
+                      <g
+                        data-bar-width="16"
+                        data-bar-x="292"
                       />
                     </g>
                     <g
                       class="recharts-layer recharts-bar-rectangle"
                     >
-                      <rect
-                        fill="hsla(149, 38%, 86%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="475"
-                        y="801.3333333333334"
-                      />
-                      <rect
-                        fill="hsla(153, 100%, 30%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="475"
-                        y="801.3333333333334"
+                      <g
+                        data-bar-width="16"
+                        data-bar-x="492"
                       />
                     </g>
                     <g
                       class="recharts-layer recharts-bar-rectangle"
                     >
-                      <rect
-                        fill="hsla(149, 38%, 86%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="675"
-                        y="801.3333333333334"
-                      />
-                      <rect
-                        fill="hsla(153, 100%, 30%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="675"
-                        y="801.3333333333334"
+                      <g
+                        data-bar-width="16"
+                        data-bar-x="692"
                       />
                     </g>
                   </g>
@@ -2005,7 +1921,7 @@ exports[`<BarChart /> should render stacked BarChart 1`] = `
               </g>
               <g
                 class="recharts-layer recharts-bar blade-bar-series-revenue"
-                id="recharts-bar-:r6:"
+                id="recharts-bar-:rd:"
               >
                 <g
                   class="recharts-layer recharts-bar-rectangles"
@@ -2016,81 +1932,33 @@ exports[`<BarChart /> should render stacked BarChart 1`] = `
                     <g
                       class="recharts-layer recharts-bar-rectangle"
                     >
-                      <rect
-                        fill="hsla(46, 86%, 83%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="75"
-                        y="801.3333333333334"
-                      />
-                      <rect
-                        fill="hsla(44, 100%, 37%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="75"
-                        y="801.3333333333334"
+                      <g
+                        data-bar-width="16"
+                        data-bar-x="92"
                       />
                     </g>
                     <g
                       class="recharts-layer recharts-bar-rectangle"
                     >
-                      <rect
-                        fill="hsla(46, 86%, 83%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="275"
-                        y="801.3333333333334"
-                      />
-                      <rect
-                        fill="hsla(44, 100%, 37%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="275"
-                        y="801.3333333333334"
+                      <g
+                        data-bar-width="16"
+                        data-bar-x="292"
                       />
                     </g>
                     <g
                       class="recharts-layer recharts-bar-rectangle"
                     >
-                      <rect
-                        fill="hsla(46, 86%, 83%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="475"
-                        y="801.3333333333334"
-                      />
-                      <rect
-                        fill="hsla(44, 100%, 37%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="475"
-                        y="801.3333333333334"
+                      <g
+                        data-bar-width="16"
+                        data-bar-x="492"
                       />
                     </g>
                     <g
                       class="recharts-layer recharts-bar-rectangle"
                     >
-                      <rect
-                        fill="hsla(46, 86%, 83%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="675"
-                        y="801.3333333333334"
-                      />
-                      <rect
-                        fill="hsla(44, 100%, 37%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="675"
-                        y="801.3333333333334"
+                      <g
+                        data-bar-width="16"
+                        data-bar-x="692"
                       />
                     </g>
                   </g>
@@ -2394,6 +2262,42 @@ exports[`<ChartReferenceBand /> inside a BarChart should render a BarChart with 
                 />
               </g>
             </g>
+            <defs>
+              <lineargradient
+                id="ro-top"
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0.48"
+                />
+              </lineargradient>
+              <lineargradient
+                id="ro-bottom"
+                x1="0"
+                x2="0"
+                y1="1"
+                y2="0"
+              >
+                <stop
+                  offset="0"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                />
+                <stop
+                  offset="1"
+                  stop-color="hsla(218, 100%, 63%, 1)"
+                  stop-opacity="0.48"
+                />
+              </lineargradient>
+            </defs>
             <g
               data-blade-chart-plot-border=""
             >
@@ -2449,7 +2353,7 @@ exports[`<ChartReferenceBand /> inside a BarChart should render a BarChart with 
             >
               <g
                 class="recharts-layer recharts-bar blade-bar-series-sales"
-                id="recharts-bar-:rd:"
+                id="recharts-bar-:rp:"
               >
                 <g
                   class="recharts-layer recharts-bar-rectangles"
@@ -2460,81 +2364,33 @@ exports[`<ChartReferenceBand /> inside a BarChart should render a BarChart with 
                     <g
                       class="recharts-layer recharts-bar-rectangle"
                     >
-                      <rect
-                        fill="hsla(217, 100%, 73%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="82"
-                        y="778.8333333333334"
-                      />
-                      <rect
-                        fill="hsla(218, 89%, 51%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="82"
-                        y="778.8333333333334"
+                      <g
+                        data-bar-width="16"
+                        data-bar-x="98.8"
                       />
                     </g>
                     <g
                       class="recharts-layer recharts-bar-rectangle"
                     >
-                      <rect
-                        fill="hsla(217, 100%, 73%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="280"
-                        y="778.8333333333334"
-                      />
-                      <rect
-                        fill="hsla(218, 89%, 51%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="280"
-                        y="778.8333333333334"
+                      <g
+                        data-bar-width="16"
+                        data-bar-x="296.8"
                       />
                     </g>
                     <g
                       class="recharts-layer recharts-bar-rectangle"
                     >
-                      <rect
-                        fill="hsla(217, 100%, 73%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="478"
-                        y="778.8333333333334"
-                      />
-                      <rect
-                        fill="hsla(218, 89%, 51%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="478"
-                        y="778.8333333333334"
+                      <g
+                        data-bar-width="16"
+                        data-bar-x="494.8"
                       />
                     </g>
                     <g
                       class="recharts-layer recharts-bar-rectangle"
                     >
-                      <rect
-                        fill="hsla(217, 100%, 73%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="676"
-                        y="778.8333333333334"
-                      />
-                      <rect
-                        fill="hsla(218, 89%, 51%, 1)"
-                        fill-opacity="1"
-                        height="0"
-                        width="49"
-                        x="676"
-                        y="778.8333333333334"
+                      <g
+                        data-bar-width="16"
+                        data-bar-x="692.8"
                       />
                     </g>
                   </g>
@@ -2552,7 +2408,7 @@ exports[`<ChartReferenceBand /> inside a BarChart should render a BarChart with 
                   d="M107,388.75C173,423.30555555555554,239,457.8611111111111,305,492.41666666666663C371,526.9722222222222,437,596.0833333333333,503,596.0833333333333C569,596.0833333333333,635,440.5833333333333,701,285.08333333333337"
                   fill="none"
                   height="777.5"
-                  id="recharts-line-:rb:"
+                  id="recharts-line-:rm:"
                   stroke="transparent"
                   stroke-width="1"
                   width="792"
@@ -2566,7 +2422,7 @@ exports[`<ChartReferenceBand /> inside a BarChart should render a BarChart with 
                   d="M107,129.58333333333331C173,160.89930555555557,239,192.21527777777783,305,233.25000000000003C371,274.28472222222223,437,375.79166666666663,503,375.79166666666663C569,375.79166666666663,635,187.89583333333334,701,0"
                   fill="none"
                   height="777.5"
-                  id="recharts-line-:rc:"
+                  id="recharts-line-:rn:"
                   stroke="transparent"
                   stroke-width="1"
                   width="792"

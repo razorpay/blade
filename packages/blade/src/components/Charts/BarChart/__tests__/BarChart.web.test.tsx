@@ -499,8 +499,10 @@ describe('BarChart reference band with gaps in the range data', () => {
 
     const barRects = Array.from(salesBars.querySelectorAll<SVGGElement>('.recharts-bar-rectangle'));
     const barCentres = barRects.map((group) => {
-      const rect = group.querySelector('rect');
-      return Number(rect?.getAttribute('x')) + Number(rect?.getAttribute('width')) / 2;
+      const bar = group.querySelector('[data-bar-x]');
+      return (
+        Number(bar?.getAttribute('data-bar-x')) + Number(bar?.getAttribute('data-bar-width')) / 2
+      );
     });
     // One rect per row, nulls included — this is what makes position equal data index.
     expect(barCentres).toHaveLength(sparseData.length);
