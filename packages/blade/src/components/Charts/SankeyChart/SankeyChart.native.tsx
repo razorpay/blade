@@ -6,6 +6,7 @@ import type { LayoutChangeEvent, GestureResponderEvent } from 'react-native';
 import Animated, { useSharedValue, useAnimatedProps, withTiming } from 'react-native-reanimated';
 import type { EasingFn } from 'react-native-reanimated';
 import { useChartsColorTheme, assignDataColorMapping } from '../utils';
+import { TOOLTIP_CORNER_RADIUS } from '../CommonChartComponents/tokens';
 import { CommonChartComponentsContext } from '../CommonChartComponents';
 import type { DataColorMapping, ChartsCategoricalColorToken } from '../CommonChartComponents/types';
 import type {
@@ -1217,7 +1218,7 @@ const _ChartSankeyWrapper = ({
               maxWidth: TOOLTIP_MAX_WIDTH,
               // surface.icon.staticBlack.normal is the token the web SankeyTooltip uses.
               backgroundColor: theme.colors.surface.icon.staticBlack.normal,
-              borderRadius: theme.border.radius.large,
+              borderRadius: TOOLTIP_CORNER_RADIUS,
               borderWidth: theme.border.width.thin,
               borderColor: theme.colors.surface.border.gray.muted,
               padding: theme.spacing[4],

@@ -3260,11 +3260,11 @@ exports[`<DonutChart /> (native) should render an interactive legend and tooltip
               style={
                 {
                   "backgroundColor": "hsla(218, 89%, 51%, 1)",
-                  "borderRadius": 2,
-                  "height": 12,
+                  "borderRadius": 4,
+                  "height": 10,
                   "marginRight": 4,
                   "opacity": 1,
-                  "width": 12,
+                  "width": 10,
                 }
               }
             />
@@ -3273,21 +3273,21 @@ exports[`<DonutChart /> (native) should render an interactive legend and tooltip
               color="surface.text.gray.muted"
               data-blade-component="text"
               fontFamily="text"
-              fontSize={100}
+              fontSize={75}
               fontStyle="normal"
               fontWeight="regular"
               letterSpacing={50}
-              lineHeight={100}
+              lineHeight={75}
               style={
                 [
                   {
                     "color": "hsla(204, 9%, 42%, 1)",
                     "fontFamily": "Inter",
-                    "fontSize": 14,
+                    "fontSize": 12,
                     "fontStyle": "normal",
                     "fontWeight": "400",
-                    "letterSpacing": -0.18200000000000002,
-                    "lineHeight": 20,
+                    "letterSpacing": -0.15600000000000003,
+                    "lineHeight": 17,
                     "marginBottom": 0,
                     "marginLeft": 0,
                     "marginRight": 0,
@@ -3348,11 +3348,11 @@ exports[`<DonutChart /> (native) should render an interactive legend and tooltip
               style={
                 {
                   "backgroundColor": "hsla(153, 100%, 30%, 1)",
-                  "borderRadius": 2,
-                  "height": 12,
+                  "borderRadius": 4,
+                  "height": 10,
                   "marginRight": 4,
                   "opacity": 1,
-                  "width": 12,
+                  "width": 10,
                 }
               }
             />
@@ -3361,21 +3361,21 @@ exports[`<DonutChart /> (native) should render an interactive legend and tooltip
               color="surface.text.gray.muted"
               data-blade-component="text"
               fontFamily="text"
-              fontSize={100}
+              fontSize={75}
               fontStyle="normal"
               fontWeight="regular"
               letterSpacing={50}
-              lineHeight={100}
+              lineHeight={75}
               style={
                 [
                   {
                     "color": "hsla(204, 9%, 42%, 1)",
                     "fontFamily": "Inter",
-                    "fontSize": 14,
+                    "fontSize": 12,
                     "fontStyle": "normal",
                     "fontWeight": "400",
-                    "letterSpacing": -0.18200000000000002,
-                    "lineHeight": 20,
+                    "letterSpacing": -0.15600000000000003,
+                    "lineHeight": 17,
                     "marginBottom": 0,
                     "marginLeft": 0,
                     "marginRight": 0,
@@ -3436,11 +3436,11 @@ exports[`<DonutChart /> (native) should render an interactive legend and tooltip
               style={
                 {
                   "backgroundColor": "hsla(44, 100%, 37%, 1)",
-                  "borderRadius": 2,
-                  "height": 12,
+                  "borderRadius": 4,
+                  "height": 10,
                   "marginRight": 4,
                   "opacity": 1,
-                  "width": 12,
+                  "width": 10,
                 }
               }
             />
@@ -3449,21 +3449,21 @@ exports[`<DonutChart /> (native) should render an interactive legend and tooltip
               color="surface.text.gray.muted"
               data-blade-component="text"
               fontFamily="text"
-              fontSize={100}
+              fontSize={75}
               fontStyle="normal"
               fontWeight="regular"
               letterSpacing={50}
-              lineHeight={100}
+              lineHeight={75}
               style={
                 [
                   {
                     "color": "hsla(204, 9%, 42%, 1)",
                     "fontFamily": "Inter",
-                    "fontSize": 14,
+                    "fontSize": 12,
                     "fontStyle": "normal",
                     "fontWeight": "400",
-                    "letterSpacing": -0.18200000000000002,
-                    "lineHeight": 20,
+                    "letterSpacing": -0.15600000000000003,
+                    "lineHeight": 17,
                     "marginBottom": 0,
                     "marginLeft": 0,
                     "marginRight": 0,
@@ -3524,11 +3524,11 @@ exports[`<DonutChart /> (native) should render an interactive legend and tooltip
               style={
                 {
                   "backgroundColor": "hsla(258, 93%, 68%, 1)",
-                  "borderRadius": 2,
-                  "height": 12,
+                  "borderRadius": 4,
+                  "height": 10,
                   "marginRight": 4,
                   "opacity": 1,
-                  "width": 12,
+                  "width": 10,
                 }
               }
             />
@@ -3537,21 +3537,21 @@ exports[`<DonutChart /> (native) should render an interactive legend and tooltip
               color="surface.text.gray.muted"
               data-blade-component="text"
               fontFamily="text"
-              fontSize={100}
+              fontSize={75}
               fontStyle="normal"
               fontWeight="regular"
               letterSpacing={50}
-              lineHeight={100}
+              lineHeight={75}
               style={
                 [
                   {
                     "color": "hsla(204, 9%, 42%, 1)",
                     "fontFamily": "Inter",
-                    "fontSize": 14,
+                    "fontSize": 12,
                     "fontStyle": "normal",
                     "fontWeight": "400",
-                    "letterSpacing": -0.18200000000000002,
-                    "lineHeight": 20,
+                    "letterSpacing": -0.15600000000000003,
+                    "lineHeight": 17,
                     "marginBottom": 0,
                     "marginLeft": 0,
                     "marginRight": 0,
@@ -3612,11 +3612,11 @@ exports[`<DonutChart /> (native) should render an interactive legend and tooltip
               style={
                 {
                   "backgroundColor": "hsla(23, 92%, 53%, 1)",
-                  "borderRadius": 2,
-                  "height": 12,
+                  "borderRadius": 4,
+                  "height": 10,
                   "marginRight": 4,
                   "opacity": 1,
-                  "width": 12,
+                  "width": 10,
                 }
               }
             />
@@ -3625,21 +3625,21 @@ exports[`<DonutChart /> (native) should render an interactive legend and tooltip
               color="surface.text.gray.muted"
               data-blade-component="text"
               fontFamily="text"
-              fontSize={100}
+              fontSize={75}
               fontStyle="normal"
               fontWeight="regular"
               letterSpacing={50}
-              lineHeight={100}
+              lineHeight={75}
               style={
                 [
                   {
                     "color": "hsla(204, 9%, 42%, 1)",
                     "fontFamily": "Inter",
-                    "fontSize": 14,
+                    "fontSize": 12,
                     "fontStyle": "normal",
                     "fontWeight": "400",
-                    "letterSpacing": -0.18200000000000002,
-                    "lineHeight": 20,
+                    "letterSpacing": -0.15600000000000003,
+                    "lineHeight": 17,
                     "marginBottom": 0,
                     "marginLeft": 0,
                     "marginRight": 0,

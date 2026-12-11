@@ -900,7 +900,8 @@ describe('legend controls on a donut chart', () => {
     await waitFor(() => expect(legendWrapper(container)?.style.top).not.toBe(''));
     expect(legendWrapper(container)?.style.paddingTop).toBe('16px');
     expect(container.querySelector('[data-blade-legend-placement]')).toBeNull();
-    expect(window.getComputedStyle(legendText(container)!).fontSize).toBe('0.875rem');
+    // Legend labels are 12px (size.75), as every other chart label.
+    expect(window.getComputedStyle(legendText(container)!).fontSize).toBe('0.75rem');
   });
 
   it('puts the legend on top, centred over the ring, with placement top', async () => {

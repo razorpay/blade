@@ -52,6 +52,10 @@ import {
   REFERENCE_BAND_LOWER_CLASS,
   REFERENCE_BAND_UPPER_CLASS,
   X_LABEL_ASCENT_EM,
+  LEGEND_SWATCH_SIZE,
+  LEGEND_SWATCH_RADIUS,
+  TOOLTIP_CORNER_RADIUS,
+  TOOLTIP_DOT_SIZE,
   componentId,
 } from './tokens';
 import { calculateTextWidth, measureTextWidth, truncateToFit, truncateToWidth } from './utils';
@@ -1018,10 +1022,10 @@ const CustomTooltip = ({
         <Box display="flex" gap="spacing.3" alignItems="center" justifyContent="center">
           <div
             style={{
-              width: theme.spacing[4],
-              height: theme.spacing[4],
+              width: TOOLTIP_DOT_SIZE,
+              height: TOOLTIP_DOT_SIZE,
               backgroundColor: getIn(theme.colors, toolTipColor),
-              borderRadius: theme.border.radius.small,
+              borderRadius: TOOLTIP_DOT_SIZE / 2,
             }}
           />
           <Text size="small" weight="regular" color="surface.text.staticWhite.normal">
@@ -1038,10 +1042,9 @@ const CustomTooltip = ({
           alignItems="center"
           justifyContent="space-between"
           gap="spacing.4"
-          // Indents the range row to start exactly under the series name above it: the colour
-          // swatch (spacing.4) plus the gap between it and the name (spacing.3). spacing.5 (16px)
-          // was 4px short of that sum (20px), leaving the label visibly adrift to the left.
-          paddingLeft="spacing.6"
+          // Indents the range row to start exactly under the series name above it: the 8px colour
+          // dot plus the spacing.3 gap (8px) is 16px, spacing.5.
+          paddingLeft="spacing.5"
         >
           <Text size="xsmall" weight="regular" color="surface.text.staticWhite.muted">
             {range?.rangeName ?? 'Industry'}
@@ -1076,7 +1079,7 @@ const ChartTooltip: React.FC<ChartTooltipProps> = (props) => {
           <div
             style={{
               backgroundColor: theme.colors.surface.icon.staticBlack.normal,
-              borderRadius: theme.border.radius.large,
+              borderRadius: TOOLTIP_CORNER_RADIUS,
               border: `1px solid ${theme.colors.surface.border.gray.muted}`,
               padding: theme.spacing[4],
             }}
@@ -1200,14 +1203,14 @@ const LegendItem = ({
           <span
             style={{
               backgroundColor: getIn(theme.colors, legendColor),
-              width: theme.spacing[4],
-              height: theme.spacing[4],
+              width: LEGEND_SWATCH_SIZE,
+              height: LEGEND_SWATCH_SIZE,
               display: 'inline-block',
-              borderRadius: theme.border.radius['2xsmall'],
+              borderRadius: LEGEND_SWATCH_RADIUS,
             }}
           />
         )}
-        <Text size="medium" color="surface.text.gray.muted">
+        <Text size="small" color="surface.text.gray.muted">
           {entry.value}
         </Text>
       </Box>
@@ -1239,13 +1242,13 @@ const ReferenceBandLegendSwatch = (): JSX.Element | null => {
               style={{
                 backgroundColor: getIn(theme.colors, band.color),
                 opacity: band.fillOpacity,
-                width: theme.spacing[4],
-                height: theme.spacing[4],
+                width: LEGEND_SWATCH_SIZE,
+                height: LEGEND_SWATCH_SIZE,
                 display: 'inline-block',
-                borderRadius: theme.border.radius['2xsmall'],
+                borderRadius: LEGEND_SWATCH_RADIUS,
               }}
             />
-            <Text size="medium" color="surface.text.gray.muted">
+            <Text size="small" color="surface.text.gray.muted">
               {band.name}
             </Text>
           </Box>

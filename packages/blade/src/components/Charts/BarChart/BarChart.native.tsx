@@ -14,6 +14,12 @@ import { Pressable, View } from 'react-native';
 import type { GestureResponderEvent, LayoutChangeEvent } from 'react-native';
 import { useChartsColorTheme, assignDataColorMapping } from '../utils';
 import {
+  LEGEND_SWATCH_SIZE,
+  LEGEND_SWATCH_RADIUS,
+  TOOLTIP_CORNER_RADIUS,
+  TOOLTIP_DOT_SIZE,
+} from '../CommonChartComponents/tokens';
+import {
   CommonChartComponentsContext,
   componentId as commonComponentIds,
 } from '../CommonChartComponents';
@@ -53,7 +59,6 @@ import { useGradientNamespace } from '../utils/useGradientNamespace';
 const PLOT_PADDING = { top: 16, right: 16, bottom: 32, left: 40 };
 const Y_TICK_COUNT = 4;
 const LEGEND_HEIGHT = 28;
-const LEGEND_DOT_SIZE = 10;
 const TICK_FONT_SIZE = 10;
 const AXIS_LABEL_FONT_SIZE = 11;
 const SECONDARY_LABEL_FONT_SIZE = 10;
@@ -677,15 +682,16 @@ const ChartBarWrapper: React.FC<ChartBarWrapperProps & TestID & DataAnalyticsAtt
                           <Rect
                             x={0}
                             y={0}
-                            width={LEGEND_DOT_SIZE}
-                            height={LEGEND_DOT_SIZE}
-                            rx={theme.border.radius['2xsmall']}
+                            width={LEGEND_SWATCH_SIZE}
+                            height={LEGEND_SWATCH_SIZE}
+                            rx={LEGEND_SWATCH_RADIUS}
                             fill={fill}
                           />
                           <SvgText
-                            x={LEGEND_DOT_SIZE + 6}
-                            y={LEGEND_DOT_SIZE - 1}
-                            fontSize={TICK_FONT_SIZE}
+                            x={LEGEND_SWATCH_SIZE + 6}
+                            y={LEGEND_SWATCH_SIZE - 1}
+                            // Legend labels are 12px (size.75), as on web.
+                            fontSize={theme.typography.fonts.size[75]}
                             fill={tickColor}
                           >
                             {labelText}
@@ -717,7 +723,7 @@ const ChartBarWrapper: React.FC<ChartBarWrapperProps & TestID & DataAnalyticsAtt
                   minWidth: 120,
                   maxWidth: 200,
                   backgroundColor: getIn(theme.colors, 'popup.background.gray.intense'),
-                  borderRadius: theme.border.radius.medium,
+                  borderRadius: TOOLTIP_CORNER_RADIUS,
                   paddingHorizontal: theme.spacing[3],
                   paddingVertical: theme.spacing[3],
                   shadowColor: '#000',
@@ -744,9 +750,9 @@ const ChartBarWrapper: React.FC<ChartBarWrapperProps & TestID & DataAnalyticsAtt
                   >
                     <View
                       style={{
-                        width: 8,
-                        height: 8,
-                        borderRadius: 2,
+                        width: TOOLTIP_DOT_SIZE,
+                        height: TOOLTIP_DOT_SIZE,
+                        borderRadius: TOOLTIP_DOT_SIZE / 2,
                         backgroundColor: row.color,
                         marginRight: theme.spacing[2],
                       }}

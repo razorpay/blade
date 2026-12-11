@@ -11,7 +11,13 @@ import {
   isSequentialColor,
   totalChartColors,
 } from '../utils';
-import { componentId as commonChartComponentId } from '../CommonChartComponents/tokens';
+import {
+  componentId as commonChartComponentId,
+  LEGEND_SWATCH_SIZE,
+  LEGEND_SWATCH_RADIUS,
+  TOOLTIP_CORNER_RADIUS,
+  TOOLTIP_DOT_SIZE,
+} from '../CommonChartComponents/tokens';
 import { CommonChartComponentsContext } from '../CommonChartComponents';
 import type {
   ChartLegendProps,
@@ -47,7 +53,6 @@ import type { TestID, DataAnalyticsAttribute } from '~utils/types';
 
 const PADDING_ANGLE = 1.5;
 const STROKE_RING_WIDTH = 0.75;
-const LEGEND_SWATCH_SIZE = 12;
 const TOOLTIP_WIDTH = 160;
 
 /**
@@ -504,7 +509,7 @@ const ChartDonutWrapper = ({
               style={{
                 width: LEGEND_SWATCH_SIZE,
                 height: LEGEND_SWATCH_SIZE,
-                borderRadius: theme.border.radius['2xsmall'],
+                borderRadius: LEGEND_SWATCH_RADIUS,
                 backgroundColor: colorToken
                   ? (getIn(theme.colors, colorToken) as string)
                   : undefined,
@@ -513,7 +518,7 @@ const ChartDonutWrapper = ({
               }}
             />
             <Text
-              size="medium"
+              size="small"
               color="surface.text.gray.muted"
               textDecorationLine={isSelected ? 'none' : 'line-through'}
             >
@@ -618,7 +623,7 @@ const ChartDonutWrapper = ({
             // popup.background.gray.intense token is only 72% opaque, so the
             // chart showed through the tooltip on native.
             backgroundColor: theme.colors.surface.icon.staticBlack.normal,
-            borderRadius: theme.border.radius.large,
+            borderRadius: TOOLTIP_CORNER_RADIUS,
             borderWidth: theme.border.width.thin,
             borderColor: theme.colors.surface.border.gray.muted,
             paddingHorizontal: theme.spacing[3],
@@ -635,9 +640,9 @@ const ChartDonutWrapper = ({
         >
           <View
             style={{
-              width: 8,
-              height: 8,
-              borderRadius: 2,
+              width: TOOLTIP_DOT_SIZE,
+              height: TOOLTIP_DOT_SIZE,
+              borderRadius: TOOLTIP_DOT_SIZE / 2,
               backgroundColor: tooltipInfo.color,
               marginRight: theme.spacing[2],
             }}

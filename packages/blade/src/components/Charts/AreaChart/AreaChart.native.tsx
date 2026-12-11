@@ -24,6 +24,12 @@ import type { SharedValue } from 'react-native-reanimated';
 import { useChartsColorTheme, assignDataColorMapping, getHighestColorInRange } from '../utils';
 import { monotoneInterpolate } from '../utils/nullBridgeUtils';
 import {
+  LEGEND_SWATCH_SIZE,
+  LEGEND_SWATCH_RADIUS,
+  TOOLTIP_CORNER_RADIUS,
+  TOOLTIP_DOT_SIZE,
+} from '../CommonChartComponents/tokens';
+import {
   CommonChartComponentsContext,
   componentId as commonComponentIds,
 } from '../CommonChartComponents';
@@ -81,7 +87,6 @@ const AREA_FILL_OPACITY = 0.5;
 const AREA_FILL_OPACITY_DIMMED = 0.3;
 const DOT_RADIUS = 3;
 const ACTIVE_DOT_RADIUS = 4.5;
-const LEGEND_SWATCH_SIZE = 12;
 const TOOLTIP_WIDTH = 180;
 
 const AnimatedRect = Animated.createAnimatedComponent(Rect);
@@ -981,7 +986,8 @@ const ChartAreaWrapper: React.FC<ChartAreaWrapperProps & TestID & DataAnalyticsA
     revealProgress.value = withDelay(
       getIn(theme.motion, 'delay.gentle'),
       withTiming(1, {
-        duration: getIn(theme.motion, 'duration.xgentle'),
+        // One entrance for every chart: motion.duration.gentle, as on web.
+        duration: getIn(theme.motion, 'duration.gentle'),
         easing: getIn(theme.motion, 'easing.entrance'),
       }),
     );
@@ -1506,7 +1512,7 @@ const ChartAreaWrapper: React.FC<ChartAreaWrapperProps & TestID & DataAnalyticsA
                 // popup.background.gray.intense token is only 72% opaque, so the
                 // chart showed through the tooltip on native.
                 backgroundColor: theme.colors.surface.icon.staticBlack.normal,
-                borderRadius: theme.border.radius.large,
+                borderRadius: TOOLTIP_CORNER_RADIUS,
                 borderWidth: theme.border.width.thin,
                 borderColor: theme.colors.surface.border.gray.muted,
                 paddingHorizontal: theme.spacing[3],
@@ -1536,9 +1542,9 @@ const ChartAreaWrapper: React.FC<ChartAreaWrapperProps & TestID & DataAnalyticsA
                 >
                   <View
                     style={{
-                      width: 8,
-                      height: 8,
-                      borderRadius: 2,
+                      width: TOOLTIP_DOT_SIZE,
+                      height: TOOLTIP_DOT_SIZE,
+                      borderRadius: TOOLTIP_DOT_SIZE / 2,
                       backgroundColor: row.color,
                       marginRight: theme.spacing[2],
                     }}
@@ -1600,13 +1606,13 @@ const ChartAreaWrapper: React.FC<ChartAreaWrapperProps & TestID & DataAnalyticsA
                     style={{
                       width: LEGEND_SWATCH_SIZE,
                       height: LEGEND_SWATCH_SIZE,
-                      borderRadius: theme.border.radius['2xsmall'],
+                      borderRadius: LEGEND_SWATCH_RADIUS,
                       backgroundColor: swatchColor,
                       marginRight: theme.spacing[2],
                     }}
                   />
                   <Text
-                    size="xsmall"
+                    size="small"
                     color="surface.text.gray.muted"
                     textDecorationLine={isSelected ? 'none' : 'line-through'}
                   >

@@ -1667,7 +1667,7 @@ exports[`<ChartLineWrapper /> (native) should render a color-matched band + lege
           style={
             {
               "backgroundColor": "hsla(218, 100%, 63%, 1)",
-              "borderRadius": 2,
+              "borderRadius": 4,
               "height": 10,
               "marginRight": 4,
               "width": 10,
@@ -1758,7 +1758,7 @@ exports[`<ChartLineWrapper /> (native) should render a color-matched band + lege
           style={
             {
               "backgroundColor": "hsla(150, 48%, 44%, 1)",
-              "borderRadius": 2,
+              "borderRadius": 4,
               "height": 10,
               "marginRight": 4,
               "width": 10,
@@ -1817,7 +1817,7 @@ exports[`<ChartLineWrapper /> (native) should render a color-matched band + lege
           style={
             {
               "backgroundColor": "hsla(218, 100%, 63%, 1)",
-              "borderRadius": 2,
+              "borderRadius": 4,
               "height": 10,
               "marginRight": 4,
               "opacity": 0.5,
@@ -1877,7 +1877,7 @@ exports[`<ChartLineWrapper /> (native) should render a color-matched band + lege
           style={
             {
               "backgroundColor": "hsla(150, 48%, 44%, 1)",
-              "borderRadius": 2,
+              "borderRadius": 4,
               "height": 10,
               "marginRight": 4,
               "opacity": 0.5,
@@ -3253,7 +3253,7 @@ exports[`<ChartLineWrapper /> (native) should render a reference band with a leg
           style={
             {
               "backgroundColor": "hsla(218, 100%, 63%, 1)",
-              "borderRadius": 2,
+              "borderRadius": 4,
               "height": 10,
               "marginRight": 4,
               "width": 10,
@@ -3312,7 +3312,7 @@ exports[`<ChartLineWrapper /> (native) should render a reference band with a leg
           style={
             {
               "backgroundColor": "hsla(218, 100%, 92%, 1)",
-              "borderRadius": 2,
+              "borderRadius": 4,
               "height": 10,
               "marginRight": 4,
               "opacity": 0.5,
@@ -4195,7 +4195,7 @@ exports[`<ChartLineWrapper /> (native) should render multiple lines with legend,
           style={
             {
               "backgroundColor": "hsla(218, 100%, 63%, 1)",
-              "borderRadius": 2,
+              "borderRadius": 4,
               "height": 10,
               "marginRight": 4,
               "width": 10,
@@ -4286,7 +4286,7 @@ exports[`<ChartLineWrapper /> (native) should render multiple lines with legend,
           style={
             {
               "backgroundColor": "hsla(150, 48%, 44%, 1)",
-              "borderRadius": 2,
+              "borderRadius": 4,
               "height": 10,
               "marginRight": 4,
               "width": 10,
@@ -4377,7 +4377,7 @@ exports[`<ChartLineWrapper /> (native) should render multiple lines with legend,
           style={
             {
               "backgroundColor": "hsla(46, 93%, 43%, 1)",
-              "borderRadius": 2,
+              "borderRadius": 4,
               "height": 10,
               "marginRight": 4,
               "width": 10,

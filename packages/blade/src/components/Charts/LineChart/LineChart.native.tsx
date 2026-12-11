@@ -42,6 +42,10 @@ import {
   CHART_FADE_OPACITY,
   REFERENCE_BAND_DEFAULT_COLOR,
   REFERENCE_BAND_FILL_OPACITY,
+  LEGEND_SWATCH_SIZE,
+  LEGEND_SWATCH_RADIUS,
+  TOOLTIP_CORNER_RADIUS,
+  TOOLTIP_DOT_SIZE,
 } from '../CommonChartComponents/tokens';
 import { componentIds } from './componentIds';
 import { LineChartContext } from './LineChartContext';
@@ -76,7 +80,6 @@ let uniqueChartCounter = 0;
 // space; it does not consume Blade's spacing tokens directly.
 const PLOT_PADDING = { top: 16, right: 16, bottom: 32, left: 40 };
 const Y_TICK_COUNT = 4;
-const LEGEND_DOT_SIZE = 10;
 const TICK_FONT_SIZE = 10;
 const AXIS_LABEL_FONT_SIZE = 11;
 const SECONDARY_LABEL_FONT_SIZE = 10;
@@ -672,9 +675,10 @@ const LineSeries = ({
   const draw = useSharedValue(0);
   const dim = useSharedValue(1);
 
-  const duration = getIn(theme.motion, 'duration.xgentle');
+  // One entrance for every chart: motion.duration.gentle, as on web.
+  const duration = getIn(theme.motion, 'duration.gentle');
   const baseDelay = getIn(theme.motion, 'delay.gentle');
-  // Web: dashed/dotted lines begin later (LineChart.web.tsx:64-67).
+  // As on web, a dashed line starts once the solid line it continues has drawn.
   const beginDelay = line.strokeStyle === 'dashed' ? baseDelay + duration : baseDelay;
   const drawEasing = getIn(theme.motion, 'easing.standard');
   const dimDuration = getIn(theme.motion, 'duration.gentle');
@@ -1739,7 +1743,7 @@ const ChartLineWrapper: React.FC<ChartLineWrapperProps & TestID & DataAnalyticsA
                   ),
                   width: TOOLTIP_WIDTH,
                   backgroundColor: getIn(theme.colors, 'surface.icon.staticBlack.normal'),
-                  borderRadius: theme.border.radius.large,
+                  borderRadius: TOOLTIP_CORNER_RADIUS,
                   borderWidth: 1,
                   borderColor: getIn(theme.colors, 'surface.border.gray.muted'),
                   paddingHorizontal: theme.spacing[4],
@@ -1770,9 +1774,9 @@ const ChartLineWrapper: React.FC<ChartLineWrapperProps & TestID & DataAnalyticsA
                   >
                     <View
                       style={{
-                        width: 8,
-                        height: 8,
-                        borderRadius: 2,
+                        width: TOOLTIP_DOT_SIZE,
+                        height: TOOLTIP_DOT_SIZE,
+                        borderRadius: TOOLTIP_DOT_SIZE / 2,
                         backgroundColor: row.color,
                         marginRight: theme.spacing[2],
                         marginTop: 3,
@@ -1856,9 +1860,9 @@ const ChartLineWrapper: React.FC<ChartLineWrapperProps & TestID & DataAnalyticsA
                   >
                     <View
                       style={{
-                        width: LEGEND_DOT_SIZE,
-                        height: LEGEND_DOT_SIZE,
-                        borderRadius: theme.border.radius['2xsmall'],
+                        width: LEGEND_SWATCH_SIZE,
+                        height: LEGEND_SWATCH_SIZE,
+                        borderRadius: LEGEND_SWATCH_RADIUS,
                         backgroundColor: swatchColor,
                         marginRight: theme.spacing[2],
                       }}
@@ -1885,9 +1889,9 @@ const ChartLineWrapper: React.FC<ChartLineWrapperProps & TestID & DataAnalyticsA
                 >
                   <View
                     style={{
-                      width: LEGEND_DOT_SIZE,
-                      height: LEGEND_DOT_SIZE,
-                      borderRadius: theme.border.radius['2xsmall'],
+                      width: LEGEND_SWATCH_SIZE,
+                      height: LEGEND_SWATCH_SIZE,
+                      borderRadius: LEGEND_SWATCH_RADIUS,
                       backgroundColor: band.fillColor,
                       opacity: REFERENCE_BAND_FILL_OPACITY,
                       marginRight: theme.spacing[2],

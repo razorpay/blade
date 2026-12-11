@@ -1,4 +1,4 @@
-import { opacity } from '~tokens/global';
+import { border, opacity, size } from '~tokens/global';
 
 const RECT_WIDTH = 80;
 const RECT_HEIGHT = 30;
@@ -32,6 +32,14 @@ const DEFAULT_COLOR = 'data.background.categorical.blue.intense';
 
 // On hover, every mark but the hovered one fades to this one level, in every chart (opacity.400).
 const CHART_FADE_OPACITY = opacity[400];
+
+// Legend swatches: 10px (size.10) with 4px corners (border.radius.xsmall), as on the chart marks.
+const LEGEND_SWATCH_SIZE = size[10];
+const LEGEND_SWATCH_RADIUS = border.radius.xsmall;
+// The tooltip: a dark card with 8px corners (border.radius.small); each row starts with an 8px
+// dot (size.8) in the series colour.
+const TOOLTIP_CORNER_RADIUS = border.radius.small;
+const TOOLTIP_DOT_SIZE = size[8];
 
 // Default fill colour + opacity for the reference band. A faint categorical blue rendered at a
 // low opacity reads as a subtle shaded range behind the trend line (matches the Figma design).
@@ -95,6 +103,10 @@ export {
   MAX_WIDTH,
   DEFAULT_COLOR,
   CHART_FADE_OPACITY,
+  LEGEND_SWATCH_SIZE,
+  LEGEND_SWATCH_RADIUS,
+  TOOLTIP_CORNER_RADIUS,
+  TOOLTIP_DOT_SIZE,
   REFERENCE_BAND_DEFAULT_COLOR,
   REFERENCE_BAND_DEFAULT_NAME,
   REFERENCE_BAND_FILL_OPACITY,

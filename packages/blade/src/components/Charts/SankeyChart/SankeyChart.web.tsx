@@ -8,6 +8,7 @@ import React, {
   useState,
 } from 'react';
 import { useChartsColorTheme, assignDataColorMapping } from '../utils';
+import { TOOLTIP_CORNER_RADIUS } from '../CommonChartComponents/tokens';
 import { CommonChartComponentsContext } from '../CommonChartComponents/CommonChartComponentsContext';
 import { calculateTextWidth } from '../CommonChartComponents/utils';
 import type { DataColorMapping, ChartsCategoricalColorToken } from '../CommonChartComponents/types';
@@ -143,7 +144,7 @@ function SankeyTooltip({
         // surface.icon.staticBlack.normal is the token used by CommonChartComponents tooltip.
         // The icon→surface semantic mismatch is a known issue to fix system-wide separately.
         backgroundColor: theme.colors.surface.icon.staticBlack.normal,
-        borderRadius: theme.border.radius.large,
+        borderRadius: TOOLTIP_CORNER_RADIUS,
         border: `${theme.border.width.thin}px solid ${theme.colors.surface.border.gray.muted}`,
         padding: theme.spacing[4],
         pointerEvents: 'none',
