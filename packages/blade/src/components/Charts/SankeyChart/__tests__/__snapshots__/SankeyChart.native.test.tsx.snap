@@ -112,13 +112,66 @@ exports[`<ChartSankeyWrapper /> (native) matches the default snapshot 1`] = `
               ]
             }
           >
+            <RNSVGDefs>
+              <RNSVGLinearGradient
+                gradient={
+                  [
+                    0,
+                    2051180543,
+                    1,
+                    1027253872,
+                  ]
+                }
+                gradientTransform={null}
+                gradientUnits={0}
+                name="r1-0"
+                x1="0"
+                x2="1"
+                y1="0"
+                y2="0"
+              />
+              <RNSVGLinearGradient
+                gradient={
+                  [
+                    0,
+                    2051180543,
+                    1,
+                    1037345800,
+                  ]
+                }
+                gradientTransform={null}
+                gradientUnits={0}
+                name="r1-1"
+                x1="0"
+                x2="1"
+                y1="0"
+                y2="0"
+              />
+              <RNSVGLinearGradient
+                gradient={
+                  [
+                    0,
+                    2050664048,
+                    1,
+                    1037345800,
+                  ]
+                }
+                gradientTransform={null}
+                gradientUnits={0}
+                name="r1-2"
+                x1="0"
+                x2="1"
+                y1="0"
+                y2="0"
+              />
+            </RNSVGDefs>
             <RNSVGPath
               accessibilityLabel="Link from Alpha to Beta: 100"
-              d="M14,229.2 C308,229.2 308,186 602,186 L602,0 C308,0 308,43.19999999999999 14,43.19999999999999 Z"
+              d="M10,229.2 C308,229.2 308,186 606,186 L606,0 C308,0 308,43.19999999999999 10,43.19999999999999 Z"
               fill={
                 {
-                  "payload": 4282550271,
-                  "type": 0,
+                  "brushRef": "r1-0",
+                  "type": 1,
                 }
               }
               propList={
@@ -129,11 +182,11 @@ exports[`<ChartSankeyWrapper /> (native) matches the default snapshot 1`] = `
             />
             <RNSVGPath
               accessibilityLabel="Link from Alpha to Gamma: 60"
-              d="M14,340.8 C308,340.8 308,309.6 602,309.6 L602,198 C308,198 308,229.2 14,229.2 Z"
+              d="M10,340.8 C308,340.8 308,309.6 606,309.6 L606,198 C308,198 308,229.2 10,229.2 Z"
               fill={
                 {
-                  "payload": 4282550271,
-                  "type": 0,
+                  "brushRef": "r1-1",
+                  "type": 1,
                 }
               }
               propList={
@@ -144,11 +197,11 @@ exports[`<ChartSankeyWrapper /> (native) matches the default snapshot 1`] = `
             />
             <RNSVGPath
               accessibilityLabel="Link from Beta to Gamma: 40"
-              d="M616,74.4 C609,74.4 609,384 602,384 L602,309.6 C609,309.6 609,0 616,0 Z"
+              d="M616,74.4 C611,74.4 611,384 606,384 L606,309.6 C611,309.6 611,0 616,0 Z"
               fill={
                 {
-                  "payload": 4282033776,
-                  "type": 0,
+                  "brushRef": "r1-2",
+                  "type": 1,
                 }
               }
               propList={
@@ -179,7 +232,9 @@ exports[`<ChartSankeyWrapper /> (native) matches the default snapshot 1`] = `
                     "fill",
                   ]
                 }
-                width={14}
+                rx={4}
+                ry={4}
+                width={10}
                 x={0}
                 y={43.19999999999999}
               />
@@ -215,7 +270,7 @@ exports[`<ChartSankeyWrapper /> (native) matches the default snapshot 1`] = `
                   }
                   strokeWidth={1}
                   width={79}
-                  x={22.5}
+                  x={18.5}
                   y={178.5}
                 />
                 <RNSVGText
@@ -237,7 +292,7 @@ exports[`<ChartSankeyWrapper /> (native) matches the default snapshot 1`] = `
                   rotate={[]}
                   x={
                     [
-                      30,
+                      26,
                     ]
                   }
                   y={
@@ -323,8 +378,10 @@ exports[`<ChartSankeyWrapper /> (native) matches the default snapshot 1`] = `
                     "fill",
                   ]
                 }
-                width={14}
-                x={602}
+                rx={4}
+                ry={4}
+                width={10}
+                x={606}
                 y={0}
               />
               <RNSVGGroup
@@ -467,8 +524,10 @@ exports[`<ChartSankeyWrapper /> (native) matches the default snapshot 1`] = `
                     "fill",
                   ]
                 }
-                width={14}
-                x={602}
+                rx={4}
+                ry={4}
+                width={10}
+                x={606}
                 y={198}
               />
               <RNSVGGroup
