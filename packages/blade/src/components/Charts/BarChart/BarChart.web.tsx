@@ -195,11 +195,7 @@ const _ChartBar: React.FC<ChartBarProps> = React.memo(
           {valueEnds.map((valueEnd) => {
             const { baseOpacity, ...vector } = getBarGradient(valueEnd);
             return (
-              <linearGradient
-                key={valueEnd}
-                id={`${gradientNamespace}-${valueEnd}`}
-                {...vector}
-              >
+              <linearGradient key={valueEnd} id={`${gradientNamespace}-${valueEnd}`} {...vector}>
                 <stop offset="0" stopColor={fill} />
                 <stop offset="1" stopColor={fill} stopOpacity={baseOpacity} />
               </linearGradient>
@@ -236,8 +232,15 @@ const _ChartBar: React.FC<ChartBarProps> = React.memo(
           }
           onMouseLeave={isSeriesHoverEnabled ? () => updateHoveredBar(null) : undefined}
           shape={(props: unknown) => {
-            const { x, y, width, height, index: barIndex, value: rawValue, payload } =
-              props as RechartsShapeProps;
+            const {
+              x,
+              y,
+              width,
+              height,
+              index: barIndex,
+              value: rawValue,
+              payload,
+            } = props as RechartsShapeProps;
             // Two independent fades meet here: which category is hovered (activeIndex) and which
             // series is hovered (hoveredDataKey).
             //
@@ -482,10 +485,9 @@ const ChartBarWrapper: React.FC<ChartBarWrapperProps & TestID & DataAnalyticsAtt
     });
     return JSON.stringify(stacks);
   }, [children, selectedDataKeys]);
-  const stackDataKeys = useMemo(
-    () => JSON.parse(stackSignature) as Record<string, string[]>,
-    [stackSignature],
-  );
+  const stackDataKeys = useMemo(() => JSON.parse(stackSignature) as Record<string, string[]>, [
+    stackSignature,
+  ]);
 
   const barChartContextValue = useMemo(
     () => ({
