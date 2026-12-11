@@ -138,8 +138,8 @@ const ChartDonutWrapper: React.FC<ChartDonutWrapperProps & TestID & DataAnalytic
     );
     return isValidElement(donutChild) ? (donutChild.props as ChartDonutProps) : undefined;
   }, [children]);
-  const colorTheme = donutChildProps?.colorTheme || 'categorical';
-  const pieChartRadius: ChartRadius = donutChildProps?.radius || 'medium';
+  const colorTheme = donutChildProps?.colorTheme ?? 'categorical';
+  const pieChartRadius: ChartRadius = donutChildProps?.radius ?? 'medium';
   const donutType = donutChildProps?.type ?? 'circle';
 
   const themeColors = useChartsColorTheme({
