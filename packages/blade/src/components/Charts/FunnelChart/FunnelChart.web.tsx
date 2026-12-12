@@ -10,6 +10,8 @@ import { CHART_FADE_OPACITY } from '../CommonChartComponents/tokens';
 import { measureTextWidth, truncateToWidth } from '../CommonChartComponents/utils';
 import type { ChartsCategoricalColorToken } from '../CommonChartComponents/types';
 import { useChartsColorTheme } from '../utils';
+import { useEasedFade, useFadeMemory } from '../utils/useEasedFade';
+import type { FadeMemory } from '../utils/useEasedFade';
 import { getFunnelRows } from './getFunnelRows';
 import type { FunnelRow } from './getFunnelRows';
 import { getFunnelLayout, getFunnelStageOpacity } from './funnelLayout';
@@ -93,11 +95,42 @@ const FunnelChip = ({
   );
 };
 
+// One step, its band and labels. Its hover fade eases (see `useEasedFade`), as Recharts redraws the
+// steps on hover.
+const FunnelStage = ({
+  role,
+  ariaLabel,
+  opacity,
+  stageIndex,
+  fadeMemory,
+  children,
+}: {
+  role?: string;
+  ariaLabel?: string;
+  opacity: number;
+  stageIndex: number;
+  fadeMemory: FadeMemory;
+  children: React.ReactNode;
+}): React.ReactElement => {
+  const ref = useEasedFade<SVGGElement>({
+    memory: fadeMemory,
+    markKey: stageIndex,
+    opacity,
+    cssProperty: 'opacity',
+  });
+  return (
+    <g ref={ref} role={role} aria-label={ariaLabel} opacity={opacity}>
+      {children}
+    </g>
+  );
+};
+
 const _ChartFunnel = (_props: ChartFunnelProps): JSX.Element | null => {
   const { theme, colorScheme } = useTheme();
   const plotArea = usePlotArea();
   const context = React.useContext(FunnelContext);
   const [hoveredIndex, setHoveredIndex] = React.useState<number | null>(null);
+  const fadeMemory = useFadeMemory();
   const rows = context?.rows ?? [];
   const orientation = context?.orientation ?? 'vertical';
   const isVertical = orientation === 'vertical';
@@ -214,10 +247,12 @@ const _ChartFunnel = (_props: ChartFunnelProps): JSX.Element | null => {
         const { share } = stage;
         const { name, isShareInside } = labels[index];
         return (
-          <g
+          <FunnelStage
             role={stage.role}
-            aria-label={stage['aria-label']}
+            ariaLabel={stage['aria-label']}
             opacity={isDimmed ? CHART_FADE_OPACITY : 1}
+            stageIndex={index}
+            fadeMemory={fadeMemory}
           >
             <path d={stageLayout.path} fill={fill} fillOpacity={stageOpacity} />
             <FunnelChip
@@ -267,7 +302,7 @@ const _ChartFunnel = (_props: ChartFunnelProps): JSX.Element | null => {
             >
               {name}
             </text>
-          </g>
+          </FunnelStage>
         );
       }}
     />
