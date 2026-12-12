@@ -1,6 +1,16 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import React, { useMemo, useState } from 'react';
-import { Svg, G, Rect, Path, Text as SvgText, TSpan } from 'react-native-svg';
+import {
+  Svg,
+  G,
+  Rect,
+  Path,
+  Text as SvgText,
+  TSpan,
+  Defs,
+  LinearGradient,
+  Stop,
+} from 'react-native-svg';
 import { View, Pressable } from 'react-native';
 import type { LayoutChangeEvent, GestureResponderEvent } from 'react-native';
 import Animated, { useSharedValue, useAnimatedProps, withTiming } from 'react-native-reanimated';
@@ -21,12 +31,13 @@ import type {
 import {
   componentIds,
   LABEL_CAP_HEIGHT_RATIO,
-  LINK_DEFAULT_OPACITY,
-  LINK_HOVER_OPACITY,
+  LINK_ACTIVE_OPACITY,
   LINK_DIMMED_OPACITY,
   NODE_DEFAULT_OPACITY,
   NODE_DIMMED_OPACITY,
   NODE_WIDTH,
+  NODE_CORNER_RADIUS,
+  getSankeyFlowOpacity,
   CHIP_MIN_WIDTH,
   CHIP_MAX_WIDTH,
   CHIP_VALUE_BUDGET,
@@ -35,6 +46,7 @@ import {
 } from './tokens';
 import { INTER_ADVANCE, INTER_DEFAULT_ADVANCE } from './interAdvance';
 import { formatSharePercentage } from './labelUtils';
+import { useGradientNamespace } from '../utils/useGradientNamespace';
 import { useTheme } from '~components/BladeProvider';
 import { Text } from '~components/Typography';
 import BaseBox from '~components/Box/BaseBox';
@@ -258,18 +270,22 @@ const computeSankeyLayout = ({
     const sAlong = (isVertical ? s.y : s.x) + nodeWidth;
     const tAlong = isVertical ? t.y : t.x;
     const cAlong = (sAlong + tAlong) / 2;
+    // The drawn flow starts and ends on the nodes' centre lines, as on web, so it tucks under their
+    // rounded corners; the nodes are drawn over it. Tap targets keep the edge-to-edge centreline.
+    const sDrawn = sAlong - nodeWidth / 2;
+    const tDrawn = tAlong + nodeWidth / 2;
     // Across-axis band centers, offset cumulatively per node.
     const sAcross = (isVertical ? s.x : s.y) + sourceOffset[l.source] + w / 2;
     const tAcross = (isVertical ? t.x : t.y) + targetOffset[l.target] + w / 2;
     sourceOffset[l.source] += w;
     targetOffset[l.target] += w;
-    const d = `M${toXY(sAlong, sAcross + w / 2)} C${toXY(cAlong, sAcross + w / 2)} ${toXY(
+    const d = `M${toXY(sDrawn, sAcross + w / 2)} C${toXY(cAlong, sAcross + w / 2)} ${toXY(
       cAlong,
       tAcross + w / 2,
-    )} ${toXY(tAlong, tAcross + w / 2)} L${toXY(tAlong, tAcross - w / 2)} C${toXY(
+    )} ${toXY(tDrawn, tAcross + w / 2)} L${toXY(tDrawn, tAcross - w / 2)} C${toXY(
       cAlong,
       tAcross - w / 2,
-    )} ${toXY(cAlong, sAcross - w / 2)} ${toXY(sAlong, sAcross - w / 2)} Z`;
+    )} ${toXY(cAlong, sAcross - w / 2)} ${toXY(sDrawn, sAcross - w / 2)} Z`;
     return {
       sourceIndex: l.source,
       targetIndex: l.target,
@@ -386,7 +402,15 @@ const SankeyNodeShape = ({
 
   return (
     <AnimatedG animatedProps={animatedProps} accessibilityLabel={accessibilityLabel}>
-      <Rect x={x} y={y} width={width} height={height} fill={fill} />
+      <Rect
+        x={x}
+        y={y}
+        width={width}
+        height={height}
+        fill={fill}
+        rx={NODE_CORNER_RADIUS}
+        ry={NODE_CORNER_RADIUS}
+      />
       {children}
     </AnimatedG>
   );
@@ -613,7 +637,10 @@ const _ChartSankeyWrapper = ({
   testID,
   ...restProps
 }: ChartSankeyWrapperProps & TestID & DataAnalyticsAttribute): React.ReactElement => {
-  const { theme } = useTheme();
+  const { theme, colorScheme } = useTheme();
+  // Each flow's gradient needs an id that no other chart on the screen uses.
+  const flowGradientNamespace = useGradientNamespace('sankey');
+  const flowOpacity = getSankeyFlowOpacity(colorScheme === 'dark' ? 'dark' : 'light');
   const [size, setSize] = useState<{ width: number; height: number }>({ width: 0, height: 0 });
   const [active, setActive] = useState<ActiveState>(null);
 
@@ -662,6 +689,19 @@ const _ChartSankeyWrapper = ({
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (tokenPath: string): string => (getIn(theme.colors, tokenPath as any) as string) ?? tokenPath,
     [theme],
+  );
+
+  // A node's colour token: the single node colour if set, else its own, else its palette colour.
+  // `fallback` stands in for a node index that has no node.
+  const colorTokenForIndex = React.useCallback(
+    (index: number, fallback: string = defaultColorTokens[0]): string => {
+      const node = data.nodes[index] as SankeyDataNode | undefined;
+      if (!node) return nodeColorOverride ?? fallback;
+      return (
+        nodeColorOverride ?? node.color ?? defaultColorTokens[index % defaultColorTokens.length]
+      );
+    },
+    [data.nodes, nodeColorOverride, defaultColorTokens],
   );
 
   // ── Label / chip geometry (mirrors web) ──────────────────────────────────────
@@ -781,13 +821,16 @@ const _ChartSankeyWrapper = ({
 
   const getLinkOpacity = React.useCallback(
     (linkIdx: number): number => {
-      if (active === null) return LINK_DEFAULT_OPACITY;
-      if (active.type === 'link' && active.index === linkIdx) return LINK_HOVER_OPACITY;
-      if (active.type === 'node') {
-        const link = rechartsLinks[linkIdx];
-        if (link && (link.source === active.index || link.target === active.index))
-          return LINK_HOVER_OPACITY;
-      }
+      // Full opacity at rest, for the hovered link and for the links of the hovered node.
+      if (active === null) return LINK_ACTIVE_OPACITY;
+      if (active.type === 'link' && active.index === linkIdx) return LINK_ACTIVE_OPACITY;
+      const link = rechartsLinks[linkIdx];
+      if (
+        active.type === 'node' &&
+        link &&
+        (link.source === active.index || link.target === active.index)
+      )
+        return LINK_ACTIVE_OPACITY;
       return LINK_DIMMED_OPACITY;
     },
     [active, rechartsLinks],
@@ -1067,36 +1110,54 @@ const _ChartSankeyWrapper = ({
               accessibilityLabel="Sankey flow diagram"
             >
               <G x={PADDING.left} y={PADDING.top}>
+                {/* Each flow runs from its source node's colour to its target node's colour, along
+                    the flow (down in the vertical layout), as on web. A single link colour, or a
+                    single node colour, colours both ends. */}
+                <Defs>
+                  {layout.linkLayouts.map((link) => {
+                    const colorToken = linkColorOverride ?? colorTokenForIndex(link.sourceIndex);
+                    const targetColorToken =
+                      linkColorOverride ?? colorTokenForIndex(link.targetIndex, colorToken);
+                    return (
+                      <LinearGradient
+                        key={`flow-${link.originalIndex}`}
+                        id={`${flowGradientNamespace}-${link.originalIndex}`}
+                        x1="0"
+                        y1="0"
+                        x2={isVertical ? '0' : '1'}
+                        y2={isVertical ? '1' : '0'}
+                      >
+                        <Stop
+                          offset="0"
+                          stopColor={resolveColor(colorToken)}
+                          stopOpacity={flowOpacity.source}
+                        />
+                        <Stop
+                          offset="1"
+                          stopColor={resolveColor(targetColorToken)}
+                          stopOpacity={flowOpacity.target}
+                        />
+                      </LinearGradient>
+                    );
+                  })}
+                </Defs>
                 {/* Links first so nodes + labels render above the ribbons */}
-                {layout.linkLayouts.map((link) => {
-                  const srcNode = data.nodes[link.sourceIndex] as SankeyDataNode | undefined;
-                  const colorToken =
-                    linkColorOverride ??
-                    nodeColorOverride ??
-                    (srcNode
-                      ? srcNode.color ??
-                        defaultColorTokens[link.sourceIndex % defaultColorTokens.length]
-                      : defaultColorTokens[0]);
-                  return (
-                    <SankeyLinkShape
-                      key={`link-${link.originalIndex}`}
-                      targetOpacity={getLinkOpacity(link.originalIndex)}
-                      d={link.d}
-                      fill={resolveColor(colorToken)}
-                      accessibilityLabel={`Link from ${
-                        data.nodes[link.sourceIndex]?.name ?? ''
-                      } to ${data.nodes[link.targetIndex]?.name ?? ''}: ${link.value}`}
-                    />
-                  );
-                })}
+                {layout.linkLayouts.map((link) => (
+                  <SankeyLinkShape
+                    key={`link-${link.originalIndex}`}
+                    targetOpacity={getLinkOpacity(link.originalIndex)}
+                    d={link.d}
+                    fill={`url(#${flowGradientNamespace}-${link.originalIndex})`}
+                    accessibilityLabel={`Link from ${data.nodes[link.sourceIndex]?.name ?? ''} to ${
+                      data.nodes[link.targetIndex]?.name ?? ''
+                    }: ${link.value}`}
+                  />
+                ))}
 
                 {layout.nodeLayouts.map((node) => {
                   const nodeData = data.nodes[node.index] as SankeyDataNode | undefined;
                   if (!nodeData) return null;
-                  const colorToken =
-                    nodeColorOverride ??
-                    nodeData.color ??
-                    defaultColorTokens[node.index % defaultColorTokens.length];
+                  const colorToken = colorTokenForIndex(node.index);
 
                   // Build the label. Horizontal computes chip geometry inline (chip to
                   // the right of the bar). Vertical uses the precomputed, collision-

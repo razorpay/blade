@@ -15,12 +15,13 @@ import type { ChartSankeyWrapperProps, ChartSankeyProps, SankeyDataNode } from '
 import {
   componentIds,
   LABEL_CAP_HEIGHT_RATIO,
-  LINK_DEFAULT_OPACITY,
-  LINK_HOVER_OPACITY,
+  LINK_ACTIVE_OPACITY,
   LINK_DIMMED_OPACITY,
   NODE_DEFAULT_OPACITY,
   NODE_DIMMED_OPACITY,
   NODE_WIDTH,
+  NODE_CORNER_RADIUS,
+  getSankeyFlowOpacity,
   CHIP_MIN_WIDTH,
   LABEL_MAX_WIDTH,
   LABEL_COLUMN_CLEARANCE,
@@ -34,6 +35,7 @@ import {
   TOOLTIP_OFFSET,
 } from './tokens';
 import { humanizeIndian } from './humanizeIndian';
+import { useGradientNamespace } from '../utils/useGradientNamespace';
 import { fitLabelToWidth, formatShareDetailed, formatSharePercentage } from './labelUtils';
 import { computeSankeyLayout } from './layout';
 import type { SankeyLayoutLink } from './layout';
@@ -574,7 +576,10 @@ const _ChartSankey = ({
   } = sankeyCtx!;
 
   // ── Theme tokens ──────────────────────────────────────────────────────────
-  const { theme } = useTheme();
+  const { theme, colorScheme } = useTheme();
+  // Each flow's gradient needs an id that no other chart on the page uses.
+  const flowGradientNamespace = useGradientNamespace('sankey');
+  const flowOpacity = getSankeyFlowOpacity(colorScheme === 'dark' ? 'dark' : 'light');
 
   const resolveColor = useCallback(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -936,13 +941,16 @@ const _ChartSankey = ({
 
   const getLinkOpacity = useCallback(
     (linkIdx: number): number => {
-      if (hovered === null) return LINK_DEFAULT_OPACITY;
-      if (hovered.type === 'link' && hovered.index === linkIdx) return LINK_HOVER_OPACITY;
-      if (hovered.type === 'node') {
-        const link = layoutLinks[linkIdx];
-        if (link && (link.source === hovered.index || link.target === hovered.index))
-          return LINK_HOVER_OPACITY;
-      }
+      // Full opacity at rest, for the hovered link and for the links of the hovered node.
+      if (hovered === null) return LINK_ACTIVE_OPACITY;
+      if (hovered.type === 'link' && hovered.index === linkIdx) return LINK_ACTIVE_OPACITY;
+      const link = layoutLinks[linkIdx];
+      if (
+        hovered.type === 'node' &&
+        link &&
+        (link.source === hovered.index || link.target === hovered.index)
+      )
+        return LINK_ACTIVE_OPACITY;
       return LINK_DIMMED_OPACITY;
     },
     [hovered, layoutLinks],
@@ -1156,6 +1164,10 @@ const _ChartSankey = ({
   // consumer owns the empty state.
   if (width <= 0 || height <= 0 || grouped.links.length === 0) return null;
 
+  // The colour at one end of a flow: the link colour if set, else its node's colour.
+  const linkEndColorToken = (entry: GroupedSankeyNode | undefined, fallback: string): string =>
+    linkColorOverride ?? (entry ? colorTokenFor(entry) : nodeColorOverride ?? fallback);
+
   const renderedLinks = layout.links.map((link) => {
     if (
       !hasFiniteGeometry(
@@ -1168,39 +1180,59 @@ const _ChartSankey = ({
       )
     )
       return null;
-    const sourceEntry = nodes[link.source];
-    const colorToken =
-      linkColorOverride ??
-      nodeColorOverride ??
-      (sourceEntry ? colorTokenFor(sourceEntry) : defaultColorTokens[0]);
+    // The flow runs from its source node's colour to its target node's colour. A single link
+    // colour, or a single node colour, colours both ends.
+    const colorToken = linkEndColorToken(nodes[link.source], defaultColorTokens[0]);
+    const targetColorToken = linkEndColorToken(nodes[link.target], colorToken);
+    const flowGradientId = `${flowGradientNamespace}-${link.index}`;
     const half = link.width / 2;
+    // The flow starts and ends on the nodes' centre lines, not their edges. The nodes are drawn
+    // over it, so it tucks under their rounded corners instead of leaving a notch there, and its
+    // gradient starts from the node rather than a step away from it.
+    const startX = link.sourceX - NODE_WIDTH / 2;
+    const endX = link.targetX + NODE_WIDTH / 2;
     const d = `
-      M${link.sourceX},${link.sourceY + half}
+      M${startX},${link.sourceY + half}
       C${link.controlX},${link.sourceY + half}
         ${link.controlX},${link.targetY + half}
-        ${link.targetX},${link.targetY + half}
-      L${link.targetX},${link.targetY - half}
+        ${endX},${link.targetY + half}
+      L${endX},${link.targetY - half}
       C${link.controlX},${link.targetY - half}
         ${link.controlX},${link.sourceY - half}
-        ${link.sourceX},${link.sourceY - half}
+        ${startX},${link.sourceY - half}
       Z
     `;
     return (
-      <path
-        key={`${link.source}-${link.target}-${link.index}`}
-        d={d}
-        fill={resolveColor(colorToken)}
-        fillOpacity={getLinkOpacity(link.index)}
-        style={{
-          cursor: 'pointer',
-          transition: `fill-opacity ${motionDuration}ms ${castWebType(
-            theme.motion.easing.standard,
-          )}`,
-        }}
-        onMouseEnter={() => setHovered({ type: 'link', index: link.index })}
-        onMouseLeave={() => setHovered(null)}
-        onClick={() => handleLinkClick(link.index)}
-      />
+      <g key={`${link.source}-${link.target}-${link.index}`}>
+        <defs>
+          <linearGradient id={flowGradientId} x1="0" y1="0" x2="1" y2="0">
+            <stop
+              offset="0"
+              stopColor={resolveColor(colorToken)}
+              stopOpacity={flowOpacity.source}
+            />
+            <stop
+              offset="1"
+              stopColor={resolveColor(targetColorToken)}
+              stopOpacity={flowOpacity.target}
+            />
+          </linearGradient>
+        </defs>
+        <path
+          d={d}
+          fill={`url(#${flowGradientId})`}
+          fillOpacity={getLinkOpacity(link.index)}
+          style={{
+            cursor: 'pointer',
+            transition: `fill-opacity ${motionDuration}ms ${castWebType(
+              theme.motion.easing.standard,
+            )}`,
+          }}
+          onMouseEnter={() => setHovered({ type: 'link', index: link.index })}
+          onMouseLeave={() => setHovered(null)}
+          onClick={() => handleLinkClick(link.index)}
+        />
+      </g>
     );
   });
 
@@ -1236,7 +1268,7 @@ const _ChartSankey = ({
           width={nodeLayout.width}
           height={Math.max(NODE_MIN_HEIGHT, nodeLayout.barHeight)}
           fill={fill}
-          rx={theme.border.radius.none}
+          rx={NODE_CORNER_RADIUS}
           style={{ cursor: 'pointer' }}
         />
 
