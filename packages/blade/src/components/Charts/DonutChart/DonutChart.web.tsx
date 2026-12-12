@@ -9,6 +9,8 @@ import {
 } from 'recharts';
 import { useChartsColorTheme, sanitizeString, assignDataColorMapping } from '../utils';
 import { useGradientNamespace } from '../utils/useGradientNamespace';
+import { useEasedFade, useFadeMemory } from '../utils/useEasedFade';
+import type { FadeMemory } from '../utils/useEasedFade';
 import {
   CHART_FADE_OPACITY,
   componentId as commonChartComponentId,
@@ -337,6 +339,31 @@ const ChartDonutWrapper: React.FC<ChartDonutWrapperProps & TestID & DataAnalytic
  * The body of ChartDonut. `fittedOuterRadius`: the outer radius that fits the plot area. The inner
  * radius keeps the ratio of the `radius` size.
  */
+// One slice. Its hover fade eases (see `useEasedFade`), as Recharts redraws the slices on hover.
+const DonutSlice = ({
+  d,
+  paint,
+  opacity,
+  sliceIndex,
+  fadeMemory,
+}: {
+  d: string;
+  paint: string;
+  opacity: number;
+  sliceIndex: number;
+  fadeMemory: FadeMemory;
+}): React.ReactElement => {
+  const ref = useEasedFade<SVGPathElement>({
+    memory: fadeMemory,
+    markKey: sliceIndex,
+    opacity,
+    cssProperty: 'opacity',
+  });
+  return (
+    <path ref={ref} d={d} fill={paint} stroke={paint} {...DONUT_SLICE_STROKE} opacity={opacity} />
+  );
+};
+
 const ChartDonutBody: React.FC<ChartDonutProps & { fittedOuterRadius: number }> = ({
   fittedOuterRadius,
   cx = '50%',
@@ -386,6 +413,7 @@ const ChartDonutBody: React.FC<ChartDonutProps & { fittedOuterRadius: number }> 
   );
   // Each slice's gradient needs ids that no other chart on the page uses.
   const gradientNamespace = useGradientNamespace('donut');
+  const fadeMemory = useFadeMemory();
 
   const getCellOpacity = (hoveredIndex: number | null, currentIndex: number): number => {
     if (hoveredIndex === null) return 1;
@@ -514,7 +542,7 @@ const ChartDonutBody: React.FC<ChartDonutProps & { fittedOuterRadius: number }> 
                 ))}
               </radialGradient>
             </defs>
-            <path
+            <DonutSlice
               d={getDonutSlicePath({
                 cx: sector.cx,
                 cy: sector.cy,
@@ -523,10 +551,10 @@ const ChartDonutBody: React.FC<ChartDonutProps & { fittedOuterRadius: number }> 
                 startAngle: sector.startAngle,
                 endAngle: sector.endAngle,
               })}
-              fill={paint}
-              stroke={paint}
-              {...DONUT_SLICE_STROKE}
-              opacity={sector.opacity}
+              paint={paint}
+              opacity={sector.opacity ?? 1}
+              sliceIndex={index}
+              fadeMemory={fadeMemory}
             />
           </g>
         );

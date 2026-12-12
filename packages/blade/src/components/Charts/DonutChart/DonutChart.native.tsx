@@ -324,6 +324,8 @@ const ChartDonutWrapper = ({
   const sweepProgress = useSharedValue(0);
   const motionDuration = castNativeType(makeMotionTime(getIn(theme.motion, 'duration.gentle')));
   const motionEasing = getIn(theme.motion, 'easing.standard');
+  // The hover fade: motion.duration.quick, as on web.
+  const fadeDuration = castNativeType(makeMotionTime(getIn(theme.motion, 'duration.quick')));
   const sweepKey = `${filteredData.length}-${selectedKeysArray.join(',')}-${donutType}`;
 
   useEffect(() => {
@@ -564,7 +566,7 @@ const ChartDonutWrapper = ({
                 sweepProgress={sweepProgress}
                 isDimmed={activeIndex !== null && activeIndex !== index}
                 onPress={() => handleSlicePress(index)}
-                motionDuration={motionDuration}
+                motionDuration={fadeDuration}
                 motionEasing={motionEasing}
               />
             ))}
