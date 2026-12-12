@@ -12,13 +12,23 @@ import {
   REFERENCE_BAND_DEFAULT_COLOR,
   REFERENCE_BAND_DEFAULT_NAME,
   REFERENCE_BAND_FILL_OPACITY,
+  REFERENCE_BAND_TOP_OPACITY,
+  REFERENCE_BAND_BOTTOM_OPACITY,
   REFERENCE_BAND_LOWER_CLASS,
   REFERENCE_BAND_UPPER_CLASS,
   REFERENCE_BAND_LAYER_CLASS,
 } from '../CommonChartComponents/tokens';
 import { parsePathAnchors, getDefinedNumericPoints } from '../utils/nullBridgeUtils';
 import type { PixelPoint } from '../utils/nullBridgeUtils';
-import { perLineBandClass } from '../utils/referenceBandUtils';
+import {
+  buildBandAreaPath,
+  getExtendedBandEndFade,
+  getSeriesBandColorToken,
+  perLineBandClass,
+} from '../utils/referenceBandUtils';
+import type { BandEndFade } from '../utils/referenceBandUtils';
+import { ReferenceBandEndFade } from '../utils/ReferenceBandEndFade';
+import { useGradientNamespace } from '../utils/useGradientNamespace';
 import {
   componentIds,
   BAND_HIGHLIGHT_OPACITY,
@@ -57,6 +67,8 @@ type BandGeometry = {
   id: string;
   d: string;
   fillColor: string;
+  /** The flat stretches before the band's first bar and after its last fade out to the plot edges. */
+  endFade: BandEndFade | null;
 };
 
 type UseBarReferenceBandResult = {
@@ -85,6 +97,7 @@ const geomsEqual = (a: BandGeometry[], b: BandGeometry[]): boolean =>
   a.length === b.length &&
   a.every((item, index) => {
     const other = b[index];
+    // `endFade` comes from the same points and plot edges as `d`, so equal paths mean equal fades.
     return item.id === other.id && item.d === other.d && item.fillColor === other.fillColor;
   });
 
@@ -116,11 +129,12 @@ const getBarCentres = (surface: Element, dataKey: string): number[] | null => {
 };
 
 /**
- * Closed polygon for a band: the upper bounds left→right, then the lower bounds right→left.
+ * Closed outline for a band: the upper bounds left→right, then the lower bounds right→left.
  *
  * Both edges are flat-extended to the plot's left and right edges so the band reads as a continuous
- * backdrop behind the bars rather than stopping at the first and last bar centre. Straight chords
- * throughout — a bar chart has no trend curve for the band edges to follow.
+ * backdrop behind the bars rather than stopping at the first and last bar centre. Between the bars
+ * the edges follow the same monotone curve as the line chart's band: smooth, through every bound,
+ * never past one. A band with a single point has nothing to curve between and stays a flat strip.
  */
 const buildBarBandPath = (
   upper: PixelPoint[],
@@ -129,6 +143,9 @@ const buildBarBandPath = (
   plotRight: number,
 ): string => {
   if (upper.length === 0 || lower.length === 0) return '';
+  if (upper.length >= 2 && lower.length >= 2) {
+    return buildBandAreaPath(upper, lower, { left: plotLeft, right: plotRight });
+  }
 
   const extend = (points: PixelPoint[]): PixelPoint[] => [
     { x: plotLeft, y: points[0].y },
@@ -253,6 +270,7 @@ const useBarReferenceBand = ({
   layout,
 }: UseBarReferenceBandArgs): UseBarReferenceBandResult => {
   const { theme } = useTheme();
+  const gradientNamespace = useGradientNamespace('bar-reference-band');
 
   const bandSources = useMemo<BandSource[]>(() => {
     const sources: BandSource[] = [];
@@ -281,17 +299,20 @@ const useBarReferenceBand = ({
         return;
       }
 
-      // Per-bar band: a <ChartBar> declaring both range bounds. Colour-matched to the bar.
+      // Per-bar band: a <ChartBar> declaring both range bounds. In the faintest step of the bar's
+      // colour unless `rangeColor` says otherwise.
       if (id === componentIds.chartBar) {
         const props = child.props as ChartBarProps;
         // Only a string dataKey can name this series in the rendered DOM — recharts also allows a
         // number or a function, and those simply don't get a band.
         const dataKey = typeof props.dataKey === 'string' ? props.dataKey : null;
         if (!dataKey || !props.rangeLowerDataKey || !props.rangeUpperDataKey) return;
+        const barColorToken = dataColorMapping[dataKey]?.colorToken;
         const colorToken =
           props.rangeColor ??
-          dataColorMapping[dataKey]?.colorToken ??
-          (REFERENCE_BAND_DEFAULT_COLOR as ReferenceBandLegendInfo['color']);
+          (barColorToken
+            ? getSeriesBandColorToken(barColorToken)
+            : (REFERENCE_BAND_DEFAULT_COLOR as ReferenceBandLegendInfo['color']));
         sources.push({
           id: dataKey,
           lowerClass: perLineBandClass(dataKey, 'lower'),
@@ -437,16 +458,24 @@ const useBarReferenceBand = ({
           });
         };
 
-        const d = buildBarBandPath(
-          reanchor(upperAnchors, source.upperDataKey),
-          reanchor(lowerAnchors, source.lowerDataKey),
+        const upperPoints = reanchor(upperAnchors, source.upperDataKey);
+        const lowerPoints = reanchor(lowerAnchors, source.lowerDataKey);
+        const d = buildBarBandPath(upperPoints, lowerPoints, bounds.left, bounds.right);
+        if (!d) return;
+
+        const endFade = getExtendedBandEndFade(
+          Math.min(upperPoints[0].x, lowerPoints[0].x),
+          Math.max(upperPoints[upperPoints.length - 1].x, lowerPoints[lowerPoints.length - 1].x),
           bounds.left,
           bounds.right,
         );
-        if (!d) return;
-
         if (source.hoverOnly && centres) highlightCentres = centres;
-        next.push({ id: source.id, d, fillColor: source.fillColor });
+        next.push({
+          id: source.id,
+          d,
+          fillColor: source.fillColor,
+          endFade,
+        });
       });
 
       setBandGeoms((prev) => (geomsEqual(prev, next) ? prev : next));
@@ -556,15 +585,36 @@ const useBarReferenceBand = ({
             opacity={BAND_HIGHLIGHT_OPACITY}
           />
         ) : null}
-        {bandGeoms.map((band) => (
-          <path
-            key={`reference-band-${band.id}`}
-            d={band.d}
-            fill={band.fillColor}
-            fillOpacity={REFERENCE_BAND_FILL_OPACITY}
-            stroke="none"
-          />
-        ))}
+        {bandGeoms.map((band, index) => {
+          const fillId = `${gradientNamespace}-band-${index}`;
+          const fadeId = `${gradientNamespace}-band-ends-${index}`;
+          const { endFade } = band;
+          return (
+            <React.Fragment key={`reference-band-${band.id}`}>
+              <defs>
+                <linearGradient id={fillId} x1="0" y1="0" x2="0" y2="1">
+                  <stop
+                    offset="0"
+                    stopColor={band.fillColor}
+                    stopOpacity={REFERENCE_BAND_TOP_OPACITY}
+                  />
+                  <stop
+                    offset="1"
+                    stopColor={band.fillColor}
+                    stopOpacity={REFERENCE_BAND_BOTTOM_OPACITY}
+                  />
+                </linearGradient>
+                {endFade ? <ReferenceBandEndFade id={fadeId} fade={endFade} /> : null}
+              </defs>
+              <path
+                d={band.d}
+                fill={`url(#${fillId})`}
+                mask={endFade ? `url(#${fadeId})` : undefined}
+                stroke="none"
+              />
+            </React.Fragment>
+          );
+        })}
       </g>
     );
   };

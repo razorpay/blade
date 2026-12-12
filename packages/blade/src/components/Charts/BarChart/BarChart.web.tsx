@@ -51,6 +51,8 @@ import BaseBox from '~components/Box/BaseBox';
 import { assignWithoutSideEffects } from '~utils/assignWithoutSideEffects';
 import { getComponentId } from '~utils/isValidAllowedChildren';
 import { useGradientNamespace } from '../utils/useGradientNamespace';
+import { useEasedFade, useFadeMemory } from '../utils/useEasedFade';
+import type { FadeMemory } from '../utils/useEasedFade';
 
 type RechartsShapeProps = {
   x: number;
@@ -61,6 +63,29 @@ type RechartsShapeProps = {
   index: number;
   value?: number | [number, number];
   payload?: Record<string, unknown>;
+};
+
+// One bar's fill. Its fade eases when the hover changes (see `useEasedFade`).
+const BarFill = ({
+  d,
+  fill,
+  fillOpacity,
+  barIndex,
+  fadeMemory,
+}: {
+  d: string;
+  fill: string;
+  fillOpacity: number;
+  barIndex: number;
+  fadeMemory: FadeMemory;
+}): React.ReactElement => {
+  const ref = useEasedFade<SVGPathElement>({
+    memory: fadeMemory,
+    markKey: barIndex,
+    opacity: fillOpacity,
+    cssProperty: 'fillOpacity',
+  });
+  return <path ref={ref} d={d} fill={fill} fillOpacity={fillOpacity} />;
 };
 
 // Bar component - resolves Blade color tokens to actual colors
@@ -155,6 +180,7 @@ const _ChartBar: React.FC<ChartBarProps> = React.memo(
 
     const isOtherSeriesHovered =
       isSeriesHoverEnabled && typeof hoveredDataKey === 'string' && hoveredDataKey !== seriesKey;
+    const fadeMemory = useFadeMemory();
 
     const boundSeries = hasRange ? (
       <>
@@ -281,10 +307,12 @@ const _ChartBar: React.FC<ChartBarProps> = React.memo(
             return (
               <g data-bar-x={x} data-bar-width={width}>
                 {path ? (
-                  <path
+                  <BarFill
                     d={path}
                     fill={`url(#${gradientNamespace}-${valueEnd})`}
                     fillOpacity={fillOpacity}
+                    barIndex={barIndex}
+                    fadeMemory={fadeMemory}
                   />
                 ) : null}
               </g>
