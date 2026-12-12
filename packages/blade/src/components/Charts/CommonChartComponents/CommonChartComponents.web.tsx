@@ -52,6 +52,9 @@ import {
   REFERENCE_BAND_LOWER_CLASS,
   REFERENCE_BAND_UPPER_CLASS,
   X_LABEL_ASCENT_EM,
+  REFERENCE_BAND_TOP_OPACITY,
+  REFERENCE_BAND_BOTTOM_OPACITY,
+  TOOLTIP_DOT_SIZE,
   componentId,
 } from './tokens';
 import { calculateTextWidth, measureTextWidth, truncateToFit, truncateToWidth } from './utils';
@@ -72,6 +75,9 @@ import { useTheme } from '~components/BladeProvider';
 import { assignWithoutSideEffects } from '~utils/assignWithoutSideEffects';
 import { useControllableState } from '~utils/useControllable';
 import { logger } from '~utils/logger';
+import { getChartTooltipSurface } from '../utils/chartTooltipSurface';
+import { getLegendSwatchFade } from '../utils/legendSwatchFade';
+import { ChartLegendSwatch } from '../utils/ChartLegendSwatch';
 
 /**
  * Helper function to get the appropriate color for chart elements (tooltip, legend)
@@ -1018,17 +1024,17 @@ const CustomTooltip = ({
         <Box display="flex" gap="spacing.3" alignItems="center" justifyContent="center">
           <div
             style={{
-              width: theme.spacing[4],
-              height: theme.spacing[4],
+              width: TOOLTIP_DOT_SIZE,
+              height: TOOLTIP_DOT_SIZE,
               backgroundColor: getIn(theme.colors, toolTipColor),
-              borderRadius: theme.border.radius.small,
+              borderRadius: TOOLTIP_DOT_SIZE / 2,
             }}
           />
-          <Text size="small" weight="regular" color="surface.text.staticWhite.normal">
+          <Text size="small" weight="regular" color="surface.text.staticWhite.subtle">
             {displayName}
           </Text>
         </Box>
-        <Text size="small" weight="regular" color="surface.text.staticWhite.normal">
+        <Text size="small" weight="semibold" color="surface.text.staticWhite.normal">
           {displayValue}
         </Text>
       </Box>
@@ -1038,10 +1044,9 @@ const CustomTooltip = ({
           alignItems="center"
           justifyContent="space-between"
           gap="spacing.4"
-          // Indents the range row to start exactly under the series name above it: the colour
-          // swatch (spacing.4) plus the gap between it and the name (spacing.3). spacing.5 (16px)
-          // was 4px short of that sum (20px), leaving the label visibly adrift to the left.
-          paddingLeft="spacing.6"
+          // Indents the range row to start exactly under the series name above it: the 8px colour
+          // dot plus the spacing.3 gap (8px) is 16px, spacing.5.
+          paddingLeft="spacing.5"
         >
           <Text size="xsmall" weight="regular" color="surface.text.staticWhite.muted">
             {range?.rangeName ?? 'Industry'}
@@ -1062,7 +1067,7 @@ const CustomTooltip = ({
 };
 
 const ChartTooltip: React.FC<ChartTooltipProps> = (props) => {
-  const { theme } = useTheme();
+  const { theme, colorScheme } = useTheme();
   const { valueFormat } = useCommonChartComponentsContext();
   // `valueFormat` on the wrapper: full values, unless the tooltip has its own formatter.
   const formatter: ChartTooltipProps['formatter'] =
@@ -1073,14 +1078,7 @@ const ChartTooltip: React.FC<ChartTooltipProps> = (props) => {
       content={({ payload, label }) => {
         const filteredPayLoad = payload.filter((item) => item.type !== 'none');
         return (
-          <div
-            style={{
-              backgroundColor: theme.colors.surface.icon.staticBlack.normal,
-              borderRadius: theme.border.radius.large,
-              border: `1px solid ${theme.colors.surface.border.gray.muted}`,
-              padding: theme.spacing[4],
-            }}
-          >
+          <div style={getChartTooltipSurface(theme, colorScheme)}>
             <Heading size="small" weight="semibold" color="surface.text.staticWhite.normal">
               {/* recharts' `labelFormatter`, as the X axis has `tickFormatter`. */}
               {props.labelFormatter ? props.labelFormatter(label, payload) : label}
@@ -1156,6 +1154,8 @@ const LegendItem = ({
   // A line chart shows each series as a line in its own stroke style, with the dash of the
   // `border.style` token. Area, bar and donut keep the square.
   const isLineSwatch = chartName === 'line';
+  // Area, bar and donut swatches fade like their marks.
+  const legendFade = getLegendSwatchFade(legendColor, chartName);
   const lineStrokeStyle = lineStrokeStyles?.[entry.dataKey] ?? 'solid';
   const lineDash =
     lineStrokeStyle === 'solid' ? undefined : theme.border.style[lineStrokeStyle].join(' ');
@@ -1197,17 +1197,14 @@ const LegendItem = ({
             />
           </svg>
         ) : (
-          <span
-            style={{
-              backgroundColor: getIn(theme.colors, legendColor),
-              width: theme.spacing[4],
-              height: theme.spacing[4],
-              display: 'inline-block',
-              borderRadius: theme.border.radius['2xsmall'],
-            }}
+          <ChartLegendSwatch
+            startColor={getIn(theme.colors, legendFade.startToken)}
+            endColor={getIn(theme.colors, legendFade.endToken)}
+            startOpacity={legendFade.startOpacity}
+            endOpacity={legendFade.endOpacity}
           />
         )}
-        <Text size="medium" color="surface.text.gray.muted">
+        <Text size="small" color="surface.text.gray.muted">
           {entry.value}
         </Text>
       </Box>
@@ -1235,17 +1232,14 @@ const ReferenceBandLegendSwatch = (): JSX.Element | null => {
           key={`reference-band-${index}`}
         >
           <Box display="flex" gap="spacing.3" justifyContent="center" alignItems="center">
-            <span
-              style={{
-                backgroundColor: getIn(theme.colors, band.color),
-                opacity: band.fillOpacity,
-                width: theme.spacing[4],
-                height: theme.spacing[4],
-                display: 'inline-block',
-                borderRadius: theme.border.radius['2xsmall'],
-              }}
+            <ChartLegendSwatch
+              startColor={getIn(theme.colors, band.color)}
+              endColor={getIn(theme.colors, band.color)}
+              // A band's swatch takes the band's own 80% to 24% fade.
+              startOpacity={REFERENCE_BAND_TOP_OPACITY}
+              endOpacity={REFERENCE_BAND_BOTTOM_OPACITY}
             />
-            <Text size="medium" color="surface.text.gray.muted">
+            <Text size="small" color="surface.text.gray.muted">
               {band.name}
             </Text>
           </Box>

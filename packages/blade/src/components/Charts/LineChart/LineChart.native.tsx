@@ -42,6 +42,9 @@ import {
   CHART_FADE_OPACITY,
   REFERENCE_BAND_DEFAULT_COLOR,
   REFERENCE_BAND_FILL_OPACITY,
+  TOOLTIP_DOT_SIZE,
+  REFERENCE_BAND_TOP_OPACITY,
+  REFERENCE_BAND_BOTTOM_OPACITY,
 } from '../CommonChartComponents/tokens';
 import { componentIds } from './componentIds';
 import { LineChartContext } from './LineChartContext';
@@ -61,6 +64,8 @@ import type { TestID, DataAnalyticsAttribute } from '~utils/types';
 import { makeAnalyticsAttribute } from '~utils/makeAnalyticsAttribute';
 import { metaAttribute } from '~utils/metaAttribute';
 import { useControllableState } from '~utils/useControllable';
+import { getChartTooltipSurface } from '../utils/chartTooltipSurface';
+import { ChartLegendSwatch } from '../utils/ChartLegendSwatch';
 
 // Animated SVG primitives — reanimated drives the draw-in reveal (clip width)
 // and the active/inactive dimming (strokeOpacity).
@@ -76,7 +81,6 @@ let uniqueChartCounter = 0;
 // space; it does not consume Blade's spacing tokens directly.
 const PLOT_PADDING = { top: 16, right: 16, bottom: 32, left: 40 };
 const Y_TICK_COUNT = 4;
-const LEGEND_DOT_SIZE = 10;
 const TICK_FONT_SIZE = 10;
 const AXIS_LABEL_FONT_SIZE = 11;
 const SECONDARY_LABEL_FONT_SIZE = 10;
@@ -672,9 +676,10 @@ const LineSeries = ({
   const draw = useSharedValue(0);
   const dim = useSharedValue(1);
 
-  const duration = getIn(theme.motion, 'duration.xgentle');
+  // One entrance for every chart: motion.duration.gentle, as on web.
+  const duration = getIn(theme.motion, 'duration.gentle');
   const baseDelay = getIn(theme.motion, 'delay.gentle');
-  // Web: dashed/dotted lines begin later (LineChart.web.tsx:64-67).
+  // As on web, a dashed line starts once the solid line it continues has drawn.
   const beginDelay = line.strokeStyle === 'dashed' ? baseDelay + duration : baseDelay;
   const drawEasing = getIn(theme.motion, 'easing.standard');
   const dimDuration = getIn(theme.motion, 'duration.gentle');
@@ -765,7 +770,7 @@ const ChartLineWrapper: React.FC<ChartLineWrapperProps & TestID & DataAnalyticsA
   valueFormat,
   ...restProps
 }) => {
-  const { theme } = useTheme();
+  const { theme, colorScheme } = useTheme();
   // `valueFormat` and the display props of the children work on web only.
   useWarnWebOnlyChartProps(
     { hasValueFormat: valueFormat !== undefined, children },
@@ -1738,17 +1743,7 @@ const ChartLineWrapper: React.FC<ChartLineWrapperProps & TestID & DataAnalyticsA
                     ),
                   ),
                   width: TOOLTIP_WIDTH,
-                  backgroundColor: getIn(theme.colors, 'surface.icon.staticBlack.normal'),
-                  borderRadius: theme.border.radius.large,
-                  borderWidth: 1,
-                  borderColor: getIn(theme.colors, 'surface.border.gray.muted'),
-                  paddingHorizontal: theme.spacing[4],
-                  paddingVertical: theme.spacing[4],
-                  shadowColor: getIn(theme.colors, 'surface.icon.staticBlack.normal'),
-                  shadowOpacity: 0.2,
-                  shadowRadius: 4,
-                  shadowOffset: { width: 0, height: 2 },
-                  elevation: 4,
+                  ...getChartTooltipSurface(theme, colorScheme),
                 }}
               >
                 {activeLabel ? (
@@ -1770,16 +1765,16 @@ const ChartLineWrapper: React.FC<ChartLineWrapperProps & TestID & DataAnalyticsA
                   >
                     <View
                       style={{
-                        width: 8,
-                        height: 8,
-                        borderRadius: 2,
+                        width: TOOLTIP_DOT_SIZE,
+                        height: TOOLTIP_DOT_SIZE,
+                        borderRadius: TOOLTIP_DOT_SIZE / 2,
                         backgroundColor: row.color,
                         marginRight: theme.spacing[2],
                         marginTop: 3,
                       }}
                     />
                     <View style={{ flex: 1, marginRight: theme.spacing[2] }}>
-                      <Text size="xsmall" color="surface.text.staticWhite.normal">
+                      <Text size="xsmall" color="surface.text.staticWhite.subtle">
                         {row.label}
                       </Text>
                       {row.range ? (
@@ -1854,15 +1849,23 @@ const ChartLineWrapper: React.FC<ChartLineWrapperProps & TestID & DataAnalyticsA
                     }}
                     {...metaAttribute({ name: `chart-legend-item-${line.dataKey}` })}
                   >
-                    <View
-                      style={{
-                        width: LEGEND_DOT_SIZE,
-                        height: LEGEND_DOT_SIZE,
-                        borderRadius: theme.border.radius['2xsmall'],
-                        backgroundColor: swatchColor,
-                        marginRight: theme.spacing[2],
-                      }}
-                    />
+                    {/* A short line in the series' own style (dash included), as on web. */}
+                    <Svg
+                      width={theme.spacing[5]}
+                      height={theme.spacing[4]}
+                      style={{ marginRight: theme.spacing[3] }}
+                      testID={`legend-swatch-${line.dataKey}`}
+                    >
+                      <Line
+                        x1={0}
+                        x2={theme.spacing[5]}
+                        y1={theme.spacing[4] / 2}
+                        y2={theme.spacing[4] / 2}
+                        stroke={swatchColor}
+                        strokeWidth={theme.border.width.thicker}
+                        strokeDasharray={getStrokeDasharray(theme, line.strokeStyle)}
+                      />
+                    </Svg>
                     <Text size="small" color="surface.text.gray.muted">
                       {line.name ?? line.dataKey}
                     </Text>
@@ -1883,16 +1886,15 @@ const ChartLineWrapper: React.FC<ChartLineWrapperProps & TestID & DataAnalyticsA
                   }}
                   {...metaAttribute({ name: `chart-legend-item-reference-band-${band.id}` })}
                 >
-                  <View
-                    style={{
-                      width: LEGEND_DOT_SIZE,
-                      height: LEGEND_DOT_SIZE,
-                      borderRadius: theme.border.radius['2xsmall'],
-                      backgroundColor: band.fillColor,
-                      opacity: REFERENCE_BAND_FILL_OPACITY,
-                      marginRight: theme.spacing[2],
-                    }}
-                  />
+                  <View style={{ marginRight: theme.spacing[3] }}>
+                    {/* The band's own 80% to 24% fade, as on web. */}
+                    <ChartLegendSwatch
+                      startColor={band.fillColor}
+                      endColor={band.fillColor}
+                      startOpacity={REFERENCE_BAND_TOP_OPACITY}
+                      endOpacity={REFERENCE_BAND_BOTTOM_OPACITY}
+                    />
+                  </View>
                   <Text size="small" color="surface.text.gray.muted">
                     {band.name}
                   </Text>

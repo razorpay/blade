@@ -43,7 +43,7 @@ exports[`<ChartFunnelWrapper /> should draw one recharts trapezoid and label per
         xmlns="http://www.w3.org/1999/xhtml"
       >
         <div
-          style="background-color: rgb(0, 0, 0); border-radius: 16px; border: 1px solid hsla(206, 10%, 29%, 0.12); padding: 12px;"
+          style="background-color: rgba(0, 0, 0, 0.72); border-radius: 12px; padding: 12px; box-shadow: 0px 2px 4px 0px hsla(200, 10%, 18%, 0.06);"
         >
           <h6
             class="c1"
