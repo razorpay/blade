@@ -114,22 +114,9 @@ type ChartAreaWrapperProps = {
 } & BoxProps &
   ChartWrapperDisplayProps;
 
-type ChartColorGradientProps = {
-  index: number;
-  color?: ChartsCategoricalColorToken | ChartSequentialColorToken;
-  key: string;
-  totalAreaChartChildren: number;
-  id: string;
-};
-
 type ChartColorGradientData = {
   color?: ChartsCategoricalColorToken | ChartSequentialColorToken;
   dataKey: RechartAreaProps['dataKey'];
 };
 
-export type {
-  ChartAreaProps,
-  ChartAreaWrapperProps,
-  ChartColorGradientProps,
-  ChartColorGradientData,
-};
+export type { ChartAreaProps, ChartAreaWrapperProps, ChartColorGradientData };

@@ -43,7 +43,7 @@ const useEasedFade = <T extends Element>({
   memory: FadeMemory;
   markKey: string | number;
   opacity: number;
-  cssProperty: 'opacity' | 'fillOpacity' | 'strokeOpacity';
+  cssProperty: 'opacity' | 'fillOpacity' | 'strokeOpacity' | 'stopOpacity';
 }): React.RefObject<T> => {
   const ref = React.useRef<T>(null);
   const { theme } = useTheme();
