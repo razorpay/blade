@@ -10,6 +10,7 @@ export const BarChartContext = createContext<BarChartContextType>({
   hoveredBarIndex: null,
   setHoveredBar: () => undefined,
   hasReferenceBand: false,
+  stackDataKeys: {},
 });
 
 export const useBarChartContext = (): BarChartContextType => useContext(BarChartContext);

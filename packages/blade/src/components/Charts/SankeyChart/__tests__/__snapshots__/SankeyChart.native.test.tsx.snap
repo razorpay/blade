@@ -117,7 +117,7 @@ exports[`<ChartSankeyWrapper /> (native) matches the default snapshot 1`] = `
               d="M14,229.2 C308,229.2 308,186 602,186 L602,0 C308,0 308,43.19999999999999 14,43.19999999999999 Z"
               fill={
                 {
-                  "payload": 4292273663,
+                  "payload": 4282550271,
                   "type": 0,
                 }
               }
@@ -132,7 +132,7 @@ exports[`<ChartSankeyWrapper /> (native) matches the default snapshot 1`] = `
               d="M14,340.8 C308,340.8 308,309.6 602,309.6 L602,198 C308,198 308,229.2 14,229.2 Z"
               fill={
                 {
-                  "payload": 4292273663,
+                  "payload": 4282550271,
                   "type": 0,
                 }
               }
@@ -147,7 +147,7 @@ exports[`<ChartSankeyWrapper /> (native) matches the default snapshot 1`] = `
               d="M616,74.4 C609,74.4 609,384 602,384 L602,309.6 C609,309.6 609,0 616,0 Z"
               fill={
                 {
-                  "payload": 4291750363,
+                  "payload": 4282033776,
                   "type": 0,
                 }
               }
@@ -169,7 +169,7 @@ exports[`<ChartSankeyWrapper /> (native) matches the default snapshot 1`] = `
               <RNSVGRect
                 fill={
                   {
-                    "payload": 4292273663,
+                    "payload": 4282550271,
                     "type": 0,
                   }
                 }
@@ -313,7 +313,7 @@ exports[`<ChartSankeyWrapper /> (native) matches the default snapshot 1`] = `
               <RNSVGRect
                 fill={
                   {
-                    "payload": 4291750363,
+                    "payload": 4282033776,
                     "type": 0,
                   }
                 }
@@ -457,7 +457,7 @@ exports[`<ChartSankeyWrapper /> (native) matches the default snapshot 1`] = `
               <RNSVGRect
                 fill={
                   {
-                    "payload": 4294568110,
+                    "payload": 4292125704,
                     "type": 0,
                   }
                 }
