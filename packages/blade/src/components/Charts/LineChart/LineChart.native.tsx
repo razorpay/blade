@@ -17,7 +17,6 @@ import Animated, {
   useAnimatedProps,
   withTiming,
   withDelay,
-  Easing,
 } from 'react-native-reanimated';
 import { useChartsColorTheme, assignDataColorMapping } from '../utils';
 import {
@@ -689,7 +688,8 @@ const LineSeries = ({
   // Web: dashed/dotted lines begin later (LineChart.web.tsx:64-67).
   const beginDelay = line.strokeStyle === 'dashed' ? baseDelay + duration : baseDelay;
   const drawEasing = getIn(theme.motion, 'easing.standard');
-  const dimDuration = getIn(theme.motion, 'duration.gentle');
+  // The hover fade: motion.duration.quick on motion.easing.standard, as on web.
+  const dimDuration = getIn(theme.motion, 'duration.quick');
 
   useEffect(() => {
     draw.value = 0;
@@ -701,11 +701,10 @@ const LineSeries = ({
     const isOther = hoveredKey !== null && hoveredKey !== line.dataKey;
     dim.value = withTiming(isOther ? CHART_FADE_OPACITY : 1, {
       duration: dimDuration,
-      // Parity with framer-motion 'easeInOut'.
-      easing: Easing.bezier(0.42, 0, 0.58, 1),
+      easing: drawEasing,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hoveredKey, line.dataKey, dimDuration]);
+  }, [hoveredKey, line.dataKey, dimDuration, drawEasing]);
 
   const clipProps = useAnimatedProps(() => ({ width: Math.max(0, plotWidth * draw.value) }));
   const dimProps = useAnimatedProps(() => ({ strokeOpacity: dim.value }));

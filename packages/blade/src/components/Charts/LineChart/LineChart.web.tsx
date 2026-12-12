@@ -1,7 +1,6 @@
 import React, {
   useState,
   useMemo,
-  useEffect,
   useLayoutEffect,
   useRef,
   useCallback,
@@ -14,8 +13,9 @@ import {
   Area as RechartsArea,
   ResponsiveContainer as RechartsResponsiveContainer,
   Customized as RechartsCustomized,
+  Curve as RechartsCurve,
 } from 'recharts';
-import { animate } from 'framer-motion';
+import type { CurveProps } from 'recharts';
 import { useChartsColorTheme, assignDataColorMapping } from '../utils';
 import { CommonChartComponentsContext } from '../CommonChartComponents';
 import type {
@@ -34,6 +34,8 @@ import {
 import { useGradientNamespace } from '../utils/useGradientNamespace';
 import { getActiveDotStyle } from '../utils/activeDotStyle';
 import { ChartFadeGradient } from '../utils/ChartFadeGradient';
+import { useEasedFade, useFadeMemory } from '../utils/useEasedFade';
+import type { FadeMemory } from '../utils/useEasedFade';
 import { ChartSurface } from '../CommonChartComponents/ChartSurface';
 import { ChartPlotBorder } from '../CommonChartComponents/CommonChartComponents.web';
 import {
@@ -70,6 +72,65 @@ const getStrokeDasharray = (
 
 // Dash pattern used for the bridge drawn across null points when `connectNulls` is enabled.
 const NULL_BRIDGE_DASHARRAY = '5 5';
+
+// A line's curve, drawn by Recharts. Its hover fade eases (see `useEasedFade`), as Recharts redraws
+// the curve on hover.
+const FadingCurve = ({
+  curveProps,
+  opacity,
+  fadeMemory,
+}: {
+  curveProps: CurveProps;
+  opacity: number;
+  fadeMemory: FadeMemory;
+}): React.ReactElement => {
+  const ref = useEasedFade<SVGGElement>({
+    memory: fadeMemory,
+    markKey: 'curve',
+    opacity,
+    cssProperty: 'opacity',
+  });
+  return (
+    <g ref={ref} opacity={opacity}>
+      <RechartsCurve {...curveProps} />
+    </g>
+  );
+};
+
+// The dashed bridge across null points. It fades with its line.
+const NullBridgePath = ({
+  d,
+  stroke,
+  opacity,
+  fadeMemory,
+  bridgeId,
+}: {
+  d: string;
+  stroke: string;
+  opacity: number;
+  fadeMemory: FadeMemory;
+  bridgeId: string;
+}): React.ReactElement => {
+  const ref = useEasedFade<SVGPathElement>({
+    memory: fadeMemory,
+    markKey: bridgeId,
+    opacity,
+    cssProperty: 'strokeOpacity',
+  });
+  return (
+    <path
+      ref={ref}
+      d={d}
+      fill="none"
+      stroke={stroke}
+      strokeWidth={LINE_STROKE_WIDTH}
+      strokeDasharray={NULL_BRIDGE_DASHARRAY}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeOpacity={opacity}
+    />
+  );
+};
 
 const Line: React.FC<ChartLineProps> = ({
   color,
@@ -121,19 +182,16 @@ const Line: React.FC<ChartLineProps> = ({
     : theme.motion.delay.gentle;
   const animationDuration = theme.motion.duration.xgentle;
 
-  // Animated opacity using framer-motion
-  const targetOpacity = isOtherLineHovered ? CHART_FADE_OPACITY : 1;
-  const [animatedOpacity, setAnimatedOpacity] = useState(targetOpacity);
-
-  useEffect(() => {
-    const controls = animate(animatedOpacity, targetOpacity, {
-      duration: 0.5,
-      ease: 'easeInOut',
-      onUpdate: (latest) => setAnimatedOpacity(latest),
-    });
-
-    return () => controls.stop();
-  }, [targetOpacity]);
+  // The other lines fade, easing both ways (see `useEasedFade`): the curve, and the top of its wash.
+  const fadeOpacity = isOtherLineHovered ? CHART_FADE_OPACITY : 1;
+  const fadeMemory = useFadeMemory();
+  const washOpacity = LINE_WASH_OPACITY * fadeOpacity;
+  const washTopStopRef = useEasedFade<SVGStopElement>({
+    memory: fadeMemory,
+    markKey: 'wash',
+    opacity: washOpacity,
+    cssProperty: 'stopOpacity',
+  });
 
   const updateHoveredDataKey = useCallback(
     (key: string | null) => {
@@ -226,7 +284,12 @@ const Line: React.FC<ChartLineProps> = ({
         hide={hide}
       />
       <defs>
-        <ChartFadeGradient id={washGradientId} color={colorToken} topOpacity={LINE_WASH_OPACITY} />
+        <ChartFadeGradient
+          id={washGradientId}
+          color={colorToken}
+          topOpacity={washOpacity}
+          topStopRef={washTopStopRef}
+        />
       </defs>
       {dataKey !== undefined ? (
         <RechartsArea
@@ -235,7 +298,8 @@ const Line: React.FC<ChartLineProps> = ({
           dataKey={dataKey}
           stroke="none"
           fill={`url(#${washGradientId})`}
-          fillOpacity={animatedOpacity}
+          // Full: the wash's own gradient carries its strength and its fade (Recharts' default is 0.6).
+          fillOpacity={1}
           dot={false}
           activeDot={false}
           connectNulls={isSolidBridge}
@@ -270,8 +334,13 @@ const Line: React.FC<ChartLineProps> = ({
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         hide={hide}
-        // Animated opacity using framer-motion
-        strokeOpacity={animatedOpacity}
+        shape={(curveProps: unknown) => (
+          <FadingCurve
+            curveProps={curveProps as CurveProps}
+            opacity={fadeOpacity}
+            fadeMemory={fadeMemory}
+          />
+        )}
         isAnimationActive={true}
         {...props}
       />
@@ -562,6 +631,7 @@ const ChartLineWrapper: React.FC<ChartLineWrapperProps & TestID & DataAnalyticsA
     return () => cleanups.forEach((cleanup) => cleanup());
   }, [data, chartLineOrder, hasDashedBridge, selectedDataKeys]);
 
+  const bridgeFadeMemory = useFadeMemory();
   const renderNullBridges = (): React.ReactElement | null => {
     if (bridgePaths.length === 0) return null;
     return (
@@ -571,17 +641,13 @@ const ChartLineWrapper: React.FC<ChartLineWrapperProps & TestID & DataAnalyticsA
           if (isHidden) return null;
           const isOtherLineHovered = hoveredDataKey !== null && hoveredDataKey !== dataKey;
           return (
-            <path
+            <NullBridgePath
               key={id}
+              bridgeId={id}
               d={d}
-              fill="none"
               stroke={stroke}
-              strokeWidth={LINE_STROKE_WIDTH}
-              strokeDasharray={NULL_BRIDGE_DASHARRAY}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeOpacity={isOtherLineHovered ? CHART_FADE_OPACITY : 1}
-              style={{ transition: 'stroke-opacity 0.5s ease-in-out' }}
+              opacity={isOtherLineHovered ? CHART_FADE_OPACITY : 1}
+              fadeMemory={bridgeFadeMemory}
             />
           );
         })}

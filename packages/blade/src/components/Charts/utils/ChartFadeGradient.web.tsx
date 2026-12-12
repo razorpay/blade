@@ -10,14 +10,17 @@ const ChartFadeGradient = ({
   color,
   topOpacity,
   bottomOpacity = CHART_GRADIENT_END_OPACITY,
+  topStopRef,
 }: {
   id: string;
   color: string;
   topOpacity: number;
   bottomOpacity?: number;
+  /** For easing the top stop's opacity, as a line's wash does when the line fades on hover. */
+  topStopRef?: React.Ref<SVGStopElement>;
 }): React.ReactElement => (
   <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stopColor={color} stopOpacity={topOpacity} />
+    <stop ref={topStopRef} offset="0" stopColor={color} stopOpacity={topOpacity} />
     <stop offset="1" stopColor={color} stopOpacity={bottomOpacity} />
   </linearGradient>
 );
