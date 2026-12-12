@@ -449,6 +449,10 @@ mush, and only the hovered bar's range is being asked about.
   the fade to reveal. The category fade and the series fade are combined with `min`, not multiplied:
   a bar that is both the wrong series and the wrong category would otherwise land at `0.2 × 0.2` and
   disappear.
+- The fade **eases** over `motion.duration.quick` (200ms) on `motion.easing.standard`, both ways, and
+  is instant with reduced motion. A CSS transition can't do it: Recharts redraws every bar whenever
+  the pointer moves to another category, so each new bar would start already faded. `useEasedFade`
+  remembers how far each bar's fade has got and eases the new bar on from there (Web Animations API).
 - The **tooltip** shows the bar's value plus a `low–high` range row — for a standalone band too, not
   just per-bar ranges. The band's label comes from one shared default
   (`REFERENCE_BAND_DEFAULT_NAME` / `BAR_RANGE_DEFAULT_NAME`) applied at **both** the legend and
