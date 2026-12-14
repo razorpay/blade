@@ -21,3 +21,5 @@ export { Ray } from './Ray';
 export type { RayProps, RayState, RayIdle, RaySize, RayOutcome } from './Ray';
 export { RayChatOutput, rayChatOutputGenUI } from './RayChatOutput';
 export type { RayChatOutputProps } from './RayChatOutput';
+export { RayLoader } from './RayLoader';
+export type { RayLoaderProps } from './RayLoader';

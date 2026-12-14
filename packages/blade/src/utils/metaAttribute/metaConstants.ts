@@ -103,6 +103,7 @@ export const MetaConstants = {
   RadioLabel: 'radio-label',
   Ray: 'ray',
   RayChatOutput: 'ray-chat-output',
+  RayLoader: 'ray-loader',
   SkipNav: 'skipnav',
   Spinner: 'spinner',
   RazorSenseLoader: 'razorsense-loader',

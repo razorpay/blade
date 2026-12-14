@@ -101,6 +101,7 @@ describe('<RazorSense /> drawn with RazorSense 2.0', () => {
 
   it('rippleWave: drawn as before, from its own module, in the same box', async () => {
     sizeBox(500, 500);
+    jest.spyOn(console, 'warn').mockImplementation(() => undefined); // (it's deprecated: RazorSense.rippleWaveProps checks the warning)
     const ref = React.createRef<HTMLDivElement>();
     const { container } = renderWithTheme(
       <RazorSense ref={ref} preset="rippleWave" width={300} className="ripple" />,
