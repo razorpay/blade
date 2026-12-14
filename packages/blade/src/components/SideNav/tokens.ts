@@ -10,8 +10,9 @@ const classes = {
   L1_ITEM_WRAPPER: 'l1-item-wrapper',
   SHOW_ON_LINK_HOVER: 'show-on-link-hover',
   STYLED_NAV_LINK: 'styled-nav-link',
-  SIDE_NAV_VISIBILITY: 'side-nav-visibility',
-  NAV_LINK_TRAILING: 'nav-link-trailing',
+  // Prefixed, so a consumer's own element inside SideNav can never carry the same class and get hidden on collapse
+  SIDE_NAV_VISIBILITY: '__blade-side-nav-visibility',
+  NAV_LINK_TRAILING: '__blade-side-nav-link-trailing',
 } as const;
 
 const SKIP_NAV_ID = 'blade-side-nav-skip';

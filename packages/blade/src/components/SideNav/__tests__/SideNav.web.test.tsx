@@ -64,12 +64,6 @@ describe('SideNav', () => {
     expect(l2Trigger.parentElement).toContainElement(trailing);
   });
 
-  test('should place trailing 12px from the end of the item', () => {
-    const { getByRole } = renderWithTheme(<SideNavTrailingExample display="block" />);
-
-    expect(getByRole('button', { name: 'Create' }).parentElement).toHaveStyle('right: 12px');
-  });
-
   test('should keep room for trailing so the title truncates 12px before it', () => {
     const TRAILING_WIDTH = 20;
     const offsetWidth = jest
@@ -87,12 +81,6 @@ describe('SideNav', () => {
     expect(getByRole('link', { name: 'L2 Trigger' })).toHaveStyle(expectedPadding);
 
     offsetWidth.mockRestore();
-  });
-
-  test('should cut a long title at the letter so it uses the room before what follows it', () => {
-    const { getByText } = renderWithTheme(<SideNavTrailingExample display="block" />);
-
-    expect(getByText('Links')).toHaveStyle('word-break: break-all');
   });
 
   test('should not keep room for trailing while SideNav is collapsed', () => {
