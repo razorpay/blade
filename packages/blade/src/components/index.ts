@@ -48,6 +48,7 @@ export * from './Input/PhoneNumberInput';
 export * from './Input/ColorInput';
 export * from './Input/SliderInput';
 export * from './InputGroup';
+export * from './Keycap';
 export * from './Link';
 export * from './List';
 export * from './LiveAnnouncer';

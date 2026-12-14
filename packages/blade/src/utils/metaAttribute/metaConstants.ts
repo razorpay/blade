@@ -70,6 +70,8 @@ export const MetaConstants = {
   InfoItemIcon: 'info-item-icon',
   Indicator: 'indicator',
   InputGroup: 'input-group',
+  KeyboardShortcut: 'keyboard-shortcut',
+  Keycap: 'keycap',
   Link: 'link',
   List: 'list',
   ListItem: 'list-item',

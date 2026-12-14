@@ -52,6 +52,8 @@ One line per component. Read `<Name>.md` in this directory for full props, const
 - **InputGroup**: InputGroup is a form layout component that organizes related form inputs with consistent spacing and alignment.
 - **LightBox**: LightBox is a full-screen media viewer for immersive browsing of images and custom-rendered content.
 - **LineChart**: LineChart is a data visualization component built on top of Recharts with Blade design system styling that renders line charts for displaying trends and patterns in continuous data over time.
+- **KeyboardShortcut**: KeyboardShortcut shows a combo of keys as keycaps, with Mac labels (⌘ K) or Windows labels (Ctrl + K) and one spoken label.
+- **Keycap**: Keycap shows one keyboard key, for example K or Esc, as a small key with a mono label.
 - **Link**: The Link component is used for navigating between pages or triggering in-page actions.
 - **List**: The List component displays a set of related items in a structured format.
 - **ListView**: ListView is a pattern component that provides a structured way to display tabular data with powerful filtering capabilities.

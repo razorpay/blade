@@ -1806,6 +1806,38 @@ const componentData: ComponentStatusDataType = [
       },
     },
   },
+  {
+    name: 'Keycap',
+    description:
+      'Keycap shows one keyboard key, for example K or Esc, as a small key with a mono label.',
+    platform: 'all',
+    frameworks: {
+      react: {
+        status: 'released',
+        releasedIn: '12.133.0',
+        storybookLink: 'Components/Keycap/Keycap',
+      },
+      svelte: {
+        status: 'to-be-decided',
+      },
+    },
+  },
+  {
+    name: 'KeyboardShortcut',
+    description:
+      'KeyboardShortcut shows a combo of keys as keycaps, with Mac labels (⌘ K) or Windows labels (Ctrl + K) and one spoken label for screen readers.',
+    platform: 'all',
+    frameworks: {
+      react: {
+        status: 'released',
+        releasedIn: '12.133.0',
+        storybookLink: 'Components/Keycap/KeyboardShortcut',
+      },
+      svelte: {
+        status: 'to-be-decided',
+      },
+    },
+  },
 ];
 
 export type { ComponentStatuses, ComponentStatusDataType, FrameworkStatus };
