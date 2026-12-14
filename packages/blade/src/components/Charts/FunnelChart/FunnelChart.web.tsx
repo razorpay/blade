@@ -2,15 +2,32 @@ import React from 'react';
 import {
   FunnelChart as RechartsFunnelChart,
   Funnel as RechartsFunnel,
-  LabelList as RechartsLabelList,
   ResponsiveContainer as RechartsResponsiveContainer,
+  usePlotArea,
 } from 'recharts';
 import { CommonChartComponentsContext } from '../CommonChartComponents';
-import { getHighestColorInRange, useChartsColorTheme } from '../utils';
+import { CHART_FADE_OPACITY } from '../CommonChartComponents/tokens';
+import { measureTextWidth, truncateToWidth } from '../CommonChartComponents/utils';
+import type { ChartsCategoricalColorToken } from '../CommonChartComponents/types';
+import { useChartsColorTheme } from '../utils';
+import { useEasedFade, useFadeMemory } from '../utils/useEasedFade';
+import type { FadeMemory } from '../utils/useEasedFade';
 import { getFunnelRows } from './getFunnelRows';
-import { componentIds, FUNNEL_WIDTH, LABEL_KEY, NAME_KEY, VALUE_KEY } from './tokens';
+import type { FunnelRow } from './getFunnelRows';
+import { getFunnelLayout, getFunnelStageOpacity } from './funnelLayout';
+import type { FunnelOrientation } from './funnelLayout';
+import {
+  componentIds,
+  FUNNEL_CHIP_HEIGHT,
+  FUNNEL_CHIP_PADDING_X,
+  FUNNEL_LABEL_GAP,
+  FUNNEL_NAME_MAX_SHARE,
+  NAME_KEY,
+  VALUE_KEY,
+} from './tokens';
 import type { ChartFunnelProps, ChartFunnelWrapperProps } from './types';
 import { useTheme } from '~components/BladeProvider';
+import type { Theme } from '~components/BladeProvider';
 import BaseBox from '~components/Box/BaseBox';
 import getIn from '~utils/lodashButBetter/get';
 import { assignWithoutSideEffects } from '~utils/assignWithoutSideEffects';
@@ -19,35 +36,276 @@ import { makeAnalyticsAttribute } from '~utils/makeAnalyticsAttribute';
 import { metaAttribute } from '~utils/metaAttribute';
 import { throwBladeError } from '~utils/logger';
 
-const _ChartFunnel = ({ color: colorProp }: ChartFunnelProps): JSX.Element => {
-  const { theme } = useTheme();
-  // The default is the first chart colour, blue, in the step for the colour scheme.
-  const [defaultColor] = useChartsColorTheme({});
-  const color = colorProp ?? defaultColor;
-  const fill = getIn(theme.colors, color);
-  const activeFill = getIn(theme.colors, getHighestColorInRange({ colorToken: color }));
+/** What the wrapper hands its ChartFunnel: the rows to draw, which way and in which colour. */
+const FunnelContext = React.createContext<{
+  rows: FunnelRow[];
+  orientation: FunnelOrientation;
+  colorToken: ChartsCategoricalColorToken;
+} | null>(null);
+
+type FunnelFont = { size: number; weight: number | string; family: string };
+
+/** A stage's row, as recharts hands it to the stage shape. */
+type FunnelStageProps = FunnelRow & { stageIndex: number };
+
+/** A label chip: the count of a stage, or its share inside the band. */
+const FunnelChip = ({
+  x,
+  y,
+  text,
+  align,
+  font,
+  theme,
+}: {
+  x: number;
+  y: number;
+  text: string;
+  /** `end` puts the chip's right edge at `x`; `middle` centres it on `x`. */
+  align: 'middle' | 'end';
+  font: FunnelFont;
+  theme: Theme;
+}): React.ReactElement => {
+  const width = measureTextWidth(text, font) + FUNNEL_CHIP_PADDING_X * 2;
+  const left = align === 'end' ? x - width : x - width / 2;
+  return (
+    <g aria-hidden="true">
+      <rect
+        x={left}
+        y={y - FUNNEL_CHIP_HEIGHT / 2}
+        width={width}
+        height={FUNNEL_CHIP_HEIGHT}
+        rx={theme.border.radius.small}
+        fill={theme.colors.surface.background.gray.intense}
+        stroke={theme.colors.surface.border.gray.muted}
+        strokeWidth={theme.border.width.thin}
+      />
+      <text
+        x={left + width / 2}
+        y={y}
+        textAnchor="middle"
+        dominantBaseline="central"
+        fontSize={font.size}
+        fontWeight={font.weight}
+        fontFamily={font.family}
+        fill={theme.colors.surface.text.gray.normal}
+      >
+        {text}
+      </text>
+    </g>
+  );
+};
+
+// One step, its band and labels. Its hover fade eases (see `useEasedFade`), as Recharts redraws the
+// steps on hover.
+const FunnelStage = ({
+  role,
+  ariaLabel,
+  opacity,
+  stageIndex,
+  fadeMemory,
+  children,
+}: {
+  role?: string;
+  ariaLabel?: string;
+  opacity: number;
+  stageIndex: number;
+  fadeMemory: FadeMemory;
+  children: React.ReactNode;
+}): React.ReactElement => {
+  const ref = useEasedFade<SVGGElement>({
+    memory: fadeMemory,
+    markKey: stageIndex,
+    opacity,
+    cssProperty: 'opacity',
+  });
+  return (
+    <g ref={ref} role={role} aria-label={ariaLabel} opacity={opacity}>
+      {children}
+    </g>
+  );
+};
+
+const _ChartFunnel = (_props: ChartFunnelProps): JSX.Element | null => {
+  const { theme, colorScheme } = useTheme();
+  const plotArea = usePlotArea();
+  const context = React.useContext(FunnelContext);
+  const [hoveredIndex, setHoveredIndex] = React.useState<number | null>(null);
+  const fadeMemory = useFadeMemory();
+  const rows = context?.rows ?? [];
+  const orientation = context?.orientation ?? 'vertical';
+  const isVertical = orientation === 'vertical';
+  // Names in 12px regular, counts and shares in 12px semibold.
+  const { nameFont, chipFont } = React.useMemo(() => {
+    const font = {
+      size: theme.typography.fonts.size[75],
+      weight: theme.typography.fonts.weight.regular,
+      family: theme.typography.fonts.family.text,
+    };
+    return {
+      nameFont: font,
+      chipFont: { ...font, weight: theme.typography.fonts.weight.semibold },
+    };
+  }, [theme]);
+
+  // usePlotArea gives a new object on each store change, and this funnel's data goes back into the
+  // store: keyed on the object, the two would update each other with no end. So the plot is kept
+  // by its numbers.
+  const plotX = plotArea?.x;
+  const plotY = plotArea?.y;
+  const plotWidth = plotArea?.width;
+  const plotHeight = plotArea?.height;
+  const plot = React.useMemo(
+    () =>
+      plotX === undefined ||
+      plotY === undefined ||
+      plotWidth === undefined ||
+      plotHeight === undefined
+        ? undefined
+        : { x: plotX, y: plotY, width: plotWidth, height: plotHeight },
+    [plotX, plotY, plotWidth, plotHeight],
+  );
+
+  const layout = React.useMemo(() => {
+    if (!plot) return [];
+    // A vertical funnel keeps room on its left for the widest count chip and on its right for the
+    // longest name, up to a share of the width. A horizontal one keeps a row for the names below.
+    const countGutter = isVertical
+      ? Math.max(0, ...rows.map((row) => measureTextWidth(String(row[VALUE_KEY]), chipFont))) +
+        FUNNEL_CHIP_PADDING_X * 2 +
+        FUNNEL_LABEL_GAP
+      : 0;
+    const nameGutter = isVertical
+      ? Math.min(
+          Math.max(0, ...rows.map((row) => measureTextWidth(row[NAME_KEY], nameFont))) +
+            FUNNEL_LABEL_GAP,
+          plot.width * FUNNEL_NAME_MAX_SHARE,
+        )
+      : nameFont.size + FUNNEL_LABEL_GAP;
+    return getFunnelLayout({
+      counts: rows.map((row) => row[VALUE_KEY]),
+      plot,
+      orientation,
+      countGutter,
+      nameGutter,
+    });
+  }, [plot, rows, orientation, isVertical, chipFont, nameFont]);
+
+  // Each stage's name, shortened to fit, and whether its share fits inside the band: measured once
+  // per layout, not on every hover.
+  const labels = React.useMemo(
+    () =>
+      layout.map((stage, index) => {
+        const share = rows[index]?.share;
+        const shareWidth = share
+          ? measureTextWidth(share, chipFont) + FUNNEL_CHIP_PADDING_X * 2
+          : 0;
+        return {
+          name: truncateToWidth(rows[index]?.[NAME_KEY] ?? '', stage.nameMaxWidth, nameFont),
+          isShareInside: isVertical
+            ? stage.thickness >= shareWidth + FUNNEL_LABEL_GAP
+            : stage.thickness >= FUNNEL_CHIP_HEIGHT + FUNNEL_LABEL_GAP / 2,
+        };
+      }),
+    [layout, rows, isVertical, chipFont, nameFont],
+  );
+
+  // recharts places a step's tooltip at its `tooltipPosition`. A row's own fields win over the ones
+  // recharts works out for its vertical trapezoid, so each row carries the middle of the stage as
+  // this funnel draws it, in either orientation.
+  const data = React.useMemo(
+    () =>
+      rows.map((row, stageIndex) => ({
+        ...row,
+        stageIndex,
+        tooltipPosition: layout[stageIndex]?.centre,
+      })),
+    [rows, layout],
+  );
+
+  if (!context || layout.length === 0) return null;
+  const fill = getIn(theme.colors, context.colorToken);
 
   return (
     <RechartsFunnel
+      data={data}
       dataKey={VALUE_KEY}
       nameKey={NAME_KEY}
-      width={FUNNEL_WIDTH}
-      lastShapeType="rectangle"
       isAnimationActive={false}
-      fill={fill}
-      stroke={theme.colors.surface.background.gray.intense}
-      strokeWidth={theme.border.width.thicker}
-      activeShape={{ fill: activeFill }}
-    >
-      <RechartsLabelList
-        dataKey={LABEL_KEY}
-        position="right"
-        fill={theme.colors.surface.text.gray.muted}
-        stroke="none"
-        fontSize={theme.typography.fonts.size[75]}
-        fontFamily={theme.typography.fonts.family.text}
-      />
-    </RechartsFunnel>
+      onMouseEnter={(_data: unknown, index: number) => setHoveredIndex(index)}
+      onMouseLeave={() => setHoveredIndex(null)}
+      shape={(props: unknown) => {
+        const stage = props as FunnelStageProps;
+        const index = stage.stageIndex;
+        const stageLayout = layout[index];
+        if (!stageLayout) return <g />;
+        const isDimmed = hoveredIndex !== null && hoveredIndex !== index;
+        const stageOpacity = getFunnelStageOpacity({
+          index,
+          count: layout.length,
+          colorScheme: colorScheme === 'dark' ? 'dark' : 'light',
+        });
+        const { share } = stage;
+        const { name, isShareInside } = labels[index];
+        return (
+          <FunnelStage
+            role={stage.role}
+            ariaLabel={stage['aria-label']}
+            opacity={isDimmed ? CHART_FADE_OPACITY : 1}
+            stageIndex={index}
+            fadeMemory={fadeMemory}
+          >
+            <path d={stageLayout.path} fill={fill} fillOpacity={stageOpacity} />
+            <FunnelChip
+              x={stageLayout.countAnchor.x}
+              y={stageLayout.countAnchor.y}
+              text={String(stage[VALUE_KEY])}
+              align={isVertical ? 'end' : 'middle'}
+              font={chipFont}
+              theme={theme}
+            />
+            {/* The share sits inside the band when it fits, else just past the band's edge. */}
+            {share ? (
+              isShareInside ? (
+                <FunnelChip
+                  x={stageLayout.centre.x}
+                  y={stageLayout.centre.y}
+                  text={share}
+                  align="middle"
+                  font={chipFont}
+                  theme={theme}
+                />
+              ) : (
+                <text
+                  aria-hidden="true"
+                  x={stageLayout.shareOutsideAnchor.x}
+                  y={stageLayout.shareOutsideAnchor.y}
+                  textAnchor={isVertical ? 'start' : 'middle'}
+                  dominantBaseline="central"
+                  fontSize={chipFont.size}
+                  fontWeight={chipFont.weight}
+                  fontFamily={chipFont.family}
+                  fill={theme.colors.surface.text.gray.normal}
+                >
+                  {share}
+                </text>
+              )
+            ) : null}
+            <text
+              aria-hidden="true"
+              x={stageLayout.nameAnchor.x}
+              y={stageLayout.nameAnchor.y}
+              textAnchor={isVertical ? 'start' : 'middle'}
+              dominantBaseline="central"
+              fontSize={nameFont.size}
+              fontFamily={nameFont.family}
+              fill={theme.colors.surface.text.gray.muted}
+            >
+              {name}
+            </text>
+          </FunnelStage>
+        );
+      }}
+    />
   );
 };
 
@@ -95,6 +353,7 @@ const ChartFunnel = assignWithoutSideEffects(_ChartFunnel, {
 const ChartFunnelWrapper = ({
   data,
   children,
+  orientation = 'vertical',
   testID,
   ...restProps
 }: ChartFunnelWrapperProps): JSX.Element => {
@@ -139,11 +398,13 @@ const ChartFunnelWrapper = ({
         height="100%"
         {...restProps}
       >
-        <RechartsResponsiveContainer width="100%" height="100%">
-          <RechartsFunnelChart data={rows} accessibilityLayer={false}>
-            {children}
-          </RechartsFunnelChart>
-        </RechartsResponsiveContainer>
+        <FunnelContext.Provider value={{ rows, orientation, colorToken: color }}>
+          <RechartsResponsiveContainer width="100%" height="100%">
+            <RechartsFunnelChart data={rows} accessibilityLayer={false}>
+              {children}
+            </RechartsFunnelChart>
+          </RechartsResponsiveContainer>
+        </FunnelContext.Provider>
       </BaseBox>
     </CommonChartComponentsContext.Provider>
   );

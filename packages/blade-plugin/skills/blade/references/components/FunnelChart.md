@@ -4,7 +4,7 @@ FunnelChart
 
 ## Description
 
-FunnelChart shows how many reach each step of a sequence. It wraps Recharts' FunnelChart and Funnel: each step is a trapezoid whose width is its count against the largest step, labelled with the step name, its count and its share of the first step. Hovering a step darkens it and shows its count in the tooltip. It is made of `ChartFunnelWrapper` (the container) and `ChartFunnel` (the funnel), and it composes with `ChartTooltip`.
+FunnelChart shows how many reach each step of a sequence. It draws one band that flows down (`orientation="vertical"`, the default) or to the right (`orientation="horizontal"`), each step easing from its own count to the next one's, its thickness the count against the largest step. Each step is a step deeper of the funnel's colour, with a 4px gap between steps and rounded corners at the funnel's two ends. Each step shows its count in a chip, its share of the first step and its name. Hovering a step fades the others and shows its count in the tooltip. It is made of `ChartFunnelWrapper` (the container) and `ChartFunnel` (the funnel), and it composes with `ChartTooltip`.
 
 ## Important Constraints
 
@@ -13,7 +13,8 @@ FunnelChart shows how many reach each step of a sequence. It wraps Recharts' Fun
 - Counts that are missing, negative or not numbers are treated as 0
 - If every count is 0, or `data` is empty, nothing is drawn
 - If the first step is 0, the labels show step names and counts without a share
-- `color` accepts only categorical color tokens. Hover uses a darker step of the same color
+- `color` accepts only categorical color tokens. Each step is a step deeper of it: from 32% to full in light mode, 48% to full in dark
+- A vertical funnel shows the counts on its left and the names on its right; a horizontal one shows the counts above and the names below. Long names are shortened to fit, and the full name is in the tooltip
 - The tooltip works on hover only. Recharts' funnel has no keyboard tooltip
 - Each step is an `img` named with its label, so screen readers can read the steps
 - `ChartFunnelWrapper` throws unless it has exactly one `ChartFunnel` child, or if no data row has the `dataKey` or the `nameKey`
@@ -27,6 +28,11 @@ type ChartFunnelWrapperProps = {
   data: { [key: string]: string | number | null | undefined }[];
   /** One `<ChartFunnel>`, plus an optional `<ChartTooltip>` */
   children: React.ReactNode;
+  /**
+   * Which way the funnel flows: down from the first step, or to the right
+   * @default 'vertical'
+   */
+  orientation?: 'vertical' | 'horizontal';
 } & BoxProps &
   TestID &
   DataAnalyticsAttribute;
@@ -40,8 +46,8 @@ type ChartFunnelProps = {
    */
   nameKey?: string;
   /**
-   * Colour of the funnel
-   * @default 'data.background.categorical.blue.moderate'
+   * Colour of the funnel. Each step is a step deeper of it; hovering a step fades the others
+   * @default 'data.background.categorical.blue.intense' ('blue.strong' in dark mode)
    */
   color?: ChartsCategoricalColorToken;
 };
