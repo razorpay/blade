@@ -97,7 +97,7 @@ exports[`<ChartFunnelWrapper /> should draw one stage per step, with its count, 
                 role="img"
               >
                 <path
-                  d="M52.626953125,5 L518.626953125,5 Q522.626953125,5 522.626953125,9 C522.626953125,52.75 418.06812959558823,52.75 418.06812959558823,100.5 Q418.06812959558823,100.5 418.06812959558823,100.5 L153.18577665441177,100.5 Q153.18577665441177,100.5 153.18577665441177,100.5 C153.18577665441177,52.75 48.626953125,52.75 48.626953125,9 Q48.626953125,5 52.626953125,5 Z"
+                  d="M50.19999999999999,5 L516.2,5 Q520.2,5 520.2,9 C520.2,52.75 415.6411764705882,52.75 415.6411764705882,100.5 Q415.6411764705882,100.5 415.6411764705882,100.5 L150.75882352941176,100.5 Q150.75882352941176,100.5 150.75882352941176,100.5 C150.75882352941176,52.75 46.19999999999999,52.75 46.19999999999999,9 Q46.19999999999999,5 50.19999999999999,5 Z"
                   fill="hsla(218, 100%, 63%, 1)"
                   fill-opacity="0.32"
                 />
@@ -110,7 +110,7 @@ exports[`<ChartFunnelWrapper /> should draw one stage per step, with its count, 
                     rx="8"
                     stroke="hsla(206, 10%, 29%, 0.12)"
                     stroke-width="1"
-                    width="31.626953125"
+                    width="29.200000000000003"
                     x="5"
                     y="41.75"
                   />
@@ -121,7 +121,7 @@ exports[`<ChartFunnelWrapper /> should draw one stage per step, with its count, 
                     font-size="12"
                     font-weight="600"
                     text-anchor="middle"
-                    x="20.8134765625"
+                    x="19.6"
                     y="52.75"
                   >
                     34
@@ -136,8 +136,8 @@ exports[`<ChartFunnelWrapper /> should draw one stage per step, with its count, 
                     rx="8"
                     stroke="hsla(206, 10%, 29%, 0.12)"
                     stroke-width="1"
-                    width="48.958984375"
-                    x="261.1474609375"
+                    width="42.400000000000006"
+                    x="262"
                     y="41.75"
                   />
                   <text
@@ -147,7 +147,7 @@ exports[`<ChartFunnelWrapper /> should draw one stage per step, with its count, 
                     font-size="12"
                     font-weight="600"
                     text-anchor="middle"
-                    x="285.626953125"
+                    x="283.2"
                     y="52.75"
                   >
                     100%
@@ -160,7 +160,7 @@ exports[`<ChartFunnelWrapper /> should draw one stage per step, with its count, 
                   font-family=""Inter", "Inter Fallback Arial", Arial"
                   font-size="12"
                   text-anchor="start"
-                  x="534.626953125"
+                  x="532.2"
                   y="52.75"
                 >
                   Carts abandoned
@@ -176,7 +176,7 @@ exports[`<ChartFunnelWrapper /> should draw one stage per step, with its count, 
                 role="img"
               >
                 <path
-                  d="M153.18577665441177,104.5 L418.06812959558823,104.5 Q418.06812959558823,104.5 418.06812959558823,104.5 C418.06812959558823,151.25 418.06812959558823,151.25 418.06812959558823,198 Q418.06812959558823,198 418.06812959558823,198 L153.18577665441177,198 Q153.18577665441177,198 153.18577665441177,198 C153.18577665441177,151.25 153.18577665441177,151.25 153.18577665441177,104.5 Q153.18577665441177,104.5 153.18577665441177,104.5 Z"
+                  d="M150.75882352941176,104.5 L415.6411764705882,104.5 Q415.6411764705882,104.5 415.6411764705882,104.5 C415.6411764705882,151.25 415.6411764705882,151.25 415.6411764705882,198 Q415.6411764705882,198 415.6411764705882,198 L150.75882352941176,198 Q150.75882352941176,198 150.75882352941176,198 C150.75882352941176,151.25 150.75882352941176,151.25 150.75882352941176,104.5 Q150.75882352941176,104.5 150.75882352941176,104.5 Z"
                   fill="hsla(218, 100%, 63%, 1)"
                   fill-opacity="0.64"
                 />
@@ -189,8 +189,8 @@ exports[`<ChartFunnelWrapper /> should draw one stage per step, with its count, 
                     rx="8"
                     stroke="hsla(206, 10%, 29%, 0.12)"
                     stroke-width="1"
-                    width="28.75"
-                    x="7.876953125"
+                    width="29.200000000000003"
+                    x="5"
                     y="140.25"
                   />
                   <text
@@ -200,7 +200,7 @@ exports[`<ChartFunnelWrapper /> should draw one stage per step, with its count, 
                     font-size="12"
                     font-weight="600"
                     text-anchor="middle"
-                    x="22.251953125"
+                    x="19.6"
                     y="151.25"
                   >
                     19
@@ -215,8 +215,8 @@ exports[`<ChartFunnelWrapper /> should draw one stage per step, with its count, 
                     rx="8"
                     stroke="hsla(206, 10%, 29%, 0.12)"
                     stroke-width="1"
-                    width="43.076171875"
-                    x="264.0888671875"
+                    width="35.8"
+                    x="265.3"
                     y="140.25"
                   />
                   <text
@@ -226,7 +226,7 @@ exports[`<ChartFunnelWrapper /> should draw one stage per step, with its count, 
                     font-size="12"
                     font-weight="600"
                     text-anchor="middle"
-                    x="285.626953125"
+                    x="283.2"
                     y="151.25"
                   >
                     56%
@@ -239,7 +239,7 @@ exports[`<ChartFunnelWrapper /> should draw one stage per step, with its count, 
                   font-family=""Inter", "Inter Fallback Arial", Arial"
                   font-size="12"
                   text-anchor="start"
-                  x="534.626953125"
+                  x="532.2"
                   y="151.25"
                 >
                   Calls made
@@ -255,7 +255,7 @@ exports[`<ChartFunnelWrapper /> should draw one stage per step, with its count, 
                 role="img"
               >
                 <path
-                  d="M153.18577665441177,202 L418.06812959558823,202 Q418.06812959558823,202 418.06812959558823,202 C418.06812959558823,248.75 320.4798943014706,248.75 320.4798943014706,295.5 Q320.4798943014706,295.5 320.4798943014706,295.5 L250.77401194852942,295.5 Q250.77401194852942,295.5 250.77401194852942,295.5 C250.77401194852942,248.75 153.18577665441177,248.75 153.18577665441177,202 Q153.18577665441177,202 153.18577665441177,202 Z"
+                  d="M150.75882352941176,202 L415.6411764705882,202 Q415.6411764705882,202 415.6411764705882,202 C415.6411764705882,248.75 318.0529411764706,248.75 318.0529411764706,295.5 Q318.0529411764706,295.5 318.0529411764706,295.5 L248.3470588235294,295.5 Q248.3470588235294,295.5 248.3470588235294,295.5 C248.3470588235294,248.75 150.75882352941176,248.75 150.75882352941176,202 Q150.75882352941176,202 150.75882352941176,202 Z"
                   fill="hsla(218, 100%, 63%, 1)"
                   fill-opacity="0.8"
                 />
@@ -268,8 +268,8 @@ exports[`<ChartFunnelWrapper /> should draw one stage per step, with its count, 
                     rx="8"
                     stroke="hsla(206, 10%, 29%, 0.12)"
                     stroke-width="1"
-                    width="28.75"
-                    x="7.876953125"
+                    width="29.200000000000003"
+                    x="5"
                     y="237.75"
                   />
                   <text
@@ -279,7 +279,7 @@ exports[`<ChartFunnelWrapper /> should draw one stage per step, with its count, 
                     font-size="12"
                     font-weight="600"
                     text-anchor="middle"
-                    x="22.251953125"
+                    x="19.6"
                     y="248.75"
                   >
                     19
@@ -294,8 +294,8 @@ exports[`<ChartFunnelWrapper /> should draw one stage per step, with its count, 
                     rx="8"
                     stroke="hsla(206, 10%, 29%, 0.12)"
                     stroke-width="1"
-                    width="43.076171875"
-                    x="264.0888671875"
+                    width="35.8"
+                    x="265.3"
                     y="237.75"
                   />
                   <text
@@ -305,7 +305,7 @@ exports[`<ChartFunnelWrapper /> should draw one stage per step, with its count, 
                     font-size="12"
                     font-weight="600"
                     text-anchor="middle"
-                    x="285.626953125"
+                    x="283.2"
                     y="248.75"
                   >
                     56%
@@ -318,7 +318,7 @@ exports[`<ChartFunnelWrapper /> should draw one stage per step, with its count, 
                   font-family=""Inter", "Inter Fallback Arial", Arial"
                   font-size="12"
                   text-anchor="start"
-                  x="534.626953125"
+                  x="532.2"
                   y="248.75"
                 >
                   Calls connected
@@ -334,7 +334,7 @@ exports[`<ChartFunnelWrapper /> should draw one stage per step, with its count, 
                 role="img"
               >
                 <path
-                  d="M250.77401194852942,299.5 L320.4798943014706,299.5 Q320.4798943014706,299.5 320.4798943014706,299.5 C320.4798943014706,347.25 320.4798943014706,347.25 320.4798943014706,391 Q320.4798943014706,395 316.4798943014706,395 L254.77401194852942,395 Q250.77401194852942,395 250.77401194852942,391 C250.77401194852942,347.25 250.77401194852942,347.25 250.77401194852942,299.5 Q250.77401194852942,299.5 250.77401194852942,299.5 Z"
+                  d="M248.3470588235294,299.5 L318.0529411764706,299.5 Q318.0529411764706,299.5 318.0529411764706,299.5 C318.0529411764706,347.25 318.0529411764706,347.25 318.0529411764706,391 Q318.0529411764706,395 314.0529411764706,395 L252.3470588235294,395 Q248.3470588235294,395 248.3470588235294,391 C248.3470588235294,347.25 248.3470588235294,347.25 248.3470588235294,299.5 Q248.3470588235294,299.5 248.3470588235294,299.5 Z"
                   fill="hsla(218, 100%, 63%, 1)"
                   fill-opacity="1"
                 />
@@ -347,8 +347,8 @@ exports[`<ChartFunnelWrapper /> should draw one stage per step, with its count, 
                     rx="8"
                     stroke="hsla(206, 10%, 29%, 0.12)"
                     stroke-width="1"
-                    width="23.34765625"
-                    x="13.279296875"
+                    width="22.6"
+                    x="11.600000000000001"
                     y="336.25"
                   />
                   <text
@@ -358,7 +358,7 @@ exports[`<ChartFunnelWrapper /> should draw one stage per step, with its count, 
                     font-size="12"
                     font-weight="600"
                     text-anchor="middle"
-                    x="24.953125"
+                    x="22.900000000000002"
                     y="347.25"
                   >
                     5
@@ -373,8 +373,8 @@ exports[`<ChartFunnelWrapper /> should draw one stage per step, with its count, 
                     rx="8"
                     stroke="hsla(206, 10%, 29%, 0.12)"
                     stroke-width="1"
-                    width="40.474609375"
-                    x="265.3896484375"
+                    width="35.8"
+                    x="265.3"
                     y="336.25"
                   />
                   <text
@@ -384,7 +384,7 @@ exports[`<ChartFunnelWrapper /> should draw one stage per step, with its count, 
                     font-size="12"
                     font-weight="600"
                     text-anchor="middle"
-                    x="285.626953125"
+                    x="283.2"
                     y="347.25"
                   >
                     15%
@@ -397,7 +397,7 @@ exports[`<ChartFunnelWrapper /> should draw one stage per step, with its count, 
                   font-family=""Inter", "Inter Fallback Arial", Arial"
                   font-size="12"
                   text-anchor="start"
-                  x="534.626953125"
+                  x="532.2"
                   y="347.25"
                 >
                   Ordered within 24 hours

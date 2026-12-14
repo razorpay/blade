@@ -35,6 +35,16 @@ const Funnel = ({
 );
 
 describe('<ChartFunnelWrapper />', () => {
+  // Label widths are measured on a canvas, from the fonts of the machine running the test, so a
+  // Mac and CI measure them a little differently. Without a canvas, Blade uses its own estimate of
+  // a text's width, which is the same everywhere.
+  beforeAll(() => {
+    jest.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+  });
+  afterAll(() => {
+    jest.restoreAllMocks();
+  });
+
   it('should draw one stage per step, with its count, share and name', () => {
     const { container, getByText, getAllByText } = renderWithTheme(<Funnel />);
     expect(container.querySelectorAll('.recharts-funnel-trapezoid')).toHaveLength(4);
@@ -72,9 +82,7 @@ describe('<ChartFunnelWrapper />', () => {
   });
 
   it('should show the step and its count in the tooltip', () => {
-    const { container } = renderWithTheme(
-      <Funnel tooltip={<ChartTooltip defaultIndex={1} />} />,
-    );
+    const { container } = renderWithTheme(<Funnel tooltip={<ChartTooltip defaultIndex={1} />} />);
     const tooltip = container.querySelector('.recharts-tooltip-wrapper');
     expect(tooltip).toHaveTextContent('Calls made');
     expect(tooltip).toHaveTextContent('19');
