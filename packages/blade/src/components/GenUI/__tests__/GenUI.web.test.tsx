@@ -3638,6 +3638,43 @@ describe('<GenUI />', () => {
         ).toBe(genUISpacingContract.cardTableToFooterAction);
       });
 
+      it('should keep the paragraph gap after a TEXT that ends in a paragraph', () => {
+        expect(
+          getGenUIComponentTopSpacing(
+            { component: 'TEXT', content: 'First reply part.' },
+            { component: 'TEXT', content: 'Second reply part.' },
+          ),
+        ).toBe(genUISpacingContract.textParagraphGap);
+
+        expect(
+          getGenUIComponentTopSpacing(
+            { component: 'TEXT', content: 'Pick an option.' },
+            { component: 'BUTTON', text: 'Retry' },
+          ),
+        ).toBe(genUISpacingContract.textParagraphGap);
+
+        expect(
+          getGenUIComponentTopSpacing(
+            { component: 'TEXT', content: 'Steps:\n\n- One\n- Two' },
+            { component: 'TEXT', content: 'Done.' },
+          ),
+        ).toBeUndefined();
+
+        expect(
+          getGenUIComponentTopSpacing(
+            { component: 'TEXT', content: 'Intro.\n\n#### Details' },
+            { component: 'TEXT', content: 'Body.' },
+          ),
+        ).toBeUndefined();
+
+        expect(
+          getGenUIComponentTopSpacing(
+            { component: 'TEXT', content: 'Summary.' },
+            { component: 'TEXT', content: '### Next section' },
+          ),
+        ).toBe(genUISpacingContract.textToH3);
+      });
+
       it('should render markdown block spacing from the contract', () => {
         const H1Component = markdownComponents.h1;
         const H2Component = markdownComponents.h2;
