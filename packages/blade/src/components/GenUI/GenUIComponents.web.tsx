@@ -117,6 +117,7 @@ import { Amount } from '~components/Amount';
 import { Indicator } from '~components/Indicator';
 import { Alert } from '~components/Alert';
 import { Tooltip, TooltipInteractiveWrapper } from '~components/Tooltip';
+import { makeLetterSpacing } from '~utils/makeLetterSpacing';
 import { useTheme } from '~components/BladeProvider';
 
 /**
@@ -206,6 +207,8 @@ const MarkdownListItem = styled.li<{ $ordered: boolean }>`
   font-family: ${({ theme }) => theme.typography.fonts.family.text};
   font-size: ${({ theme }) => theme.typography.fonts.size[100]}px;
   line-height: ${({ theme }) => theme.typography.lineHeights[100]}px;
+  letter-spacing: ${({ theme }) =>
+    makeLetterSpacing(theme.typography.letterSpacings[50], theme.typography.fonts.size[100])};
   list-style: none;
 
   ${({ $ordered }) => ($ordered ? 'counter-increment: markdown-ordered-list;' : '')}
@@ -289,7 +292,7 @@ const MarkdownInlineCode = styled.code`
 `;
 
 const MarkdownItalic = styled.span`
-  color: ${({ theme }) => theme.colors.surface.text.gray.subtle};
+  color: inherit;
   font-family: ${({ theme }) => theme.typography.fonts.family.text};
   font-size: ${({ theme }) => theme.typography.fonts.size[100]}px;
   font-style: italic;
@@ -321,6 +324,7 @@ const MarkdownCodeBlock = styled.pre`
   border: ${({ theme }) => theme.border.width.thin}px solid
     ${({ theme }) => theme.colors.feedback.border.neutral.subtle};
   border-radius: ${({ theme }) => theme.border.radius.medium}px;
+  letter-spacing: 0;
 `;
 
 const MarkdownCodeBlockHeader = styled.div`
@@ -830,8 +834,8 @@ const MarkdownListItemRenderer = ({ children }: { children?: React.ReactNode }):
 const markdownHeadingStyles = {
   h1: { level: 1, size: 'large', color: 'surface.text.gray.normal', as: 'h1' },
   h2: { level: 2, size: 'medium', color: 'surface.text.gray.normal', as: 'h2' },
-  h3: { level: 3, size: 'medium', color: 'surface.text.gray.subtle', as: 'h3' },
-  h4: { level: 4, size: 'small', color: 'surface.text.gray.subtle', as: 'h4' },
+  h3: { level: 3, size: 'medium', color: 'surface.text.gray.normal', as: 'h3' },
+  h4: { level: 4, size: 'small', color: 'surface.text.gray.normal', as: 'h4' },
   h5: { level: 5, size: 'small', color: 'surface.text.gray.muted', as: 'h5' },
   h6: { level: 6, size: 'small', color: 'surface.text.gray.muted', as: 'h6' },
 } as const;
@@ -886,12 +890,12 @@ const markdownComponents = {
     <MarkdownHeadingRenderer tag="h6">{children}</MarkdownHeadingRenderer>
   ),
   b: ({ children }: { children?: React.ReactNode }) => (
-    <Text as="span" size="medium" weight="semibold" color="surface.text.gray.subtle">
+    <Text as="span" size="medium" weight="semibold" color="surface.text.gray.normal">
       {children}
     </Text>
   ),
   strong: ({ children }: { children?: React.ReactNode }) => (
-    <Text as="span" size="medium" weight="semibold" color="surface.text.gray.subtle">
+    <Text as="span" size="medium" weight="semibold" color="surface.text.gray.normal">
       {children}
     </Text>
   ),
@@ -972,6 +976,16 @@ const CardText = styled.div`
   }
 `;
 
+/**
+ * TEXT outside a card: the last paragraph has no bottom margin. The gap under
+ * the block comes from the next block, and paragraph-to-paragraph gaps stay.
+ */
+const TextBlock = styled.div`
+  & > p:last-child {
+    margin-bottom: 0;
+  }
+`;
+
 const RenderTextComponent = memo(({ content }: TextComponent) => {
   const { isAnimating, animateOptions } = useGenUIAnimation();
   const { isInsideCard } = useGenUICardBlock();
@@ -992,7 +1006,7 @@ const RenderTextComponent = memo(({ content }: TextComponent) => {
   return (
     <>
       {isAnimating ? <TextAnimationStyles /> : null}
-      {isInsideCard ? <CardText>{markdown}</CardText> : markdown}
+      {isInsideCard ? <CardText>{markdown}</CardText> : <TextBlock>{markdown}</TextBlock>}
     </>
   );
 });

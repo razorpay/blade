@@ -235,6 +235,43 @@ describe('<GenUI />', () => {
 
       expect(getByText('Loading...')).toBeInTheDocument();
     });
+
+    it('should remove the bottom margin of the last paragraph only', () => {
+      // The global react-markdown mock returns the raw string. Render each
+      // paragraph with the real `p` component so the TEXT wrapper styles apply.
+      const reactMarkdownSpy = jest
+        .spyOn(jest.requireMock('react-markdown'), 'default')
+        .mockImplementation((({
+          children,
+          components: markdownComponentsProp,
+        }: {
+          children: string;
+          components: typeof markdownComponents;
+        }) => {
+          const Paragraph = markdownComponentsProp.p;
+          return children
+            .split('\n\n')
+            .map((paragraph) => <Paragraph key={paragraph}>{paragraph}</Paragraph>);
+        }) as any);
+
+      const components: GenUIComponent[] = [
+        {
+          component: 'TEXT',
+          content: 'First paragraph\n\nLast paragraph',
+        },
+      ];
+
+      const { getByText } = renderWithTheme(
+        <GenUIProvider>
+          <GenUISchemaRenderer components={components} />
+        </GenUIProvider>,
+      );
+
+      expect(getByText('First paragraph')).toHaveStyle({ marginBottom: '8px' });
+      expect(getByText('Last paragraph')).toHaveStyle({ marginBottom: '0px' });
+
+      reactMarkdownSpy.mockRestore();
+    });
   });
 
   describe('CHART Component', () => {
@@ -3700,6 +3737,43 @@ describe('<GenUI />', () => {
         ).toBe(genUISpacingContract.cardTableToFooterAction);
       });
 
+      it('should keep the paragraph gap after a TEXT that ends in a paragraph', () => {
+        expect(
+          getGenUIComponentTopSpacing(
+            { component: 'TEXT', content: 'First reply part.' },
+            { component: 'TEXT', content: 'Second reply part.' },
+          ),
+        ).toBe(genUISpacingContract.textParagraphGap);
+
+        expect(
+          getGenUIComponentTopSpacing(
+            { component: 'TEXT', content: 'Pick an option.' },
+            { component: 'BUTTON', text: 'Retry' },
+          ),
+        ).toBe(genUISpacingContract.textParagraphGap);
+
+        expect(
+          getGenUIComponentTopSpacing(
+            { component: 'TEXT', content: 'Steps:\n\n- One\n- Two' },
+            { component: 'TEXT', content: 'Done.' },
+          ),
+        ).toBeUndefined();
+
+        expect(
+          getGenUIComponentTopSpacing(
+            { component: 'TEXT', content: 'Intro.\n\n#### Details' },
+            { component: 'TEXT', content: 'Body.' },
+          ),
+        ).toBeUndefined();
+
+        expect(
+          getGenUIComponentTopSpacing(
+            { component: 'TEXT', content: 'Summary.' },
+            { component: 'TEXT', content: '### Next section' },
+          ),
+        ).toBe(genUISpacingContract.textToH3);
+      });
+
       it('should render markdown block spacing from the contract', () => {
         const H1Component = markdownComponents.h1;
         const H2Component = markdownComponents.h2;
@@ -3799,7 +3873,7 @@ describe('<GenUI />', () => {
           lineHeight: '1.625rem',
         });
         expect(getByText('Figma Heading 3')).toHaveStyle({
-          color: 'rgb(41, 41, 41)',
+          color: 'rgb(5, 5, 5)',
           fontSize: '1.25rem',
           fontWeight: '500',
           lineHeight: '1.625rem',
@@ -3865,17 +3939,18 @@ describe('<GenUI />', () => {
         const { getByText } = renderWithTheme(<StrongComponent>Strong text</StrongComponent>);
 
         expect(getByText('Strong text')).toHaveStyle({
-          color: 'rgb(41, 41, 41)',
+          color: 'rgb(5, 5, 5)',
           fontWeight: '600',
         });
         expect(getByText('Strong text').tagName).toBe('SPAN');
       });
 
-      it('should render body emphasis text with gray subtle color', () => {
+      it('should render bold text in gray normal, and italic text in the colour around it', () => {
         const BoldComponent = markdownComponents.b;
         const StrongComponent = markdownComponents.strong;
         const EmphasisComponent = markdownComponents.em;
         const ItalicComponent = markdownComponents.i;
+        const ParagraphComponent = markdownComponents.p;
 
         const { getByText } = renderWithTheme(
           <>
@@ -3883,23 +3958,33 @@ describe('<GenUI />', () => {
             <StrongComponent>
               <EmphasisComponent>Bold italic text</EmphasisComponent>
             </StrongComponent>
-            <ItalicComponent>Italic text</ItalicComponent>
+            <ParagraphComponent>
+              <ItalicComponent>Italic text</ItalicComponent>
+            </ParagraphComponent>
           </>,
         );
 
         expect(getByText('Bold text')).toHaveStyle({
-          color: 'rgb(41, 41, 41)',
+          color: 'rgb(5, 5, 5)',
           fontWeight: '600',
         });
         expect(getByText('Bold text').tagName).toBe('SPAN');
+        // Italic sets no colour of its own, so it takes the colour around it: gray normal inside bold.
         expect(getByText('Bold italic text')).toHaveStyle({
-          color: 'rgb(41, 41, 41)',
+          color: 'inherit',
           fontStyle: 'italic',
         });
+        expect(getByText('Bold italic text').parentElement).toHaveStyle({
+          color: 'rgb(5, 5, 5)',
+        });
         expect(getByText('Bold italic text').tagName).toBe('SPAN');
+        // In a paragraph, italic takes the paragraph's gray subtle.
         expect(getByText('Italic text')).toHaveStyle({
-          color: 'rgb(41, 41, 41)',
+          color: 'inherit',
           fontStyle: 'italic',
+        });
+        expect(getByText('Italic text').parentElement).toHaveStyle({
+          color: 'rgb(41, 41, 41)',
         });
         expect(getByText('Italic text').tagName).toBe('SPAN');
       });
@@ -3986,6 +4071,22 @@ describe('<GenUI />', () => {
           margin: '0px',
           fontStyle: 'italic',
         });
+      });
+
+      it('should keep zero letter spacing on a fenced code block inside a list item', () => {
+        const ListItemComponent = markdownComponents.li;
+        const PreComponent = markdownComponents.pre;
+
+        const { container } = renderWithTheme(
+          <ListItemComponent>
+            <PreComponent>
+              <code className="language-js">{'const total = 42;'}</code>
+            </PreComponent>
+          </ListItemComponent>,
+        );
+
+        const codeBlock = container.querySelector('pre') as HTMLElement;
+        expect(codeBlock).toHaveStyle({ letterSpacing: '0' });
       });
 
       it('should render fenced code blocks with Blade tokenized code block treatment', () => {
