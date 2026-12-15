@@ -10,7 +10,7 @@ RazorSense is Razorpay's AI glass, drawn with RazorSense 2.0 (the same engine as
 - `zoomed`: the 2.0 thinking glow when the box is a thinking band (at most 320 px tall and at least twice as wide as tall, such as an 800 x 250 box behind a loading message). In a bigger box it draws `RazorSenseBackground`'s look.
 - `circleSlideUp`: `RazorSenseSuccess`'s orb on its own, with no badge or check. It rises to where the screen's success tick goes (across the middle, 45% down the video it used to cover) and hands over to it. `onLoad` comes at its first frame, as today, and the orb hands over about 1 s later, as today's circle did (its rise plays about 2.3x as fast as `RazorSenseSuccess`'s own), so screens keep their timing. Its size goes with its box, as today's circle's did with the video cover-fitted to the box: its tuned size in a 500 x 800 box, smaller in a smaller box and bigger in a bigger one (0.5x to 1.5x). A screen can set the orb's size itself with `orbSize` (as `RazorSenseSuccess`'s: 1 is its approved size, held between 0.4 and 1.5); the other presets ignore it.
 - `bottomWave`: `RazorSenseBottomWave`'s wave, in the box. It settles under the chat input the screen lays over the box (the one overlapping it most) and pulses as someone types in any input, textarea or editable element over it. With no input over the box, it settles in the box's middle and drifts. No new prop: the screen changes nothing.
-- `rippleWave`: drawn as before, with today's glass shader and its CDN video.
+- `rippleWave` (**deprecated**): drawn as before, with today's glass shader and its CDN video. Use `RayLoader` instead (see "Migrating from rippleWave" in `RayLoader.md`). It will be removed in the next major version.
 
 `preloadRazorSenseAssets()` preloads the 2.0 engine for its presets, or the CDN assets for `rippleWave`.
 
@@ -41,7 +41,7 @@ type RazorSenseProps = {
    * - 'default'       — RazorSenseBackground's look (same as not passing a preset)
    * - 'zoomed'        — the 2.0 thinking glow in a thinking band (≤ 320 px tall, ≥ 2x as wide); RazorSenseBackground's look in a bigger box
    * - 'bottomWave'    — RazorSenseBottomWave's wave, under the chat input laid over the box, pulsing as it's typed in
-   * - 'rippleWave'    — ray pulse video, ripple effect (drawn as before for now)
+   * - 'rippleWave'    — ray pulse video, ripple effect (drawn as before). Deprecated: use RayLoader instead; removed in the next major
    * - 'circleSlideUp' — RazorSenseSuccess's orb alone, handing over to the screen's own tick
    */
   preset?: RazorSensePreset;
@@ -214,6 +214,7 @@ type RazorSenseProps = {
 **Don't**
 
 - Don't use `RazorSense` on React Native — it requires WebGL and is web-only.
+- Don't use `rippleWave` in new screens: it's deprecated. For a loader with Ray, use `RayLoader`.
 - Don't rely on the shader props (`zoom`, `panX`, `edgeFeather`, the gradient maps and so on) to change `default`, `zoomed`, `bottomWave` or `circleSlideUp`: those presets draw with RazorSense 2.0 and ignore them.
 - Don't rapidly change `gradientMapSrc`/`gradientMap2Src` on `rippleWave`: these re-initialize WebGL and cause flicker.
 - Don't use `RazorSense` for simple transitions or button feedback — use standard CSS/framer-motion animations for lightweight effects.

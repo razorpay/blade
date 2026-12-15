@@ -243,7 +243,9 @@ type RzpGlassProps = RzpGlassConfig & {
    *   today's circle's did with the video cover-fitted to it: its tuned size in a 500 x 800 box, from 0.5x to 1.5x of it elsewhere
    * - `bottomWave`: `RazorSenseBottomWave`'s wave, settled under the chat input laid over the box and pulsing as it's typed in (with
    *   no input over it, it drifts in the box)
-   * - `rippleWave`: ray pulse video, ripple effect (drawn as before for now)
+   * - `rippleWave`: ray pulse video, ripple effect (drawn as before). **Deprecated**: use `RayLoader` instead
+   *   (`<RayLoader isLoading={…} onComplete={…} accessibilityLabel="…" />`), with no logo or Ray mark over it. It will be removed in
+   *   the next major version.
    *
    * For every preset but `rippleWave`, the props that set up today's shader and video (`zoom`, `panX`, `startTime`, the
    * gradient maps, `backgroundColor`...) are accepted and ignored.

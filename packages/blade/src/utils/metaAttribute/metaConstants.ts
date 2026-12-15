@@ -101,6 +101,8 @@ export const MetaConstants = {
   Radio: 'radio',
   RadioGroup: 'radio-group',
   RadioLabel: 'radio-label',
+  Ray: 'ray',
+  RayLoader: 'ray-loader',
   SkipNav: 'skipnav',
   Spinner: 'spinner',
   RazorSenseLoader: 'razorsense-loader',

@@ -1910,6 +1910,36 @@ const componentData: ComponentStatusDataType = [
       },
     },
   },
+  {
+    name: 'Ray',
+    description:
+      "Ray is Razorpay's AI mascot: he sits on the chat input, idles, watches what's typed, and plays an answer's states while it's being worked on.",
+    platform: 'web',
+    frameworks: {
+      react: {
+        status: 'in-development',
+        storybookLink: 'Components/Ray',
+      },
+      svelte: {
+        status: 'to-be-decided',
+      },
+    },
+  },
+  {
+    name: 'RayLoader',
+    description:
+      "The Ray loader (secondary): Ray dashes across while the page loads, then slides, turns, jumps and drops through the floor. Its loading props (isLoading, onComplete) match RazorSenseLoader's; once done it renders nothing.",
+    platform: 'web',
+    frameworks: {
+      react: {
+        status: 'in-development',
+        storybookLink: 'Components/Ray',
+      },
+      svelte: {
+        status: 'to-be-decided',
+      },
+    },
+  },
 ];
 
 export type { ComponentStatuses, ComponentStatusDataType, FrameworkStatus };
