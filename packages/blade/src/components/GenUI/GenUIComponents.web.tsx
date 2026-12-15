@@ -891,6 +891,16 @@ const CardText = styled.div`
   }
 `;
 
+/**
+ * TEXT outside a card: the last paragraph has no bottom margin. The gap under
+ * the block comes from the next block, and paragraph-to-paragraph gaps stay.
+ */
+const TextBlock = styled.div`
+  & > p:last-child {
+    margin-bottom: 0;
+  }
+`;
+
 const RenderTextComponent = memo(({ content }: TextComponent) => {
   const { isAnimating, animateOptions } = useGenUIAnimation();
   const { isInsideCard } = useGenUICardBlock();
@@ -911,7 +921,7 @@ const RenderTextComponent = memo(({ content }: TextComponent) => {
   return (
     <>
       {isAnimating ? <TextAnimationStyles /> : null}
-      {isInsideCard ? <CardText>{markdown}</CardText> : markdown}
+      {isInsideCard ? <CardText>{markdown}</CardText> : <TextBlock>{markdown}</TextBlock>}
     </>
   );
 });

@@ -235,6 +235,43 @@ describe('<GenUI />', () => {
 
       expect(getByText('Loading...')).toBeInTheDocument();
     });
+
+    it('should remove the bottom margin of the last paragraph only', () => {
+      // The global react-markdown mock returns the raw string. Render each
+      // paragraph with the real `p` component so the TEXT wrapper styles apply.
+      const reactMarkdownSpy = jest
+        .spyOn(jest.requireMock('react-markdown'), 'default')
+        .mockImplementation((({
+          children,
+          components: markdownComponentsProp,
+        }: {
+          children: string;
+          components: typeof markdownComponents;
+        }) => {
+          const Paragraph = markdownComponentsProp.p;
+          return children
+            .split('\n\n')
+            .map((paragraph) => <Paragraph key={paragraph}>{paragraph}</Paragraph>);
+        }) as any);
+
+      const components: GenUIComponent[] = [
+        {
+          component: 'TEXT',
+          content: 'First paragraph\n\nLast paragraph',
+        },
+      ];
+
+      const { getByText } = renderWithTheme(
+        <GenUIProvider>
+          <GenUISchemaRenderer components={components} />
+        </GenUIProvider>,
+      );
+
+      expect(getByText('First paragraph')).toHaveStyle({ marginBottom: '8px' });
+      expect(getByText('Last paragraph')).toHaveStyle({ marginBottom: '0px' });
+
+      reactMarkdownSpy.mockRestore();
+    });
   });
 
   describe('CHART Component', () => {
