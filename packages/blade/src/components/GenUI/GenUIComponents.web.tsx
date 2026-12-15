@@ -178,7 +178,7 @@ const MarkdownListItem = styled.li<{ $ordered: boolean }>`
   align-items: flex-start;
   gap: ${({ theme, $ordered }) => theme.spacing[$ordered ? 3 : 4]}px;
   margin-bottom: 0;
-  color: ${({ theme }) => theme.colors.surface.text.gray.normal};
+  color: ${({ theme }) => theme.colors.surface.text.gray.subtle};
   font-family: ${({ theme }) => theme.typography.fonts.family.text};
   font-size: ${({ theme }) => theme.typography.fonts.size[100]}px;
   line-height: ${({ theme }) => theme.typography.lineHeights[100]}px;
@@ -267,7 +267,7 @@ const MarkdownInlineCode = styled.code`
 `;
 
 const MarkdownItalic = styled.span`
-  color: ${({ theme }) => theme.colors.surface.text.gray.normal};
+  color: inherit;
   font-family: ${({ theme }) => theme.typography.fonts.family.text};
   font-size: ${({ theme }) => theme.typography.fonts.size[100]}px;
   font-style: italic;
@@ -874,7 +874,7 @@ const markdownComponents = {
     <Text
       marginBottom={genUISpacingContract.textParagraphGap}
       size="medium"
-      color="surface.text.gray.normal"
+      color="surface.text.gray.subtle"
     >
       {children}
     </Text>

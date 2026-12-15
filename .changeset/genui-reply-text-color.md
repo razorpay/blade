@@ -2,6 +2,6 @@
 '@razorpay/blade': patch
 ---
 
-fix(GenUI): GenUI reply text uses the normal gray text colour
+fix(GenUI): GenUI reply bold text and h3, h4 headings use the normal gray text colour
 
-Markdown reply text in GenUI (paragraphs, list items, bold and italic) now uses `surface.text.gray.normal` instead of `surface.text.gray.subtle`, so it is darker. List items also get the `Text` medium letter spacing (`letterSpacings[50]`, -0.182px at 14px), the same as paragraphs. Headings h3 and h4 also move from `surface.text.gray.subtle` to `surface.text.gray.normal`, so they match the body text colour. h1 and h2 already use `surface.text.gray.normal`. h5 and h6 keep `surface.text.gray.muted`. Code, blockquotes, charts, tables and cards are unchanged. This is a visual change for every app that renders GenUI markdown on web. No API change. React Native has no GenUI markdown renderer.
+In GenUI markdown replies, bold text and h3 and h4 headings now use `surface.text.gray.normal` instead of `surface.text.gray.subtle`, so they stand out from the body text. Paragraphs and list items keep `surface.text.gray.subtle`. Italic text sets no colour of its own and takes the colour around it: gray subtle in body text, gray normal inside bold or a heading. This matches the RAY chat reply colours. List items also get the `Text` medium letter spacing (`letterSpacings[50]`, -0.182px at 14px), the same as paragraphs, and a code block keeps zero letter spacing. h1 and h2 already use `surface.text.gray.normal`. h5 and h6 keep `surface.text.gray.muted`. This is a visual change for every app that renders GenUI markdown on web. No API change. React Native has no GenUI markdown renderer.

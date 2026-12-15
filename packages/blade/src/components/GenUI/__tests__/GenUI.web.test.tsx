@@ -3772,11 +3772,12 @@ describe('<GenUI />', () => {
         expect(getByText('Strong text').tagName).toBe('SPAN');
       });
 
-      it('should render body emphasis text with gray normal color', () => {
+      it('should render bold text in gray normal, and italic text in the colour around it', () => {
         const BoldComponent = markdownComponents.b;
         const StrongComponent = markdownComponents.strong;
         const EmphasisComponent = markdownComponents.em;
         const ItalicComponent = markdownComponents.i;
+        const ParagraphComponent = markdownComponents.p;
 
         const { getByText } = renderWithTheme(
           <>
@@ -3784,7 +3785,9 @@ describe('<GenUI />', () => {
             <StrongComponent>
               <EmphasisComponent>Bold italic text</EmphasisComponent>
             </StrongComponent>
-            <ItalicComponent>Italic text</ItalicComponent>
+            <ParagraphComponent>
+              <ItalicComponent>Italic text</ItalicComponent>
+            </ParagraphComponent>
           </>,
         );
 
@@ -3793,14 +3796,22 @@ describe('<GenUI />', () => {
           fontWeight: '600',
         });
         expect(getByText('Bold text').tagName).toBe('SPAN');
+        // Italic sets no colour of its own, so it takes the colour around it: gray normal inside bold.
         expect(getByText('Bold italic text')).toHaveStyle({
-          color: 'rgb(5, 5, 5)',
+          color: 'inherit',
           fontStyle: 'italic',
         });
-        expect(getByText('Bold italic text').tagName).toBe('SPAN');
-        expect(getByText('Italic text')).toHaveStyle({
+        expect(getByText('Bold italic text').parentElement).toHaveStyle({
           color: 'rgb(5, 5, 5)',
+        });
+        expect(getByText('Bold italic text').tagName).toBe('SPAN');
+        // In a paragraph, italic takes the paragraph's gray subtle.
+        expect(getByText('Italic text')).toHaveStyle({
+          color: 'inherit',
           fontStyle: 'italic',
+        });
+        expect(getByText('Italic text').parentElement).toHaveStyle({
+          color: 'rgb(41, 41, 41)',
         });
         expect(getByText('Italic text').tagName).toBe('SPAN');
       });
