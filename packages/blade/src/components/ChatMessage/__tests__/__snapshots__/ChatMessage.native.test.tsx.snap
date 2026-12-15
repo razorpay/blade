@@ -56,8 +56,8 @@ exports[`<ChatMessage /> (native) should render error state correctly 1`] = `
                 "backgroundColor": "hsla(206, 10%, 29%, 0.09)",
                 "borderRadius": 16,
                 "paddingBottom": 12,
-                "paddingLeft": 12,
-                "paddingRight": 12,
+                "paddingLeft": 16,
+                "paddingRight": 16,
                 "paddingTop": 12,
               },
             ]
@@ -558,8 +558,8 @@ exports[`<ChatMessage /> (native) should render self message (default type) corr
                 "backgroundColor": "hsla(206, 10%, 29%, 0.09)",
                 "borderRadius": 16,
                 "paddingBottom": 12,
-                "paddingLeft": 12,
-                "paddingRight": 12,
+                "paddingLeft": 16,
+                "paddingRight": 16,
                 "paddingTop": 12,
               },
             ]
@@ -674,8 +674,8 @@ exports[`<ChatMessage /> (native) should render self message (last type) correct
                 "backgroundColor": "hsla(206, 10%, 29%, 0.09)",
                 "borderRadius": 16,
                 "paddingBottom": 12,
-                "paddingLeft": 12,
-                "paddingRight": 12,
+                "paddingLeft": 16,
+                "paddingRight": 16,
                 "paddingTop": 12,
               },
             ]
