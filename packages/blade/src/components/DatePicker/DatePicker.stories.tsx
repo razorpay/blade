@@ -359,7 +359,7 @@ export const SingleDatePickerPresetsCloseOnPick: StoryFn<typeof DatePickerCompon
           minDate={new Date()}
           presets={dueDatePresets}
           preset={dueTerm}
-          onPresetChange={setDueTerm}
+          onPresetChange={({ preset }) => setDueTerm(preset)}
           showFooterActions={false}
           displayFormat="compact"
           value={dueDate}
@@ -390,7 +390,7 @@ export const SingleDatePickerControlledPreset: StoryFn<typeof DatePickerComponen
           selectionType="single"
           presets={dueDatePresets}
           preset={dueTerm}
-          onPresetChange={setDueTerm}
+          onPresetChange={({ preset }) => setDueTerm(preset)}
           displayFormat="compact"
           value={dueDate}
           onChange={(date) => setDueDate(date as Date | null)}

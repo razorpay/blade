@@ -1,7 +1,6 @@
 import React from 'react';
 import { getInputContentWidth, getTextWidth } from './trailingTextFit';
 import { useIsomorphicLayoutEffect } from '~utils/useIsomorphicLayoutEffect';
-import { useResize } from '~utils/useResize';
 import { useCallbackRef } from '~utils/useCallbackRef';
 
 type UseTrailingTextFitProps = {
@@ -82,9 +81,16 @@ const useTrailingTextFit = ({
     evaluate();
   }, [evaluate, isTrailingVisible]);
 
-  // A stable callback keeps one observer for the input's lifetime
+  // Observe the input only while the trailing text is in use. A stable callback keeps one
+  // observer for as long as it is enabled.
   const onInputResize = useCallbackRef(evaluate);
-  useResize(inputRef, onInputResize);
+  useIsomorphicLayoutEffect(() => {
+    const input = inputRef.current;
+    if (!isEnabled || !input || typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(() => onInputResize());
+    observer.observe(input);
+    return () => observer.disconnect();
+  }, [inputRef, isEnabled, onInputResize]);
 
   return { isTrailingVisible: isEnabled && isTrailingVisible, trailingRef };
 };

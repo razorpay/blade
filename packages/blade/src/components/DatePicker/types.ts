@@ -140,13 +140,18 @@ type CalendarProps<SelectionType extends DateSelectionType> = Pick<
    * - `undefined`: uncontrolled. The selected preset is the one whose date matches the value.
    * - `null`: no preset was picked. The selected preset is matched from the date.
    * - a preset's label: that preset is shown as selected.
+   *
+   * Web only for now.
    */
   preset?: string | null;
   /**
-   * Callback which fires when the selected preset changes. Receives the preset's label when a
-   * preset is picked, and `null` when a date is picked on the calendar, typed or cleared.
+   * Callback which fires when the selected preset changes. Receives `{ preset }`: the preset's
+   * label when a preset is picked, and `null` when a date is picked on the calendar, typed or
+   * cleared.
+   *
+   * Web only for now.
    */
-  onPresetChange?: (preset: string | null) => void;
+  onPresetChange?: ({ preset }: { preset: string | null }) => void;
   /**
    * Sets the first day of the week in the calendar.
    *

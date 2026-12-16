@@ -136,7 +136,7 @@ const BaseDatePicker = <Type extends DateSelectionType = 'single'>({
     value: preset,
     defaultValue: null,
     onChange: (label) => {
-      onPresetChange?.(label);
+      onPresetChange?.({ preset: label });
     },
   });
   // Set while a preset (or a restored state) writes the value, so the value change isn't
@@ -225,12 +225,11 @@ const BaseDatePicker = <Type extends DateSelectionType = 'single'>({
   const lastSelectionKey = React.useRef(getSelectionKey(controlledValue));
 
   // Sync selectedPreset with controlledValue, so presets are matched against the initial value and
-  // against a value the consumer changes later (e.g. a draft loaded after mount)
+  // against a value the consumer changes later (e.g. a draft loaded after mount, or a form reset
+  // that clears it to null)
   const controlledSelectionKey = getSelectionKey(controlledValue);
   React.useEffect(() => {
-    if (controlledValue) {
-      setSelectedPreset(controlledValue as DateValue | DatesRangeValue);
-    }
+    setSelectedPreset((controlledValue ?? null) as DateValue | DatesRangeValue | null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [controlledSelectionKey]);
 

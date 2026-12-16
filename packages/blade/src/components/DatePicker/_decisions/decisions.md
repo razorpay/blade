@@ -251,7 +251,7 @@ function InvoiceDueDate() {
         { label: 'Custom', value: () => null },
       ]}
       preset={dueTerm}
-      onPresetChange={setDueTerm}
+      onPresetChange={({ preset }) => setDueTerm(preset)}
       showFooterActions={false}
       displayFormat="compact"
       value={dueDate}
@@ -263,7 +263,7 @@ function InvoiceDueDate() {
 
 Decisions (agreed with the Blade team, Dec 2026, for the Invoices due date and Payment Links expiry):
 
-- **Selected preset as state: `preset` / `onPresetChange`.** `onChange` only reports a date, so a picked term was lost: "In 30 days" picked on Monday showed as Custom when reopened on Thursday. `preset` holds the selected preset's **label**, the way presets are identified today, so **preset labels must be unique**. `onPresetChange` receives the label when a preset is picked and `null` when a date is picked on the calendar, typed or cleared. Uncontrolled, the selected preset is matched from the date, as before; a picked preset only decides between presets that land on the same date, so they never both look selected.
+- **Selected preset as state: `preset` / `onPresetChange`.** `onChange` only reports a date, so a picked term was lost: "In 30 days" picked on Monday showed as Custom when reopened on Thursday. `preset` holds the selected preset's **label**, the way presets are identified today, so **preset labels must be unique**. `onPresetChange` receives `{ preset }`, an object like Blade's other new callbacks so fields can be added later without a breaking change: the label when a preset is picked and `null` when a date is picked on the calendar, typed or cleared. Both props are web only for now. Uncontrolled, the selected preset is matched from the date, as before; a picked preset only decides between presets that land on the same date, so they never both look selected.
 - **No `closeOnSelect`.** The existing `showFooterActions={false}` hides Apply / Cancel; picking a preset then applies it and closes the card, for single as for range. Apply / Cancel stays the default.
 - **Compact display means the same for single and range.** With `displayFormat="compact"` and a preset selected, the field shows the preset's label followed by the date(s) it stands for as small, muted trailing text. A custom selection shows the date(s) alone. `FilterChipDatePicker` stays label-only.
 - **Narrow fields.** The trailing date is shown whole or not at all, never cut: it hides when it does not fit beside the full label, measured from the content rather than at a fixed width. Once it is hidden, a label that still doesn't fit truncates with an ellipsis. The field never wraps.

@@ -138,11 +138,11 @@ describe('<DatePicker /> presets with selectionType="single"', () => {
 
     await openPicker(user, getByRole);
     await user.click(getByRole('option', { name: 'Tomorrow' }));
-    expect(onPresetChange).toHaveBeenLastCalledWith('Tomorrow');
+    expect(onPresetChange).toHaveBeenLastCalledWith({ preset: 'Tomorrow' });
 
     const day = dayjs().add(3, 'day');
     await user.click(getByRole('button', { name: day.format('D MMMM YYYY') }));
-    expect(onPresetChange).toHaveBeenLastCalledWith(null);
+    expect(onPresetChange).toHaveBeenLastCalledWith({ preset: null });
   });
 
   it('keeps a controlled preset selected even when the date no longer matches it', async () => {
@@ -207,12 +207,12 @@ describe('<DatePicker /> presets with selectionType="single"', () => {
 
     await openPicker(user, getByRole);
     await user.click(getByRole('option', { name: 'In 30 days' }));
-    expect(onPresetChange).toHaveBeenLastCalledWith('In 30 days');
+    expect(onPresetChange).toHaveBeenLastCalledWith({ preset: 'In 30 days' });
 
     await user.click(getByRole('button', { name: /Cancel/i }));
     await waitFor(() => expect(getByDisplayValue('In 7 days')).toBeInTheDocument());
     // The label held when the card opened (none picked: matched from the date) comes back
-    expect(onPresetChange).toHaveBeenLastCalledWith(null);
+    expect(onPresetChange).toHaveBeenLastCalledWith({ preset: null });
   });
 
   it('applies and closes on a calendar day after Custom, with showFooterActions false', async () => {
@@ -238,7 +238,7 @@ describe('<DatePicker /> presets with selectionType="single"', () => {
     await waitFor(() => expect(queryByRole('listbox', { name: 'Select Presets' })).toBeNull());
     expect(onApply).toHaveBeenCalledTimes(1);
     expect(humanize(onApply.mock.calls[0][0])).toBe(humanize(day.toDate()));
-    expect(onPresetChange).toHaveBeenLastCalledWith(null);
+    expect(onPresetChange).toHaveBeenLastCalledWith({ preset: null });
   });
 
   it('shows single presets as chips in the mobile bottom sheet', async () => {
@@ -261,7 +261,7 @@ describe('<DatePicker /> presets with selectionType="single"', () => {
     expect(getByRole('radio', { name: 'In 30 days' })).toBeDisabled();
 
     await user.click(getByRole('radio', { name: 'In 7 days' }));
-    expect(onPresetChange).toHaveBeenLastCalledWith('In 7 days');
+    expect(onPresetChange).toHaveBeenLastCalledWith({ preset: 'In 7 days' });
     expect(getByRole('radio', { name: 'In 7 days' })).toBeChecked();
   });
 
@@ -310,6 +310,39 @@ describe('<DatePicker /> presets with selectionType="single"', () => {
 
     await openPicker(user, getByRole);
     expect(getByRole('option', { name: 'Tomorrow' })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('drops the matched preset when the value is cleared from outside', async () => {
+    // e.g. a form reset that sets the value back to null
+    const ResettableForm = (): React.ReactElement => {
+      const [value, setValue] = React.useState<Date | null>(dayjs().add(1, 'day').toDate());
+      return (
+        <>
+          <button type="button" onClick={() => setValue(null)}>
+            Reset form
+          </button>
+          <DatePicker
+            label="Due date"
+            selectionType="single"
+            presets={singlePresets}
+            value={value}
+            onChange={(date) => setValue(date as Date | null)}
+          />
+        </>
+      );
+    };
+    const user = userEvent.setup();
+    const { getByRole, queryByRole } = renderWithTheme(<ResettableForm />);
+
+    await openPicker(user, getByRole);
+    expect(getByRole('option', { name: 'Tomorrow' })).toHaveAttribute('aria-selected', 'true');
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(queryByRole('listbox', { name: 'Select Presets' })).toBeNull());
+
+    await user.click(getByRole('button', { name: 'Reset form' }));
+    await openPicker(user, getByRole);
+    expect(getByRole('option', { name: 'Tomorrow' })).toHaveAttribute('aria-selected', 'false');
+    expect(getByRole('option', { name: 'Custom' })).toHaveAttribute('aria-selected', 'true');
   });
 
   it('marks only the picked preset when two presets land on the same date', async () => {
@@ -486,6 +519,30 @@ describe('<DatePicker /> displayFormat="compact" trailing date', () => {
     roomWhenHidden = 180;
     act(() => resize());
     expect(queryByTestId('datepicker-trailing-date')).toBeNull();
+  });
+
+  it('does not observe the field size when displayFormat is not compact', () => {
+    const observe = jest.fn();
+    const resizeObserverMock = global.ResizeObserver as jest.Mock;
+    const defaultImplementation = resizeObserverMock.getMockImplementation();
+    resizeObserverMock.mockImplementation(() => ({
+      observe,
+      unobserve: jest.fn(),
+      disconnect: jest.fn(),
+    }));
+    afterThisTest(() => resizeObserverMock.mockImplementation(defaultImplementation));
+
+    const { getByRole } = renderWithTheme(
+      <DatePicker
+        label="Due date"
+        selectionType="single"
+        presets={singlePresets}
+        defaultValue={dayjs().add(7, 'day').toDate()}
+      />,
+    );
+
+    const input = getByRole('combobox', { name: /Due date/i });
+    expect(observe).not.toHaveBeenCalledWith(input);
   });
 
   it('keeps the trailing date when it fits beside the full label', () => {
