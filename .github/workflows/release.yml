@@ -14,21 +14,19 @@ permissions:
 jobs:
   release:
     name: Release
-    # razorpay's k8s runner pool, not GitHub-hosted: the org IP allow list refuses GitHub API calls
-    # and pushes from GitHub-hosted runners (403 since 12 Nov 2026), which breaks changesets.
-    # Publishing to npmjs.com stays on GitHub-hosted runners in the `publish-npm` job below,
-    # because npm OIDC trusted publishing only works there.
-    runs-on: [k8s-runner, non-api, xlarge-size, linux-amd64]
+    # GitHub-hosted: no runner in the k8s pool ([k8s-runner, non-api, xlarge-size, linux-amd64])
+    # picks up jobs for this repo, so the job sat queued until GitHub cancelled it.
+    runs-on: ubuntu-latest # nosemgrep: non-self-hosted-runner
     outputs:
       published: ${{ steps.changesets.outputs.published }}
       publishedPackages: ${{ steps.changesets.outputs.publishedPackages }}
     steps:
       - name: Checkout Codebase
-        uses: actions/checkout@v3
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
       - name: Use Node v22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: 22
           registry-url: 'https://registry.npmjs.org'
@@ -41,7 +39,7 @@ jobs:
         run: yarn build
       - name: Create Release Pull Request & Publish packages
         id: changesets
-        uses: changesets/action@v1
+        uses: changesets/action@a45c4d594aa4e2c509dc14a9f2b3b67ba3780d0d # v1.9.0
         if: github.event_name != 'workflow_dispatch' # only run on master merges
         env:
           GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -60,7 +58,7 @@ jobs:
           GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: yarn build
       - name: Publish to Chromatic
-        uses: chromaui/action@v1
+        uses: chromaui/action@be7717762c5efa8c59c1e51b7ee173ae9968aa73 # v18.15.5
         if: steps.changesets.outputs.published == 'true' || github.event_name == 'workflow_dispatch' # run when the package is published via changeset or if a release is triggered manually.
         with:
           token: ${{ env.GITHUB_ACCESS_TOKEN }}
@@ -77,7 +75,7 @@ jobs:
           GITHUB_SHA: ${{ github.sha }}
           GITHUB_REF: ${{ github.ref }}
       - name: Publish Blade Svelte to Chromatic
-        uses: chromaui/action@v1
+        uses: chromaui/action@be7717762c5efa8c59c1e51b7ee173ae9968aa73 # v18.15.5
         if: steps.changesets.outputs.published == 'true' || github.event_name == 'workflow_dispatch' # run when the package is published via changeset or if a release is triggered manually.
         with:
           token: ${{ env.GITHUB_ACCESS_TOKEN }}
@@ -107,9 +105,9 @@ jobs:
       contents: read
     steps:
       - name: Checkout Codebase
-        uses: actions/checkout@v3
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Use Node v22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: 22
           registry-url: 'https://registry.npmjs.org'

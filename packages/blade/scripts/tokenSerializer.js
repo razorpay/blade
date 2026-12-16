@@ -9,8 +9,22 @@
  * actually has.
  */
 
+const { parseExpression } = require('@babel/parser');
+
 const IDENTIFIER_REGEX = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
 const NUMERIC_KEY_REGEX = /^\d+$/;
+
+/*
+ * The only value shapes a token file holds. Values become TypeScript source, so anything outside
+ * this grammar is refused instead of written.
+ */
+const MEMBER_EXPRESSION = '[A-Za-z_$][\\w$]*(?:\\.[A-Za-z_$][\\w$]*|\\[\\d+\\])*';
+const MEMBER_EXPRESSION_REGEX = new RegExp(`^${MEMBER_EXPRESSION}$`);
+// template body: no backtick or backslash, and every `${` holds a single member expression
+const TEMPLATE_BODY_REGEX = new RegExp(
+  `^(?:[^\`\\\\$]|\\$(?!\\{)|\\$\\{\\s*${MEMBER_EXPRESSION}\\s*\\})*$`,
+);
+const QUOTED_STRING_REGEX = /^'(?:[^'\\\n]|\\.)*'$/;
 
 // Value kinds emitted by the plugin. Short keys keep the gzipped workflow_dispatch payload small.
 const EXPRESSION = 'e'; // written bare:      globalColors.chromatic.azure[500]
@@ -34,33 +48,65 @@ const quote = (value) => `'${String(value).replace(/\\/g, '\\\\').replace(/'/g, 
 /** First identifier in a member expression: `globalColors.chromatic.azure[500]` -> `globalColors`. */
 const rootOf = (expression) => String(expression).split(/[.[(]/)[0].trim();
 
+const assertValue = (isValid, tokenPath) => {
+  if (!isValid) {
+    throw new Error(
+      `The value of \`${tokenPath}\` is not a plain token value. Expected a member expression, a quoted string, or a template literal whose interpolations are member expressions.`,
+    );
+  }
+};
+
+const serializeExpression = (text, tokenPath) => {
+  assertValue(MEMBER_EXPRESSION_REGEX.test(text), tokenPath);
+  return text;
+};
+
+const serializeTemplate = (body, tokenPath) => {
+  assertValue(TEMPLATE_BODY_REGEX.test(body), tokenPath);
+  return `\`${body}\``;
+};
+
 /**
  * Untagged values come from plugin builds predating value tagging. The workflow always runs the
  * script from master while plugin builds are installed by hand, so those payloads stay in
  * circulation and have to keep working — just without the guesswork that broke `transparent`.
  */
-const serializeUntaggedValue = (value, expressionRoots) => {
+const serializeUntaggedValue = (value, expressionRoots, tokenPath) => {
   const raw = String(value);
-  // Already-quoted forms carry their own kind: backticks a template, single quotes a string.
-  if (raw.startsWith('`') && raw.endsWith('`')) {
-    return raw;
+  /*
+   * Already-quoted forms carry their own kind: backticks a template, single quotes a string. The
+   * quotes are stripped and the content re-written, never passed through as source.
+   */
+  if (raw.length > 1 && raw.startsWith('`') && raw.endsWith('`')) {
+    return serializeTemplate(raw.slice(1, -1), tokenPath);
   }
   if (raw.length > 1 && raw.startsWith("'") && raw.endsWith("'")) {
-    return raw;
+    return quote(raw.slice(1, -1));
   }
   // Otherwise infer it, which is all a payload from an older plugin build gives us to go on.
-  return expressionRoots.includes(rootOf(raw)) ? raw : quote(raw);
+  return expressionRoots.includes(rootOf(raw)) ? serializeExpression(raw, tokenPath) : quote(raw);
 };
 
-const serializeValue = (value, expressionRoots) => {
+const serializeValue = (value, expressionRoots, tokenPath) => {
   if (!isTaggedValue(value)) {
-    return serializeUntaggedValue(value, expressionRoots);
+    return serializeUntaggedValue(value, expressionRoots, tokenPath);
   }
-  if (value.k === EXPRESSION || value.k === RAW) {
+  if (value.k === EXPRESSION) {
+    return serializeExpression(value.v, tokenPath);
+  }
+  if (value.k === RAW) {
+    // lifted from the file being rewritten, so it is already source in one of the three forms
+    const isTemplate = value.v.startsWith('`') && value.v.endsWith('`');
+    assertValue(
+      MEMBER_EXPRESSION_REGEX.test(value.v) ||
+        QUOTED_STRING_REGEX.test(value.v) ||
+        (isTemplate && TEMPLATE_BODY_REGEX.test(value.v.slice(1, -1))),
+      tokenPath,
+    );
     return value.v;
   }
   if (value.k === TEMPLATE) {
-    return `\`${value.v}\``;
+    return serializeTemplate(value.v, tokenPath);
   }
   return quote(value.v);
 };
@@ -87,7 +133,7 @@ const serializeTokens = (
   const entries = Object.entries(tree).map(([key, value]) => {
     const tokenPath = path ? `${path}.${key}` : key;
     const serialized = isLeaf(value)
-      ? serializeValue(value, expressionRoots)
+      ? serializeValue(value, expressionRoots, tokenPath)
       : serializeTokens(value, expressionRoots, { comments, path: tokenPath, depth: depth + 1 });
 
     const attached = (comments[tokenPath] ?? []).map((comment) => `${pad}${comment}`);
@@ -153,58 +199,67 @@ const collectFileBindings = (fileContent) => {
   return bindings;
 };
 
-/**
- * Proxy that records the property path it was walked down, so an object literal full of member
- * expressions can be evaluated without the real modules being present. Also survives template
- * literal interpolation.
- */
-const makePathProxy = (path) =>
-  new Proxy(function pathProxy() {}, {
-    get(target, property) {
-      if (property === Symbol.toPrimitive) return () => path;
-      if (property === 'toString' || property === 'valueOf') return () => path;
-      if (typeof property === 'symbol') return undefined;
-      return makePathProxy(`${path}.${String(property)}`);
-    },
-    apply() {
-      return makePathProxy(path);
-    },
-  });
-
-const MAX_RESOLUTION_ATTEMPTS = 64;
-
-/**
- * Evaluates an object literal with every free identifier stubbed out, returning both the resulting
- * tree and the identifiers that were not in `availableRoots`. That second list is the check the old
- * pipeline was missing: a non-empty result means the file references something it cannot resolve.
- */
-const parseObjectLiteralSource = (source, availableRoots = []) => {
-  const roots = new Set(availableRoots.filter((name) => IDENTIFIER_REGEX.test(name)));
-  const missingRoots = [];
-
-  for (let attempt = 0; attempt < MAX_RESOLUTION_ATTEMPTS; attempt++) {
-    const names = [...roots];
-    try {
-      // Deliberately sloppy mode. A Figma variable named `000` produces `someToken[000]`, which
-      // strict mode rejects outright as an octal literal — crashing the push instead of reporting
-      // it. The numeric value is irrelevant here; only the leaf paths and the free identifiers are.
-      // eslint-disable-next-line no-new-func
-      const evaluate = new Function(...names, `return (${source});`);
-      return { tree: evaluate(...names.map((name) => makePathProxy(name))), missingRoots };
-    } catch (error) {
-      const undefinedIdentifier = /^([A-Za-z_$][\w$]*) is not defined$/.exec(error.message ?? '');
-      if (error instanceof ReferenceError && undefinedIdentifier) {
-        missingRoots.push(undefinedIdentifier[1]);
-        roots.add(undefinedIdentifier[1]);
-        continue;
-      }
-      throw new Error(`Could not parse the token declaration: ${error.message}`);
+/** Free identifiers a value reads: the root of each member chain, never its property names. */
+const collectValueRoots = (node, roots) => {
+  if (node.type === 'Identifier') {
+    roots.push(node.name);
+    return;
+  }
+  if (node.type === 'MemberExpression') {
+    collectValueRoots(node.object, roots);
+    if (node.computed) collectValueRoots(node.property, roots);
+    return;
+  }
+  for (const child of Object.values(node)) {
+    for (const item of [].concat(child)) {
+      if (typeof item?.type === 'string') collectValueRoots(item, roots);
     }
   }
+};
 
-  throw new Error(
-    `Gave up resolving the token declaration after ${MAX_RESOLUTION_ATTEMPTS} unresolved identifiers.`,
-  );
+const readObjectExpression = (node, roots) => {
+  if (node.type !== 'ObjectExpression') {
+    throw new Error(
+      `Could not parse the token declaration: expected an object, found ${node.type}`,
+    );
+  }
+  const tree = {};
+  for (const property of node.properties) {
+    if (property.type !== 'ObjectProperty' || property.computed) {
+      throw new Error('Could not parse the token declaration: unsupported object entry');
+    }
+    const { key, value } = property;
+    const name = key.type === 'Identifier' ? key.name : String(key.value);
+    if (value.type === 'ObjectExpression') {
+      tree[name] = readObjectExpression(value, roots);
+    } else {
+      collectValueRoots(value, roots);
+      tree[name] = value.type;
+    }
+  }
+  return tree;
+};
+
+/**
+ * Parses an object literal without running it, returning both the tree and the free identifiers
+ * that are not in `availableRoots`. That second list is the check the old pipeline was missing: a
+ * non-empty result means the file references something it cannot resolve.
+ */
+const parseObjectLiteralSource = (source, availableRoots = []) => {
+  let expression;
+  try {
+    /*
+     * Parsed as a sloppy-mode script. A Figma variable named `000` produces `someToken[000]`,
+     * which strict mode rejects as an octal literal, crashing the push instead of reporting it.
+     */
+    expression = parseExpression(source, { sourceType: 'script' });
+  } catch (error) {
+    throw new Error(`Could not parse the token declaration: ${error.message}`);
+  }
+  const usedRoots = [];
+  const tree = readObjectExpression(expression, usedRoots);
+  const roots = new Set(availableRoots);
+  return { tree, missingRoots: usedRoots.filter((name) => !roots.has(name)) };
 };
 
 const extractDeclarationBody = (fileContent, declarationRegex) => {
@@ -468,7 +523,7 @@ const collectTokenValues = (tree, expressionRoots = [], prefix = '', collected =
   for (const [key, value] of Object.entries(tree)) {
     const path = prefix ? `${prefix}.${key}` : key;
     if (isLeaf(value)) {
-      collected[path] = serializeValue(value, expressionRoots);
+      collected[path] = serializeValue(value, expressionRoots, path);
     } else {
       collectTokenValues(value, expressionRoots, path, collected);
     }

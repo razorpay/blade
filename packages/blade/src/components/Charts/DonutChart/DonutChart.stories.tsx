@@ -420,7 +420,7 @@ export const DonutChartWithVerticalLegend: StoryFn<typeof ChartDonut> = (args) =
           <ChartDonutCell />
           <ChartDonutCell />
         </ChartDonut>
-        <ChartLegend layout="vertical" align="right" />
+        <ChartLegend placement="right" />
         <ChartTooltip />
       </ChartDonutWrapper>
     </ChartsWrapper>

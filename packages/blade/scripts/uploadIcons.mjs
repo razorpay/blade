@@ -25,6 +25,7 @@ import execa from 'execa';
 import lodash from 'lodash';
 import nodePlop from 'node-plop';
 import randomNameGenerator from 'moniker';
+import { parseSync } from 'svgson';
 
 const GITHUB_BOT_EMAIL = 'tools+cibot@razorpay.com';
 const GITHUB_BOT_USERNAME = 'rzpcibot';
@@ -151,6 +152,52 @@ const checkViewBox = ({ svg, componentName }) => {
       `\`${componentName}\` was exported with \`viewBox="${viewBox}"\`, but icons are generated on a 24×24 frame. Resize the icon in Figma to 24×24 and export again.`,
     );
   }
+};
+
+/** Characters that mean something in the generated `.tsx`; artwork never needs them. */
+const SOURCE_SYNTAX_CHARACTERS = /[{}<>`$]/;
+
+/** Must match `ATTRIBUTE_NAME` in `scripts/icons/plopfile.js`, which refuses any other name. */
+const ATTRIBUTE_NAME = /^[A-Za-z][\w.:-]*$/;
+
+// the generator refuses these, so reject them here rather than list a component that never gets written
+const hasUnsupportedNode = (node) =>
+  node.type === 'text' ||
+  Object.keys(node.attributes).some((name) => !ATTRIBUTE_NAME.test(name)) ||
+  node.children.some(hasUnsupportedNode);
+
+const collectSvgStrings = (node) => [
+  ...Object.entries(node.attributes).flat(),
+  node.value,
+  ...node.children.flatMap(collectSvgStrings),
+];
+
+/**
+ * The generator writes attribute values and text into JSX, so anything that could read as code
+ * there is turned away before it reaches the generator, which escapes it as a second line.
+ */
+const checkSvgContent = ({ svg, componentName }) => {
+  let svgAst;
+  try {
+    svgAst = parseSync(svg);
+  } catch (error) {
+    blockers.push(`\`${componentName}\` is not valid SVG (${error.message}). Export it again.`);
+    return false;
+  }
+  if (hasUnsupportedNode(svgAst)) {
+    blockers.push(
+      `\`${componentName}\` was not generated: its SVG has text or an unsupported attribute name. Convert text to outlines in Figma and export again.`,
+    );
+    return false;
+  }
+  const strings = collectSvgStrings(svgAst);
+  if (strings.some((string) => SOURCE_SYNTAX_CHARACTERS.test(string))) {
+    blockers.push(
+      `\`${componentName}\` was not generated: its SVG has an attribute or text containing one of \`{ } < > $\` or a backtick. Remove it from the layer in Figma and export again.`,
+    );
+    return false;
+  }
+  return true;
 };
 
 // ---------------------------------------------------------------------------------------------
@@ -516,9 +563,15 @@ const uploadIcons = async () => {
   const targets = readTargets();
   const icons = parseIcons(readPayload());
   icons.forEach(checkViewBox);
+  const safeIcons = icons.filter(checkSvgContent);
 
   const results = {};
-  if (targets.has('react')) results.react = await generateReactIcons(icons);
+  if (targets.has('react') && safeIcons.length) {
+    results.react = await generateReactIcons(safeIcons);
+    results.react.skipped = icons
+      .filter((icon) => !safeIcons.includes(icon))
+      .map(({ componentName }) => componentName);
+  }
   // the MCP docs describe `@razorpay/blade`'s icons, so only a React push lists new ones there
   const mcpDocsPaths = results.react ? addIconsToMcpDocs(results.react.added) : [];
 
@@ -529,7 +582,8 @@ const uploadIcons = async () => {
   if (!touchedPaths.length) {
     console.log('Every exported icon already matches the repo. Nothing to do.');
     blockers.forEach((blocker) => console.error(`⛔️  ${blocker}`));
-    if (isDryRun && blockers.length) process.exitCode = 1;
+    // with nothing to push there is no draft PR to carry the blockers, so fail the run instead
+    if (blockers.length) process.exitCode = 1;
     return;
   }
 
