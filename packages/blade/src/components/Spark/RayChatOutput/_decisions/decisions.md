@@ -32,7 +32,7 @@ The owner picked these values on 24 Nov 2026. They are all Blade tokens; the Fig
 ```
 
 - **Children are the Markdown string.** No other props: there are no variants, sizes or colours to pick. testID, analytics attributes and styled props work as in every Blade component.
-- **`rayChatOutputGenUI` instead of a change to GenUI.** GenUI already lets an app replace a component type, so RAY's app opts in with one line, and other GenUI users see no change. It keeps GenUI's streaming word fade. GenUI's spacing already puts 24 between TEXT and a card.
+- **`rayChatOutputGenUI` instead of a change to GenUI.** GenUI already lets an app replace a component type, so RAY's app opts in with one line, and other GenUI users see no change. It keeps GenUI's streaming word fade. GenUI's spacing puts 16 between TEXT and a card, so the card reads as part of the same answer (Anupam and Saurav, 16 Dec, for every GenUI app), and 24 from a card to the next section.
 - **RAY's cleaning is always on, by design.** RayChatOutput is RAY's component, so tidying what RAY writes is part of its job, not an option. There's no prop to turn it off. `cleanRayText` does four things, and leaves code as written:
   - unwraps RAY's `{"assistant_reply": …}` JSON wrapper, even mid-stream;
   - turns a literal `\n` into a line break;

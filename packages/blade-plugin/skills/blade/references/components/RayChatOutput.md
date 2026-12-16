@@ -53,7 +53,7 @@ type RayChatOutputProps = {
   - Lists: 14/26.
   - Bold: `gray.normal`, 600 in light and 700 in dark.
 - **Gaps:** 12px under a title and between a paragraph's lines, 16px between blocks, 24px before a section.
-- **With GenUI:** pass `rayChatOutputGenUI` as the `TEXT` component. GenUI already puts 24px between text and a card, and keeps its word fade while `isAnimating` is on.
+- **With GenUI:** pass `rayChatOutputGenUI` as the `TEXT` component. GenUI puts 16px between text and a card (24px from a card to the next section), and keeps its word fade while `isAnimating` is on.
 
 ## Example
 

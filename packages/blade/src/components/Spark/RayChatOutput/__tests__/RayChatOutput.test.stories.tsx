@@ -454,14 +454,14 @@ InGenUI.play = async ({ canvasElement }) => {
   await expect(blocks.map((block) => block.tagName)).toEqual(['P', 'H3', 'P']);
   await expect(blocks[0]).toHaveAttribute('data-ray-chat-lead');
 
-  // The chat's 24 between text and its card, on both sides (GenUI's ring margin included).
+  // 16 from the text to its card, and 24 from the card to the next section (GenUI's ring margin included).
   const card = (canvasElement.querySelector(
     '[data-blade-component="card"]',
   ) as Element).getBoundingClientRect();
   await expect([
     Math.round(card.top - before.getBoundingClientRect().bottom),
     Math.round(after.getBoundingClientRect().top - card.bottom),
-  ]).toEqual([24, 24]);
+  ]).toEqual([16, 24]);
 };
 
 const TITLE_THEN_CARD = [
@@ -479,12 +479,12 @@ export const TitleThenCardInGenUI: StoryFn = () => (
   </Unstyled>
 );
 TitleThenCardInGenUI.play = async ({ canvasElement }) => {
-  // A TEXT that ends in a title sits 24 from its card too.
+  // A TEXT that ends in a title sits 16 from its card too.
   const output = canvasElement.querySelector('[data-blade-component="ray-chat-output"]') as Element;
   const card = canvasElement.querySelector('[data-blade-component="card"]') as Element;
   await expect(
     Math.round(card.getBoundingClientRect().top - output.getBoundingClientRect().bottom),
-  ).toBe(24);
+  ).toBe(16);
 };
 
 export default {
