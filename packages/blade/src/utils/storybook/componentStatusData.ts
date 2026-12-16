@@ -1926,6 +1926,21 @@ const componentData: ComponentStatusDataType = [
     },
   },
   {
+    name: 'RayChatOutput',
+    description:
+      "RayChatOutput draws RAY's chat text, an AI assistant's Markdown reply, by RAY's chat rules. rayChatOutputGenUI makes GenUI draw its TEXT the same way.",
+    platform: 'web',
+    frameworks: {
+      react: {
+        status: 'in-development',
+        storybookLink: 'Components/RayChatOutput',
+      },
+      svelte: {
+        status: 'to-be-decided',
+      },
+    },
+  },
+  {
     name: 'RayLoader',
     description:
       "The Ray loader (secondary): Ray dashes across while the page loads, then slides, turns, jumps and drops through the floor. Its loading props (isLoading, onComplete) match RazorSenseLoader's; once done it renders nothing.",

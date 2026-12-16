@@ -4,12 +4,18 @@ type GenUISpacingComponent = {
   text?: string;
 };
 
+/**
+ * CARD and TABLE sit in the animated ring's container, whose 12px vertical margin adds to the
+ * gaps around them. Text (or a title) to a card is therefore 4px (`spacing.2`), so that with the
+ * ring's margin the text sits 16px from the card and the card reads as part of the same answer, as
+ * in RAY's chat. A card to the next section is 12px (`spacing.4`), 24px with the margin.
+ */
 const genUISpacingContract = {
   headingToText: 'spacing.3',
   textToH3: 'spacing.7',
-  h3ToCardTable: 'spacing.3',
-  textToCardTable: 'spacing.7',
-  cardTableToNextH3: 'spacing.7',
+  h3ToCardTable: 'spacing.2',
+  textToCardTable: 'spacing.2',
+  cardTableToNextH3: 'spacing.4',
   cardTableToFooterAction: 'spacing.7',
   textParagraphGap: 'spacing.3',
   compactCardPadding: 'spacing.5',
