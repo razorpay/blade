@@ -10,7 +10,11 @@ import { getActionListContainerRole } from '~components/ActionList/getA11yRoles'
 import type { BaseButtonProps } from '~components/Button/BaseButton/BaseButton';
 import { assignWithoutSideEffects } from '~utils/assignWithoutSideEffects';
 
-type DropdownButtonProps = ButtonProps & {
+// (each member of ButtonProps' union, so it stays a union: with or without an icon)
+type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+
+// Button's hover effects (hoverEffect) aren't a dropdown trigger's
+type DropdownButtonProps = DistributiveOmit<ButtonProps, 'hoverEffect'> & {
   onBlur?: BaseButtonProps['onBlur'];
   onKeyDown?: BaseButtonProps['onKeyDown'];
 };
@@ -59,6 +63,8 @@ const _DropdownButton = ({
       testID={testID}
       ref={triggererRef as any}
       color={color}
+      // (left out of its props, and of what `rest` forwards too: a JS caller or a cast can't give a dropdown trigger a hover effect)
+      hoverEffect={undefined}
       accessibilityProps={{
         label: accessibilityLabel,
         hasPopup: getActionListContainerRole(hasFooterAction, 'DropdownButton'),

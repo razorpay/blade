@@ -289,6 +289,11 @@ DatePickerSingleChangePicker.play = async () => {
   await userEvent.keyboard('{ArrowRight}');
   await userEvent.keyboard('{ArrowLeft}');
   await userEvent.keyboard('{Enter}');
+  // The arrow-key pair above is a net-zero move only while the focused cell has a
+  // neighbour on both sides. At the ends of a row it clamps, so the day grid can land
+  // on a neighbouring month (e.g. November while today is in December). Align the
+  // visible month with today before picking the date.
+  await navigateToMonth(dayjs(), getByRole);
   // choose today's date
   await userEvent.click(getByRole('button', { name: dayjs().format('D MMMM YYYY') }));
   await sleep(400);
