@@ -107,7 +107,8 @@ const _Carousel = (
   const slideWidth =
     scrollViewWidth *
     percentageStringToNumber(castNativeType(getResponsiveValue(carouselItemWidth)));
-  const totalNumberOfSlides = React.Children.count(children);
+  const slides = React.Children.toArray(children);
+  const totalNumberOfSlides = slides.length;
 
   const goToSlideIndex = (slideIndex: number): void => {
     if (!containerRef.current) return;
@@ -221,7 +222,7 @@ const _Carousel = (
             // adding some padding so that if a card is placed the shadows don't cut off
             contentContainerStyle={{ paddingVertical: size[10] }}
           >
-            {React.Children.map(children, (child, index) => {
+            {React.Children.map(slides, (child, index) => {
               return React.cloneElement(child as React.ReactElement, {
                 index,
                 shouldHaveStartSpacing: index === 0,

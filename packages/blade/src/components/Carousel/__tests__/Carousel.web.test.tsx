@@ -1,6 +1,8 @@
 /* eslint-disable @typescript-eslint/no-unnecessary-type-assertion */
 /* eslint-disable @typescript-eslint/require-await */
 import { mockViewport } from 'jsdom-testing-mocks';
+import { fireEvent } from '@testing-library/react';
+import React from 'react';
 import { Carousel } from '../Carousel';
 import { CarouselItem } from '../CarouselItem';
 import { useCarouselContext } from '../CarouselContext';
@@ -211,4 +213,31 @@ describe('Carousel Snapshots', () => {
     expect(container.querySelector('[data-analytics-carousel-slide="1"]')).toBeInTheDocument();
     expect(container.querySelector('[data-analytics-carousel-slide="2"]')).toBeInTheDocument();
   });
+});
+
+it('keeps rendering and counting slides when a conditional slide is hidden', () => {
+  const ToggleCarousel = (): React.ReactElement => {
+    const [showOptionalSlide, setShowOptionalSlide] = React.useState(true);
+    return (
+      <>
+        <button type="button" onClick={() => setShowOptionalSlide(false)}>
+          Hide optional slide
+        </button>
+        <Carousel visibleItems={1}>
+          <CarouselItem>First slide</CarouselItem>
+          {showOptionalSlide && <CarouselItem>Optional slide</CarouselItem>}
+          <CarouselItem>Last slide</CarouselItem>
+        </Carousel>
+      </>
+    );
+  };
+  const { getByRole, getByText, queryByText, queryAllByRole } = renderWithTheme(<ToggleCarousel />);
+
+  expect(queryAllByRole('tab')).toHaveLength(3);
+  fireEvent.click(getByRole('button', { name: 'Hide optional slide' }));
+
+  expect(queryByText('Optional slide')).not.toBeInTheDocument();
+  expect(getByText('First slide')).toBeInTheDocument();
+  expect(getByText('Last slide')).toBeInTheDocument();
+  expect(queryAllByRole('tab')).toHaveLength(2);
 });

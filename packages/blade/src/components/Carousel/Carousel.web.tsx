@@ -327,7 +327,8 @@ const _Carousel = (
   const isNavButtonsOnSide = !isResponsive && navigationButtonPosition === 'side';
 
   const shouldNavButtonsFloat = isResponsive && navigationButtonPosition === 'side';
-  const totalNumberOfSlides = React.Children.count(children);
+  const slides = React.Children.toArray(children);
+  const totalNumberOfSlides = slides.length;
   const numberOfIndicators = Math.ceil(totalNumberOfSlides / _visibleItems);
 
   // hide next/prev button on reaching start/end when carousel is responsive
@@ -620,7 +621,7 @@ const _Carousel = (
             snapAlign={snapAlign}
             gap={gap}
           >
-            {children}
+            {slides}
           </CarouselBody>
           {shouldShowNextButton &&
           (shouldNavButtonsFloat || isNavigationButtonPositionSideOverlap) ? (
