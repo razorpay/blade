@@ -19,6 +19,7 @@ const MarkdownCodeBlock = styled.pre`
   border: ${({ theme }) => theme.border.width.thin}px solid
     ${({ theme }) => theme.colors.feedback.border.neutral.subtle};
   border-radius: ${({ theme }) => theme.border.radius.medium}px;
+  letter-spacing: 0;
 `;
 
 const MarkdownCodeBlockHeader = styled.div`
