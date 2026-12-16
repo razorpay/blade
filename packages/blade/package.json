@@ -1,7 +1,7 @@
 {
   "name": "@razorpay/blade",
   "description": "The Design System that powers Razorpay",
-  "version": "12.132.0",
+  "version": "12.133.0",
   "license": "MIT",
   "engines": {
     "node": ">=20"
@@ -267,7 +267,7 @@
     "motion": "11.12.0",
     "npm-run-all": "4.1.5",
     "outdent": "0.8.0",
-    "playwright": "1.52.0",
+    "playwright": "1.65.1",
     "postinstall-postinstall": "2.1.0",
     "ramda": "0.29.1",
     "react": "18.2.0",

@@ -27,7 +27,14 @@ module.exports = (env, argv) => ({
   },
 
   // Webpack tries these extensions for you if you omit the extension like "import './file'"
-  resolve: { extensions: ['.tsx', '.ts', '.jsx', '.js'] },
+  resolve: {
+    extensions: ['.tsx', '.ts', '.jsx', '.js'],
+    /*
+     * `blade/scripts/tokenSerializer.js` parses declarations with @babel/parser, but the plugin only
+     * uses its text-based helpers. The parser is not a plugin dependency and stays out of the bundle.
+     */
+    alias: { '@babel/parser': false },
+  },
 
   output: {
     filename: '[name].js',

@@ -10,7 +10,7 @@
  * Pass --pending to save as a draft review (not visible until submitted).
  */
 
-const { execSync } = require('child_process');
+const { execSync, execFileSync } = require('child_process');
 const fs = require('fs');
 
 const inputArg = process.argv[2];
@@ -23,6 +23,14 @@ const repo = repoArgs[0] || 'razorpay/blade';
 
 if (!inputArg || !prNumber) {
   console.error('Usage: node post-review.js <review-json-file|-> <pr-number> [repo]');
+  process.exit(1);
+}
+if (!/^[1-9]\d*$/.test(prNumber)) {
+  console.error(`Invalid PR number "${prNumber}": expected a positive integer`);
+  process.exit(1);
+}
+if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) {
+  console.error(`Invalid repo "${repo}": expected owner/name`);
   process.exit(1);
 }
 
@@ -196,7 +204,7 @@ function archiveUiScreenshots(reviewJson, repoArg, prNum) {
       execSync('git rm -rf . --quiet', { stdio: 'pipe' });
     }
 
-    execSync(`mkdir -p ${destDir}`);
+    fs.mkdirSync(destDir, { recursive: true });
 
     screenshots.forEach((s, i) => {
       if (!fs.existsSync(s.screenshot_path)) return;
@@ -204,17 +212,22 @@ function archiveUiScreenshots(reviewJson, repoArg, prNum) {
       const storyId = storyIdMatch ? storyIdMatch[1].replace(/[^a-zA-Z0-9_-]/g, '-') : `story-${i}`;
       const dest = `${destDir}/${storyId}-${i + 1}.png`;
       fs.copyFileSync(s.screenshot_path, dest);
-      execSync(`git add ${dest}`);
+      execFileSync('git', ['add', dest]);
       cdnMap[
         s.screenshot_path
       ] = `https://raw.githubusercontent.com/${repoArg}/__ci_artifacts/${dest}`;
     });
 
-    execSync(`git commit -m "chore: add ui-critique screenshots for PR-${prNum}" --allow-empty`);
+    execFileSync('git', [
+      'commit',
+      '-m',
+      `chore: add ui-critique screenshots for PR-${prNum}`,
+      '--allow-empty',
+    ]);
     execSync('git push origin __ci_artifacts');
     console.log(`\nUI screenshots archived to __ci_artifacts: ${destDir}`);
   } finally {
-    execSync(`git checkout ${currentBranch}`);
+    execFileSync('git', ['checkout', currentBranch]);
     if (stashed) execSync('git stash pop', { stdio: 'pipe' });
   }
 
@@ -232,7 +245,12 @@ try {
 // Build payload
 // ---------------------------------------------------------------------------
 
-const prAuthor = execSync(`gh api repos/${repo}/pulls/${prNumber} --jq '.user.login'`)
+const prAuthor = execFileSync('gh', [
+  'api',
+  `repos/${repo}/pulls/${prNumber}`,
+  '--jq',
+  '.user.login',
+])
   .toString()
   .trim();
 let currentUser;
@@ -319,20 +337,24 @@ const reviewPayload = {
   }),
 };
 
+const reviewsPostArgs = [
+  'api',
+  `repos/${repo}/pulls/${prNumber}/reviews`,
+  '--method',
+  'POST',
+  '--input',
+  '-',
+];
 let result;
 let actualEvent = submitEvent;
 try {
-  result = execSync(`gh api repos/${repo}/pulls/${prNumber}/reviews --method POST --input -`, {
-    input: JSON.stringify(reviewPayload),
-  });
+  result = execFileSync('gh', reviewsPostArgs, { input: JSON.stringify(reviewPayload) });
 } catch (err) {
   if (submitEvent === 'APPROVE') {
     console.warn('\nAPPROVE rejected (e.g. draft PR) — retrying as COMMENT…');
     actualEvent = 'COMMENT';
     const fallbackPayload = { ...reviewPayload, event: 'COMMENT' };
-    result = execSync(`gh api repos/${repo}/pulls/${prNumber}/reviews --method POST --input -`, {
-      input: JSON.stringify(fallbackPayload),
-    });
+    result = execFileSync('gh', reviewsPostArgs, { input: JSON.stringify(fallbackPayload) });
   } else {
     throw err;
   }
@@ -352,12 +374,28 @@ if (isPending) {
 }
 
 if (reviewStatus === 'approved') {
-  execSync(`gh pr edit ${prNumber} --repo ${repo} --add-label "rcore:eligible-for-auto-approval"`);
+  execFileSync('gh', [
+    'pr',
+    'edit',
+    prNumber,
+    '--repo',
+    repo,
+    '--add-label',
+    'rcore:eligible-for-auto-approval',
+  ]);
   console.log('Added label: rcore:eligible-for-auto-approval');
 }
 
 const hasClarifications = allComments.some((c) => c.clarification);
 if (hasClarifications) {
-  execSync(`gh pr edit ${prNumber} --repo ${repo} --add-label "Human Help Needed 🧑🏻‍💻"`);
+  execFileSync('gh', [
+    'pr',
+    'edit',
+    prNumber,
+    '--repo',
+    repo,
+    '--add-label',
+    'Human Help Needed 🧑🏻‍💻',
+  ]);
   console.log('Added label: Human Help Needed 🧑🏻‍💻');
 }

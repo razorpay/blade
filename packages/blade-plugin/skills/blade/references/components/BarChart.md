@@ -135,6 +135,26 @@ type data = {
   [key: string]: string | number;
 };
 
+/** A Blade spacing token from `spacing.3` to `spacing.8`. */
+type ChartLegendGap = 'spacing.3' | 'spacing.4' | 'spacing.5' | 'spacing.6' | 'spacing.7' | 'spacing.8';
+
+type ChartValueFormat = {
+  /**
+   * `currency`: an amount in INR, the only currency. `count`: whole numbers, and whole ticks on
+   * the value axis. `percent`: a value already in percent.
+   */
+  type: 'currency' | 'count' | 'percent';
+};
+
+/** The wrapper props that are not part of a child. */
+type ChartWrapperDisplayProps = {
+  /**
+   * en-IN value format: compact Y ticks (₹1.5L), compact X ticks on a number X axis, and full
+   * tooltip values (₹1,23,450.00), unless the axis or tooltip has its own formatter. Web only.
+   */
+  valueFormat?: ChartValueFormat;
+};
+
 type ChartBarWrapperProps = {
   children?: React.ReactNode;
   /**
@@ -149,7 +169,7 @@ type ChartBarWrapperProps = {
    * Chart data to be rendered
    */
   data: data[];
-} & BoxProps;
+} & ChartWrapperDisplayProps & BoxProps;
 
 
 type ChartsCategoricalColorToken = `data.background.categorical.${ChartColorCategories}.${keyof ChartCategoricalEmphasis}`;
@@ -228,6 +248,17 @@ type ChartYAxisProps = Omit<RechartsYAxisProps, 'tick' | 'label' | 'dataKey' | '
    * The data key of the y-axis.
    */
   dataKey?: string;
+  /**
+   * Where the Y labels sit: a column `left` or `right` of the plot, or `overlap` inside the plot.
+   * `overlap` with `showBorder` set to true on `ChartCartesianGrid`, or on a bar chart, shows as
+   * `left`. With no
+   * `showBorder`, `overlap` stays and the chart has no border. A bar chart with
+   * `layout="vertical"` always takes `left`.
+   * When set, it wins over recharts' `orientation` and `mirror`, and a development warning shows
+   * when both are set.
+   * @default 'left'
+   */
+  labelPosition?: 'left' | 'right' | 'overlap';
 };
 
 type Layout = 'horizontal' | 'vertical';
@@ -237,6 +268,19 @@ type ChartTooltipProps = ComponentProps<typeof RechartsTooltip>;
 type ChartLegendProps = ComponentProps<typeof RechartsLegend> & {
   layout?: Layout;
   align?: Align;
+  /**
+   * Where the legend sits. `top` is left-aligned above the chart. `left` and `right` work on a
+   * donut only: the legend sits beside the ring.
+   * When set, it wins over recharts' `verticalAlign`, and a development warning shows when both
+   * are set.
+   * @default 'bottom'
+   */
+  placement?: 'top' | 'bottom' | 'left' | 'right';
+  /**
+   * The gap between the legend and the nearest chart element.
+   * @default 'spacing.5'
+   */
+  gap?: ChartLegendGap;
   /**
    * Array of dataKeys that are currently selected.
    * When provided, the component is in controlled mode.
@@ -260,7 +304,25 @@ type ChartLegendProps = ComponentProps<typeof RechartsLegend> & {
 };
 
 
-type ChartCartesianGridProps = Omit<RechartsCartesianGridProps, 'strokeDasharray' | 'verticalFill' | 'horizontalFill'>;
+type ChartCartesianGridProps = Omit<RechartsCartesianGridProps, 'strokeDasharray' | 'verticalFill' | 'horizontalFill'> & {
+  /**
+   * Gridline and border width: `thin` (1px) or `thinner` (0.5px).
+   * When set, it wins over recharts' `strokeWidth`, and a development warning shows when both
+   * are set.
+   * @default 'thinner'
+   */
+  lineWidth?: 'thin' | 'thinner';
+  /**
+   * A line on each of the 4 sides of the plot, in the gridline colour and
+   * `lineWidth`. With no border, the bottom gridline is the baseline. When not set: on for a chart
+   * with a ChartXAxis or ChartYAxis, off for a chart with no axis or only hidden axes, and off
+   * with `overlap` Y labels.
+   * `horizontal={false}` hides the gridlines, as in recharts. No border and no gridlines:
+   * `<ChartCartesianGrid showBorder={false} horizontal={false} />`.
+   * @default true for a chart with an axis, else false
+   */
+  showBorder?: boolean;
+};
 
 type ChartReferenceLineProps = {
   /**
@@ -445,4 +507,47 @@ const SuccessRateByMethod = () => {
     </div>
   );
 };
+```
+
+### BarChart with Display Options
+
+The display options sit on the children: the border and the gridline width on `ChartCartesianGrid`, the Y label position on `ChartYAxis`, the legend placement and gap on `ChartLegend`. `valueFormat` stays on the wrapper. A `ChartLegend` child shows the legend. With none, the chart has no legend. A bar chart with `layout="vertical"` always keeps its category names in a `left` column.
+
+```tsx
+import React from 'react';
+import {
+  Box,
+  ChartBar,
+  ChartBarWrapper,
+  ChartXAxis,
+  ChartYAxis,
+  ChartCartesianGrid,
+  ChartTooltip,
+  ChartLegend,
+} from '@razorpay/blade/components';
+
+function BarChartDisplayOptions() {
+  const data = [
+    { month: 'Jan', payments: 1240, refunds: 86 },
+    { month: 'Feb', payments: 1480, refunds: 102 },
+    { month: 'Mar', payments: 1395, refunds: 91 },
+    { month: 'Apr', payments: 1720, refunds: 120 },
+  ];
+
+  return (
+    <Box width="100%" height="320px">
+      <ChartBarWrapper data={data} valueFormat={{ type: 'count' }}>
+        <ChartCartesianGrid showBorder />
+        <ChartXAxis dataKey="month" />
+        <ChartYAxis labelPosition="left" />
+        <ChartTooltip />
+        <ChartLegend placement="bottom" gap="spacing.4" />
+        <ChartBar dataKey="payments" name="Payments" />
+        <ChartBar dataKey="refunds" name="Refunds" />
+      </ChartBarWrapper>
+    </Box>
+  );
+}
+
+export default BarChartDisplayOptions;
 ```

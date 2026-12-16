@@ -1,5 +1,5 @@
 const backend = process.env.SLASH_BACKEND || 'swe-agent';
-const apBaseUrl = 'https://slash.razorpay.com';
+const apBaseUrl = 'https://slash-internal.razorpay.com';
 const sweBaseUrl = 'https://slash-api-ext.razorpay.com';
 const apApiKey = process.env.SLASH_CI_API_KEY;
 const username = process.env.SLASH_API_USERNAME;

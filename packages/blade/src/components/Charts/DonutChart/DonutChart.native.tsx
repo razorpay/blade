@@ -22,6 +22,7 @@ import type {
   ChartsCategoricalColorToken,
   ChartSequentialColorToken,
 } from '../CommonChartComponents/types';
+import { useWarnWebOnlyChartProps } from '../CommonChartComponents/chartDisplayOptions';
 import { AnimatedDonutSlice } from './AnimatedDonutSlice.native';
 import type {
   ChartDonutWrapperProps,
@@ -66,7 +67,7 @@ const getItemName = (
 
 /**
  * Scales a base pixel radius to the measured container size, capped at the base
- * value. Replicated from the web DonutChart (`getScaledRadius`).
+ * value.
  */
 const getScaledRadius = (
   baseRadius: number,
@@ -194,9 +195,15 @@ const ChartDonutWrapper = ({
   children,
   content,
   testID,
+  valueFormat,
   ...restProps
 }: ChartDonutWrapperProps & TestID & DataAnalyticsAttribute): React.ReactElement => {
   const { theme } = useTheme();
+  // `valueFormat` and the display props of the children work on web only.
+  useWarnWebOnlyChartProps(
+    { hasValueFormat: valueFormat !== undefined, children },
+    'ChartDonutWrapper',
+  );
   const [size, setSize] = useState<{ width: number; height: number }>({ width: 0, height: 0 });
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const hasUserInteractedRef = useRef(false);

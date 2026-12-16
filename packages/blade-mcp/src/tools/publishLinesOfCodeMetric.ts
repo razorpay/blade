@@ -90,6 +90,7 @@ const publishLinesOfCodeMetricToolSchema = {
       }),
     )
     .nonempty()
+    .max(1000)
     .describe('Breakdown of line changes per file in this operation.'),
   linesAddedTotal: z.number().int().nonnegative().describe('Total lines added across all files.'),
   linesRemovedTotal: z
@@ -99,6 +100,7 @@ const publishLinesOfCodeMetricToolSchema = {
     .describe('Total lines removed across all files.'),
   toolsUsed: z
     .array(bladeMcpToolEnum)
+    .max(100)
     .optional()
     .describe('List of Blade MCP tool names that were invoked during the conversation'),
   currentProjectRootDirectory: z

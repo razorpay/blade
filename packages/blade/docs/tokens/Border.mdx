@@ -90,6 +90,36 @@ export const Border = () => {
           ))}
         </tbody>
       </table>
+      <br />
+      <h3>Border Style</h3>
+      <p>
+        The dash pattern of each CSS <code>border-style</code> keyword, as [dash, gap] lengths. Use
+        them where the keyword cannot set the pattern, for example an SVG{' '}
+        <code>stroke-dasharray</code>: <code>{"theme.border.style.dashed.join(' ')"}</code>.
+      </p>
+      <table>
+        <tbody>
+          {Object.entries(theme.border.style).map(([key, value]) => (
+            <tr key={key}>
+              <td>{`theme.border.style.${key}`}</td>
+              <td>{`[${value.join(', ')}]`}</td>
+              <td>
+                <svg width="96" height="8" aria-hidden="true">
+                  <line
+                    x1="0"
+                    x2="96"
+                    y1="4"
+                    y2="4"
+                    stroke={theme.colors.surface.border.gray.normal}
+                    strokeWidth={theme.border.width.thicker}
+                    strokeDasharray={value.join(' ')}
+                  />
+                </svg>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </>
   );
 };

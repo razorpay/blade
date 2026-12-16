@@ -20,6 +20,16 @@ exports[`createTheme should create a theme with the correct brand colors 1`] = `
       "xlarge": 20,
       "xsmall": 4,
     },
+    "style": {
+      "dashed": [
+        5,
+        5,
+      ],
+      "dotted": [
+        2,
+        2,
+      ],
+    },
     "width": {
       "none": 0,
       "thick": 1.5,
@@ -1804,6 +1814,16 @@ exports[`createTheme should create a theme with the correct brand colors 4`] = `
       "small": 8,
       "xlarge": 20,
       "xsmall": 4,
+    },
+    "style": {
+      "dashed": [
+        5,
+        5,
+      ],
+      "dotted": [
+        2,
+        2,
+      ],
     },
     "width": {
       "none": 0,
