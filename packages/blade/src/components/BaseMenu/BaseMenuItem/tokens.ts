@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/restrict-plus-operands */
 import type { Theme } from '~components/BladeProvider';
 import { size } from '~tokens/global';
 
@@ -28,10 +27,8 @@ const getActionListItemHeight = (
 } => {
   return {
     itemHeightMobile:
-      // eslint-disable-next-line @typescript-eslint/restrict-plus-operands
       itemFirstRowHeight + getItemPadding(theme).itemPaddingMobile * 2,
     itemHeightDesktop:
-      // eslint-disable-next-line @typescript-eslint/restrict-plus-operands
       itemFirstRowHeight + getItemPadding(theme).itemPaddingDesktop * 2,
   };
 };

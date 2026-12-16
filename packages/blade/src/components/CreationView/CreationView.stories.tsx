@@ -1084,7 +1084,6 @@ const MultiStepExample: StoryFn = ({ withProgressBar = false }: { withProgressBa
                               <TableFooterCell>
                                 ₹
                                 {tableData
-                                  // eslint-disable-next-line @typescript-eslint/restrict-plus-operands
                                   .reduce((sum, item) => sum + item.quantity * item.unitPrice, 0)
                                   .toLocaleString()}
                               </TableFooterCell>
@@ -1463,7 +1462,6 @@ const MultiStepExample: StoryFn = ({ withProgressBar = false }: { withProgressBa
                         <TableFooterCell>
                           ₹
                           {tableData
-                            // eslint-disable-next-line @typescript-eslint/restrict-plus-operands
                             .reduce((sum, item) => sum + item.quantity * item.unitPrice, 0)
                             .toLocaleString()}
                         </TableFooterCell>
