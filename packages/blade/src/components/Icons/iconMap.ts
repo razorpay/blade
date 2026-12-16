@@ -223,6 +223,7 @@ import KeyIconComponent from './KeyIcon';
 import KeyboardIconComponent from './KeyboardIcon';
 import LayersIconComponent from './LayersIcon';
 import LayoutIconComponent from './LayoutIcon';
+import LeafIconComponent from './LeafIcon';
 import LeftCircularCornerIconComponent from './LeftCircularCornerIcon';
 import LifeBuoyIconComponent from './LifeBuoyIcon';
 import LinkIconComponent from './LinkIcon';
@@ -318,6 +319,7 @@ import PowerIconComponent from './PowerIcon';
 import PrinterIconComponent from './PrinterIcon';
 import PromptIconComponent from './PromptIcon';
 import QRCodeIconComponent from './QRCodeIcon';
+import RabbitIconComponent from './RabbitIcon';
 import RadioIconComponent from './RadioIcon';
 import RayIconComponent from './RayIcon';
 import RazorpayIconComponent from './RazorpayIcon';
@@ -373,6 +375,7 @@ import SourceToPayFilledIconComponent from './SourceToPayFilledIcon';
 import SourceToPayIconComponent from './SourceToPayIcon';
 import SparklesIconComponent from './SparklesIcon';
 import SpeakerIconComponent from './SpeakerIcon';
+import SproutIconComponent from './SproutIcon';
 import SquareIconComponent from './SquareIcon';
 import StampIconComponent from './StampIcon';
 import StarFilledIconComponent from './StarFilledIcon';
@@ -683,6 +686,7 @@ const iconMap: Record<string, IconComponent> = {
   KeyboardIcon: KeyboardIconComponent,
   LayersIcon: LayersIconComponent,
   LayoutIcon: LayoutIconComponent,
+  LeafIcon: LeafIconComponent,
   LeftCircularCornerIcon: LeftCircularCornerIconComponent,
   LifeBuoyIcon: LifeBuoyIconComponent,
   LinkIcon: LinkIconComponent,
@@ -778,6 +782,7 @@ const iconMap: Record<string, IconComponent> = {
   PrinterIcon: PrinterIconComponent,
   PromptIcon: PromptIconComponent,
   QRCodeIcon: QRCodeIconComponent,
+  RabbitIcon: RabbitIconComponent,
   RadioIcon: RadioIconComponent,
   RayIcon: RayIconComponent,
   RazorpayIcon: RazorpayIconComponent,
@@ -833,6 +838,7 @@ const iconMap: Record<string, IconComponent> = {
   SourceToPayIcon: SourceToPayIconComponent,
   SparklesIcon: SparklesIconComponent,
   SpeakerIcon: SpeakerIconComponent,
+  SproutIcon: SproutIconComponent,
   SquareIcon: SquareIconComponent,
   StampIcon: StampIconComponent,
   StarFilledIcon: StarFilledIconComponent,
