@@ -55,6 +55,8 @@ Use only letters, digits, `.`, `_`, `-`. Pattern: `<component>-<story>-before.pn
 
 This pushes the images to the `__ci_artifacts` branch (the one the review bot already uses), under `artifacts/pr-screenshots/<your-branch>/`, without touching your branch or its diff. It prints one URL per image, pinned to that commit so it never changes. Run it from the repo root, on the PR branch. Re-running adds images; it never removes earlier ones. If the push is rejected because someone else pushed at the same moment, run it again.
 
+The upload commit is signed with your git signing setup (`gpg.format`, `user.signingkey`), because the repo rejects unsigned commits on every branch, `__ci_artifacts` included. If signing is not set up, the script stops before pushing and prints the setup steps. Fix signing once (the same setup your normal commits need), then re-run.
+
 Do not commit screenshots into the PR branch itself.
 
 Fallback if pushing is not possible: drag the images into the PR description in the GitHub web editor, which hosts them for you.

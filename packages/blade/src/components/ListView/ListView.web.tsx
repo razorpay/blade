@@ -7,6 +7,7 @@ import { makeAnalyticsAttribute } from '~utils/makeAnalyticsAttribute';
 import { MetaConstants, metaAttribute } from '~utils/metaAttribute';
 import BaseBox from '~components/Box/BaseBox';
 import useTheme from '~components/BladeProvider/useTheme';
+import { TableFrameProvider } from '~components/Table/TableFrameContext';
 
 const ListViewSurface = styled(BaseBox)<{ colorScheme: ColorSchemeNames }>(
   ({ theme, colorScheme }) => {
@@ -32,6 +33,9 @@ const ListViewSurface = styled(BaseBox)<{ colorScheme: ColorSchemeNames }>(
   },
 );
 
+/** ListViewSurface draws the frame, so a Table inside drops its own. */
+const tableFrame = { isFrameless: true };
+
 const ListView = ({ testID, children, ...rest }: ListViewProps): React.ReactElement => {
   const { colorScheme } = useTheme();
   return (
@@ -44,7 +48,7 @@ const ListView = ({ testID, children, ...rest }: ListViewProps): React.ReactElem
         {...metaAttribute({ name: MetaConstants.ListView, testID })}
         {...makeAnalyticsAttribute(rest)}
       >
-        {children}
+        <TableFrameProvider value={tableFrame}>{children}</TableFrameProvider>
       </ListViewSurface>
     </ListViewProvider>
   );

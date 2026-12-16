@@ -22,14 +22,15 @@ Verify that every modified package has a changeset bump:
 
 ```bash
 node -e "
-const { execSync } = require('child_process');
-const PR = '{PR_NUMBER}';
-const REPO_ROOT = execSync('git rev-parse --show-toplevel', {encoding:'utf8'}).trim();
+const { execFileSync } = require('child_process');
+const PR = process.argv[1];
+if (!/^[1-9][0-9]*$/.test(PR)) { console.error('PR number must be a positive integer'); process.exit(1); }
+const REPO_ROOT = execFileSync('git', ['rev-parse', '--show-toplevel'], {encoding:'utf8'}).trim();
 
 const rootPkg = require(REPO_ROOT + '/package.json');
 const workspaces = rootPkg.workspaces.packages;
 
-const files = JSON.parse(execSync('gh pr view ' + PR + ' --repo razorpay/blade --json files --jq \".files\"', {encoding:'utf8'}));
+const files = JSON.parse(execFileSync('gh', ['pr', 'view', PR, '--repo', 'razorpay/blade', '--json', 'files', '--jq', '.files'], {encoding:'utf8'}));
 const changedPaths = files.map(f => f.path);
 
 const touchedPackages = workspaces.filter(pkg => changedPaths.some(p => p.startsWith(pkg + '/')));
@@ -37,7 +38,7 @@ const touchedPackages = workspaces.filter(pkg => changedPaths.some(p => p.starts
 let bumpedPackages = {};
 const changesetFiles = changedPaths.filter(p => p.startsWith('.changeset/') && p.endsWith('.md'));
 if (changesetFiles.length) {
-  const patches = JSON.parse(execSync('gh api repos/razorpay/blade/pulls/' + PR + '/files --jq \'[.[] | select(.filename | startswith(\".changeset/\")) | {file:.filename,patch:.patch}]\'', {encoding:'utf8'}));
+  const patches = JSON.parse(execFileSync('gh', ['api', 'repos/razorpay/blade/pulls/' + PR + '/files', '--jq', '[.[] | select(.filename | startswith(\".changeset/\")) | {file:.filename,patch:.patch}]'], {encoding:'utf8'}));
   patches.forEach(({patch}) => {
     for (const [, name, bump] of (patch?.matchAll(/^\+\"(@[^\"]+)\":\s*(patch|minor|major)/gm) ?? []))
       bumpedPackages[name] = bump;
@@ -52,7 +53,7 @@ for (const pkg of touchedPackages) {
 }
 
 console.log(JSON.stringify({touched_packages: touchedPackages, bumped_packages: bumpedPackages, issues}, null, 2));
-"
+" {PR_NUMBER}
 ```
 
 Flag any missing bumps as issues.

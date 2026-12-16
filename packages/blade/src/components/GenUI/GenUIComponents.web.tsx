@@ -3,18 +3,64 @@
 /* eslint-disable @typescript-eslint/prefer-nullish-coalescing */
 /* eslint-disable react/no-unused-prop-types */
 /* eslint-disable @typescript-eslint/explicit-function-return-type */
-import React, { memo, useMemo, useState } from 'react';
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import dayjs from 'dayjs';
-import { formatNumber } from '@razorpay/i18nify-js';
 import ReactMarkdown from 'react-markdown';
 import styled, { createGlobalStyle } from 'styled-components';
 import type { GenUIAction, GenUIBaseComponent, GenUIComponentRegistry } from './types';
-import { useGenUIAction, useGenUIAnimation } from './GenUIContext';
+import { useGenUIAction, useGenUIAnimation, useGenUIComponentActions } from './GenUIContext';
 import { ComponentRenderer } from './GenUISchemaRenderer';
 import { createRehypeAnimate } from './rehypeAnimate';
+import { MarkdownCodeBlockRenderer } from './MarkdownCodeBlock';
 import { genUISpacingContract, getGenUIComponentTopSpacing } from './GenUISpacing';
+import {
+  TINY_CHART_HEIGHT,
+  formatChartTick,
+  formatChartValue,
+  formatDateTick,
+  formatShare,
+  getBarListRows,
+  getBladeValueFormat,
+  getChartHeight,
+  getDateStep,
+  getDonutHeight,
+  getDonutRadius,
+  getXLabelStep,
+  hasGenUIValueFormat,
+  isDateAxis,
+  normalizeValueFormatType,
+  resolveShowBorder,
+  resolveYLabelPosition,
+  shouldShowBarList,
+} from './genUIChartUtils';
+import type {
+  ChartValueFormatter,
+  GenUIValueFormatType,
+  GenUIValueFormatTypeAlias,
+} from './genUIChartUtils';
+import {
+  GenUICardBlockContext,
+  getCardRowLayouts,
+  getGridTemplate,
+  getStackChildBlocks,
+  isChartCard,
+  isTable,
+  outsideCard,
+  useGenUICardBlock,
+} from './GenUICardLayout';
+import type { CardRowLayout } from './GenUICardLayout';
+import { getLongValueKind } from './longValueText';
+import { Copyable } from './GenUICopyable';
+import {
+  InfoGroupLongValue,
+  TableCellLongValue,
+  getLongValueTitle,
+  getTextNodeValue,
+  getValuesWithCopy,
+} from './GenUILongValue';
 import { Box } from '~components/Box';
+import type { BoxRefType } from '~components/Box/BaseBox/types';
 import { Heading, Text } from '~components/Typography';
 import { Skeleton } from '~components/Skeleton';
 import {
@@ -51,6 +97,7 @@ import {
   TableRow,
   TableCell,
 } from '~components/Table';
+import { TableFrameProvider } from '~components/Table/TableFrameContext';
 import { Link } from '~components/Link';
 import {
   InfoIcon,
@@ -70,7 +117,7 @@ import { IconButton } from '~components/Button/IconButton';
 import { Amount } from '~components/Amount';
 import { Indicator } from '~components/Indicator';
 import { Alert } from '~components/Alert';
-import { Tooltip, TooltipInteractiveWrapper } from '~components/Tooltip';
+import { useTheme } from '~components/BladeProvider';
 
 /**
  * Global styles for text streaming animations
@@ -263,130 +310,6 @@ const MarkdownBlockquote = styled.blockquote`
   }
 `;
 
-const MarkdownCodeBlock = styled.pre`
-  display: inline-block;
-  max-width: 660px;
-  width: fit-content;
-  margin: ${({ theme }) => theme.spacing[1]}px 0 ${({ theme }) => theme.spacing[0]}px;
-  overflow: hidden;
-  padding: 0;
-  background: ${({ theme }) => theme.colors.interactive.background.gray.faded};
-  border: ${({ theme }) => theme.border.width.thin}px solid
-    ${({ theme }) => theme.colors.feedback.border.neutral.subtle};
-  border-radius: ${({ theme }) => theme.border.radius.medium}px;
-`;
-
-const MarkdownCodeBlockHeader = styled.div`
-  display: flex;
-  align-items: center;
-  gap: ${({ theme }) => theme.spacing[2]}px;
-  padding: ${({ theme }) => theme.spacing[3]}px ${({ theme }) => theme.spacing[4]}px;
-  border-bottom: ${({ theme }) => theme.border.width.thin}px solid
-    ${({ theme }) => theme.colors.surface.border.gray.muted};
-`;
-
-const MarkdownCodeBlockActions = styled.span`
-  display: inline-flex;
-  align-items: center;
-  margin-left: auto;
-`;
-
-const MarkdownCodeBlockCopyAnimation = styled.span<{ $copied: boolean }>`
-  display: inline-flex;
-  align-items: center;
-  animation: ${({ $copied }) =>
-      $copied ? 'markdown-code-copy-success' : 'markdown-code-copy-reset'}
-    180ms cubic-bezier(0.2, 0.8, 0.2, 1);
-
-  @keyframes markdown-code-copy-success {
-    0% {
-      opacity: 0;
-      transform: scale(0.72) rotate(-12deg);
-    }
-    100% {
-      opacity: 1;
-      transform: scale(1) rotate(0deg);
-    }
-  }
-
-  @keyframes markdown-code-copy-reset {
-    0% {
-      opacity: 0;
-      transform: scale(0.88);
-    }
-    100% {
-      opacity: 1;
-      transform: scale(1);
-    }
-  }
-`;
-
-const MarkdownCodeBlockLanguage = styled.span`
-  display: inline-flex;
-  align-items: center;
-  color: ${({ theme }) => theme.colors.surface.text.gray.muted};
-  font-family: ${({ theme }) => theme.typography.fonts.family.code};
-  font-size: ${({ theme }) => theme.typography.fonts.size[50]}px;
-  font-weight: ${({ theme }) => theme.typography.fonts.weight.regular};
-  letter-spacing: ${({ theme }) => theme.typography.letterSpacings[100]}px;
-  line-height: ${({ theme }) => theme.typography.lineHeights[50]}px;
-`;
-
-const MarkdownCodeBlockCode = styled.code`
-  display: block;
-  overflow-x: auto;
-  padding: ${({ theme }) => theme.spacing[4]}px;
-  color: ${({ theme }) => theme.colors.surface.text.gray.normal};
-  font-family: ${({ theme }) => theme.typography.fonts.family.code};
-  font-size: ${({ theme }) => theme.typography.fonts.size[75]}px;
-  font-weight: ${({ theme }) => theme.typography.fonts.weight.regular};
-  line-height: ${({ theme }) => theme.typography.lineHeights[100]}px;
-  white-space: pre;
-  background: none;
-  border: none;
-`;
-
-const MarkdownCodeBlockCopyButton = ({ code }: { code: React.ReactNode }) => {
-  const [copied, setCopied] = useState(false);
-
-  const handleCopy = () => {
-    void navigator.clipboard.writeText(String(code ?? ''));
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  return (
-    <MarkdownCodeBlockActions>
-      <Tooltip content={copied ? 'Copied!' : 'Copy'} placement="top">
-        <TooltipInteractiveWrapper>
-          <MarkdownCodeBlockCopyAnimation key={copied ? 'copied' : 'copy'} $copied={copied}>
-            <IconButton
-              icon={copied ? CheckIcon : CopyIcon}
-              size="small"
-              emphasis="intense"
-              accessibilityLabel="Copy code block"
-              onClick={handleCopy}
-            />
-          </MarkdownCodeBlockCopyAnimation>
-        </TooltipInteractiveWrapper>
-      </Tooltip>
-    </MarkdownCodeBlockActions>
-  );
-};
-
-const getMarkdownCodeBlockDetails = (
-  children?: React.ReactNode,
-): { code: React.ReactNode; language?: string } => {
-  const child = React.Children.toArray(children)[0];
-
-  if (React.isValidElement<{ className?: string; children?: React.ReactNode }>(child)) {
-    const language = child.props.className?.replace(/^language-/, '');
-    return { code: child.props.children, language };
-  }
-
-  return { code: children };
-};
-
 /**
  * Built-in component types supported by GenUI
  */
@@ -444,12 +367,49 @@ type ChartComponent = GenUIBaseComponent & {
   title?: string;
   xAxis?: string;
   data?: Array<Record<string, string | number>>;
+  /**
+   * @deprecated Not read. A CHART always needs `valueFormatter`, so `unit` was never shown, on
+   * master too. Use `valueFormatter.suffix`.
+   */
   unit?: string;
+  /**
+   * How the values read. `type` takes Blade's `valueFormat` names:
+   * - `currency`: an amount, in `currency` (default INR). ₹1.5L on the ticks, ₹1,23,450.00 in
+   *   the tooltip. Blade formats INR. GenUI formats another currency itself.
+   * - `count`: a number. 1.5K on the ticks, 1,23,450 in the tooltip.
+   * - `percent`: a value already in percent. 12.5%.
+   * - `string`: the number as it is.
+   *
+   * The older names still work: `number` is `count`, and `percentage` is `percent`.
+   * `suffix` is added after each value.
+   */
   valueFormatter?: {
-    type: 'currency' | 'percentage' | 'number' | 'string';
+    type: GenUIValueFormatType | GenUIValueFormatTypeAlias;
     currency?: string;
     suffix?: string;
   };
+  /**
+   * Shows a border around the plot of a bar, line or area chart: a line on each of the 4 sides.
+   * With a border, the Y labels sit in a column left of the plot.
+   *
+   * When it is not set: no border in a box of 640px or less, a border above.
+   */
+  showBorder?: boolean;
+  /**
+   * Shows or hides the legend. When it is not set: a legend for 2 or more series (or pie
+   * slices), none for one. The CHART adds a Blade `ChartLegend` when the legend shows.
+   */
+  showLegend?: boolean;
+  /**
+   * Where the Y labels sit, as on the Blade chart. `left`: a column left of the plot. `right`: a
+   * column right of the plot. `overlap`: inside the plot, just below each gridline. With a
+   * border, or on a bar chart, `overlap` shows as `left`.
+   *
+   * `outside` is deprecated: a GenUI-only alias for old nodes. It shows as `right`.
+   *
+   * When it is not set: `left`.
+   */
+  yLabelPosition?: 'left' | 'right' | 'overlap' | 'outside';
 };
 
 // Table cell component types (using component pattern)
@@ -679,6 +639,21 @@ const ComponentErrorFallback = () => {
   );
 };
 
+/**
+ * The chart's own space above and below. In a CARD, a side next to a divider or the card's edge
+ * is trimmed: the divider or the card padding is the only space there.
+ */
+const useChartMargins = (): {
+  marginTop: 'spacing.0' | 'spacing.3';
+  marginBottom: 'spacing.0' | 'spacing.3';
+} => {
+  const { isTrimmedTop, isTrimmedBottom } = useGenUICardBlock();
+  return {
+    marginTop: isTrimmedTop ? 'spacing.0' : 'spacing.3',
+    marginBottom: isTrimmedBottom ? 'spacing.0' : 'spacing.3',
+  };
+};
+
 const ChartSkeletonLoader = ({
   title,
   isTiny,
@@ -688,8 +663,16 @@ const ChartSkeletonLoader = ({
   isTiny?: boolean;
   chartHeight?: string;
 }) => {
+  const margins = useChartMargins();
   return (
-    <Box width="100%" display="flex" flexDirection="column" gap="spacing.3" marginY="spacing.3">
+    <Box
+      width="100%"
+      display="flex"
+      flexDirection="column"
+      gap="spacing.3"
+      {...margins}
+      testID="genui-chart-skeleton"
+    >
       {title && !isTiny ? (
         <Skeleton width="200px" height="24px" borderRadius="medium" marginBottom="spacing.3" />
       ) : null}
@@ -826,19 +809,7 @@ const markdownComponents = {
     ) : (
       <code className={className}>{children}</code>
     ),
-  pre: ({ children }: { children?: React.ReactNode }) => {
-    const { code, language } = getMarkdownCodeBlockDetails(children);
-
-    return (
-      <MarkdownCodeBlock>
-        <MarkdownCodeBlockHeader>
-          {language ? <MarkdownCodeBlockLanguage>{language}</MarkdownCodeBlockLanguage> : null}
-          <MarkdownCodeBlockCopyButton code={code} />
-        </MarkdownCodeBlockHeader>
-        <MarkdownCodeBlockCode>{code}</MarkdownCodeBlockCode>
-      </MarkdownCodeBlock>
-    );
-  },
+  pre: MarkdownCodeBlockRenderer,
   blockquote: ({ children }: { children?: React.ReactNode }) => (
     <MarkdownBlockquote>{children}</MarkdownBlockquote>
   ),
@@ -855,8 +826,19 @@ const markdownComponents = {
   ),
 };
 
+/**
+ * TEXT inside a card ends with no paragraph gap, so the space under it is
+ * the card's (a row gap, a divider or the card edge) and nothing stacks on it.
+ */
+const CardText = styled.div`
+  & > *:last-child {
+    margin-bottom: 0;
+  }
+`;
+
 const RenderTextComponent = memo(({ content }: TextComponent) => {
   const { isAnimating, animateOptions } = useGenUIAnimation();
+  const { isInsideCard } = useGenUICardBlock();
 
   const rehypePlugins = useMemo(() => {
     if (!isAnimating) return [];
@@ -865,15 +847,152 @@ const RenderTextComponent = memo(({ content }: TextComponent) => {
 
   if (!content) return null;
 
+  const markdown = (
+    <ReactMarkdown skipHtml rehypePlugins={rehypePlugins} components={markdownComponents}>
+      {content}
+    </ReactMarkdown>
+  );
+
   return (
     <>
       {isAnimating ? <TextAnimationStyles /> : null}
-      <ReactMarkdown skipHtml rehypePlugins={rehypePlugins} components={markdownComponents}>
-        {content}
-      </ReactMarkdown>
+      {isInsideCard ? <CardText>{markdown}</CardText> : markdown}
     </>
   );
 });
+
+/**
+ * The width of a chart's own box, from a ResizeObserver. 0 until measured (and in a test DOM
+ * without layout), which keeps the chart at its size before this hook: 350px, every label.
+ *
+ * A callback ref: the skeleton, the empty state and the chart each render their own box, so the
+ * observer moves to the box that is there now and lets go of the old one.
+ */
+const useChartBoxWidth = (): [(node: BoxRefType | null) => void, number] => {
+  const [width, setWidth] = useState(0);
+  const observerRef = useRef<ResizeObserver | null>(null);
+  const boxRef = useCallback((node: BoxRefType | null) => {
+    observerRef.current?.disconnect();
+    observerRef.current = null;
+    const element = (node as unknown) as HTMLElement | null;
+    if (!element) return;
+    const initial = element.getBoundingClientRect().width;
+    if (initial > 0) setWidth(Math.round(initial));
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver((entries) => {
+      const next = entries[0]?.contentRect.width ?? 0;
+      if (next > 0) setWidth(Math.round(next));
+    });
+    observer.observe(element);
+    observerRef.current = observer;
+  }, []);
+  useEffect(() => () => observerRef.current?.disconnect(), []);
+  return [boxRef, width];
+};
+
+/** One muted line in place of the plot, for a finished CHART with no rows to draw. */
+const GENUI_CHART_EMPTY_TEXT = 'No data to show';
+/** The label of the first row of the bar list. */
+const GENUI_CHART_TOTAL_LABEL = 'Total';
+
+/**
+ * The bar of a bar list row, in Blade's first chart colour, categorical blue: the Total bar
+ * strong, each row bar subtle. Box takes no data colour, so this is a styled div.
+ */
+const ChartBarListFill = styled.div<{ $share: number; $isTotal: boolean }>(
+  ({ theme, $share, $isTotal }) => ({
+    width: `${$share}%`,
+    height: '100%',
+    borderRadius: 'inherit',
+    backgroundColor: $isTotal
+      ? theme.colors.data.background.categorical.blue.strong
+      : theme.colors.data.background.categorical.blue.subtle,
+  }),
+);
+
+const ChartBarListRow = ({
+  label,
+  value,
+  share,
+  isTotal = false,
+}: {
+  label: string;
+  value: string;
+  share: number;
+  isTotal?: boolean;
+}) => (
+  <Box display="flex" flexDirection="column" gap="spacing.2">
+    <Box display="flex" flexDirection="row" justifyContent="space-between" gap="spacing.5">
+      <Text
+        size="small"
+        weight={isTotal ? 'semibold' : 'regular'}
+        color={isTotal ? 'surface.text.gray.normal' : 'surface.text.gray.subtle'}
+      >
+        {label}
+      </Text>
+      <Text size="small" weight={isTotal ? 'semibold' : 'medium'} color="surface.text.gray.normal">
+        {value}
+      </Text>
+    </Box>
+    <Box
+      width="100%"
+      height="6px"
+      borderRadius="max"
+      overflow="hidden"
+      backgroundColor="surface.background.gray.moderate"
+    >
+      <ChartBarListFill $share={share} $isTotal={isTotal} data-genui-bar-share={share} />
+    </Box>
+  </Box>
+);
+
+/**
+ * A pie as a list of bars: a Total row on top at 100%, then one row a slice, in order. Each bar
+ * is the slice's share of the total. Each row shows the full value and the share, as
+ * "₹5,20,000.00 · 57.5%". A `percent` chart shows the value only, as it is a share already.
+ */
+const ChartBarList = ({
+  rows,
+  nameKey,
+  valueKey,
+  valueFormatter,
+}: {
+  rows: Array<Record<string, string | number>>;
+  nameKey: string;
+  valueKey: string;
+  valueFormatter: ChartValueFormatter;
+}) => {
+  const list = getBarListRows(rows, nameKey, valueKey);
+  const showShare = normalizeValueFormatType(valueFormatter.type) !== 'percent';
+  return (
+    <Box display="flex" flexDirection="column" gap="spacing.4" testID="genui-chart-bar-list">
+      <ChartBarListRow
+        label={GENUI_CHART_TOTAL_LABEL}
+        value={formatChartValue(list.total, valueFormatter)}
+        share={100}
+        isTotal
+      />
+      {list.rows.map((row, index) => (
+        <ChartBarListRow
+          // Rows keep the order of the data and never move.
+          key={index}
+          label={row.label}
+          value={
+            showShare
+              ? `${formatChartValue(row.value, valueFormatter)} · ${formatShare(row.share)}`
+              : formatChartValue(row.value, valueFormatter)
+          }
+          share={row.share}
+        />
+      ))}
+    </Box>
+  );
+};
+
+/**
+ * The GenUI CHART: it fits the box it renders in.
+ */
+const CHART_TYPES: string[] = ['bar', 'line', 'area', 'pie'];
 
 const RenderChartComponent = memo(
   ({
@@ -881,129 +1000,182 @@ const RenderChartComponent = memo(
     title,
     xAxis,
     data,
-    unit = '',
     variant = 'full',
     valueFormatter,
+    showBorder: showBorderProp,
+    showLegend: showLegendProp,
+    yLabelPosition: yLabelPositionProp,
   }: ChartComponent) => {
+    const { isAnimating } = useGenUIAnimation();
+    const [boxRef, boxWidth] = useChartBoxWidth();
+    const margins = useChartMargins();
     const isTiny = variant === 'tiny';
-    const chartHeight = isTiny ? '100px' : '350px';
-    const minHeight = isTiny ? '100px' : '350px';
-    const isLoading =
-      !chartType || !xAxis || !data || data.length === 0 || !valueFormatter || !valueFormatter.type;
+    // A tiny chart has no grid and no axes, so no border.
+    const showBorder = isTiny ? false : resolveShowBorder(showBorderProp, boxWidth);
+    // With a border, the Y labels sit in a left column, as before.
+    // `overlap` with a border shows as `left`: the wrapper resolves it.
+    const yLabelPosition = resolveYLabelPosition(yLabelPositionProp);
+    const heightPx = isTiny ? TINY_CHART_HEIGHT : getChartHeight(boxWidth);
+    const chartHeight: `${number}px` = `${heightPx}px`;
+    const minHeight = chartHeight;
 
-    // Handle incomplete data during streaming
-    if (isLoading) {
-      return <ChartSkeletonLoader title={title} isTiny={isTiny} chartHeight={chartHeight} />;
-    }
-
-    // Filter out empty objects and incomplete data from streaming
-    const validData = data.filter((item) => {
+    // Rows to plot: the x value is set, and at least one other key is a number.
+    const validData = (Array.isArray(data) ? data : []).filter((item) => {
       if (!item || Object.keys(item).length === 0) return false;
-
-      // Check if xAxis key exists and has a valid value
-      if (!item[xAxis] || item[xAxis] === '') return false;
-
-      // Check if at least one numeric value exists
-      const hasNumericValue = Object.keys(item).some(
+      if (!xAxis || !item[xAxis] || item[xAxis] === '') return false;
+      return Object.keys(item).some(
         (key) => key !== xAxis && typeof item[key] === 'number' && !isNaN(Number(item[key])),
       );
-
-      return hasNumericValue;
     });
-
-    if (validData.length === 0) {
-      return <ChartSkeletonLoader title={title} isTiny={isTiny} chartHeight={chartHeight} />;
-    }
-
     // Auto-detect all numeric keys except xAxis for plotting
     const firstItem = validData[0];
-    const keysToPlot = Object.keys(firstItem).filter(
-      (key) => key !== xAxis && typeof firstItem[key] === 'number',
-    );
+    const keysToPlot = firstItem
+      ? Object.keys(firstItem).filter((key) => key !== xAxis && typeof firstItem[key] === 'number')
+      : [];
+    const hasPlot = validData.length > 0 && keysToPlot.length > 0;
 
-    if (keysToPlot.length === 0) {
-      return <ChartSkeletonLoader title={title} isTiny={isTiny} chartHeight={chartHeight} />;
+    // The stream is over and the node is whole, but it has nothing to draw: say so once. While
+    // the answer streams, the same node shows the skeleton, as before.
+    // A chart type cut short by the stream ("ba" for "bar") is not known yet: the skeleton shows.
+    const isKnownChartType = Boolean(chartType && CHART_TYPES.includes(chartType));
+    // Once the stream is over, a type GenUI does not draw ("scatter") is finished: it shows the
+    // empty text, not a skeleton that never ends.
+    const isUnknownChartType = !isAnimating && Boolean(chartType) && !isKnownChartType;
+    const isEmpty =
+      isUnknownChartType ||
+      // A finished node with no `data` at all is empty too, not loading.
+      (!isAnimating && isKnownChartType && Boolean(xAxis) && !hasPlot);
+    const isLoading =
+      !isEmpty && (!isKnownChartType || !xAxis || !valueFormatter?.type || !hasPlot);
+
+    let content: React.ReactNode = null;
+    if (isEmpty) {
+      content = (
+        <Box width="100%" display="flex" flexDirection="column" gap="spacing.3" {...margins}>
+          {title && !isTiny ? (
+            <Text size="large" weight="regular" color="surface.text.gray.subtle">
+              {title}
+            </Text>
+          ) : null}
+          <Text size="small" color="surface.text.gray.muted" testID="genui-chart-empty">
+            {GENUI_CHART_EMPTY_TEXT}
+          </Text>
+        </Box>
+      );
+    } else if (isLoading) {
+      content = <ChartSkeletonLoader title={title} isTiny={isTiny} chartHeight={chartHeight} />;
+    }
+    if (content || !xAxis || !chartType || !valueFormatter) {
+      // A box of its own, so the width is measured before the chart draws.
+      return (
+        <Box ref={boxRef} width="100%">
+          {content}
+        </Box>
+      );
     }
 
-    const tickFormatter = (value: number | string) => {
-      const numValue = typeof value === 'string' ? parseFloat(value) : value;
+    // A pie with more than 4 slices, or in a box under 300px, is a list of bars.
+    if (chartType === 'pie' && !isTiny && shouldShowBarList(validData.length, boxWidth)) {
+      return (
+        <ErrorBoundary FallbackComponent={ComponentErrorFallback}>
+          <Box
+            ref={boxRef}
+            width="100%"
+            display="flex"
+            flexDirection="column"
+            gap="spacing.3"
+            {...margins}
+          >
+            {title ? (
+              <Text
+                size="large"
+                weight="regular"
+                color="surface.text.gray.subtle"
+                marginBottom="spacing.3"
+              >
+                {title}
+              </Text>
+            ) : null}
+            <ChartBarList
+              rows={validData}
+              nameKey={xAxis}
+              valueKey={keysToPlot[0]}
+              valueFormatter={valueFormatter}
+            />
+          </Box>
+        </ErrorBoundary>
+      );
+    }
 
-      if (isNaN(numValue)) {
-        return value.toString();
-      }
+    // INR amounts, counts and percents: the Blade `valueFormat` on the wrapper writes the ticks
+    // and the tooltip, and gives a count chart of whole numbers whole ticks. GenUI writes them
+    // itself only for `string`, another currency and a `suffix`.
+    const valueFormat = getBladeValueFormat(valueFormatter);
+    const hasOwnFormat = hasGenUIValueFormat(valueFormatter);
 
-      // Use valueFormatter if provided, otherwise fall back to unit
-      if (valueFormatter) {
-        const { type, currency: formatterCurrency, suffix: formatterSuffix } = valueFormatter;
-
-        const buildPrefixSuffixString = (v: string) => {
-          return `${v}${formatterSuffix ?? ''}`;
-        };
-
-        try {
-          switch (type) {
-            case 'currency': {
-              const formatted = formatNumber(numValue, {
-                currency: (formatterCurrency || 'INR') as 'INR',
-                intlOptions: {
-                  notation: 'compact',
-                  maximumFractionDigits: 1,
-                },
-              });
-              return buildPrefixSuffixString(formatted);
+    // X labels: a date axis is labelled on a calendar step that fits the width, as "1 Oct", and
+    // thinned once. A category axis gets no interval: ChartXAxis shows the labels that fit. The
+    // chart keeps the end labels inside it.
+    const xValues = validData.map((row) => String(row[xAxis]));
+    const isDate = isDateAxis(xValues);
+    const dateStep = getDateStep(xValues);
+    const labelStep = isDate ? getXLabelStep(validData.length, boxWidth, dateStep) : 1;
+    const xAxisNode = !isTiny ? (
+      <ChartXAxis
+        dataKey={xAxis}
+        interval={isDate ? labelStep - 1 : undefined}
+        tickFormatter={isDate ? (value: string) => formatDateTick(value, dateStep) : undefined}
+      />
+    ) : null;
+    // The chart sets the width of the axis: a column as wide as its ticks, or no width for
+    // `overlap` ticks inside the plot.
+    const yAxisNode = !isTiny ? (
+      <ChartYAxis
+        {...(hasOwnFormat
+          ? { tickFormatter: (value: number | string) => formatChartTick(value, valueFormatter) }
+          : {})}
+        labelPosition={yLabelPosition}
+      />
+    ) : null;
+    // The border sits on the grid. `overlap` with a border shows as `left`: the chart resolves it.
+    const gridNode = !isTiny ? <ChartCartesianGrid showBorder={showBorder} /> : null;
+    // The legend: the node's showLegend wins. When it is not set, a legend for 2 or more series
+    // (or pie slices), none for one. A tiny chart has none.
+    const seriesCount = chartType === 'pie' ? validData.length : keysToPlot.length;
+    const showLegend = isTiny
+      ? false
+      : typeof showLegendProp === 'boolean'
+      ? showLegendProp
+      : seriesCount > 1;
+    const legendNode = showLegend ? <ChartLegend /> : null;
+    // Tooltips show the full value, ₹1,23,450.00. The ticks stay compact, ₹1.2L. A date heading
+    // reads as the X labels do, "4 Oct", not "2026-10-04".
+    const tooltipNode = !isTiny ? (
+      <ChartTooltip
+        {...(hasOwnFormat
+          ? {
+              formatter: (value: unknown) =>
+                formatChartValue(value as number | string, valueFormatter),
             }
-
-            case 'percentage': {
-              const formatted = formatNumber(numValue / 100, {
-                intlOptions: {
-                  style: 'percent',
-                  minimumFractionDigits: 0,
-                  maximumFractionDigits: 2,
-                },
-              });
-              if (formatterSuffix === '%') {
-                return formatted;
-              } else {
-                return buildPrefixSuffixString(formatted);
-              }
-            }
-
-            case 'number': {
-              const numberFormatted = formatNumber(numValue, {
-                intlOptions: {
-                  minimumFractionDigits: 0,
-                  maximumFractionDigits: 2,
-                },
-              });
-              return buildPrefixSuffixString(numberFormatted);
-            }
-
-            case 'string': {
-              return buildPrefixSuffixString(numValue.toString());
-            }
-
-            default:
-              return numValue.toString();
-          }
-        } catch (error) {
-          console.error('[GenUI Chart]: Error formatting value:', error);
-          return numValue.toString();
+          : {})}
+        labelFormatter={
+          isDate ? (label: unknown) => formatDateTick(String(label), dateStep) : undefined
         }
-      }
-
-      // Fallback to legacy unit formatting
-      return `${numValue.toString()}${unit}`;
-    };
+      />
+    ) : null;
+    const plotHeight: `${number}px` =
+      chartType === 'pie' && !isTiny ? `${getDonutHeight(boxWidth)}px` : chartHeight;
 
     // TODO: Refactor into smaller components
     return (
       <ErrorBoundary FallbackComponent={ComponentErrorFallback}>
         <Box
+          ref={boxRef}
           width="100%"
           display="flex"
           flexDirection="column"
           gap="spacing.3"
-          marginY="spacing.3"
+          {...margins}
           minHeight={chartHeight}
         >
           {title && !isTiny ? (
@@ -1016,22 +1188,23 @@ const RenderChartComponent = memo(
               {title}
             </Text>
           ) : null}
-          <Box width="100%" height={chartHeight} minHeight={minHeight}>
+          <Box width="100%" height={plotHeight} minHeight={plotHeight}>
             {chartType === 'bar' ? (
               <ChartBarWrapper
                 width="100%"
                 height={chartHeight}
                 data={validData}
                 colorTheme="categorical"
+                valueFormat={valueFormat}
               >
-                {!isTiny ? <ChartCartesianGrid /> : null}
-                {!isTiny ? <ChartXAxis dataKey={xAxis} /> : null}
-                {!isTiny ? <ChartYAxis tickFormatter={tickFormatter} /> : null}
+                {gridNode}
+                {xAxisNode}
+                {yAxisNode}
                 {keysToPlot.map((key) => (
                   <ChartBar key={key} dataKey={key} name={key} />
                 ))}
-                {!isTiny ? <ChartLegend /> : null}
-                {!isTiny ? <ChartTooltip /> : null}
+                {tooltipNode}
+                {legendNode}
               </ChartBarWrapper>
             ) : chartType === 'line' ? (
               <ChartLineWrapper
@@ -1040,15 +1213,16 @@ const RenderChartComponent = memo(
                 minHeight={minHeight}
                 data={validData}
                 colorTheme="categorical"
+                valueFormat={valueFormat}
               >
-                {!isTiny ? <ChartCartesianGrid /> : null}
-                {!isTiny ? <ChartXAxis dataKey={xAxis} /> : null}
-                {!isTiny ? <ChartYAxis tickFormatter={tickFormatter} /> : null}
+                {gridNode}
+                {xAxisNode}
+                {yAxisNode}
                 {keysToPlot.map((key) => (
                   <ChartLine key={key} dataKey={key} name={key} />
                 ))}
-                {!isTiny ? <ChartLegend /> : null}
-                {!isTiny ? <ChartTooltip /> : null}
+                {tooltipNode}
+                {legendNode}
               </ChartLineWrapper>
             ) : chartType === 'area' ? (
               <ChartAreaWrapper
@@ -1057,27 +1231,33 @@ const RenderChartComponent = memo(
                 minHeight={minHeight}
                 data={validData}
                 colorTheme="categorical"
+                valueFormat={valueFormat}
               >
-                {!isTiny ? <ChartCartesianGrid /> : null}
-                {!isTiny ? <ChartXAxis dataKey={xAxis} /> : null}
-                {!isTiny ? <ChartYAxis tickFormatter={tickFormatter} /> : null}
+                {gridNode}
+                {xAxisNode}
+                {yAxisNode}
                 {keysToPlot.map((key) => (
                   <ChartArea key={key} dataKey={key} name={key} type="monotone" />
                 ))}
-                {!isTiny ? <ChartLegend /> : null}
-                {!isTiny ? <ChartTooltip /> : null}
+                {tooltipNode}
+                {legendNode}
               </ChartAreaWrapper>
             ) : chartType === 'pie' ? (
-              <ChartDonutWrapper width="100%" height={chartHeight} minHeight={minHeight}>
+              <ChartDonutWrapper
+                width="100%"
+                height={plotHeight}
+                minHeight={plotHeight}
+                valueFormat={valueFormat}
+              >
                 <ChartDonut
                   dataKey={keysToPlot[0]}
                   nameKey={xAxis}
                   data={validData}
-                  radius="medium"
+                  radius={getDonutRadius(boxWidth)}
                   type="circle"
                 />
-                {!isTiny ? <ChartLegend /> : null}
-                {!isTiny ? <ChartTooltip /> : null}
+                {tooltipNode}
+                {legendNode}
               </ChartDonutWrapper>
             ) : null}
           </Box>
@@ -1092,6 +1272,9 @@ const RenderChartComponent = memo(
       prevProps.title === nextProps.title &&
       prevProps.xAxis === nextProps.xAxis &&
       prevProps.variant === nextProps.variant &&
+      prevProps.showBorder === nextProps.showBorder &&
+      prevProps.showLegend === nextProps.showLegend &&
+      prevProps.yLabelPosition === nextProps.yLabelPosition &&
       prevProps.data?.length === nextProps.data?.length &&
       JSON.stringify(prevProps.data?.[prevProps.data.length - 1]) ===
         JSON.stringify(nextProps.data?.[nextProps.data.length - 1]) &&
@@ -1099,32 +1282,6 @@ const RenderChartComponent = memo(
     );
   },
 );
-
-// Primitive copy button — just the icon + tooltip, no text label.
-// Compose this inside any cell that needs copy behaviour.
-const Copyable = ({ value }: { value?: string }) => {
-  const [copied, setCopied] = useState(false);
-
-  const handleCopy = () => {
-    void navigator.clipboard.writeText(value ?? '');
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  return (
-    <Tooltip content={copied ? 'Copied!' : 'Copy'} placement="top">
-      <TooltipInteractiveWrapper>
-        <IconButton
-          icon={CopyIcon}
-          size="medium"
-          emphasis="intense"
-          accessibilityLabel={`Copy ${value}`}
-          onClick={handleCopy}
-        />
-      </TooltipInteractiveWrapper>
-    </Tooltip>
-  );
-};
 
 // Text + copy icon
 const CopyableText = ({ value }: { value?: string }) => (
@@ -1179,6 +1336,17 @@ const RenderTableCellContent = ({ cell }: { cell?: Partial<TableCellType> }) => 
   // Handle component-based cell types
   switch (cell.component) {
     case 'TEXT': {
+      // A long value stays on one line, cut in the middle. It copies only when the cell is copyable.
+      const longValueKind = getLongValueKind(cell.value);
+      if (longValueKind && cell.value) {
+        return (
+          <TableCellLongValue
+            value={cell.value}
+            kind={longValueKind}
+            isCopyable={Boolean(cell.copyable)}
+          />
+        );
+      }
       if (cell.copyable && cell.value) {
         return <CopyableText value={cell.value} />;
       }
@@ -1342,7 +1510,14 @@ const calculateColumnWidths = (headers: string[], _rows: Partial<TableCellType>[
   return headers.map(() => 'minmax(max-content, 1fr)');
 };
 
+/**
+ * A TABLE flush to the card's sides drops its own frame. The card is the
+ * frame. The table keeps its own surface background and gradients.
+ */
+const flushTableFrame = { isFrameless: true, keepSurfaceBackground: true };
+
 const RenderTableComponent = memo(({ headers, rows, rowActions }: TableComponent) => {
+  const { isFlushTable } = useGenUICardBlock();
   const columnWidths = useMemo(
     () => (headers && rows ? calculateColumnWidths(headers, rows) : []),
     [headers, rows],
@@ -1360,57 +1535,92 @@ const RenderTableComponent = memo(({ headers, rows, rowActions }: TableComponent
     })),
   };
 
+  const table = (
+    <Table
+      data={tableData}
+      backgroundColor="transparent"
+      rowDensity="compact"
+      gridTemplateColumns={columnWidths.join(' ')}
+    >
+      {(data) => (
+        <>
+          <TableHeader>
+            <TableHeaderRow>
+              {headers.map((header, index) => (
+                <TableHeaderCell key={index}>{header}</TableHeaderCell>
+              ))}
+            </TableHeaderRow>
+          </TableHeader>
+          <TableBody>
+            {data.map((item, rowIndex) => (
+              <TableRow
+                key={rowIndex}
+                item={item}
+                // eslint-disable-next-line @typescript-eslint/no-empty-function
+                onHover={rowActions && rowActions.length > 0 ? () => {} : undefined}
+                hoverActions={
+                  rowActions && rowActions.length > 0 ? (
+                    <TableRowHoverActions
+                      rowActions={rowActions}
+                      rowIndex={rowIndex}
+                      rowData={item.cells}
+                    />
+                  ) : undefined
+                }
+              >
+                {item.cells.map((cell, cellIndex) => (
+                  <TableCell key={cellIndex}>
+                    <RenderTableCellContent cell={cell} />
+                  </TableCell>
+                ))}
+              </TableRow>
+            ))}
+          </TableBody>
+        </>
+      )}
+    </Table>
+  );
+
   return (
     <Box display="flex" flexDirection="column" gap={genUISpacingContract.compactCardRowGap}>
-      <Table
-        data={tableData}
-        backgroundColor="transparent"
-        rowDensity="compact"
-        gridTemplateColumns={columnWidths.join(' ')}
-      >
-        {(data) => (
-          <>
-            <TableHeader>
-              <TableHeaderRow>
-                {headers.map((header, index) => (
-                  <TableHeaderCell key={index}>{header}</TableHeaderCell>
-                ))}
-              </TableHeaderRow>
-            </TableHeader>
-            <TableBody>
-              {data.map((item, rowIndex) => (
-                <TableRow
-                  key={rowIndex}
-                  item={item}
-                  // eslint-disable-next-line @typescript-eslint/no-empty-function
-                  onHover={rowActions && rowActions.length > 0 ? () => {} : undefined}
-                  hoverActions={
-                    rowActions && rowActions.length > 0 ? (
-                      <TableRowHoverActions
-                        rowActions={rowActions}
-                        rowIndex={rowIndex}
-                        rowData={item.cells}
-                      />
-                    ) : undefined
-                  }
-                >
-                  {item.cells.map((cell, cellIndex) => (
-                    <TableCell key={cellIndex}>
-                      <RenderTableCellContent cell={cell} />
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))}
-            </TableBody>
-          </>
-        )}
-      </Table>
+      {isFlushTable ? (
+        <TableFrameProvider value={flushTableFrame}>{table}</TableFrameProvider>
+      ) : (
+        table
+      )}
     </Box>
   );
 });
 
+/** One child of a card, with the space the card gives it. */
+const CardBlockRow = styled.div<{ $layout: CardRowLayout; $flushSidesPx: number }>`
+  margin-top: ${({ $layout }) => $layout.marginTop}px;
+  margin-bottom: ${({ $layout }) => $layout.marginBottom}px;
+  ${({ $layout, $flushSidesPx }) =>
+    $layout.isFlushSides
+      ? `margin-left: -${$flushSidesPx}px; margin-right: -${$flushSidesPx}px;`
+      : ''}
+`;
+
 const RenderCardComponent = memo(({ title, description, footer, children }: CardComponent) => {
-  const hasHeader = title || description;
+  const { theme } = useTheme();
+  const componentActions = useGenUIComponentActions();
+  const hasHeader = Boolean(title || description);
+  const childList = children ?? [];
+  const cardPaddingPx = theme.spacing[5];
+  const cardEdgePx = theme.border.width.thin;
+  const rowLayouts = getCardRowLayouts(childList, {
+    hasHeader,
+    hasFooter: Boolean(footer),
+    hasTableActionSlot: Boolean(componentActions?.TABLE),
+    cardPaddingPx,
+    // compactCardRowGap
+    cardRowGapPx: theme.spacing[3],
+    cardEdgePx,
+  });
+  const valuesWithCopy = useMemo(() => getValuesWithCopy(children), [children]);
+  const hasFlushTable = childList.some(isTable);
+  const isChart = isChartCard(childList);
 
   return (
     <Box
@@ -1419,18 +1629,40 @@ const RenderCardComponent = memo(({ title, description, footer, children }: Card
       flexDirection="column"
       gap={genUISpacingContract.compactCardRowGap}
     >
-      <Card width="100%" height="100%" padding={genUISpacingContract.compactCardPadding}>
+      <Card
+        width="100%"
+        height="100%"
+        padding={genUISpacingContract.compactCardPadding}
+        // Clips a flush TABLE to the card's rounded corners.
+        overflow={hasFlushTable ? 'hidden' : undefined}
+      >
         {hasHeader ? (
-          <CardHeader>
-            <CardHeaderLeading title={title || ''} subtitle={description || ''} />
+          // A chart card has no divider under its header, and no space for one.
+          <CardHeader showDivider={!isChart} paddingBottom={isChart ? 'spacing.0' : undefined}>
+            <CardHeaderLeading
+              // A long value in a title is cut in the middle. CardHeaderLeading draws it in Text.
+              title={(getLongValueTitle(title, valuesWithCopy) ?? '') as string}
+              subtitle={(getLongValueTitle(description, valuesWithCopy) ?? '') as string}
+            />
           </CardHeader>
         ) : null}
 
-        {children && children.length > 0 ? (
+        {childList.length > 0 ? (
           <CardBody height="100%">
-            <Box display="flex" flexDirection="column" gap={genUISpacingContract.compactCardRowGap}>
-              {children.map((child, index) => {
-                return <GenUIComponentRenderer key={index} component={child} index={index} />;
+            <Box display="flex" flexDirection="column">
+              {childList.map((child, index) => {
+                const layout = rowLayouts[index];
+                return (
+                  <CardBlockRow
+                    key={index}
+                    $layout={layout}
+                    $flushSidesPx={cardPaddingPx - cardEdgePx}
+                  >
+                    <GenUICardBlockContext.Provider value={layout.block}>
+                      <GenUIComponentRenderer component={child} index={index} />
+                    </GenUICardBlockContext.Provider>
+                  </CardBlockRow>
+                );
               })}
             </Box>
           </CardBody>
@@ -1473,8 +1705,10 @@ const RenderSpacerComponent = memo(({ size }: SpacerComponent) => {
 });
 
 const RenderDividerComponent = memo(({ orientation = 'horizontal' }: DividerComponent) => {
+  const { isInsideCard } = useGenUICardBlock();
+  // 12px a side inside a card, the same as the card header's divider.
   return (
-    <Box display="flex" paddingY="spacing.7">
+    <Box display="flex" paddingY={isInsideCard ? 'spacing.4' : 'spacing.7'}>
       <Divider
         orientation={orientation}
         {...(orientation === 'vertical' ? { height: '24px' } : {})}
@@ -1484,6 +1718,8 @@ const RenderDividerComponent = memo(({ orientation = 'horizontal' }: DividerComp
 });
 
 const RenderStackComponent = memo(({ direction = 'vertical', gap, children }: StackComponent) => {
+  const block = useGenUICardBlock();
+
   if (!children || children.length === 0) {
     return null;
   }
@@ -1494,22 +1730,31 @@ const RenderStackComponent = memo(({ direction = 'vertical', gap, children }: St
     large: 'spacing.5',
   } as const;
 
+  // No padding on a trimmed side, or around a GRID tile (the GRID owns that space). The stack's
+  // trimmed sides pass to the blocks at those sides.
+  const childBlocks = getStackChildBlocks(block, children.length, direction);
   return (
     <Box
       display="flex"
       width="100%"
-      paddingY="spacing.3"
+      paddingTop={block.isGridTile || block.isTrimmedTop ? 'spacing.0' : 'spacing.3'}
+      paddingBottom={block.isGridTile || block.isTrimmedBottom ? 'spacing.0' : 'spacing.3'}
       flexDirection={direction === 'vertical' ? 'column' : 'row'}
       gap={sizeMap[gap ?? 'small']}
     >
       {children.map((child, index) => (
-        <GenUIComponentRenderer key={index} component={child} index={index} />
+        <GenUICardBlockContext.Provider key={index} value={childBlocks[index]}>
+          <GenUIComponentRenderer component={child} index={index} />
+        </GenUICardBlockContext.Provider>
       ))}
     </Box>
   );
 });
 
 const RenderGridComponent = memo(({ columns, gap, children }: GridComponent) => {
+  const block = useGenUICardBlock();
+  const { theme } = useTheme();
+
   if (!columns || !children || children.length === 0) {
     return null;
   }
@@ -1520,22 +1765,42 @@ const RenderGridComponent = memo(({ columns, gap, children }: GridComponent) => 
     large: 'spacing.5',
   } as const;
 
+  // A STACK tile drops its 8px padding and the GRID takes it on: in its margin, and in its row
+  // gap so wrapped rows keep their space. On a trimmed side the GRID has no margin, so nothing
+  // stacks on a divider or on the card's edge.
+  // The gap in px, for the column template: the same steps as `sizeMap`.
+  const gapPx = theme.spacing[({ small: 2, medium: 4, large: 5 } as const)[gap ?? 'small']];
+  const columnCount = Math.max(1, Math.floor(Number(columns)) || 1);
+  const isStackTiles = children.every((child) => child?.component === 'STACK');
+  const tilePaddingPx = isStackTiles ? theme.spacing[3] : 0;
+  const edgePx = theme.spacing[3] + tilePaddingPx;
+  const tileBlock = {
+    ...outsideCard,
+    isInsideCard: block.isInsideCard,
+    isGridTile: isStackTiles,
+  };
   return (
     <Box
       display="grid"
       width="100%"
-      marginY="spacing.3"
-      gridTemplateColumns={`repeat(${columns}, 1fr)`}
-      gap={sizeMap[gap ?? 'small']}
+      marginTop={block.isTrimmedTop ? 'spacing.0' : `${edgePx}px`}
+      marginBottom={block.isTrimmedBottom ? 'spacing.0' : `${edgePx}px`}
+      gridTemplateColumns={getGridTemplate(columnCount, gapPx)}
+      columnGap={sizeMap[gap ?? 'small']}
+      rowGap={`${gapPx + 2 * tilePaddingPx}px`}
     >
-      {children.map((child, index) => (
-        <GenUIComponentRenderer key={index} component={child} index={index} />
-      ))}
+      <GenUICardBlockContext.Provider value={tileBlock}>
+        {children.map((child, index) => (
+          <GenUIComponentRenderer key={index} component={child} index={index} />
+        ))}
+      </GenUICardBlockContext.Provider>
     </Box>
   );
 });
 
 const RenderInfoGroupComponent = memo(({ items }: InfoGroupComponent) => {
+  const block = useGenUICardBlock();
+
   if (!items || items.length === 0) {
     return null;
   }
@@ -1552,27 +1817,37 @@ const RenderInfoGroupComponent = memo(({ items }: InfoGroupComponent) => {
     return null;
   }
 
+  // Label and value on one row, small text, values right-aligned. No margin on a trimmed side.
+  // A long value stays on one line, cut in the middle.
   return (
-    <InfoGroup marginY="spacing.3" itemOrientation="horizontal" size="medium" valueAlign="left">
+    <InfoGroup
+      marginTop={block.isTrimmedTop ? 'spacing.0' : 'spacing.3'}
+      marginBottom={block.isTrimmedBottom ? 'spacing.0' : 'spacing.3'}
+      itemOrientation="horizontal"
+      size="small"
+      valueAlign="right"
+    >
       {validItems.map((item, index) => {
         const value = item.value!;
-        const isString = typeof value.children === 'string';
-
-        if (isString) {
-          return (
-            <InfoItem key={index}>
-              <InfoItemKey helpText={item?.key?.helpText}>{item?.key?.children}</InfoItemKey>
-              <InfoItemValue helpText={value.helpText}>{value.children as string}</InfoItemValue>
-            </InfoItem>
+        const valueNode = value.children;
+        const text = typeof valueNode === 'string' ? valueNode : getTextNodeValue(valueNode);
+        const longValueKind = getLongValueKind(text);
+        let content: React.ReactNode;
+        if (text && longValueKind) {
+          content = <InfoGroupLongValue value={text} kind={longValueKind} />;
+        } else if (typeof valueNode === 'string') {
+          content = valueNode;
+        } else {
+          content = (
+            <GenUICardBlockContext.Provider value={outsideCard}>
+              <GenUIComponentRenderer component={valueNode} index={index} />
+            </GenUICardBlockContext.Provider>
           );
         }
-
         return (
           <InfoItem key={index}>
             <InfoItemKey helpText={item?.key?.helpText}>{item?.key?.children}</InfoItemKey>
-            <InfoItemValue helpText={value.helpText}>
-              <GenUIComponentRenderer component={value.children as GenUIComponent} index={index} />
-            </InfoItemValue>
+            <InfoItemValue helpText={value.helpText}>{content}</InfoItemValue>
           </InfoItem>
         );
       })}
@@ -1630,6 +1905,7 @@ const RenderLinkComponent = memo(({ text, action }: LinkComponent) => {
 const RenderAlertComponent = memo(
   ({ title, description, color = 'neutral', actions }: AlertComponent) => {
     const onActionClick = useGenUIAction();
+    const block = useGenUICardBlock();
     if (!title && !description) return null;
 
     // Validate color during streaming - show placeholder for invalid colors
@@ -1656,7 +1932,9 @@ const RenderAlertComponent = memo(
         description={description!}
         color={validColor}
         isDismissible={false}
-        marginY="spacing.4"
+        // No margin on a trimmed side.
+        marginTop={block.isTrimmedTop ? 'spacing.0' : 'spacing.4'}
+        marginBottom={block.isTrimmedBottom ? 'spacing.0' : 'spacing.4'}
         actions={{
           primary: actions?.primary?.text
             ? {
@@ -1750,6 +2028,8 @@ export {
   createBuiltInRegistry,
   // Markdown renderer overrides
   markdownComponents,
+  // Streaming word fade (used by RayChatOutput's TEXT renderer)
+  TextAnimationStyles,
   // Spacing contract
   genUISpacingContract,
   getGenUIComponentTopSpacing,

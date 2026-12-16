@@ -94,7 +94,7 @@ export interface DialogOptions {
   onDismiss?: (event: DialogDismissEvent) => void;
   isDismissible: () => boolean;
   /**
-   * A modal surface (the scrim, the inert page, back) or a floating panel
+   * A modal surface (the scrim, `isModalOpen()`, back) or a floating panel
    * (a popover, a menu: Escape only while topmost). Read once per open.
    * Default true.
    */

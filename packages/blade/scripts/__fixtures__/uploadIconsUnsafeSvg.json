@@ -1,0 +1,8 @@
+[
+  {
+    "brace attributes": "<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path id=\"{iconColor}\" d=\"{1 + 1}\" clip-path=\"&#123;width&#125;\" data-note='a \"b\" & <c> d' fill=\"#101010\"/></svg>"
+  },
+  {
+    "brace text": "<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><g>{1 + 1}</g></svg>"
+  }
+]
