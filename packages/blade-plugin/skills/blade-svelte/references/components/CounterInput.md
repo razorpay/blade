@@ -12,6 +12,7 @@ CounterInput picks a whole number between `min` and `max` with minus and plus bu
 - `onChange` receives `{ name, value }` on a step or a typed change
 - `min` defaults to 0; `max` is unbounded unless set. A step or typed value outside the range is clamped, and the minus or plus button disables at its end
 - `isLoading` and `isDisabled` both stop the buttons and disable the field; loading also draws a bar along the bottom edge
+- `isInputReadOnly` makes only the number field read-only (no typing, no on-screen keyboard); it keeps its name, value and focus, and the buttons still step and report `onChange`
 - `label` is a plain string, always above the box; without one, name it with `accessibilityLabel`
 - It has no help or error text
 - `size` is `xsmall`, `small`, `medium` (default) or `large` (28, 32, 36, 48px tall); `emphasis` is `subtle` (default) or `intense`
@@ -38,6 +39,8 @@ interface CounterInputProps {
   isDisabled?: boolean;
   /** A change is being saved: no input, and a bar along the bottom. @default false */
   isLoading?: boolean;
+  /** The number field is read-only (no typing, no on-screen keyboard); the buttons still step. @default false */
+  isInputReadOnly?: boolean;
   onFocus?: (event: FocusEvent) => void;
   onBlur?: (event: FocusEvent) => void;
   testID?: string;

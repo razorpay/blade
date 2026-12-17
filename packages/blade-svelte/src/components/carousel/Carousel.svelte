@@ -24,12 +24,18 @@
       activeSlide?: number;
       onChange?: (slideIndex: number) => void;
       /**
-       * Moves to the next slide every 6 seconds, wrapping at the end. Held
-       * while the pointer or focus is inside, and never runs under reduced
-       * motion.
+       * Moves to the next slide every `autoPlayInterval`, wrapping at the
+       * end. Held while the pointer or focus is inside, and never runs under
+       * reduced motion.
        * @default false
        */
       autoPlay?: boolean;
+      /**
+       * ms between slides under `autoPlay`. A value that is not a positive
+       * finite number keeps the default.
+       * @default 6000
+       */
+      autoPlayInterval?: number;
       /** The dots under the slides; each goes to its slide. @default true */
       showIndicators?: boolean;
       /**
@@ -62,6 +68,7 @@
     activeSlide = $bindable(0),
     onChange,
     autoPlay = false,
+    autoPlayInterval = CAROUSEL_AUTOPLAY_INTERVAL,
     showIndicators = true,
     showNavigationButtons = true,
     previousButtonLabel = 'Previous Slide',
@@ -81,6 +88,11 @@
   const uid = $props.id();
   const classes = $derived(resolveCarousel(style.current));
   const analytics = $derived(analyticsAttributes(rest));
+  const interval = $derived(
+    Number.isFinite(autoPlayInterval) && autoPlayInterval > 0
+      ? autoPlayInterval
+      : CAROUSEL_AUTOPLAY_INTERVAL,
+  );
   const carousel = createCarousel({
     count: () => items.length,
     activeSlide: () => activeSlide,
@@ -88,7 +100,7 @@
       activeSlide = next;
     },
     onChange: (next) => onChange?.(next),
-    interval: () => (autoPlay ? CAROUSEL_AUTOPLAY_INTERVAL : 0),
+    interval: () => (autoPlay ? interval : 0),
   });
 
   const isOnSide = $derived(style.current.navigationButtonPosition?.startsWith('side') ?? false);
@@ -112,7 +124,7 @@
   const fillRing: Attachment<SVGCircleElement> = (node) => {
     if (typeof node.animate !== 'function') return undefined;
     const fill = node.animate([{ strokeDashoffset: CIRCUMFERENCE }, { strokeDashoffset: 0 }], {
-      duration: CAROUSEL_AUTOPLAY_INTERVAL,
+      duration: interval,
       easing: 'linear',
       fill: 'forwards',
     });
