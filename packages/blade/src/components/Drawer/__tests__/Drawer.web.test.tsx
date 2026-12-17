@@ -81,6 +81,27 @@ describe('Drawer', () => {
     expect(getByRole('dialog')).toMatchSnapshot();
   });
 
+  it('lets a long subtitle wrap inside the header instead of widening it', () => {
+    const subtitle =
+      'https://llmrouter.razorpay.com/acc_35ab3e93fa0aba8cd89fbd0a4c244375/mcp-service-tree-mcp';
+    const { getByText } = renderWithTheme(
+      <Drawer isOpen={true} onDismiss={() => {}} accessibilityLabel="Test Drawer">
+        <DrawerHeader title="service-tree-mcp" subtitle={subtitle} />
+        <DrawerBody>
+          <Text>Test Content</Text>
+        </DrawerBody>
+      </Drawer>,
+    );
+
+    const subtitleElement = getByText(subtitle);
+    // The subtitle breaks its own words, as the title already does.
+    expect(getComputedStyle(subtitleElement).wordBreak).toBe('break-word');
+    // Both boxes that hold the title column can shrink below their content's
+    // min-content width, which is what a long unbroken value would otherwise pin.
+    expect(getComputedStyle(subtitleElement.parentElement!).minWidth).toBe('0px');
+    expect(getComputedStyle(subtitleElement.parentElement!.parentElement!).minWidth).toBe('0px');
+  });
+
   it('should open and close drawer', async () => {
     const user = userEvents.setup();
 
