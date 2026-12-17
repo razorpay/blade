@@ -73,7 +73,8 @@ KeyboardToggle.play = async ({ canvasElement }) => {
   const stepToggle = getByRole('button', { name: /Searched payments/ });
   await userEvent.tab();
   // The row's ring is `:focus-visible`, which needs trusted keyboard input Storybook cannot
-  // synthesise (as in the SankeyChart interaction story), so only focus itself is checked here.
+  // synthesise (as in the SankeyChart interaction story). Focus is checked here; the jest suite
+  // checks the ring itself.
   await expect(stepToggle).toHaveFocus();
   await userEvent.keyboard('{Enter}');
   await expect(stepToggle).toHaveAttribute('aria-expanded', 'true');

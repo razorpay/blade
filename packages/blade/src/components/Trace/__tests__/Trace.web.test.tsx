@@ -93,6 +93,31 @@ describe('<Trace />', () => {
     expect(body?.firstElementChild).toHaveStyle({ height: '0px' });
   });
 
+  it('should draw a focus ring on keyboard focus, inset on step rows', () => {
+    const { getByRole } = renderWithTheme(
+      <Trace title="Explored 1 step" defaultIsExpanded>
+        <TraceItem status="done" title="Searched payments">
+          <Text>payment found</Text>
+        </TraceItem>
+      </Trace>,
+    );
+    // jsdom can't match :focus-visible, so read the rule styled-components wrote for each button
+    const focusVisibleRule = (element: HTMLElement): string | undefined => {
+      const css = Array.from(document.querySelectorAll('style'))
+        .map((style) => style.textContent ?? '')
+        .join('');
+      return Array.from(element.classList)
+        .map((name) => new RegExp(`\\.${name}:focus-visible\\{([^}]*)\\}`).exec(css))
+        .find(Boolean)?.[1];
+    };
+    const listRule = focusVisibleRule(getByRole('button', { name: /Explored 1 step/ }));
+    const stepRule = focusVisibleRule(getByRole('button', { name: /Searched payments/ }));
+    expect(listRule).toMatch(/outline:4px solid/);
+    expect(listRule).toMatch(/outline-offset:1px/);
+    expect(stepRule).toMatch(/outline:4px solid/);
+    expect(stepRule).toMatch(/outline-offset:-4px/);
+  });
+
   it('should pass accessibility checks', async () => {
     const { container } = renderWithTheme(
       <Trace title="Explored 3 steps" description="0:12" defaultIsExpanded>
