@@ -93,7 +93,8 @@ describe('<Trace />', () => {
     expect(body?.firstElementChild).toHaveStyle({ height: '0px' });
   });
 
-  it('should draw a focus ring on keyboard focus, inset on step rows', () => {
+  it('should draw a focus ring on keyboard focus, inset on step rows', async () => {
+    const user = userEvent.setup();
     const { getByRole } = renderWithTheme(
       <Trace title="Explored 1 step" defaultIsExpanded>
         <TraceItem status="done" title="Searched payments">
@@ -101,7 +102,16 @@ describe('<Trace />', () => {
         </TraceItem>
       </Trace>,
     );
-    // jsdom can't match :focus-visible, so read the rule styled-components wrote for each button
+    const listToggle = getByRole('button', { name: /Explored 1 step/ });
+    const stepToggle = getByRole('button', { name: /Searched payments/ });
+    // both rows are reached from the keyboard, in order
+    await user.tab();
+    expect(listToggle).toHaveFocus();
+    await user.tab();
+    expect(stepToggle).toHaveFocus();
+
+    // jsdom has no :focus-visible and draws nothing, so read the rule styled-components wrote for
+    // each button (as Button's hover-effect test does); the browser applies it on keyboard focus
     const focusVisibleRule = (element: HTMLElement): string | undefined => {
       const css = Array.from(document.querySelectorAll('style'))
         .map((style) => style.textContent ?? '')
@@ -110,8 +120,8 @@ describe('<Trace />', () => {
         .map((name) => new RegExp(`\\.${name}:focus-visible\\{([^}]*)\\}`).exec(css))
         .find(Boolean)?.[1];
     };
-    const listRule = focusVisibleRule(getByRole('button', { name: /Explored 1 step/ }));
-    const stepRule = focusVisibleRule(getByRole('button', { name: /Searched payments/ }));
+    const listRule = focusVisibleRule(listToggle);
+    const stepRule = focusVisibleRule(stepToggle);
     expect(listRule).toMatch(/outline:4px solid/);
     expect(listRule).toMatch(/outline-offset:1px/);
     expect(stepRule).toMatch(/outline:4px solid/);
