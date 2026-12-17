@@ -277,12 +277,12 @@ class FilmHost {
   }
 
   /**
-   * A shared module with state of its own (wardrobe, nightcap, tour, flip): one copy per film, as each page had. The wardrobe
-   * isn't a film's own (only a Ray given `wear` loads it): it gets a stand-in that draws nothing till it's told to wear something.
+   * A shared module with state of its own (nightcap, tour, flip): one copy per film, as each page had. Ray Studio's films also ask
+   * for his wardrobe, which Blade doesn't ship yet (rayWardrobe): they get a stand-in that draws nothing.
    */
   mod(name: string): unknown {
     const factory = this.options.shared[name];
-    if (!factory && name === 'rayWear') return (this.modules[name] ??= wearStandIn(this));
+    if (!factory && name === 'rayWear') return (this.modules[name] ??= wearStandIn());
     if (!factory) throw new Error(`[Ray] no shared module ${name}`);
     return (this.modules[name] ??= factory(this));
   }

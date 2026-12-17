@@ -19,9 +19,8 @@ export const FILMS = {
   "dash": () => import('./films/dash').then(film),
 };
 
-// loaded only when a Ray needs one (the wardrobe: a Ray given `wear`; his own coin flip: a Ray that can be clicked), each into its own
+// loaded only when a Ray needs one (his own coin flip: a Ray that can be clicked), into its own
 // chunk: its factory (each film brings the helpers it imports)
 export const LAZY = {
-  rayWear: () => import('./shared/rayWear').then(m => m.create),
   rayFlip: () => import('./shared/rayFlip').then(m => m.create),
 };
