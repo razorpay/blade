@@ -370,8 +370,8 @@ const BaseDatePicker = <Type extends DateSelectionType = 'single'>({
             leadingDropdown={
               presets && !isSingle && hasBothDatesSelected
                 ? renderPresetDropdown({
-                    onSelection: (preset: (date: Date) => DatesRangeValue) => {
-                      const presetValue = preset?.(currentDate);
+                    onSelection: (preset) => {
+                      const presetValue = preset.value(currentDate) as DatesRangeValue;
                       setControlledValue(presetValue);
                       setSelectedPreset(presetValue);
                       shouldApplyAfterPresetSelection.current = true;
@@ -429,8 +429,8 @@ const BaseDatePicker = <Type extends DateSelectionType = 'single'>({
               <PresetSideBar
                 isMobile
                 presetStates={presetStates}
-                onSelection={(preset: (date: Date) => DatesRangeValue) => {
-                  const presetValue = preset?.(currentDate);
+                onSelection={(preset) => {
+                  const presetValue = preset.value(currentDate) as DatesRangeValue;
                   setControlledValue(presetValue);
                   setSelectedPreset(presetValue);
                 }}

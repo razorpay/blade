@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
-import type { DatesRangeValue } from '../types';
-import { isSamePreset } from './utils';
+import { isCustomPresetValue, isDateUnavailable, isSamePreset } from './utils';
 import type { PresetState, UsePresetStateProps, UsePresetStateReturn } from './types';
 
 export const usePresetState = ({
@@ -8,6 +7,12 @@ export const usePresetState = ({
   selectedPreset,
   currentDate,
   displayFormat = 'default',
+  selectionType = 'range',
+  pickedPresetLabel,
+  isPresetControlled = false,
+  minDate,
+  maxDate,
+  excludeDate,
 }: UsePresetStateProps): UsePresetStateReturn => {
   return useMemo(() => {
     // No presets provided → return empty state
@@ -22,37 +27,56 @@ export const usePresetState = ({
       };
     }
 
-    // STEP 1: Calculate each preset's value and type
-    // Example: "Last 7 days" → [2024-01-01, 2024-01-08], isCustomType: false
-    // Example: "Custom" → [null, null], isCustomType: true
-    const presetStates: PresetState[] = presets.map((preset) => {
-      let presetValue: DatesRangeValue | null = null;
-      let isCustomType = false;
+    const isSingle = selectionType === 'single';
 
-      presetValue = preset.value(currentDate); // Call function: "Last 7 days" → [startDate, endDate]
-      // Check if preset returns valid dates (defined) or null (custom)
-      isCustomType = !(presetValue?.[0] instanceof Date && presetValue?.[1] instanceof Date);
+    // STEP 1: Calculate each preset's value and type
+    // Example (range): "Last 7 days" → [2024-01-01, 2024-01-08], isCustomType: false
+    // Example (single): "In 7 days" → 2024-01-15, isCustomType: false
+    // Example: "Custom" → [null, null] or null, isCustomType: true
+    const presetStates: PresetState[] = presets.map((preset) => {
+      const presetValue = preset.value(currentDate) ?? null;
+      const isCustomType = isCustomPresetValue(presetValue, selectionType);
+      const isDisabled =
+        isSingle &&
+        presetValue instanceof Date &&
+        isDateUnavailable(presetValue, { minDate, maxDate, excludeDate });
 
       return {
         preset, // Original preset object { label: "Last 7 days", value: fn }
-        value: presetValue, // Calculated dates [2024-01-01, 2024-01-08] or [null, null]
+        value: presetValue,
         isSelected: false, // ⏳ Will calculate this next
         isCustomType, // true = Custom preset, false = Defined preset
+        isDisabled,
       };
     });
 
     // STEP 2: Figure out which preset is currently selected
-    // Example: User selected [2024-01-01, 2024-01-08] → matches "Last 7 days" preset
     let selectedPresetIndex: number | null = null;
     let isCustomSelected = false;
 
-    if (!selectedPreset) {
+    // 2a. A picked preset label wins. When controlled, it is kept even if the date has moved on
+    // (e.g. "In 30 days" picked on Monday and reopened on Thursday). When uncontrolled, it only
+    // decides between presets that land on the same date as the selection.
+    const pickedIndex =
+      pickedPresetLabel != null
+        ? presetStates.findIndex((state) => state.preset.label === pickedPresetLabel)
+        : -1;
+    const isPickedPresetValid =
+      pickedIndex !== -1 &&
+      (isPresetControlled ||
+        (presetStates[pickedIndex].isCustomType
+          ? !selectedPreset
+          : isSamePreset(selectedPreset, presetStates[pickedIndex].value)));
+
+    if (isPickedPresetValid) {
+      selectedPresetIndex = pickedIndex;
+      isCustomSelected = presetStates[pickedIndex].isCustomType;
+    } else if (!selectedPreset) {
       // No dates selected → find and select "Custom" preset by default
       selectedPresetIndex = presetStates.findIndex((state) => state.isCustomType);
       isCustomSelected = selectedPresetIndex !== -1;
     } else {
       // User has selected dates → see if they match any defined preset
-      // Example: selectedPreset = [2024-01-01, 2024-01-08], check if matches "Last 7 days"
       selectedPresetIndex = presetStates.findIndex(
         (state) => !state.isCustomType && isSamePreset(selectedPreset, state.value),
       );
@@ -70,36 +94,33 @@ export const usePresetState = ({
     }
 
     // STEP 4: Get the label for display
-    // Example: selectedPresetIndex = 0 → presetStates[0].preset.label = "Last 7 days"
     // A custom selection has no meaningful label to display in place of the actual dates
-    // (e.g. "Custom"), so we return null and let consumers fall back to the date range.
+    // (e.g. "Custom"), so we return null and let consumers fall back to the date.
     const selectedPresetLabel =
       selectedPresetIndex !== -1 && !presetStates[selectedPresetIndex].isCustomType
         ? presetStates[selectedPresetIndex].preset.label
         : null;
 
     // STEP 5: Calculate effective selection type based on selected preset
-    // If preset returns same-day range (like "Today"), display as single date
-    let effectiveSelectionType: 'single' | 'range' = 'range'; // Default to range
+    // If a range preset returns a same-day range (like "Today"), display it as a single date
+    let effectiveSelectionType: 'single' | 'range' = isSingle ? 'single' : 'range';
 
-    if (selectedPresetIndex !== -1) {
-      const selectedPresetState = presetStates[selectedPresetIndex];
+    if (!isSingle && selectedPresetIndex !== -1) {
+      const selectedRange = presetStates[selectedPresetIndex].value as
+        | [Date | null, Date | null]
+        | null;
 
-      // Check if selected preset represents same day (like "Today" preset)
       if (
-        selectedPresetState.value?.[0] &&
-        selectedPresetState.value?.[1] &&
-        selectedPresetState.value[0].toDateString() === selectedPresetState.value[1].toDateString()
+        selectedRange?.[0] &&
+        selectedRange?.[1] &&
+        selectedRange[0].toDateString() === selectedRange[1].toDateString()
       ) {
         effectiveSelectionType = 'single'; // Same day = display as single
-      } else {
-        effectiveSelectionType = 'range'; // Different days = display as range
       }
     }
 
-    // Based on the displayFormat prop
-    // When displayFormat is 'compact', show only the preset label instead of dates.
-    // Custom selections are excluded since they display the actual date range, not a label.
+    // When displayFormat is 'compact', show the preset label instead of dates.
+    // Custom selections are excluded since they display the actual date(s), not a label.
     const effectiveDisplayFormat: 'compact' | 'default' =
       selectedPresetIndex !== -1 &&
       !presetStates[selectedPresetIndex].isCustomType &&
@@ -107,14 +128,24 @@ export const usePresetState = ({
         ? 'compact'
         : 'default';
 
-    // Return final calculated state - this gets shared with all components
     return {
-      presetStates, // Array: [{ preset, value, isSelected, isCustomType }, ...]
-      selectedPresetIndex, // Number: 0, 1, 2... or null
-      selectedPresetLabel, // String: "Last 7 days" or null (null for custom selections)
-      isCustomSelected, // Boolean: true if custom dates selected
-      effectiveSelectionType, // 'single' | 'range' based on preset analysis
-      displayFormat: effectiveDisplayFormat, // 'compact' | 'default' based on preset analysis
+      presetStates,
+      selectedPresetIndex,
+      selectedPresetLabel,
+      isCustomSelected,
+      effectiveSelectionType,
+      displayFormat: effectiveDisplayFormat,
     };
-  }, [presets, selectedPreset, currentDate, displayFormat]); // Recalculate when any of these change
+  }, [
+    presets,
+    selectedPreset,
+    currentDate,
+    displayFormat,
+    selectionType,
+    pickedPresetLabel,
+    isPresetControlled,
+    minDate,
+    maxDate,
+    excludeDate,
+  ]);
 };
