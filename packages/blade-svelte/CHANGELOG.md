@@ -1,5 +1,12 @@
 # @razorpay/blade-svelte
 
+## 1.2.0
+
+### Minor Changes
+
+- c67f7b0: feat(blade-svelte): add `autoPlayInterval` to Carousel to set the auto-play pace in ms (default 6000)
+- c67f7b0: feat(blade-svelte): add `isInputReadOnly` to CounterInput to make its number field read-only while the buttons still step
+
 ## 1.1.0
 
 ### Minor Changes
