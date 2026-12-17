@@ -477,17 +477,17 @@ ChatInput takes the AI Elements design (Figma: the Chat Input component, merged 
 
 ### Look
 
-- The "+" is an icon-only ghost button (an internal `ChatInputButton`, not exported) instead of the "Upload file" text link. Its accessible name stays "Upload file". With `actionMenu` it opens a Blade `Menu` instead of the file picker.
-- Send is a neutral (black) primary button, hidden until there is text or a file. It fades in, keeps its slot so the text box never moves, and is out of the tab order while hidden. The accessible names "Submit" and "Stop generation" stay.
+- The "+" is an icon-only ghost button (an internal `ChatInputButton`, not exported) instead of the "Upload file" text link. Its accessible name stayed "Upload file" until December 2026 (see Tooltips and Names). With `actionMenu` it opens a Blade `Menu` instead of the file picker.
+- Send is a neutral (black) primary button. The accessible names "Submit" and "Stop generation" stayed until December 2026. (This update first hid Send until there was text or a file. See Send Always Shows, and Tooltips and Names.)
 - At rest the border is `surface.border.gray.muted` (a see-through grey), through BaseInput's internal `restBorderColor`. Focus shows a 1.5 px (`border.width.thick`) primary border with no focus ring, through `focusIndicator="border"`. Every other input keeps its border and ring.
 - Hover lights the border only near the pointer: a 1.5 px, 200 x 94 px oval of primary blue fading through `interactive.border.primary.faded`. It trails the pointer by `duration.2xquick` and fades in as the pointer comes within about 114 px of the box. It is off while focused, off for touch, and does not trail with reduced motion.
 - The shadow is `elevation.lowRaised` and the text starts at one line. In the two-row layout the text has `spacing.5` (16 px) above and below and starts `spacing.6` (20 px) in, through BaseInput's internal `paddingX`, and the toolbar sits straight under it. That keeps the box at 96 px while making the space above the text (about 21 px) match the space below the "+" (about 23 px); with 12 px the text sat high and the "+" low. The one-row bar keeps `spacing.4` (12 px) so it stays 44 px. The corner radius stays `large`, and the caret is `interactive.border.primary.default`.
-- Send springs in from 0.3x with `easing.overshoot` over `duration.gentle` and shrinks away over `duration.quick` with `easing.exit`. Stop is a ghost `ChatInputButton` with `StopCircleIcon`, so a long reply doesn't keep a black button in view.
+- Stop is a ghost `ChatInputButton` with `StopCircleIcon`, so a long reply doesn't keep a black button in view.
 - The buttons keep their sizes: 32 px (`small`) in the two-row toolbar and 28 px (`xsmall`) in the one-row bar, which keeps that bar at 44 px. We tried 36 px buttons and a 60 px bar to match the design team's flow 9 box, and went back.
 
 ### Voice Input and Help Text
 
-`onVoiceInput` shows a mic (`MicIcon` in the same ghost button as "+") just before Send, 8 px apart, on web and native. While Send is hidden (an empty box with `status="ready"`), the mic moves into Send's place so there is no gap at the end of the row; once there is text it slides back over `duration.xmoderate` with `easing.entrance` as Send springs in, as in the design team's flow 9 box. Stop, the loader and Retry always show, so the mic stays put for them. There is no mic without it, so no product gets a button it can't handle. `helpText` shows a muted body-small line `spacing.4` under the box, centred. On web the text box is described by it; BaseInput only links its own form hint, so ChatInput sets `aria-describedby` itself.
+`onVoiceInput` shows a mic (`MicIcon` in the same ghost button as the file button) just before Send, 8 px apart, on web and native. It does not move: Send always shows, so there is no gap for the mic to fill. (While Send was hidden, the mic moved into Send's place.) There is no mic without it, so no product gets a button it can't handle. `helpText` shows a muted body-small line `spacing.4` under the box, centred. On web the text box is described by it; BaseInput only links its own form hint, so ChatInput sets `aria-describedby` itself.
 
 ### Status
 
@@ -496,6 +496,80 @@ ChatInput takes the AI Elements design (Figma: the Chat Input component, merged 
 ### Compact Size
 
 `size="small"` is one 44 px row with the "+" and Send inline (BaseInput `visualsAlignment="bottom"` keeps them on the last line). Once the text needs a second line it opens into the `medium` layout and stays open until the text is cleared, so it never flips back and forth while typing. On React Native it stays one row and grows, as in the closed draft PR #4076 this builds on.
+
+### Floating Bar (December 2026)
+
+`variant="floating"` (first built as `size="floating"`, see Variant Replaces Size below) is a bar that floats over page content, such as an ask bar pinned to the bottom of the screen. It is one look with one size:
+
+- One 56 px row with 32 px (`small`) buttons, 12 px from the top, bottom and side edges, with an 8 px gap to the text. The text is one 20 px line with 18 px above and below. Once the text needs a second line it opens into the two-row layout, as `size="small"` does. On React Native it stays one row and grows, as `small` does there.
+- The shadow is `elevation.highRaised` instead of `lowRaised`, on web and native. Fill, border, corner radius, caret, hover glow and focus (the 1.5 px primary border, no ring) stay as in the default input. A lift on hover (up 1 px, a deeper shadow), alone and with the glow, was tried and dropped (designer call): the floating bar keeps the same pointer glow as the default input. There is no backdrop blur.
+- It grows 4 px wider and 2 px taller from its centre while it has focus, as in the V3 ask bar (618 x 56 to 622 x 58). Only the frame grows. A transform scale would scale the text too, and changing the box size would push the page around it. Instead, BaseInput's focus ring wrapper (which casts the shadow) reaches out with negative margins and a wider width, and the input wrapper inside it (fill and border) pads its content back in by the same amount. ChatInput sets this through its own styled wrapper on BaseInput's `focus-ring-wrapper` and `__blade-base-input-wrapper` classes, as `ColorInput` does, so BaseInput and its other consumers do not change. The grow uses the focus border's motion (`duration.xgentle`, `easing.emphasized`). With reduced motion it does not grow: a `@media (prefers-reduced-motion: reduce)` rule in the same styles keeps the frame at its normal size, as `ChatInputAmbientBorder` does. The rule repeats the class once more, so it wins over the grow rules. It replaced a `matchMedia` hook, so the grow needs no JavaScript and the server render is right. It does not grow on React Native.
+
+Why one enum, not a boolean: the three layouts are one choice, so one enum shows all of them and allows no impossible pairs. We first built `isFloating`, a boolean next to `size`. It needed a rule that `size` is ignored with it, and a development warning for that rule. Grow on focus is part of the floating look, so it is not a prop. The enum was first `size` and is now `variant` (see below).
+
+`medium` (96 px) and `small` (44 px, 28 px buttons) stay as above. Both one-row bars come from one table, `chatInputCompactRow` in `chatInputTokens.ts`, keyed `default` (44 px, `xsmall`) and `floating` (56 px, `small`). `getChatInputCompactLayout` derives the text padding and the button insets from the row height and button size, so both rows stay centred.
+
+A 56 px `size="small"` for every product was tried on this branch and dropped: it would reverse the 44 px decision above for products that did not ask for it. The 56 px row belongs to the floating bar, which sits over page content and needs a bigger target.
+
+### Variant Replaces Size (December 2026)
+
+On 2026-12-08 the reviewer, Blade's ChatInput API owner, asked for `variant` in place of `size`. Floating is a look, not a size. So the layout is now `variant`:
+
+- `default`: the text above a toolbar. This was `size="medium"`.
+- `compact`: the 44 px one-row bar. This was `size="small"`.
+- `floating`: the 56 px floating bar. This was `size="floating"`, which never shipped.
+
+`variant` replaces the `size` enum and the earlier `isFloating` boolean. `size` stays, deprecated, with its shipped type `'small' | 'medium'`, because `size="small"` shipped in 12.133.0. `small` maps to `compact` and `medium` to `default`. When both are set, `variant` wins. In development, Blade warns once per mount when `size` is set, on web and native. The next major removes `size`.
+
+### Send Always Shows (December 2026)
+
+Send now shows on every ChatInput. This reverses the AI Elements choice to hide Send until there was text or a file. The reason, a designer call: a hidden Send hides what Enter does, so people can't see that the box sends. The fade, the spring-in and the mic's move into Send's place are gone with it. Stop and Retry behave as before.
+
+- While the box is empty (no text and no file, `status="ready"`) Send is Blade's secondary button, disabled.
+- With text or a file it is the neutral (black) primary button. A file that is uploading or failed keeps it disabled, because there is something to send but it cannot go yet.
+- With `isDisabled` both looks are disabled.
+
+We tried other empty looks first (designer calls):
+
+- A disabled primary button. It looked broken next to the black Send.
+- An enabled secondary button whose click put the caret in the box. Easy to miss.
+- A tooltip such as "Type a message first". Blade's `Tooltip` opens only on hover or focus, not on a click, and a tooltip as an error mixes two jobs.
+- A shake on a click, and an error message after 3 clicks within 2 seconds. It worked, but it needed new motion, a new prop and more code than the problem is worth.
+
+The disabled secondary button won: it reads as "nothing to send yet" and needs no extra code.
+
+`sendIconDirection` (`up` or `right`, default `up`) picks the arrow on Send. The input decides where the message goes: inside a chat thread it goes up into the thread; an input that starts a chat, such as on a home page, takes you forward, to the right. Only Send changes. Stop and Retry keep their icons.
+
+### File Button (December 2026)
+
+Without `actionMenu`, the file button is a paperclip ("Attach file"), on web and native: a paperclip says "attach a file", and the "+" says "add something", which fits a menu that offers more than files. With `actionMenu` it stays a "+" ("Add to chat").
+
+- Where the toolbar has its own row (`medium`, and `small` or `floating` once the text wraps) the paperclip sits on the left, where the "+" was.
+- Where the buttons share one row with the text (`small` and `floating` before the text wraps) it sits on the right, before the mic and Send. A lone button on the left of a one-row bar pushes the text in and reads as part of the text.
+- With `actionMenu` the "+" stays on the left in every layout.
+
+We first planned a `fileUploadIcon` prop (`plus` or `paperclip`). It never shipped: the icon follows from `actionMenu`, so a prop would only allow the wrong pairs.
+
+### Tooltips and Names (December 2026)
+
+On web every icon button in ChatInput shows a Blade `Tooltip` on hover and on keyboard focus. Its text is the button's accessible name, so what people see and what a screen reader says are the same. The tooltips only name the button; they never carry an error.
+
+On hover they open after 2 seconds (`motion.delay.long`) and close after `motion.delay.moderate`, so the icons don't flash tooltips as the pointer passes on its way to the text. Blade's `Tooltip` has no delay prop: it reads the delay from floating-ui's `FloatingDelayGroup`, and BladeProvider sets 300 ms. ChatInput wraps only its button groups in their own `FloatingDelayGroup`: the toolbar row, and the leading and trailing buttons of the one-row bar. Other tooltips in ChatInput, such as on a file chip or in `header`, keep BladeProvider's 300 ms and its shared group. An earlier version wrapped the whole component, so those tooltips also waited 2 seconds. On keyboard focus the tooltip opens at once.
+
+| Button                             | Name and tooltip | Name before        |
+| ---------------------------------- | ---------------- | ------------------ |
+| Send                               | Send             | Submit             |
+| Stop                               | Stop             | Stop generation    |
+| Retry                              | Retry            | Retry              |
+| "+" or paperclip, file picker only | Attach file      | Upload file        |
+| "+" that opens `actionMenu`        | Add to chat      | Add files and more |
+| Mic                                | Voice input      | Voice input        |
+
+The new names are shorter and match the tooltips. "Add to chat" fits a menu that offers more than files. This breaks consumer tests that find a button by an old name, such as `getByRole('button', { name: 'Submit' })`.
+
+- React Native has no tooltips. Blade's native `Tooltip` opens on tap, so a tap on Send would send and show a tooltip at once. The buttons keep the same accessible names. A platform file pair, `ChatInputTooltip.web.tsx` and `ChatInputTooltip.native.tsx`, keeps the shared button files free of platform checks.
+- A disabled button keeps its tooltip wrapper, so a button never remounts and loses focus when it turns on or off. Whether a disabled button shows a tooltip on hover depends on the browser.
+- Blade's web `Tooltip` sets `aria-label` on its trigger, but `BaseButton` drops that prop. The accessible name always comes from the button's own label.
 
 ### Clear On Submit
 
