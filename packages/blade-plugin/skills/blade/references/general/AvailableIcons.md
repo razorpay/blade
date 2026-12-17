@@ -255,6 +255,7 @@ import {
 | KeyboardIcon | Keyboard for input or typing |
 | LayersIcon | Stacked layers for design or organization |
 | LayoutIcon | Layout grid for page structure |
+| LeafIcon | Leaf for natural or organic products |
 | LeftCircularCornerIcon | Left circular corner shape |
 | LifeBuoyIcon | Life buoy ring for help or support |
 | LinkIcon | Chain link for URLs or connections |
@@ -350,6 +351,7 @@ import {
 | PrinterIcon | Printer for printing documents |
 | PromptIcon | Prompt/terminal cursor for command input |
 | QRCodeIcon | QR code for scanning |
+| RabbitIcon | Rabbit for cruelty-free products |
 | RadioIcon | Radio/broadcast for streaming |
 | RayIcon | Razorpay Ray product icon |
 | RazorpayIcon | Razorpay logo |
@@ -405,6 +407,7 @@ import {
 | SourceToPayFilledIcon | Filled variant of SourceToPayIcon |
 | SparklesIcon | Sparkle stars for AI, magic, or new features |
 | SpeakerIcon | Speaker for audio output |
+| SproutIcon | Sprout for sustainably sourced products |
 | SquareIcon | Simple square shape |
 | StampIcon | Rubber stamp for approval or verification |
 | StarIcon | Star for ratings or favorites |
