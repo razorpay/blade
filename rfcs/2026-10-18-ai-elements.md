@@ -1,6 +1,6 @@
 ---
 Start Date: 18-10-2026
-RFC PR: (leave this empty if no PR yet)
+RFC PR: https://github.com/razorpay/blade/pull/4189
 Blade Issue: (leave this empty if no issue yet)
 ---
 
