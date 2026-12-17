@@ -47,7 +47,8 @@ const TraceDisclosure = ({
 }: TraceDisclosureProps): React.ReactElement => (
   <Collapsible
     isExpanded={isExpanded}
-    defaultIsExpanded={defaultIsExpanded}
+    // when controlled, isExpanded alone decides, so a stray defaultIsExpanded can't open the body
+    defaultIsExpanded={isExpanded === undefined ? defaultIsExpanded : undefined}
     onExpandChange={onExpandChange}
     _shouldApplyWidthRestrictions={false}
     // the trigger is our own row rather than CollapsibleButton or CollapsibleLink

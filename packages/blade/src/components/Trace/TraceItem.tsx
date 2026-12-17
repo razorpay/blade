@@ -167,7 +167,8 @@ const _TraceItem = ({
     status,
     isMarkerPaused: position ? !position.isListExpanded : false,
   };
-  const hasDetails = React.Children.count(children) > 0;
+  // toArray drops null, undefined and booleans, so `{isDone && <Output />}` adds no empty details
+  const hasDetails = React.Children.toArray(children).length > 0;
 
   return (
     <BaseBox

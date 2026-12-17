@@ -173,6 +173,7 @@ export const Controlled: StoryFn<typeof TraceComponent> = (args) => {
       <Text size="small">The list is {isExpanded ? 'open' : 'folded'}</Text>
       <TraceComponent
         {...args}
+        defaultIsExpanded={undefined}
         isExpanded={isExpanded}
         onExpandChange={({ isExpanded: next }) => setIsExpanded(next)}
       >

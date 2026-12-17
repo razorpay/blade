@@ -23,11 +23,18 @@ describe('<Trace />', () => {
   it('should render open with every step status', () => {
     const { container } = renderWithTheme(
       <Trace title="Explored 3 steps" description="0:12" defaultIsExpanded>
-        {steps}
-        <TraceItem status="error" title="Couldn’t create refund" target="order 4512" />
-        <TraceItem status="approval" title="Wants to create a refund" target="order 4512" />
-        <TraceItem status="interrupted" title="Stopped" target="order 4512" />
-        <TraceItem type="thought" title="Checking the refund policy first." />
+        {[
+          ...steps,
+          <TraceItem key="4" status="error" title="Couldn’t create refund" target="order 4512" />,
+          <TraceItem
+            key="5"
+            status="approval"
+            title="Wants to create a refund"
+            target="order 4512"
+          />,
+          <TraceItem key="6" status="interrupted" title="Stopped" target="order 4512" />,
+          <TraceItem key="7" type="thought" title="Checking the refund policy first." />,
+        ]}
       </Trace>,
     );
     expect(container).toMatchSnapshot();
@@ -73,6 +80,19 @@ describe('<Trace />', () => {
     expect(getByText('open')).toBeInTheDocument();
   });
 
+  it('should stay folded when controlled closed, even with defaultIsExpanded', () => {
+    const { getByRole } = renderWithTheme(
+      <Trace title="Explored 3 steps" isExpanded={false} defaultIsExpanded>
+        {steps}
+      </Trace>,
+    );
+    const toggle = getByRole('button', { name: /Explored 3 steps/ });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    const body = document.getElementById(toggle.getAttribute('aria-controls') ?? '');
+    expect(body).toHaveAttribute('aria-hidden', 'true');
+    expect(body?.firstElementChild).toHaveStyle({ height: '0px' });
+  });
+
   it('should pass accessibility checks', async () => {
     const { container } = renderWithTheme(
       <Trace title="Explored 3 steps" description="0:12" defaultIsExpanded>
@@ -99,6 +119,17 @@ describe('<TraceItem />', () => {
     );
     expect(queryByRole('button')).not.toBeInTheDocument();
     expect(getByText('order 4512')).toBeInTheDocument();
+  });
+
+  it('should not be a button when its only details are empty conditionals', () => {
+    const hasOutput = false;
+    const { queryByRole } = renderWithTheme(
+      <TraceItem status="done" title="Searched payments">
+        {hasOutput && <Text>payment found</Text>}
+        {null}
+      </TraceItem>,
+    );
+    expect(queryByRole('button')).not.toBeInTheDocument();
   });
 
   it('should open its details when pressed', async () => {

@@ -86,7 +86,7 @@ type TraceProps = {
   /**
    * The steps, as `TraceItem`s.
    */
-  children: React.ReactNode;
+  children: React.ReactElement<TraceItemProps> | React.ReactElement<TraceItemProps>[];
 } & TraceExpandProps &
   TestID &
   DataAnalyticsAttribute &
