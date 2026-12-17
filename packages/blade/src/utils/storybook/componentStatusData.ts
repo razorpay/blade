@@ -906,6 +906,22 @@ const componentData: ComponentStatusDataType = [
     },
   },
   {
+    name: 'Trace',
+    description:
+      'Trace shows an AI agent’s steps as a titled, folded list. Each TraceItem has a status marker, a verb and what it acted on, and can open to show output or an error.',
+    platform: 'all',
+    frameworks: {
+      react: {
+        status: 'released',
+        releasedIn: '12.135.0',
+        storybookLink: 'Components/Trace',
+      },
+      svelte: {
+        status: 'to-be-decided',
+      },
+    },
+  },
+  {
     name: 'TreeView',
     description:
       'TreeView renders a hierarchical list of expandable, selectable items. Works standalone or inside Dropdown in place of ActionList.',

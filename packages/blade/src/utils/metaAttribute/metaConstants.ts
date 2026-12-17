@@ -120,6 +120,8 @@ export const MetaConstants = {
   TreeViewItem: 'tree-view-item',
   TreeViewLoadMore: 'tree-view-load-more',
   Tooltip: 'tooltip',
+  Trace: 'trace',
+  TraceItem: 'trace-item',
   TooltipInteractiveWrapper: 'tooltip-interactive-wrapper',
   Tabs: 'tabs',
   TabList: 'tab-list',
