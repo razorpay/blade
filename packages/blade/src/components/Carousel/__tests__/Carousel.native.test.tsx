@@ -257,3 +257,27 @@ describe('Carousel Snapshots', () => {
     expect(toJSON()).toMatchSnapshot();
   });
 });
+
+it('renders indicators only for rendered slides', () => {
+  const renderCarousel = (showOptionalSlide: boolean): React.ReactElement => (
+    <Carousel>
+      <CarouselItem>
+        <Text>First slide</Text>
+      </CarouselItem>
+      {showOptionalSlide && (
+        <CarouselItem>
+          <Text>Optional slide</Text>
+        </CarouselItem>
+      )}
+      <CarouselItem>
+        <Text>Last slide</Text>
+      </CarouselItem>
+    </Carousel>
+  );
+  const { getByText, queryAllByRole, queryByText } = renderWithTheme(renderCarousel(false));
+
+  expect(queryByText('Optional slide')).toBeNull();
+  expect(getByText('First slide')).toBeTruthy();
+  expect(getByText('Last slide')).toBeTruthy();
+  expect(queryAllByRole('tab')).toHaveLength(2);
+});
