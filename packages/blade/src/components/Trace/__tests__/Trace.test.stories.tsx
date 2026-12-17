@@ -72,9 +72,9 @@ KeyboardToggle.play = async ({ canvasElement }) => {
   await expect(listToggle).toHaveAttribute('aria-expanded', 'true');
   const stepToggle = getByRole('button', { name: /Searched payments/ });
   await userEvent.tab();
+  // The row's ring is `:focus-visible`, which needs trusted keyboard input Storybook cannot
+  // synthesise (as in the SankeyChart interaction story), so only focus itself is checked here.
   await expect(stepToggle).toHaveFocus();
-  // keyboard focus shows the focus ring on the row
-  await waitFor(() => expect(getComputedStyle(stepToggle).outlineStyle).toBe('solid'));
   await userEvent.keyboard('{Enter}');
   await expect(stepToggle).toHaveAttribute('aria-expanded', 'true');
   await waitFor(() => expect(getBodyHeight(stepToggle)).toBeGreaterThan(0));
