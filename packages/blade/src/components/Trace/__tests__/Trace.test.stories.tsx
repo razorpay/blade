@@ -20,6 +20,10 @@ const TraceWithDetails = (): React.ReactElement => (
 const getBody = (toggle: HTMLElement): HTMLElement | null =>
   document.getElementById(toggle.getAttribute('aria-controls') ?? '');
 
+// aria-hidden only mirrors the state, so also check the panel really opened to a height, or shut
+const getBodyHeight = (toggle: HTMLElement): number =>
+  getBody(toggle)?.getBoundingClientRect().height ?? 0;
+
 export const OpenAndClose: StoryFn = () => <TraceWithDetails />;
 
 OpenAndClose.play = async ({ canvasElement }) => {
@@ -33,6 +37,7 @@ OpenAndClose.play = async ({ canvasElement }) => {
   await userEvent.click(listToggle);
   await expect(listToggle).toHaveAttribute('aria-expanded', 'true');
   await waitFor(() => expect(getBody(listToggle)).toHaveAttribute('aria-hidden', 'false'));
+  await waitFor(() => expect(getBodyHeight(listToggle)).toBeGreaterThan(0));
 
   // a step with details opens on its own; a step without details is not a button
   const stepToggle = getByRole('button', { name: /Searched payments/ });
@@ -40,11 +45,13 @@ OpenAndClose.play = async ({ canvasElement }) => {
   await userEvent.click(stepToggle);
   await expect(stepToggle).toHaveAttribute('aria-expanded', 'true');
   await waitFor(() => expect(getBody(stepToggle)).toHaveAttribute('aria-hidden', 'false'));
+  await waitFor(() => expect(getBodyHeight(stepToggle)).toBeGreaterThan(0));
 
   // closes the list again
   await userEvent.click(listToggle);
   await expect(listToggle).toHaveAttribute('aria-expanded', 'false');
   await waitFor(() => expect(getBody(listToggle)).toHaveAttribute('aria-hidden', 'true'));
+  await waitFor(() => expect(getBodyHeight(listToggle)).toBe(0));
 };
 
 export const KeyboardToggle: StoryFn = () => <TraceWithDetails />;
@@ -59,6 +66,20 @@ KeyboardToggle.play = async ({ canvasElement }) => {
   await expect(listToggle).toHaveAttribute('aria-expanded', 'true');
   await userEvent.keyboard(' ');
   await expect(listToggle).toHaveAttribute('aria-expanded', 'false');
+
+  // open the list again, then reach the step row from the keyboard
+  await userEvent.keyboard('{Enter}');
+  await expect(listToggle).toHaveAttribute('aria-expanded', 'true');
+  const stepToggle = getByRole('button', { name: /Searched payments/ });
+  await userEvent.tab();
+  await expect(stepToggle).toHaveFocus();
+  // keyboard focus shows the focus ring on the row
+  await waitFor(() => expect(getComputedStyle(stepToggle).outlineStyle).toBe('solid'));
+  await userEvent.keyboard('{Enter}');
+  await expect(stepToggle).toHaveAttribute('aria-expanded', 'true');
+  await waitFor(() => expect(getBodyHeight(stepToggle)).toBeGreaterThan(0));
+  await userEvent.keyboard(' ');
+  await expect(stepToggle).toHaveAttribute('aria-expanded', 'false');
 };
 
 export default {
