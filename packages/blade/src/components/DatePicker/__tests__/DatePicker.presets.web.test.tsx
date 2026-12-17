@@ -413,6 +413,23 @@ describe('<DatePicker /> displayFormat="compact" trailing date', () => {
     expect(getByText(humanize(date))).toBeInTheDocument();
   });
 
+  it('links the trailing date to the field as its description, after the help text', () => {
+    const date = dayjs().add(7, 'day').toDate();
+    const { getByRole } = renderWithTheme(
+      <DatePicker
+        label="Due date"
+        helpText="Counted from today"
+        selectionType="single"
+        presets={singlePresets}
+        defaultValue={date}
+        displayFormat="compact"
+      />,
+    );
+
+    const field = getByRole('combobox', { name: /Due date/i });
+    expect(field).toHaveAccessibleDescription(`Counted from today ${humanize(date)}`);
+  });
+
   it('shows the date alone, with no trailing text, for a custom date', () => {
     const date = dayjs().add(9, 'day').toDate();
     const { getByDisplayValue, queryByTestId } = renderWithTheme(
@@ -454,7 +471,7 @@ describe('<DatePicker /> displayFormat="compact" trailing date', () => {
     expect(trailing.textContent).toContain(dayjs(start).format('D'));
   });
 
-  it('hides the trailing date entirely when it does not fit beside the full label', () => {
+  it('hides the visible trailing date when it does not fit beside the full label', () => {
     // 100px of text room while the date is shown, 180px once it is hidden
     jest
       .spyOn(trailingTextFit, 'getInputContentWidth')
@@ -477,6 +494,32 @@ describe('<DatePicker /> displayFormat="compact" trailing date', () => {
 
     expect(getByDisplayValue('In 7 days')).toBeInTheDocument();
     expect(queryByTestId('datepicker-trailing-date')).toBeNull();
+  });
+
+  it('keeps the date for screen readers when it does not fit beside the label', () => {
+    jest
+      .spyOn(trailingTextFit, 'getInputContentWidth')
+      .mockImplementation(() =>
+        document.querySelector('[data-testid="datepicker-trailing-date"]') ? 100 : 180,
+      );
+    jest.spyOn(trailingTextFit, 'getTextWidth').mockImplementation(() => 120);
+
+    const date = dayjs().add(7, 'day').toDate();
+    const { getByRole, queryByTestId, getByTestId } = renderWithTheme(
+      <DatePicker
+        label="Due date"
+        selectionType="single"
+        presets={singlePresets}
+        defaultValue={date}
+        displayFormat="compact"
+      />,
+    );
+
+    expect(queryByTestId('datepicker-trailing-date')).toBeNull();
+    expect(getByTestId('datepicker-trailing-date-hidden')).toHaveTextContent(humanize(date));
+    expect(getByRole('combobox', { name: /Due date/i })).toHaveAccessibleDescription(
+      humanize(date),
+    );
   });
 
   it('shows the trailing date again once the field is wide enough', () => {

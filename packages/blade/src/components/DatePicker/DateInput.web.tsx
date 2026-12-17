@@ -18,6 +18,8 @@ import { useDatePickerContext } from './DatePickerContext';
 import { useTrailingTextFit } from './useTrailingTextFit';
 import BaseBox from '~components/Box/BaseBox';
 import { Text } from '~components/Typography';
+import { VisuallyHidden } from '~components/VisuallyHidden';
+import { useId } from '~utils/useId';
 import { useMergeRefs } from '~utils/useMergeRefs';
 import { metaAttribute } from '~utils/metaAttribute';
 import { TextInput } from '~components/Input/TextInput';
@@ -231,9 +233,13 @@ const _DateInput = (
     trailingText: trailingDate,
     isEnabled: Boolean(showPresetLabel && trailingDate),
   });
+  // The date is linked to the field as its description, so screen readers announce it with the
+  // label. When it doesn't fit, it stays in the DOM as visually hidden text.
+  const trailingDateId = useId('datepicker-trailing-date');
   const trailingDateElement = isTrailingVisible ? (
     <BaseBox
       ref={trailingRef as never}
+      id={trailingDateId}
       display="flex"
       alignItems="center"
       flexShrink={0}
@@ -250,6 +256,12 @@ const _DateInput = (
       </Text>
     </BaseBox>
   ) : undefined;
+  const hiddenTrailingDateElement =
+    showPresetLabel && trailingDate && !isTrailingVisible ? (
+      <VisuallyHidden testID="datepicker-trailing-date-hidden">
+        <BaseBox id={trailingDateId}>{trailingDate}</BaseBox>
+      </VisuallyHidden>
+    ) : null;
 
   // Show a humanised date range (e.g. "7 Jun - 12 Jun 2026") for compact mode custom selections
   // (i.e. no matching preset label). Only applies to the day picker (DD/MM/YYYY) since it is a
@@ -339,23 +351,27 @@ const _DateInput = (
   };
 
   return (
-    <TextInput
-      {...textInputProps}
-      ref={mergedRef as never}
-      {...getInputDisplayProps()}
-      onClick={(e) => {
-        if (textInputProps.isDisabled) {
-          return;
-        }
-        textInputProps.onClick?.(e);
-      }}
-      onKeyDown={({ event }) => {
-        // @ts-expect-error
-        textInputProps.onKeyDown?.(event);
-      }}
-      showClearButton={showClearButton}
-      onClearButtonClick={onClearButtonClick}
-    />
+    <>
+      <TextInput
+        {...textInputProps}
+        ref={mergedRef as never}
+        {...getInputDisplayProps()}
+        additionalDescribedById={showPresetLabel && trailingDate ? trailingDateId : undefined}
+        onClick={(e) => {
+          if (textInputProps.isDisabled) {
+            return;
+          }
+          textInputProps.onClick?.(e);
+        }}
+        onKeyDown={({ event }) => {
+          // @ts-expect-error
+          textInputProps.onKeyDown?.(event);
+        }}
+        showClearButton={showClearButton}
+        onClearButtonClick={onClearButtonClick}
+      />
+      {hiddenTrailingDateElement}
+    </>
   );
 };
 
