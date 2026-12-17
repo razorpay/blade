@@ -58,7 +58,9 @@ type ChartAreaProps = {
    */
   name: RechartAreaProps['name'];
   /**
-   * The stack id of the area chart.
+   * The stack id of the area. Areas with the same `stackId` stack on top of each other.
+   * Without one, the area draws from zero on its own (no stacking).
+   * @default undefined
    */
   stackId?: RechartAreaProps['stackId'];
   /**

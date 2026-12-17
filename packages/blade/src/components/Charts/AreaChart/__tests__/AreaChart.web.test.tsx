@@ -12,10 +12,16 @@ const mockData = [
   { name: 'Apr', sales: 5000, profit: 2500, revenue: 7500 },
 ];
 // Thanks to : https://jskim1991.medium.com/react-writing-tests-with-graphs-9b7f2c9eeefc
+// The props each recharts <Area> receives, to check stacking without relying on layout in jsdom.
+const mockRechartsAreaProps: Array<Record<string, unknown>> = [];
 jest.mock('recharts', () => {
   const OriginalModule = jest.requireActual('recharts');
   return {
     ...OriginalModule,
+    Area: (props: Record<string, unknown>) => {
+      mockRechartsAreaProps.push(props);
+      return <OriginalModule.Area {...props} />;
+    },
     ResponsiveContainer: ({ children }: { children: React.ReactNode }) => (
       <OriginalModule.ResponsiveContainer width={800} height={800}>
         {children}
@@ -160,5 +166,35 @@ describe('<AreaChart />', () => {
     expect(bridgePath).toHaveAttribute('stroke-dasharray', '5 5');
     // A curved path is sampled at many points, so the `d` attribute has multiple line-to commands.
     expect((bridgePath.getAttribute('d')?.match(/L/g) ?? []).length).toBeGreaterThan(1);
+  });
+
+  const getStackIds = (): Record<string, unknown> =>
+    Object.fromEntries(mockRechartsAreaProps.map((props) => [props.dataKey, props.stackId]));
+
+  it('should not stack areas when no stackId is passed', () => {
+    mockRechartsAreaProps.length = 0;
+    renderWithTheme(
+      <Box width="500px" height="500px">
+        <ChartAreaWrapper data={mockData}>
+          <ChartArea dataKey="sales" name="Sales" />
+          <ChartArea dataKey="profit" name="Profit" />
+        </ChartAreaWrapper>
+      </Box>,
+    );
+    // recharts stacks areas that share a stackId; undefined means each area draws from zero.
+    expect(getStackIds()).toEqual({ sales: undefined, profit: undefined });
+  });
+
+  it('should stack areas that share a stackId', () => {
+    mockRechartsAreaProps.length = 0;
+    renderWithTheme(
+      <Box width="500px" height="500px">
+        <ChartAreaWrapper data={mockData}>
+          <ChartArea dataKey="sales" name="Sales" stackId="1" />
+          <ChartArea dataKey="profit" name="Profit" stackId="1" />
+        </ChartAreaWrapper>
+      </Box>,
+    );
+    expect(getStackIds()).toEqual({ sales: '1', profit: '1' });
   });
 });
