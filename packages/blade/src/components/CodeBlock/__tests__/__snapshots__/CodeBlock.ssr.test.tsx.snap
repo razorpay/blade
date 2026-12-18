@@ -52,7 +52,7 @@ exports[`<CodeBlock /> should render CodeBlock on server 2`] = `
   min-width: 0px;
 }
 
-.c7.c7.c7.c7.c7 {
+.c5.c5.c5.c5.c5 {
   display: -webkit-box;
   display: -webkit-flex;
   display: -ms-flexbox;
@@ -67,69 +67,12 @@ exports[`<CodeBlock /> should render CodeBlock on server 2`] = `
   gap: 12px;
 }
 
-.c9.c9.c9.c9.c9 {
+.c7.c7.c7.c7.c7 {
   overflow-x: auto;
   -webkit-flex: 1;
   -ms-flex: 1;
   flex: 1;
   min-width: 0px;
-}
-
-.c6.c6.c6.c6.c6 {
-  display: -webkit-inline-box;
-  display: -webkit-inline-flex;
-  display: -ms-inline-flexbox;
-  display: inline-flex;
-}
-
-.c5.c5.c5.c5.c5 {
-  border: none;
-  cursor: pointer;
-  padding: 0;
-  border-radius: 2px;
-  background: transparent;
-  display: -webkit-box;
-  display: -webkit-flex;
-  display: -ms-flexbox;
-  display: flex;
-  -webkit-align-items: center;
-  -webkit-box-align: center;
-  -ms-flex-align: center;
-  align-items: center;
-  -webkit-box-pack: center;
-  -webkit-justify-content: center;
-  -ms-flex-pack: center;
-  justify-content: center;
-  color: hsla(204,9%,42%,1);
-  -webkit-transition-property: color,box-shadow;
-  transition-property: color,box-shadow;
-  -webkit-transition-duration: 160ms;
-  transition-duration: 160ms;
-  -webkit-transition-timing-function: cubic-bezier(0.3,0,0.2,1);
-  transition-timing-function: cubic-bezier(0.3,0,0.2,1);
-}
-
-.c5.c5.c5.c5.c5:hover:not([disabled]) {
-  color: hsla(200,10%,18%,1);
-  background-color: transparent;
-}
-
-.c5.c5.c5.c5.c5:focus-visible {
-  outline: 4px solid hsla(218,89%,51%,0.18);
-  outline-offset: 1px;
-  -webkit-transition-property: outline-width;
-  transition-property: outline-width;
-  -webkit-transition-duration: 80ms;
-  transition-duration: 80ms;
-  -webkit-transition-timing-function: cubic-bezier(0.3,0,0.2,1);
-  transition-timing-function: cubic-bezier(0.3,0,0.2,1);
-  z-index: 2;
-  color: hsla(200,10%,18%,1);
-  background-color: transparent;
-}
-
-.c5.c5.c5.c5.c5:active {
-  color: hsla(200,10%,18%,1);
 }
 
 .c3.c3.c3.c3.c3 {
@@ -172,7 +115,7 @@ exports[`<CodeBlock /> should render CodeBlock on server 2`] = `
   padding: 0;
 }
 
-.c8.c8.c8.c8.c8 {
+.c6.c6.c6.c6.c6 {
   color: hsla(206,10%,29%,0.32);
   font-family: "Menlo",San Francisco Mono,Courier New,Roboto Mono,monospace;
   font-size: 0.75rem;
@@ -190,7 +133,7 @@ exports[`<CodeBlock /> should render CodeBlock on server 2`] = `
   padding: 0;
 }
 
-.c10.c10.c10.c10.c10 {
+.c8.c8.c8.c8.c8 {
   color: hsla(0,0%,2%,1);
   font-family: "Menlo",San Francisco Mono,Courier New,Roboto Mono,monospace;
   font-size: 0.75rem;
@@ -268,10 +211,7 @@ exports[`<CodeBlock /> should render CodeBlock on server 2`] = `
 }
 
 @media (prefers-reduced-motion:reduce) {
-  .c6.c6.c6.c6.c6 {
-    -webkit-animation: none;
-    animation: none;
-  }
+
 }
 
 <div
@@ -306,42 +246,9 @@ exports[`<CodeBlock /> should render CodeBlock on server 2`] = `
       >
         json
       </p>
-      <button
-        aria-label="Copy code"
-        class="c5"
-        data-blade-component="icon-button"
-        type="button"
-      >
-        <span
-          class="c6"
-        >
-          <svg
-            aria-hidden="true"
-            class="Svgweb__StyledSvg-vcmjs8-0"
-            data-blade-component="icon"
-            fill="none"
-            height="12px"
-            viewBox="0 0 24 24"
-            width="12px"
-          >
-            <path
-              d="M3 4C3 3.44772 3.44772 3 4 3H13C13.5523 3 14 3.44772 14 4V5C14 5.55228 14.4477 6 15 6C15.5523 6 16 5.55228 16 5V4C16 2.34315 14.6569 1 13 1H4C2.34315 1 1 2.34315 1 4V13C1 14.6569 2.34315 16 4 16H5C5.55228 16 6 15.5523 6 15C6 14.4477 5.55228 14 5 14H4C3.44772 14 3 13.5523 3 13V4Z"
-              data-blade-component="svg-path"
-              fill="currentColor"
-            />
-            <path
-              clip-rule="evenodd"
-              d="M11 8C9.34315 8 8 9.34315 8 11V20C8 21.6569 9.34315 23 11 23H20C21.6569 23 23 21.6569 23 20V11C23 9.34315 21.6569 8 20 8H11ZM10 11C10 10.4477 10.4477 10 11 10H20C20.5523 10 21 10.4477 21 11V20C21 20.5523 20.5523 21 20 21H11C10.4477 21 10 20.5523 10 20V11Z"
-              data-blade-component="svg-path"
-              fill="currentColor"
-              fill-rule="evenodd"
-            />
-          </svg>
-        </span>
-      </button>
     </div>
     <div
-      class="c7"
+      class="c5"
       data-blade-component="base-box"
     >
       <div
@@ -350,7 +257,7 @@ exports[`<CodeBlock /> should render CodeBlock on server 2`] = `
         data-blade-component="base-box"
       >
         <div
-          class="c8"
+          class="c6"
           data-blade-component="base-text"
           letter-spacing="100"
           style="white-space:pre;tab-size:2"
@@ -361,11 +268,11 @@ exports[`<CodeBlock /> should render CodeBlock on server 2`] = `
         </div>
       </div>
       <div
-        class="c9"
+        class="c7"
         data-blade-component="base-box"
       >
         <div
-          class="c10"
+          class="c8"
           data-blade-component="base-text"
           letter-spacing="100"
           style="white-space:pre;tab-size:2"
