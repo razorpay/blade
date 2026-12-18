@@ -501,10 +501,11 @@ class RayMount {
     this.voiceFailed = false;
     if (!stream || this.reducedMotion) return;
     whenIdle(() => {
-      if (this.disposed) return;
+      if (this.disposed || this.voiceStream !== stream) return;
       // made ahead, but resting (suspended) till a Ray listens: a running context keeps the page's audio going for nothing;
       // listen() resumes it
       const ctx = RayMount.audioContext();
+      if (!ctx) this.voiceFailed = true;
       if (ctx && ![...RayMount.up].some((m) => m.voice)) ctx.suspend().catch(() => undefined);
     }, 500);
   }
@@ -976,11 +977,13 @@ class RayMount {
   private listen(): NonNullable<RayMount['voice']> | null {
     if (this.voice || this.voiceFailed) return this.voice;
     const stream = this.voiceStream;
-    const ctx = stream?.getAudioTracks().length ? RayMount.audioContext() : null;
-    if (!stream || !ctx) {
+    if (!stream?.getAudioTracks().length) {
       this.voiceFailed = Boolean(stream);
       return null;
     }
+    // The idle callback may still be pending when the mic film starts. Wait for it instead of constructing a context in a frame.
+    const ctx = RayMount.audio;
+    if (!ctx) return null;
     try {
       const analyser = ctx.createAnalyser();
       analyser.fftSize = 1024;
