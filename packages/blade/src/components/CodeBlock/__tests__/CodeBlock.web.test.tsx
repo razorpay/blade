@@ -10,7 +10,15 @@ const code = `{
   "status": "captured"
 }`;
 
+const stubClipboard = (clipboard?: { writeText: jest.Mock }): void => {
+  Object.defineProperty(navigator, 'clipboard', { value: clipboard, configurable: true });
+};
+
 describe('<CodeBlock />', () => {
+  // jsdom has no clipboard, and the copy button hides without one
+  beforeEach(() => stubClipboard({ writeText: jest.fn().mockResolvedValue(undefined) }));
+  afterEach(() => stubClipboard(undefined));
+
   it('should render the header, line numbers and code', () => {
     const { container, getByText } = renderWithTheme(
       <CodeBlock title="refund.json" language="json" code={code} />,
@@ -48,7 +56,7 @@ describe('<CodeBlock />', () => {
   it('should copy the code and call onCopy', async () => {
     const user = userEvent.setup();
     const writeText = jest.fn().mockResolvedValue(undefined);
-    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    stubClipboard({ writeText });
     const onCopy = jest.fn();
     const { getByRole } = renderWithTheme(<CodeBlock code={code} onCopy={onCopy} />);
 
@@ -61,7 +69,7 @@ describe('<CodeBlock />', () => {
   it('should not show copied or call onCopy when the browser refuses to copy', async () => {
     const user = userEvent.setup();
     const writeText = jest.fn().mockRejectedValue(new Error('Write permission denied'));
-    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    stubClipboard({ writeText });
     const onCopy = jest.fn();
     const { getByRole } = renderWithTheme(<CodeBlock code={code} onCopy={onCopy} />);
 
@@ -71,10 +79,19 @@ describe('<CodeBlock />', () => {
     expect(getByRole('button', { name: 'Copy code' })).toBeInTheDocument();
   });
 
+  it('should hide the copy button when the browser gives no clipboard', () => {
+    stubClipboard(undefined);
+    const { queryByRole, getByText } = renderWithTheme(
+      <CodeBlock title="refund.json" code={code} onCopy={jest.fn()} />,
+    );
+    expect(getByText('refund.json')).toBeInTheDocument();
+    expect(queryByRole('button')).not.toBeInTheDocument();
+  });
+
   it('should show tabs 2 spaces wide and copy them as tabs', async () => {
     const user = userEvent.setup();
     const writeText = jest.fn().mockResolvedValue(undefined);
-    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    stubClipboard({ writeText });
     const tabbed = 'if (ok) {\n\treturn;\n}';
     const { container, getByRole } = renderWithTheme(
       <CodeBlock code={tabbed} showLineNumbers={false} onCopy={jest.fn()} />,

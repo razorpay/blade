@@ -9,7 +9,7 @@ CodeBlock shows code, JSON or terminal output as plain text in a bordered box. A
 ## Important Constraints
 
 - `code` is required and is plain text. It is never parsed as HTML, and there is no syntax colouring; `language` is a label only.
-- On React Native, Blade has no clipboard library, so the copy button only shows when `onCopy` is set, and the product copies the code in `onCopy`. On web, CodeBlock copies the code itself and then calls `onCopy`.
+- On React Native, Blade has no clipboard library, so the copy button only shows when `onCopy` is set, and the product copies the code in `onCopy`. On web, CodeBlock copies the code itself and then calls `onCopy`; where the browser gives no clipboard (such as a page not served over https), the copy button hides.
 - The header shows only when there is something in it: a `title`, a `language` or a copy button.
 
 ## TypeScript Types

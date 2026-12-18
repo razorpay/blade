@@ -41,16 +41,18 @@ const CodeBlockCopyPop = ({
   isCopied: boolean;
   children: React.ReactNode;
 }): React.ReactElement => {
-  const hasChanged = React.useRef(false);
-  const previous = React.useRef(isCopied);
-  if (previous.current !== isCopied) {
-    hasChanged.current = true;
-    previous.current = isCopied;
+  // Remembers whether the icon has changed since mount. Kept in state, not refs, so a render
+  // React throws away can't leave a wrong value behind.
+  const [previous, setPrevious] = React.useState(isCopied);
+  const [hasChanged, setHasChanged] = React.useState(false);
+  if (previous !== isCopied) {
+    setPrevious(isCopied);
+    setHasChanged(true);
   }
 
   // a new key restarts the animation each time the icon changes
   return (
-    <StyledCodeBlockCopyPop key={String(isCopied)} $shouldAnimate={hasChanged.current}>
+    <StyledCodeBlockCopyPop key={String(isCopied)} $shouldAnimate={hasChanged}>
       {children}
     </StyledCodeBlockCopyPop>
   );

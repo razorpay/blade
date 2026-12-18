@@ -44,7 +44,8 @@ type CodeBlockProps = {
   /**
    * Called after someone presses copy.
    *
-   * On web, the code is copied to the clipboard before this is called. On React Native, Blade
+   * On web, the code is copied to the clipboard before this is called. Where the browser gives
+   * no clipboard, such as a page not served over https, the copy button hides. On React Native, Blade
    * has no clipboard library, so the copy button only shows when `onCopy` is set, and the product
    * copies the code here.
    */
