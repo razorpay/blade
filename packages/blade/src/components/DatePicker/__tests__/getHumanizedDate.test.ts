@@ -23,6 +23,36 @@ describe('getHumanizedDate', () => {
     expect(result).toBe('1-23 Jun 2026');
   });
 
+  it('should format a range that starts and ends on the same day as a single date', () => {
+    const result = getHumanizedDate({
+      date: [new Date(2026, 10, 10), new Date(2026, 10, 10)],
+      locale,
+      selectionType: 'range',
+    });
+
+    expect(result).toBe('10 Nov 2026');
+  });
+
+  it('should treat a same-day range with different times as a single date', () => {
+    const result = getHumanizedDate({
+      date: [new Date(2026, 10, 10, 0, 0, 0), new Date(2026, 10, 10, 23, 59, 59)],
+      locale,
+      selectionType: 'range',
+    });
+
+    expect(result).toBe('10 Nov 2026');
+  });
+
+  it('should keep both days for a range across two consecutive days', () => {
+    const result = getHumanizedDate({
+      date: [new Date(2026, 10, 10), new Date(2026, 10, 11)],
+      locale,
+      selectionType: 'range',
+    });
+
+    expect(result).toBe('10-11 Nov 2026');
+  });
+
   it('should format a same-year, different-month range without repeating the year on the start date', () => {
     const result = getHumanizedDate({
       date: [new Date(2026, 5, 7), new Date(2026, 6, 12)],
