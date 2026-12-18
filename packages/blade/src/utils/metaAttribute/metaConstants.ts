@@ -41,6 +41,7 @@ export const MetaConstants = {
   ChipGroup: 'chip-group',
   ChipLabel: 'chip-label',
   Code: 'code',
+  CodeBlock: 'code-block',
   ColorInput: 'color-input',
   Component: 'blade-component',
   Counter: 'counter',

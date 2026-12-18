@@ -28,6 +28,7 @@ One line per component. Read `<Name>.md` in this directory for full props, const
 - **Checkbox**: Checkbox is a form control that allows users to select one or multiple options from a set of choices.
 - **Chip**: Chip and ChipGroup components enable users to make selections, filter content, and trigger actions through selectable elements.
 - **Code**: The Code component is designed for displaying inline code snippets, token names, or variable names within text content.
+- **CodeBlock**: CodeBlock shows code, JSON or terminal output as plain text, with a header (title, language and copy button) and line numbers. Use the negative colour for errors.
 - **Collapsible**: Collapsible is a component that allows users to toggle the visibility of hidden content within a container.
 - **ColorInput**: ColorInput is a form input for picking a color.
 - **Counter**: Counter is a visual indicator that displays numerical values, tallies, or counts within a specific context.

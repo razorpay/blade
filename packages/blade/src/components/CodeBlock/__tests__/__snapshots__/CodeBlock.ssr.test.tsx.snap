@@ -1,0 +1,381 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`<CodeBlock /> should render CodeBlock on server 1`] = `
+"<div id="root"><div style="border-color:hsla(206, 10%, 29%, 0.12)" data-blade-component="code-block" class="BaseBox-bksIuc kKNacd"><div style="border-bottom-color:hsla(206, 10%, 29%, 0.12)" data-blade-component="base-box" class="BaseBox-bksIuc cgneMT"><div data-blade-component="base-box" class="BaseBox-bksIuc fZLfoV"><p letter-spacing="50" class="StyledBaseText-foUshD eNdZyt" data-blade-component="text">refund.json</p></div><p letter-spacing="50" class="StyledBaseText-foUshD iYLZKY" data-blade-component="text">json</p><button type="button" aria-label="Copy code" data-blade-component="icon-button" class="StyledIconButtonweb__StyledButton-sc-1f4cg7d-0 bZgFnT"><span class="CodeBlockCopyPopweb__StyledCodeBlockCopyPop-sc-17qzunu-0 BxATA"><svg aria-hidden="true" data-blade-component="icon" height="12px" viewBox="0 0 24 24" width="12px" fill="none" class="Svgweb__StyledSvg-vcmjs8-0"><path d="M3 4C3 3.44772 3.44772 3 4 3H13C13.5523 3 14 3.44772 14 4V5C14 5.55228 14.4477 6 15 6C15.5523 6 16 5.55228 16 5V4C16 2.34315 14.6569 1 13 1H4C2.34315 1 1 2.34315 1 4V13C1 14.6569 2.34315 16 4 16H5C5.55228 16 6 15.5523 6 15C6 14.4477 5.55228 14 5 14H4C3.44772 14 3 13.5523 3 13V4Z" fill="currentColor" data-blade-component="svg-path"></path><path d="M11 8C9.34315 8 8 9.34315 8 11V20C8 21.6569 9.34315 23 11 23H20C21.6569 23 23 21.6569 23 20V11C23 9.34315 21.6569 8 20 8H11ZM10 11C10 10.4477 10.4477 10 11 10H20C20.5523 10 21 10.4477 21 11V20C21 20.5523 20.5523 21 20 21H11C10.4477 21 10 20.5523 10 20V11Z" clip-rule="evenodd" fill="currentColor" fill-rule="evenodd" data-blade-component="svg-path"></path></svg></span></button></div><div data-blade-component="base-box" class="BaseBox-bksIuc enOakl"><div aria-hidden="true" data-blade-component="base-box" class="BaseBox-bksIuc"><div letter-spacing="100" class="StyledBaseText-foUshD cfsOCp" style="white-space:pre;tab-size:2" data-blade-component="base-text">1
+2
+3</div></div><div data-blade-component="base-box" class="BaseBox-bksIuc ePjoAi"><div letter-spacing="100" class="StyledBaseText-foUshD WKgGb" style="white-space:pre;tab-size:2" data-blade-component="base-text">{
+  &quot;amount&quot;: 249900
+}</div></div></div></div></div>"
+`;
+
+exports[`<CodeBlock /> should render CodeBlock on server 2`] = `
+.c0.c0.c0.c0.c0 {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  overflow: hidden;
+  -webkit-flex-direction: column;
+  -ms-flex-direction: column;
+  flex-direction: column;
+  background-color: hsla(0,0%,97%,1);
+  border-radius: 12px;
+  border-width: 1px;
+  border-style: solid;
+}
+
+.c1.c1.c1.c1.c1 {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-flex-direction: row;
+  -ms-flex-direction: row;
+  flex-direction: row;
+  -webkit-align-items: center;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-right: 8px;
+  padding-left: 12px;
+  gap: 8px;
+  border-bottom-width: 1px;
+  border-bottom-style: solid;
+}
+
+.c2.c2.c2.c2.c2 {
+  -webkit-flex: 1;
+  -ms-flex: 1;
+  flex: 1;
+  min-width: 0px;
+}
+
+.c7.c7.c7.c7.c7 {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-flex-direction: row;
+  -ms-flex-direction: row;
+  flex-direction: row;
+  padding-top: 12px;
+  padding-bottom: 12px;
+  padding-right: 16px;
+  padding-left: 16px;
+  gap: 12px;
+}
+
+.c9.c9.c9.c9.c9 {
+  overflow-x: auto;
+  -webkit-flex: 1;
+  -ms-flex: 1;
+  flex: 1;
+  min-width: 0px;
+}
+
+.c6.c6.c6.c6.c6 {
+  display: -webkit-inline-box;
+  display: -webkit-inline-flex;
+  display: -ms-inline-flexbox;
+  display: inline-flex;
+}
+
+.c5.c5.c5.c5.c5 {
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  border-radius: 2px;
+  background: transparent;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-align-items: center;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+  -ms-flex-pack: center;
+  justify-content: center;
+  color: hsla(204,9%,42%,1);
+  -webkit-transition-property: color,box-shadow;
+  transition-property: color,box-shadow;
+  -webkit-transition-duration: 160ms;
+  transition-duration: 160ms;
+  -webkit-transition-timing-function: cubic-bezier(0.3,0,0.2,1);
+  transition-timing-function: cubic-bezier(0.3,0,0.2,1);
+}
+
+.c5.c5.c5.c5.c5:hover:not([disabled]) {
+  color: hsla(200,10%,18%,1);
+  background-color: transparent;
+}
+
+.c5.c5.c5.c5.c5:focus-visible {
+  outline: 4px solid hsla(218,89%,51%,0.18);
+  outline-offset: 1px;
+  -webkit-transition-property: outline-width;
+  transition-property: outline-width;
+  -webkit-transition-duration: 80ms;
+  transition-duration: 80ms;
+  -webkit-transition-timing-function: cubic-bezier(0.3,0,0.2,1);
+  transition-timing-function: cubic-bezier(0.3,0,0.2,1);
+  z-index: 2;
+  color: hsla(200,10%,18%,1);
+  background-color: transparent;
+}
+
+.c5.c5.c5.c5.c5:active {
+  color: hsla(200,10%,18%,1);
+}
+
+.c3.c3.c3.c3.c3 {
+  color: hsla(200,10%,18%,1);
+  font-family: "Inter","Inter Fallback Arial",Arial;
+  font-size: 0.75rem;
+  font-weight: 500;
+  font-style: normal;
+  -webkit-text-decoration-line: none;
+  text-decoration-line: none;
+  line-height: 1.0625rem;
+  -webkit-letter-spacing: -0.15600000000000003px;
+  -moz-letter-spacing: -0.15600000000000003px;
+  -ms-letter-spacing: -0.15600000000000003px;
+  letter-spacing: -0.15600000000000003px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  display: -webkit-box;
+  line-clamp: 1;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow-wrap: break-word;
+}
+
+.c4.c4.c4.c4.c4 {
+  color: hsla(204,9%,42%,1);
+  font-family: "Inter","Inter Fallback Arial",Arial;
+  font-size: 0.6875rem;
+  font-weight: 400;
+  font-style: normal;
+  -webkit-text-decoration-line: none;
+  text-decoration-line: none;
+  line-height: 1rem;
+  -webkit-letter-spacing: -0.14300000000000002px;
+  -moz-letter-spacing: -0.14300000000000002px;
+  -ms-letter-spacing: -0.14300000000000002px;
+  letter-spacing: -0.14300000000000002px;
+  margin: 0;
+  padding: 0;
+}
+
+.c8.c8.c8.c8.c8 {
+  color: hsla(206,10%,29%,0.32);
+  font-family: "Menlo",San Francisco Mono,Courier New,Roboto Mono,monospace;
+  font-size: 0.75rem;
+  font-weight: 400;
+  font-style: normal;
+  -webkit-text-decoration-line: none;
+  text-decoration-line: none;
+  line-height: 1.0625rem;
+  -webkit-letter-spacing: 0px;
+  -moz-letter-spacing: 0px;
+  -ms-letter-spacing: 0px;
+  letter-spacing: 0px;
+  text-align: right;
+  margin: 0;
+  padding: 0;
+}
+
+.c10.c10.c10.c10.c10 {
+  color: hsla(0,0%,2%,1);
+  font-family: "Menlo",San Francisco Mono,Courier New,Roboto Mono,monospace;
+  font-size: 0.75rem;
+  font-weight: 400;
+  font-style: normal;
+  -webkit-text-decoration-line: none;
+  text-decoration-line: none;
+  line-height: 1.0625rem;
+  -webkit-letter-spacing: 0px;
+  -moz-letter-spacing: 0px;
+  -ms-letter-spacing: 0px;
+  letter-spacing: 0px;
+  margin: 0;
+  padding: 0;
+}
+
+@media screen and (min-width:320px) {
+  .c0.c0.c0.c0.c0 {
+    border-style: solid;
+  }
+}
+
+@media screen and (min-width:480px) {
+  .c0.c0.c0.c0.c0 {
+    border-style: solid;
+  }
+}
+
+@media screen and (min-width:768px) {
+  .c0.c0.c0.c0.c0 {
+    border-style: solid;
+  }
+}
+
+@media screen and (min-width:1024px) {
+  .c0.c0.c0.c0.c0 {
+    border-style: solid;
+  }
+}
+
+@media screen and (min-width:1200px) {
+  .c0.c0.c0.c0.c0 {
+    border-style: solid;
+  }
+}
+
+@media screen and (min-width:320px) {
+  .c1.c1.c1.c1.c1 {
+    border-bottom-style: solid;
+  }
+}
+
+@media screen and (min-width:480px) {
+  .c1.c1.c1.c1.c1 {
+    border-bottom-style: solid;
+  }
+}
+
+@media screen and (min-width:768px) {
+  .c1.c1.c1.c1.c1 {
+    border-bottom-style: solid;
+  }
+}
+
+@media screen and (min-width:1024px) {
+  .c1.c1.c1.c1.c1 {
+    border-bottom-style: solid;
+  }
+}
+
+@media screen and (min-width:1200px) {
+  .c1.c1.c1.c1.c1 {
+    border-bottom-style: solid;
+  }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .c6.c6.c6.c6.c6 {
+    -webkit-animation: none;
+    animation: none;
+  }
+}
+
+<div
+  id="root"
+>
+  <div
+    class="c0"
+    data-blade-component="code-block"
+    style="border-color:hsla(206, 10%, 29%, 0.12)"
+  >
+    <div
+      class="c1"
+      data-blade-component="base-box"
+      style="border-bottom-color:hsla(206, 10%, 29%, 0.12)"
+    >
+      <div
+        class="c2"
+        data-blade-component="base-box"
+      >
+        <p
+          class="c3"
+          data-blade-component="text"
+          letter-spacing="50"
+        >
+          refund.json
+        </p>
+      </div>
+      <p
+        class="c4"
+        data-blade-component="text"
+        letter-spacing="50"
+      >
+        json
+      </p>
+      <button
+        aria-label="Copy code"
+        class="c5"
+        data-blade-component="icon-button"
+        type="button"
+      >
+        <span
+          class="c6"
+        >
+          <svg
+            aria-hidden="true"
+            class="Svgweb__StyledSvg-vcmjs8-0"
+            data-blade-component="icon"
+            fill="none"
+            height="12px"
+            viewBox="0 0 24 24"
+            width="12px"
+          >
+            <path
+              d="M3 4C3 3.44772 3.44772 3 4 3H13C13.5523 3 14 3.44772 14 4V5C14 5.55228 14.4477 6 15 6C15.5523 6 16 5.55228 16 5V4C16 2.34315 14.6569 1 13 1H4C2.34315 1 1 2.34315 1 4V13C1 14.6569 2.34315 16 4 16H5C5.55228 16 6 15.5523 6 15C6 14.4477 5.55228 14 5 14H4C3.44772 14 3 13.5523 3 13V4Z"
+              data-blade-component="svg-path"
+              fill="currentColor"
+            />
+            <path
+              clip-rule="evenodd"
+              d="M11 8C9.34315 8 8 9.34315 8 11V20C8 21.6569 9.34315 23 11 23H20C21.6569 23 23 21.6569 23 20V11C23 9.34315 21.6569 8 20 8H11ZM10 11C10 10.4477 10.4477 10 11 10H20C20.5523 10 21 10.4477 21 11V20C21 20.5523 20.5523 21 20 21H11C10.4477 21 10 20.5523 10 20V11Z"
+              data-blade-component="svg-path"
+              fill="currentColor"
+              fill-rule="evenodd"
+            />
+          </svg>
+        </span>
+      </button>
+    </div>
+    <div
+      class="c7"
+      data-blade-component="base-box"
+    >
+      <div
+        aria-hidden="true"
+        class=""
+        data-blade-component="base-box"
+      >
+        <div
+          class="c8"
+          data-blade-component="base-text"
+          letter-spacing="100"
+          style="white-space:pre;tab-size:2"
+        >
+          1
+2
+3
+        </div>
+      </div>
+      <div
+        class="c9"
+        data-blade-component="base-box"
+      >
+        <div
+          class="c10"
+          data-blade-component="base-text"
+          letter-spacing="100"
+          style="white-space:pre;tab-size:2"
+        >
+          {
+  "amount": 249900
+}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+`;

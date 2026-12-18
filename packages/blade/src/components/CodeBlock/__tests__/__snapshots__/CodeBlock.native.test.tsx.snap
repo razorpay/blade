@@ -1,0 +1,398 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`<CodeBlock /> should render with a header and line numbers 1`] = `
+<View
+  style={
+    {
+      "flex": 1,
+    }
+  }
+>
+  <View
+    backgroundColor="surface.background.gray.subtle"
+    borderRadius="medium"
+    borderWidth="thin"
+    data-blade-component="code-block"
+    display="flex"
+    flexDirection="column"
+    overflow="hidden"
+    style={
+      [
+        {
+          "backgroundColor": "hsla(0, 0%, 97%, 1)",
+          "borderRadius": 12,
+          "borderStyle": "solid",
+          "borderWidth": 1,
+          "display": "flex",
+          "flexDirection": "column",
+          "overflow": "hidden",
+        },
+        {
+          "borderColor": "hsla(206, 10%, 29%, 0.12)",
+        },
+      ]
+    }
+  >
+    <View
+      alignItems="center"
+      borderBottomWidth="thin"
+      data-blade-component="base-box"
+      display="flex"
+      flexDirection="row"
+      gap="spacing.3"
+      style={
+        [
+          {
+            "alignItems": "center",
+            "borderBottomStyle": "solid",
+            "borderBottomWidth": 1,
+            "display": "flex",
+            "flexDirection": "row",
+            "gap": 8,
+            "paddingBottom": 4,
+            "paddingLeft": 12,
+            "paddingRight": 8,
+            "paddingTop": 4,
+          },
+          {
+            "borderBottomColor": "hsla(206, 10%, 29%, 0.12)",
+          },
+        ]
+      }
+    >
+      <View
+        data-blade-component="base-box"
+        minWidth="0px"
+        style={
+          [
+            {
+              "flexBasis": 0,
+              "flexGrow": 1,
+              "flexShrink": 1,
+              "minWidth": 0,
+            },
+          ]
+        }
+      >
+        <Text
+          accessible={true}
+          color="surface.text.gray.subtle"
+          data-blade-component="text"
+          fontFamily="text"
+          fontSize={75}
+          fontStyle="normal"
+          fontWeight="medium"
+          letterSpacing={50}
+          lineHeight={75}
+          numberOfLines={1}
+          style={
+            [
+              {
+                "color": "hsla(200, 10%, 18%, 1)",
+                "fontFamily": "Inter",
+                "fontSize": 12,
+                "fontStyle": "normal",
+                "fontWeight": "500",
+                "letterSpacing": -0.15600000000000003,
+                "lineHeight": 17,
+                "marginBottom": 0,
+                "marginLeft": 0,
+                "marginRight": 0,
+                "marginTop": 0,
+                "paddingBottom": 0,
+                "paddingLeft": 0,
+                "paddingRight": 0,
+                "paddingTop": 0,
+                "textDecorationLine": "none",
+              },
+            ]
+          }
+        >
+          refund.json
+        </Text>
+      </View>
+      <Text
+        accessible={true}
+        color="surface.text.gray.muted"
+        data-blade-component="text"
+        fontFamily="text"
+        fontSize={50}
+        fontStyle="normal"
+        fontWeight="regular"
+        letterSpacing={50}
+        lineHeight={50}
+        style={
+          [
+            {
+              "color": "hsla(204, 9%, 42%, 1)",
+              "fontFamily": "Inter",
+              "fontSize": 11,
+              "fontStyle": "normal",
+              "fontWeight": "400",
+              "letterSpacing": -0.14300000000000002,
+              "lineHeight": 16,
+              "marginBottom": 0,
+              "marginLeft": 0,
+              "marginRight": 0,
+              "marginTop": 0,
+              "paddingBottom": 0,
+              "paddingLeft": 0,
+              "paddingRight": 0,
+              "paddingTop": 0,
+              "textDecorationLine": "none",
+            },
+          ]
+        }
+      >
+        json
+      </Text>
+      <View
+        accessibilityLabel="Copy code"
+        accessibilityRole="button"
+        accessibilityState={
+          {
+            "busy": undefined,
+            "checked": undefined,
+            "disabled": undefined,
+            "expanded": undefined,
+            "selected": undefined,
+          }
+        }
+        accessibilityValue={
+          {
+            "max": undefined,
+            "min": undefined,
+            "now": undefined,
+            "text": undefined,
+          }
+        }
+        accessible={true}
+        collapsable={false}
+        emphasis="intense"
+        focusable={true}
+        onBlur={[Function]}
+        onClick={[Function]}
+        onFocus={[Function]}
+        onResponderGrant={[Function]}
+        onResponderMove={[Function]}
+        onResponderRelease={[Function]}
+        onResponderTerminate={[Function]}
+        onResponderTerminationRequest={[Function]}
+        onStartShouldSetResponder={[Function]}
+        style={
+          [
+            {
+              "alignSelf": "center",
+            },
+          ]
+        }
+      >
+        <View
+          style={
+            {
+              "opacity": 1,
+              "transform": [
+                {
+                  "scale": 1,
+                },
+              ],
+            }
+          }
+        >
+          <RNSVGSvgView
+            accessibilityElementsHidden={true}
+            align="xMidYMid"
+            bbHeight="12px"
+            bbWidth="12px"
+            data-blade-component="icon"
+            fill="none"
+            focusable={false}
+            height="12px"
+            importantForAccessibility="no-hide-descendants"
+            meetOrSlice={0}
+            minX={0}
+            minY={0}
+            style={
+              [
+                {
+                  "backgroundColor": "transparent",
+                  "borderWidth": 0,
+                },
+                [
+                  {},
+                ],
+                {
+                  "flex": 0,
+                  "height": 12,
+                  "width": 12,
+                },
+              ]
+            }
+            vbHeight={24}
+            vbWidth={24}
+            width="12px"
+          >
+            <RNSVGGroup
+              fill={null}
+              propList={
+                [
+                  "fill",
+                ]
+              }
+            >
+              <RNSVGPath
+                d="M3 4C3 3.44772 3.44772 3 4 3H13C13.5523 3 14 3.44772 14 4V5C14 5.55228 14.4477 6 15 6C15.5523 6 16 5.55228 16 5V4C16 2.34315 14.6569 1 13 1H4C2.34315 1 1 2.34315 1 4V13C1 14.6569 2.34315 16 4 16H5C5.55228 16 6 15.5523 6 15C6 14.4477 5.55228 14 5 14H4C3.44772 14 3 13.5523 3 13V4Z"
+                fill={
+                  {
+                    "payload": 4284575093,
+                    "type": 0,
+                  }
+                }
+                propList={
+                  [
+                    "fill",
+                  ]
+                }
+              />
+              <RNSVGPath
+                clipRule={0}
+                d="M11 8C9.34315 8 8 9.34315 8 11V20C8 21.6569 9.34315 23 11 23H20C21.6569 23 23 21.6569 23 20V11C23 9.34315 21.6569 8 20 8H11ZM10 11C10 10.4477 10.4477 10 11 10H20C20.5523 10 21 10.4477 21 11V20C21 20.5523 20.5523 21 20 21H11C10.4477 21 10 20.5523 10 20V11Z"
+                fill={
+                  {
+                    "payload": 4284575093,
+                    "type": 0,
+                  }
+                }
+                fillRule={0}
+                propList={
+                  [
+                    "fill",
+                    "fillRule",
+                  ]
+                }
+              />
+            </RNSVGGroup>
+          </RNSVGSvgView>
+        </View>
+      </View>
+    </View>
+    <View
+      data-blade-component="base-box"
+      display="flex"
+      flexDirection="row"
+      gap="spacing.4"
+      style={
+        [
+          {
+            "display": "flex",
+            "flexDirection": "row",
+            "gap": 12,
+            "paddingBottom": 12,
+            "paddingLeft": 16,
+            "paddingRight": 16,
+            "paddingTop": 12,
+          },
+        ]
+      }
+    >
+      <View
+        accessibilityElementsHidden={true}
+        data-blade-component="base-box"
+        importantForAccessibility="no-hide-descendants"
+        style={
+          [
+            {},
+          ]
+        }
+      >
+        <Text
+          accessible={true}
+          color="surface.text.gray.disabled"
+          data-blade-component="base-text"
+          fontFamily="code"
+          fontSize={75}
+          fontWeight="regular"
+          letterSpacing={100}
+          lineHeight={75}
+          style={
+            [
+              {
+                "color": "hsla(206, 10%, 29%, 0.32)",
+                "fontFamily": "Menlo",
+                "fontSize": 12,
+                "fontStyle": "normal",
+                "fontWeight": "400",
+                "letterSpacing": 0,
+                "lineHeight": 17,
+                "marginBottom": 0,
+                "marginLeft": 0,
+                "marginRight": 0,
+                "marginTop": 0,
+                "paddingBottom": 0,
+                "paddingLeft": 0,
+                "paddingRight": 0,
+                "paddingTop": 0,
+                "textAlign": "right",
+                "textDecorationLine": "none",
+              },
+            ]
+          }
+          textAlign="right"
+        >
+          1
+2
+3
+        </Text>
+      </View>
+      <RCTScrollView
+        horizontal={true}
+        showsHorizontalScrollIndicator={false}
+        style={
+          {
+            "flex": 1,
+          }
+        }
+      >
+        <View>
+          <Text
+            accessible={true}
+            color="surface.text.gray.normal"
+            data-blade-component="base-text"
+            fontFamily="code"
+            fontSize={75}
+            fontWeight="regular"
+            letterSpacing={100}
+            lineHeight={75}
+            style={
+              [
+                {
+                  "color": "hsla(0, 0%, 2%, 1)",
+                  "fontFamily": "Menlo",
+                  "fontSize": 12,
+                  "fontStyle": "normal",
+                  "fontWeight": "400",
+                  "letterSpacing": 0,
+                  "lineHeight": 17,
+                  "marginBottom": 0,
+                  "marginLeft": 0,
+                  "marginRight": 0,
+                  "marginTop": 0,
+                  "paddingBottom": 0,
+                  "paddingLeft": 0,
+                  "paddingRight": 0,
+                  "paddingTop": 0,
+                  "textDecorationLine": "none",
+                },
+              ]
+            }
+          >
+            {
+  "amount": 249900
+}
+          </Text>
+        </View>
+      </RCTScrollView>
+    </View>
+  </View>
+</View>
+`;
