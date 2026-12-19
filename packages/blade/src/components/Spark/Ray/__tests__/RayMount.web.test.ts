@@ -30,6 +30,118 @@ const actOf = (options: RayMountOptions): unknown => {
 };
 
 describe('RayMount', () => {
+  describe('voice preparation', () => {
+    let mount: RayMount;
+    let root: HTMLDivElement;
+    let callbacks: (() => void)[];
+    let previousIdle: PropertyDescriptor | undefined;
+    let previousAudio: PropertyDescriptor | undefined;
+    let context: any;
+    let createContext: jest.Mock;
+
+    const stream = (): MediaStream => ({ getAudioTracks: () => [{}] } as unknown as MediaStream);
+
+    beforeEach(() => {
+      callbacks = [];
+      previousIdle = Object.getOwnPropertyDescriptor(window, 'requestIdleCallback');
+      previousAudio = Object.getOwnPropertyDescriptor(window, 'AudioContext');
+      Object.defineProperty(window, 'requestIdleCallback', {
+        configurable: true,
+        value: (callback: () => void) => callbacks.push(callback),
+      });
+      context = {
+        createAnalyser: jest.fn(() => ({ fftSize: 0 })),
+        createMediaStreamSource: jest.fn(() => ({ connect: jest.fn(), disconnect: jest.fn() })),
+        resume: jest.fn(() => Promise.resolve()),
+        suspend: jest.fn(() => Promise.resolve()),
+        close: jest.fn(() => Promise.resolve()),
+      };
+      createContext = jest.fn(() => context);
+      Object.defineProperty(window, 'AudioContext', { configurable: true, value: createContext });
+      root = document.createElement('div');
+      document.body.append(root);
+      mount = new RayMount(root, base);
+    });
+
+    afterEach(() => {
+      mount.dispose();
+      root.remove();
+      if (previousIdle) Object.defineProperty(window, 'requestIdleCallback', previousIdle);
+      else Reflect.deleteProperty(window, 'requestIdleCallback');
+      if (previousAudio) Object.defineProperty(window, 'AudioContext', previousAudio);
+      else Reflect.deleteProperty(window, 'AudioContext');
+    });
+
+    it('waits for idle preparation before attaching a voice', () => {
+      const voice = stream();
+      mount.setVoiceStream(voice);
+      expect((mount as any).listen()).toBeNull();
+      expect(createContext).not.toHaveBeenCalled();
+      callbacks.forEach((callback) => callback());
+      expect((mount as any).listen()).not.toBeNull();
+      expect(context.createMediaStreamSource).toHaveBeenCalledWith(voice);
+      expect(createContext).toHaveBeenCalledTimes(1);
+    });
+
+    it('ignores idle preparation for a replaced or removed stream', () => {
+      mount.setVoiceStream(stream());
+      mount.setVoiceStream(stream());
+      mount.setVoiceStream(null);
+      callbacks.forEach((callback) => callback());
+      expect(createContext).not.toHaveBeenCalled();
+      expect((mount as any).listen()).toBeNull();
+    });
+
+    it('does not retry a failed context in a frame', () => {
+      createContext.mockImplementationOnce(() => {
+        throw new Error('Audio unavailable');
+      });
+      mount.setVoiceStream(stream());
+      callbacks.forEach((callback) => callback());
+      expect((mount as any).listen()).toBeNull();
+      expect((mount as any).listen()).toBeNull();
+      expect(createContext).toHaveBeenCalledTimes(1);
+      const replacement = stream();
+      callbacks = [];
+      mount.setVoiceStream(replacement);
+      callbacks.forEach((callback) => callback());
+      expect((mount as any).listen()).not.toBeNull();
+      expect(context.createMediaStreamSource).toHaveBeenCalledWith(replacement);
+    });
+
+    it('does not create audio after disposal', () => {
+      mount.setVoiceStream(stream());
+      mount.dispose();
+      callbacks.forEach((callback) => callback());
+      expect(createContext).not.toHaveBeenCalled();
+    });
+
+    it('prepares the mic film when a stream arrives before listening', () => {
+      const director = mount as any;
+      const load = jest.spyOn(director, 'film').mockReturnValue(null);
+      mount.setVoiceStream(stream());
+      expect(load).not.toHaveBeenCalled();
+      callbacks.forEach((callback) => callback());
+      expect(load).toHaveBeenCalledWith('mic');
+      expect(director.wantedFilms().has('mic')).toBe(true);
+      mount.update({ isListening: true });
+      mount.update({ isListening: false });
+      expect(director.wantedFilms().has('mic')).toBe(true);
+      mount.setVoiceStream(null);
+      expect(director.wantedFilms().has('mic')).toBe(false);
+      load.mockRestore();
+    });
+
+    it('does not preload a mic film for a stream removed before idle', () => {
+      const load = jest.spyOn(mount as any, 'film').mockReturnValue(null);
+      mount.setVoiceStream(stream());
+      mount.setVoiceStream(null);
+      callbacks.forEach((callback) => callback());
+      expect(load).not.toHaveBeenCalled();
+      load.mockRestore();
+    });
+  });
+
   it('should bring an answer-row Ray mounted mid-state up out of his row', () => {
     expect(actOf({ ...base, state: 'searching' })).toBe('gone');
   });
