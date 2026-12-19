@@ -115,6 +115,31 @@ describe('RayMount', () => {
       callbacks.forEach((callback) => callback());
       expect(createContext).not.toHaveBeenCalled();
     });
+
+    it('prepares the mic film when a stream arrives before listening', () => {
+      const director = mount as any;
+      const load = jest.spyOn(director, 'film').mockReturnValue(null);
+      mount.setVoiceStream(stream());
+      expect(load).not.toHaveBeenCalled();
+      callbacks.forEach((callback) => callback());
+      expect(load).toHaveBeenCalledWith('mic');
+      expect(director.wantedFilms().has('mic')).toBe(true);
+      mount.update({ isListening: true });
+      mount.update({ isListening: false });
+      expect(director.wantedFilms().has('mic')).toBe(true);
+      mount.setVoiceStream(null);
+      expect(director.wantedFilms().has('mic')).toBe(false);
+      load.mockRestore();
+    });
+
+    it('does not preload a mic film for a stream removed before idle', () => {
+      const load = jest.spyOn(mount as any, 'film').mockReturnValue(null);
+      mount.setVoiceStream(stream());
+      mount.setVoiceStream(null);
+      callbacks.forEach((callback) => callback());
+      expect(load).not.toHaveBeenCalled();
+      load.mockRestore();
+    });
   });
 
   it('should bring an answer-row Ray mounted mid-state up out of his row', () => {
