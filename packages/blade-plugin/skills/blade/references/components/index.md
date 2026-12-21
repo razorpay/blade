@@ -63,6 +63,7 @@ One line per component. Read `<Name>.md` in this directory for full props, const
 - **Pagination**: Pagination is a navigation component that allows users to navigate through multiple pages of content.
 - **PasswordInput**: PasswordInput is a secure input field designed for entering passwords.
 - **PhoneNumberInput**: PhoneNumberInput is a specialized input component for collecting and validating international phone numbers.
+- **Plan**: Plan shows the steps an AI agent intends to take and how far it has got, as a foldable checklist of QueueItems with a count such as 2 of 4 done.
 - **Popover**: The Popover component displays additional context or interactive content that appears when a user interacts with a trigger element.
 - **Preview**: The Preview component is a versatile file preview component that provides a container for displaying various types of content with zoom and drag capabilities.
 - **ProgressBar**: A ProgressBar is a visual indicator that displays the progress of a process or task.
