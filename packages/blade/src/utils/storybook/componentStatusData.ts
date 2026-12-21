@@ -655,6 +655,22 @@ const componentData: ComponentStatusDataType = [
     },
   },
   {
+    name: 'SuggestionGroup',
+    description:
+      'Suggestions are ready-made prompts sent with one press. SuggestionGroup shows them as chips that scroll or wrap, or as numbered rows under a chat reply.',
+    platform: 'all',
+    frameworks: {
+      react: {
+        status: 'released',
+        releasedIn: '12.135.0',
+        storybookLink: 'Components/SuggestionGroup',
+      },
+      svelte: {
+        status: 'to-be-decided',
+      },
+    },
+  },
+  {
     name: 'Switch',
     description:
       'Switch component is used as an alternative for the checkbox component, It can be used to switch between two states: often on or off.',
