@@ -18,6 +18,14 @@ Suggestions are ready-made prompts a user sends with one press, such as "Show to
 ## TypeScript Types
 
 ```typescript
+/**
+ * Type for icon components
+ */
+type IconComponent = React.ComponentType<{
+  size?: 'xsmall' | 'small' | 'medium' | 'large' | 'xlarge' | '2xlarge';
+  color?: string;
+}>;
+
 type SuggestionProps = {
   /**
    * The prompt to show, such as "Show today's failed payments"
