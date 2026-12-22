@@ -142,15 +142,26 @@ const BaseDatePicker = <Type extends DateSelectionType = 'single'>({
   // Set while a preset (or a restored state) writes the value, so the value change isn't
   // mistaken for a manual calendar pick, which clears the picked preset.
   const isWritingPresetValue = React.useRef(false);
-  // Set when a day, month or year is clicked on the calendar: always a new selection, even when
-  // it lands on the day already held (e.g. re-picking it drops the time of a preset's date).
+  // Set when a day (or a month / year in a month / year picker) is clicked on the calendar: always
+  // a new selection, even when it lands on the day already held (e.g. re-picking it drops the
+  // time of a preset's date).
   const isCalendarPick = React.useRef(false);
-  // The last value change came from a calendar click; read once by the auto-close effect
-  const wasLastChangeCalendarPick = React.useRef(false);
+  // Selection key of the last calendar pick, until the value equals it. A parent may update
+  // `value` a moment later than the click, so the auto-close waits for the picked value.
+  const pendingPickKey = React.useRef<string | null>(null);
   const pickOnCalendar = (pick: () => void): void => {
     isCalendarPick.current = true;
     pick();
     isCalendarPick.current = false;
+  };
+  // Set when a day picker's header moves the date to another month or year: the date follows,
+  // but it is not a pick, so the card stays open for a day to be chosen.
+  const isCalendarNavigation = React.useRef(false);
+  const pendingNavigationKey = React.useRef<string | null>(null);
+  const navigateOnCalendar = (navigate: () => void): void => {
+    isCalendarNavigation.current = true;
+    navigate();
+    isCalendarNavigation.current = false;
   };
   const referenceRef = React.useRef<HTMLButtonElement>(null);
   // Flag to apply preset selection after state updates (avoids stale values)
@@ -210,7 +221,10 @@ const BaseDatePicker = <Type extends DateSelectionType = 'single'>({
       fireNativeEvent(referenceRef, ['input']);
       // sync selected preset with value
       setSelectedPreset(date);
-      wasLastChangeCalendarPick.current = isCalendarPick.current;
+      pendingPickKey.current = isCalendarPick.current ? getSelectionKey(date as never) : null;
+      pendingNavigationKey.current = isCalendarNavigation.current
+        ? getSelectionKey(date as never)
+        : null;
       const isNewSelection =
         isCalendarPick.current ||
         getSelectionKey(date as never) !== getSelectionKey(controlledValue);
@@ -331,8 +345,6 @@ const BaseDatePicker = <Type extends DateSelectionType = 'single'>({
     const previousSelectionKey = lastSelectionKey.current;
     const currentSelectionKey = getSelectionKey(controlledValue);
     lastSelectionKey.current = currentSelectionKey;
-    const wasCalendarPick = wasLastChangeCalendarPick.current;
-    wasLastChangeCalendarPick.current = false;
 
     if (shouldApplyAfterPresetSelection.current) {
       shouldApplyAfterPresetSelection.current = false;
@@ -340,10 +352,25 @@ const BaseDatePicker = <Type extends DateSelectionType = 'single'>({
       return;
     }
 
+    // A month or year chosen from a day picker's header moved the date: not a pick, keep it open
+    const isNavigationLanded =
+      pendingNavigationKey.current !== null && pendingNavigationKey.current === currentSelectionKey;
+    if (isNavigationLanded || currentSelectionKey !== previousSelectionKey) {
+      pendingNavigationKey.current = null;
+    }
+    if (isNavigationLanded) {
+      return;
+    }
+
     // Bail out when the selection did not actually change, otherwise reopening a picker that
     // already holds a complete selection would auto-close it right away. A calendar click is
-    // always a pick, even on the day already held.
-    if (currentSelectionKey === previousSelectionKey && !wasCalendarPick) {
+    // a pick even on the day already held, but only once the value equals the clicked date:
+    // until a parent that updates `value` late catches up, the old value must not be applied.
+    const isPickLanded = pendingPickKey.current === currentSelectionKey;
+    if (isPickLanded || currentSelectionKey !== previousSelectionKey) {
+      pendingPickKey.current = null;
+    }
+    if (currentSelectionKey === previousSelectionKey && !isPickLanded) {
       return;
     }
 
@@ -395,7 +422,10 @@ const BaseDatePicker = <Type extends DateSelectionType = 'single'>({
 
   const handleClear = (): void => {
     fireNativeEvent(referenceRef, ['change']);
+    // Not counted as a manual change, so a picked preset is cleared once, just below
+    isWritingPresetValue.current = true;
     handleReset();
+    isWritingPresetValue.current = false;
     setSelectedPreset(null);
     setPickedPresetLabel(() => null);
     close();
@@ -526,11 +556,21 @@ const BaseDatePicker = <Type extends DateSelectionType = 'single'>({
             }}
             onMonthSelect={(date) => {
               props?.onMonthSelect?.(date);
-              pickOnCalendar(() => onDateChange(date, 'month'));
+              if ((picker ?? defaultPicker) === 'month') {
+                pickOnCalendar(() => onDateChange(date, 'month'));
+              } else {
+                // Moves the date with the month, but isn't a pick: keep the card open
+                navigateOnCalendar(() => onDateChange(date, 'month'));
+              }
             }}
             onYearSelect={(date) => {
               props?.onYearSelect?.(date);
-              pickOnCalendar(() => onDateChange(date, 'year'));
+              if ((picker ?? defaultPicker) === 'year') {
+                pickOnCalendar(() => onDateChange(date, 'year'));
+              } else {
+                // Moves the date with the year, but isn't a pick: keep the card open
+                navigateOnCalendar(() => onDateChange(date, 'year'));
+              }
             }}
             onNext={(data) => {
               props?.onNext?.(data);
@@ -695,7 +735,21 @@ const BaseDatePicker = <Type extends DateSelectionType = 'single'>({
                 <BottomSheetBody>
                   {content}
                   {presets && (
-                    <PresetSideBar isMobile presetStates={presetStates} onSelection={applyPreset} />
+                    <PresetSideBar
+                      isMobile
+                      presetStates={presetStates}
+                      onSelection={(selected) => {
+                        // A preset on the date(s) already held changes nothing, so the auto-close
+                        // would not see it: apply it here, as the desktop list does
+                        const isSameSelection =
+                          getSelectionKey(selected.value(currentDate) as never) ===
+                          getSelectionKey(controlledValue);
+                        applyPreset(selected);
+                        if (!showFooterActions && isSameSelection && !isCustomPreset(selected)) {
+                          shouldApplyAfterPresetSelection.current = true;
+                        }
+                      }}
+                    />
                   )}
                 </BottomSheetBody>
                 {showFooterActions && (
