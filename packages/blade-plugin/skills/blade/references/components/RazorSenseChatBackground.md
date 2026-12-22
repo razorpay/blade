@@ -8,6 +8,7 @@ RazorSenseChatBackground is RazorSense behind a chat input on its own, on a land
 
 ## Important Constraints
 
+- **Razorpay products only.** `RazorSenseChatBackground` is not under Blade's MIT License. See the [Ray and RazorSense License](https://github.com/razorpay/blade/blob/master/packages/blade/LICENSE-RAY-RAZORSENSE.md).
 - Web only: it draws with WebGL2. On React Native it throws.
 - Light and dark follow `BladeProvider`'s color scheme; there is no color scheme prop.
 - It wraps the chat input (`children`): the strip stretches to the input's width and height (the bands keep their size) and its glow spills outside it, behind the input and over the page. The spill doesn't grow the page (no scrollbars).

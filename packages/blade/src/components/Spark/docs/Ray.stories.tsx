@@ -84,7 +84,7 @@ const LOADER_PROPS: [name: string, type: string, byDefault: string, description:
 const Page = (): React.ReactElement => (
   <StoryPageWrapper
     componentName="Ray"
-    componentDescription="Ray, Razorpay's AI mascot. On the chat input he idles, watches what's typed, looks at the pointer and flips a coin when clicked; when a question is sent he hops off, and a second Ray in the answer's row plays its states (reading, thinking, searching, calling, writing, working) until the answer is done."
+    componentDescription="Ray, Razorpay's AI mascot. On the chat input he idles, watches what's typed, looks at the pointer and flips a coin when clicked; when a question is sent he hops off, and a second Ray in the answer's row plays its states (reading, thinking, searching, calling, writing, working) until the answer is done. Only for Razorpay products: Ray is not under Blade's MIT License (see LICENSE-RAY-RAZORSENSE.md)."
     apiDecisionComponentName="Spark/Ray"
   >
     <Heading size="large">Usage</Heading>

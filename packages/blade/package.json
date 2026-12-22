@@ -28,7 +28,8 @@
     "fonts.css",
     "assets",
     "utils.native.js",
-    "coverageUtils.d.ts"
+    "coverageUtils.d.ts",
+    "LICENSE-RAY-RAZORSENSE.md"
   ],
   "keywords": [
     "design system",

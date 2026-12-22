@@ -8,6 +8,7 @@ RazorSenseThinking is RazorSense thinking in a chat: its blue thinking label, wi
 
 ## Important Constraints
 
+- **Razorpay products only.** `RazorSenseThinking` is not under Blade's MIT License. See the [Ray and RazorSense License](https://github.com/razorpay/blade/blob/master/packages/blade/LICENSE-RAY-RAZORSENSE.md).
 - Inside a `RazorSenseChat`, its `scale`, `isPaused`, `onLoad` and `onError` are ignored (the chat's apply, and it warns in development); each says so in its own doc.
 - Web only: it draws with WebGL2. On React Native it throws.
 - Light and dark follow `BladeProvider`'s color scheme; there is no color scheme prop.

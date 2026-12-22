@@ -1,3 +1,4 @@
+// Not under the MIT License: everything in this folder is covered by packages/blade/LICENSE-RAY-RAZORSENSE.md
 /**
  * The engine every Fresh RazorSense component draws with: Razorsensation's own renderer (freshEngine.ts, built by
  * scripts/razorsenseEngine/buildFreshEngine.js from scripts/razorsenseEngine/source), mounted on a component's box by FreshStage.

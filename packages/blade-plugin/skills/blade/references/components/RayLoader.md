@@ -8,6 +8,7 @@ RayLoader is the Ray loader (secondary): Ray, Razorpay's AI mascot, charges up a
 
 ## Important Constraints
 
+- **Razorpay products only.** `RayLoader` is not under Blade's MIT License. See the [Ray and RazorSense License](https://github.com/razorpay/blade/blob/master/packages/blade/LICENSE-RAY-RAZORSENSE.md).
 - `RayLoader` is **web only**; on React Native it throws "not yet implemented".
 - It plays once per mount: after `onComplete`, setting `isLoading` back to `true` doesn't bring him back. Mount it again with a new `key` to show it again.
 - His path runs across the box's width, so give it a width (it fills its parent by default) and leave the default height unless the layout needs another: the default fits his charge, his jump and his drop through the floor.

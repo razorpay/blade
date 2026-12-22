@@ -1,5 +1,7 @@
 # RazorSense 2.0's engine
 
+> Not under the MIT License: everything in this folder is covered by [`LICENSE-RAY-RAZORSENSE.md`](../../LICENSE-RAY-RAZORSENSE.md).
+
 The RazorSense 2.0 components (`RazorSenseLoader`, `RazorSenseChatBackground`, `RazorSenseChat`, `RazorSenseThinking`,
 `RazorSenseBottomWave`) draw with one engine: `src/components/Spark/RazorSenseEngine/freshEngine.ts`. It's built here, not
 written by hand.
