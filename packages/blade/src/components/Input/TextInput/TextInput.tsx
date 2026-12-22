@@ -69,6 +69,8 @@ type TextInputCommonProps = Pick<
   | 'autoCompleteSuggestionType'
   | 'onSubmit'
   | 'autoCapitalize'
+  | 'autoCorrect'
+  | 'spellCheck'
   | 'testID'
   | 'onClick'
   | 'size'
