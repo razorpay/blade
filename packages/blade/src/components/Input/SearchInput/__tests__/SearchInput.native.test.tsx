@@ -311,4 +311,18 @@ describe('<SearchInput />', () => {
 
     expect(getByTestId('search-input-test-id')).toBeTruthy();
   });
+
+  it('should turn off autoCorrect and spellCheck by default and let the caller turn them on', () => {
+    const { getByPlaceholderText } = renderWithTheme(
+      <>
+        <SearchInput label="Payments" placeholder="Payment ID" />
+        <SearchInput label="Articles" placeholder="Article" autoCorrect={true} spellCheck={true} />
+      </>,
+    );
+
+    expect(getByPlaceholderText('Payment ID')).toHaveProp('autoCorrect', false);
+    expect(getByPlaceholderText('Payment ID')).toHaveProp('spellCheck', false);
+    expect(getByPlaceholderText('Article')).toHaveProp('autoCorrect', true);
+    expect(getByPlaceholderText('Article')).toHaveProp('spellCheck', true);
+  });
 });
