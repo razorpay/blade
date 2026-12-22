@@ -323,6 +323,8 @@ const _StyledBaseInput: React.ForwardRefRenderFunction<
     hasPopup,
     shouldIgnoreBlurAnimation,
     autoCapitalize,
+    autoCorrect,
+    spellCheck,
     as: renderAs,
     $size,
     valueSuffix,
@@ -458,6 +460,8 @@ const _StyledBaseInput: React.ForwardRefRenderFunction<
           : undefined
       }
       autoCapitalize={autoCapitalize}
+      autoCorrect={autoCorrect}
+      spellCheck={spellCheck}
       includeFontPadding={false}
       $size={$size}
       scrollEnabled={isAutoGrowing ? autoGrowHeight >= (autoGrowMaxHeight as number) : undefined}
