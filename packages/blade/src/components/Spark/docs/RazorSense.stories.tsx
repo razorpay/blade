@@ -39,7 +39,7 @@ const Page = (): ReactElement => {
   return (
     <StoryPageWrapper
       componentName="RazorSense"
-      componentDescription="This is the RazorSense component which can be used for showing a RazorSense effect on the screen"
+      componentDescription="This is the RazorSense component which can be used for showing a RazorSense effect on the screen. Only for Razorpay products: RazorSense is not under Blade's MIT License (see LICENSE-RAY-RAZORSENSE.md)."
       figmaURL="https://www.figma.com/proto/jubmQL9Z8V7881ayUD95ps/Blade-DSL?type=design&node-id=80952-9051&t=ozxGdqCDqI9hRYY8-1&scaling=min-zoom&page-id=614%3A1&mode=design"
     />
   );

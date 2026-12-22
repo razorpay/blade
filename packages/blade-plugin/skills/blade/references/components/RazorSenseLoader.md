@@ -8,6 +8,7 @@ RazorSenseLoader is RazorSense's loading splash: the Razorpay glyph loops while 
 
 ## Important Constraints
 
+- **Razorpay products only.** `RazorSenseLoader` is not under Blade's MIT License. See the [Ray and RazorSense License](https://github.com/razorpay/blade/blob/master/packages/blade/LICENSE-RAY-RAZORSENSE.md).
 - Web only: it draws with WebGL2. On React Native it throws.
 - Light and dark follow `BladeProvider`'s color scheme; there is no color scheme prop.
 - It fills its box, cropping the comp's edges to cover it: give it a sized container, such as a fixed full-screen `Box`.

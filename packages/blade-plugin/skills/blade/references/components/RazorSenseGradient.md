@@ -8,6 +8,7 @@ RazorSenseGradient renders an animated WebGL fluid gradient clipped to an SVG ma
 
 ## Important Constraints
 
+- **Razorpay products only.** `RazorSenseGradient` is not under Blade's MIT License. See the [Ray and RazorSense License](https://github.com/razorpay/blade/blob/master/packages/blade/LICENSE-RAY-RAZORSENSE.md).
 - Children must be valid **SVG elements** (not HTML). They are placed inside an SVG `<mask>`.
 - Shapes must use `fill="white"` to be visible through the gradient. Other fill values control opacity.
 - The `viewBox` prop must match your SVG path's native coordinate system (defaults to `"0 0 24 24"`).

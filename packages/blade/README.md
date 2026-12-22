@@ -35,6 +35,8 @@ Blade is the Design System that powers [Razorpay](https://razorpay.com/).
 
 Licensed under the [MIT License](https://github.com/razorpay/blade/blob/master/LICENSE.md).
 
+**Ray and RazorSense are not covered by the MIT License.** Only Razorpay may use them. See the [Ray and RazorSense License](https://github.com/razorpay/blade/blob/master/packages/blade/LICENSE-RAY-RAZORSENSE.md).
+
 <h1 aria-hidden="true"></h1>
 
 <p align="center">Interested in working with us? Checkout our <a href="https://razorpay.com/jobs">Jobs Page</a> for open roles 🤗</p>

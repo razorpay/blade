@@ -8,6 +8,7 @@ RazorSenseBottomWave is RazorSense under an assistant chat's input: wrap the cha
 
 ## Important Constraints
 
+- **Razorpay products only.** `RazorSenseBottomWave` is not under Blade's MIT License. See the [Ray and RazorSense License](https://github.com/razorpay/blade/blob/master/packages/blade/LICENSE-RAY-RAZORSENSE.md).
 - Inside a `RazorSenseChat`, its `scale`, `isPaused`, `onLoad`, `onError`, `isOffline`, `isListening`, `voiceStream` and `outcome` are ignored (the chat's apply, and it warns in development); each says so in its own doc.
 - Web only: it draws with WebGL2. On React Native it throws.
 - Light and dark follow `BladeProvider`'s color scheme; there is no color scheme prop.

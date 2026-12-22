@@ -8,6 +8,7 @@ RazorSenseChat is RazorSense through an assistant chat: thinking loops on the `R
 
 ## Important Constraints
 
+- **Razorpay products only.** `RazorSenseChat` is not under Blade's MIT License. See the [Ray and RazorSense License](https://github.com/razorpay/blade/blob/master/packages/blade/LICENSE-RAY-RAZORSENSE.md).
 - Web only: it draws with WebGL2. On React Native it throws.
 - Light and dark follow `BladeProvider`'s color scheme; there is no color scheme prop.
 - A loading `ChatMessage` inside it drives it as it is, with no changes to the message: an assistant message (`senderType="other"`) with `isLoading` shows its `loadingText` as the thinking label (rolling through an array as it does today) and the chat thinks behind it; when `isLoading` turns false the answer shows and the thinking surges down into the bottom wave. Outside a `RazorSenseChat`, `ChatMessage` is unchanged.

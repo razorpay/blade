@@ -8,6 +8,7 @@ RazorSenseSuccess is RazorSense's success moment, as the RazorSense system made 
 
 ## Important Constraints
 
+- **Razorpay products only.** `RazorSenseSuccess` is not under Blade's MIT License. See the [Ray and RazorSense License](https://github.com/razorpay/blade/blob/master/packages/blade/LICENSE-RAY-RAZORSENSE.md).
 - Web only: the orb draws with WebGL2. On React Native it throws.
 - Light and dark follow `BladeProvider`'s color scheme; there is no color scheme prop. Each is its own tuning.
 - In the layout it's the badge (80 x 80 px), and its label under it when it has one (20 px below, `spacing.6`, Blade's large heading, centred). The orb rises from below the badge, over what's there, and goes: leave it room, and don't clip its parent tightly.

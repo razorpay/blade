@@ -8,6 +8,7 @@ Ray is Razorpay's AI mascot, an animated character drawn on a canvas. On a chat 
 
 ## Important Constraints
 
+- **Razorpay products only.** `Ray` is not under Blade's MIT License. See the [Ray and RazorSense License](https://github.com/razorpay/blade/blob/master/packages/blade/LICENSE-RAY-RAZORSENSE.md).
 - `Ray` is **web only**; on React Native it throws "not yet implemented".
 - His box is his rest footprint (48 × 39.8px or 38 × 31.51px) and never changes size, but what he does draws outside it (props, a coin in the air, the hop). Don't put him inside a parent that clips its overflow. In a scrolling parent he adds at most one of his widths of scroll room to the right of his box and three quarters of one below it.
 - `watchedInputRef` must point at the actual `<input>` or `<textarea>` he watches (Blade's `ChatInput` forwards its textarea).
