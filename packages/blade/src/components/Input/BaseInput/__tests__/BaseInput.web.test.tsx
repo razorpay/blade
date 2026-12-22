@@ -355,4 +355,21 @@ describe('<BaseInput />', () => {
     expect(container).toMatchSnapshot();
     expect(getByLabelText('Enter name')).toHaveAttribute('data-analytics-name', 'base-input');
   });
+
+  it('should set autocorrect and spellcheck attributes', () => {
+    const { getByLabelText } = renderWithTheme(
+      <>
+        <BaseInput label="Unset" id="unset" />
+        <BaseInput label="Off" id="off" autoCorrect={false} spellCheck={false} />
+        <BaseInput label="On" id="on" autoCorrect={true} spellCheck={true} />
+      </>,
+    );
+
+    expect(getByLabelText('Unset')).not.toHaveAttribute('autocorrect');
+    expect(getByLabelText('Unset')).not.toHaveAttribute('spellcheck');
+    expect(getByLabelText('Off')).toHaveAttribute('autocorrect', 'off');
+    expect(getByLabelText('Off')).toHaveAttribute('spellcheck', 'false');
+    expect(getByLabelText('On')).toHaveAttribute('autocorrect', 'on');
+    expect(getByLabelText('On')).toHaveAttribute('spellcheck', 'true');
+  });
 });
