@@ -26,8 +26,8 @@
       "ignoreProps": ["aria-describedby"]
     },
     "TextInput": {
-      "reason": "Internal props used by Dropdown/AutoComplete input triggers",
-      "ignoreProps": ["popupId", "isPopupExpanded", "hasPopup", "componentName", "as", "activeInteraction"]
+      "reason": "Internal props used by Dropdown/AutoComplete input triggers and DatePicker's compact trailing date",
+      "ignoreProps": ["popupId", "isPopupExpanded", "hasPopup", "componentName", "as", "activeInteraction", "additionalDescribedById"]
     },
     "TimePicker": {
       "reason": "Internal state wiring between TimePicker input and dropdown",
