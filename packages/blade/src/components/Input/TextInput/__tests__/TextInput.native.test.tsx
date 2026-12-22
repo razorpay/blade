@@ -596,4 +596,13 @@ describe('<TextInput />', () => {
       expect(getByText('Error')).toBeTruthy();
     });
   });
+
+  it('should forward autoCorrect and spellCheck props', () => {
+    const { getByPlaceholderText } = renderWithTheme(
+      <TextInput label="Order ID" placeholder="order" autoCorrect={false} spellCheck={false} />,
+    );
+
+    expect(getByPlaceholderText('order')).toHaveProp('autoCorrect', false);
+    expect(getByPlaceholderText('order')).toHaveProp('spellCheck', false);
+  });
 });
