@@ -57,7 +57,7 @@ const _QueueItem = ({
 
 /**
  * One step in a checklist, such as a step of a `Plan`: a dashed ring to do, a turning arc in
- * progress, and a grey check when done.
+ * progress, a circle with three dots where the agent was cut off, and a grey check when done.
  *
  * @example
  * ```tsx

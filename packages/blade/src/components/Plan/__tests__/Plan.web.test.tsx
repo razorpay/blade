@@ -35,6 +35,42 @@ describe('<Plan />', () => {
     expect(fourth).toHaveTextContent('To do: Email customers');
   });
 
+  it('should show a cut off plan as interrupted, not done', () => {
+    const steps = [
+      <QueueItem key="1" status="completed" title="Find failed payments from today" />,
+      <QueueItem key="2" status="interrupted" title="Create refunds" />,
+      <QueueItem key="3" title="Email customers" />,
+    ];
+    const getHeaderIcon = (container: HTMLElement): string | undefined =>
+      container.querySelector('button svg')?.innerHTML;
+
+    const done = renderWithTheme(
+      <Plan title={title}>
+        <QueueItem status="completed" title="Find failed payments from today" />
+      </Plan>,
+    );
+    const doneIcon = getHeaderIcon(done.container);
+    done.unmount();
+
+    const running = renderWithTheme(
+      <Plan title={title} isStreaming>
+        {steps}
+      </Plan>,
+    );
+    const runningIcon = getHeaderIcon(running.container);
+    running.unmount();
+
+    const { container, getByRole, getAllByRole } = renderWithTheme(
+      <Plan title={title}>{steps}</Plan>,
+    );
+    expect(getByRole('button')).toHaveTextContent('· 1 of 3 done');
+    expect(getAllByRole('listitem')[1]).toHaveTextContent('Interrupted: Create refunds');
+    expect(getHeaderIcon(container)).toBeTruthy();
+    expect(getHeaderIcon(container)).not.toBe(doneIcon);
+    expect(getHeaderIcon(container)).not.toBe(runningIcon);
+    expect(container).toMatchSnapshot();
+  });
+
   it('should fold and open from the header, by mouse and keyboard', async () => {
     const user = userEvent.setup();
     const onExpandChange = jest.fn();

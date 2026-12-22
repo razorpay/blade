@@ -20,6 +20,18 @@ describe('<Plan />', () => {
     expect(toJSON()).toMatchSnapshot();
   });
 
+  it('should render an interrupted plan', () => {
+    const { toJSON, getByText } = renderWithTheme(
+      <Plan title="Plan from before your last message">
+        <QueueItem status="completed" title="Find failed payments from today" />
+        <QueueItem status="interrupted" title="Create refunds" />
+      </Plan>,
+    );
+    expect(getByText('· 1 of 2 done')).toBeTruthy();
+    expect(getByText('Interrupted: ')).toBeTruthy();
+    expect(toJSON()).toMatchSnapshot();
+  });
+
   it('should fold when the header is pressed', () => {
     const onExpandChange = jest.fn();
     const { getByRole } = renderWithTheme(

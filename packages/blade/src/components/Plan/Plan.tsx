@@ -2,7 +2,7 @@ import React from 'react';
 import { PlanToggle } from './PlanToggle';
 import { PlanChevron } from './PlanChevron';
 import { PlanStatusIcon } from './PlanStatusIcon';
-import type { PlanProps } from './types';
+import type { PlanProps, PlanStatus } from './types';
 import type { QueueItemProps } from '~components/Queue';
 import { QueueItemListContext } from '~components/Queue/QueueItemListContext';
 import BaseBox from '~components/Box/BaseBox';
@@ -18,12 +18,12 @@ import { metaAttribute, MetaConstants } from '~utils/metaAttribute';
 
 const PlanHeader = ({
   title,
-  isStreaming,
+  status,
   doneCount,
   stepCount,
 }: {
   title: string;
-  isStreaming: boolean;
+  status: PlanStatus;
   doneCount: number;
   stepCount: number;
 }): React.ReactElement => {
@@ -45,10 +45,12 @@ const PlanHeader = ({
           flexShrink={1}
           minWidth="0px"
         >
-          <PlanStatusIcon isStreaming={isStreaming} />
+          <PlanStatusIcon status={status} />
           <Text
             size="small"
-            color={isStreaming ? 'interactive.text.primary.normal' : 'surface.text.gray.muted'}
+            color={
+              status === 'running' ? 'interactive.text.primary.normal' : 'surface.text.gray.muted'
+            }
           >
             {title}
           </Text>
@@ -103,6 +105,10 @@ const _Plan = ({
     children,
   ).filter((child): child is React.ReactElement<QueueItemProps> => React.isValidElement(child));
   const doneCount = steps.filter((step) => step.props.status === 'completed').length;
+  const getStatus = (): PlanStatus => {
+    if (isStreaming) return 'running';
+    return steps.some((step) => step.props.status === 'interrupted') ? 'interrupted' : 'done';
+  };
 
   return (
     <BaseBox
@@ -122,7 +128,7 @@ const _Plan = ({
       >
         <PlanHeader
           title={title}
-          isStreaming={isStreaming}
+          status={getStatus()}
           doneCount={doneCount}
           stepCount={steps.length}
         />
@@ -139,7 +145,8 @@ const _Plan = ({
  * steps ("2 of 4 done") and folds the checklist of `QueueItem`s below it.
  *
  * A plan starts running as soon as it appears, so it has no start or pause button; the chat
- * input's stop button interrupts it.
+ * input's stop button, or a new message, interrupts it. Turn `isStreaming` off then and mark the
+ * step it was on `interrupted`.
  *
  * @example
  * ```tsx

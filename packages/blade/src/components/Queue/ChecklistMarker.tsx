@@ -19,6 +19,10 @@ const {
   runningArcDegrees,
   pendingDashCount,
   pendingDashRatio,
+  interruptedRingRadius,
+  interruptedRingStrokeWidth,
+  interruptedDotRadius,
+  interruptedDotCenters,
 } = checklistMarkerGeometry;
 
 const pointOnRing = (degrees: number): string => {
@@ -83,6 +87,28 @@ const ChecklistMarkerShape = ({ status }: { status: QueueItemStatus }): React.Re
       </>
     );
   }
+  if (status === 'interrupted') {
+    const grey = color('surface.icon.gray.muted');
+    return (
+      <>
+        <Circle
+          {...ring}
+          r={String(interruptedRingRadius)}
+          strokeWidth={String(interruptedRingStrokeWidth)}
+          stroke={grey}
+        />
+        {interruptedDotCenters.map((cx) => (
+          <Circle
+            key={cx}
+            cx={String(cx)}
+            cy={ring.cy}
+            r={String(interruptedDotRadius)}
+            fill={grey}
+          />
+        ))}
+      </>
+    );
+  }
   return (
     <>
       <Circle
@@ -103,8 +129,8 @@ const ChecklistMarkerShape = ({ status }: { status: QueueItemStatus }): React.Re
 
 /**
  * Internal: the checklist shape at the start of a queue or plan step: a dashed ring to do, a
- * turning arc in progress, and a grey circle with a check when done. Decorative; the step reads
- * its status to screen readers in words.
+ * turning arc in progress, a circle with three dots where the agent was cut off, and a grey
+ * circle with a check when done. Decorative; the step reads its status to screen readers in words.
  */
 const ChecklistMarker = ({
   status,

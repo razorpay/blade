@@ -15,11 +15,18 @@ const checklistMarkerGeometry = {
   pendingDashCount: 10,
   // share of each dash slot that is drawn (the rest is the gap)
   pendingDashRatio: 0.5,
+  // drawn like Blade's circle icons (2px line and dots on a 24px canvas, halved): its grey is
+  // darker than the other rings', so a 1.5px line would look heavier than the rest of the set
+  interruptedRingRadius: 5.5,
+  interruptedRingStrokeWidth: 1,
+  interruptedDotRadius: 0.5,
+  interruptedDotCenters: [4, 6, 8],
 } as const;
 
 const queueItemTitleColor: Record<QueueItemStatus, BaseTextProps['color']> = {
   pending: 'surface.text.gray.muted',
   running: 'interactive.text.primary.normal',
+  interrupted: 'surface.text.gray.normal',
   completed: 'surface.text.gray.disabled',
 };
 
@@ -29,6 +36,7 @@ const queueItemTitleColor: Record<QueueItemStatus, BaseTextProps['color']> = {
 const queueItemStatusLabel: Record<QueueItemStatus, string> = {
   pending: 'To do',
   running: 'In progress',
+  interrupted: 'Interrupted',
   completed: 'Done',
 };
 

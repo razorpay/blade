@@ -1210,3 +1210,1003 @@ exports[`<Plan /> should render a running plan with its count 1`] = `
   </View>
 </View>
 `;
+
+exports[`<Plan /> should render an interrupted plan 1`] = `
+<View
+  style={
+    {
+      "flex": 1,
+    }
+  }
+>
+  <View
+    data-blade-component="plan"
+    style={
+      [
+        {
+          "width": "100%",
+        },
+      ]
+    }
+    width="100%"
+  >
+    <View
+      data-blade-component="collapsible"
+      style={
+        [
+          {},
+        ]
+      }
+    >
+      <View
+        alignItems="flex-start"
+        data-blade-component="base-box"
+        display="flex"
+        flexDirection="column"
+        minWidth="0px"
+        style={
+          [
+            {
+              "alignItems": "flex-start",
+              "display": "flex",
+              "flexDirection": "column",
+              "minWidth": 0,
+            },
+          ]
+        }
+      >
+        <View
+          accessibilityControls="collapsible-body-3"
+          accessibilityRole="button"
+          accessibilityState={
+            {
+              "busy": undefined,
+              "checked": undefined,
+              "disabled": undefined,
+              "expanded": true,
+              "selected": undefined,
+            }
+          }
+          accessibilityValue={
+            {
+              "max": undefined,
+              "min": undefined,
+              "now": undefined,
+              "text": undefined,
+            }
+          }
+          accessible={true}
+          collapsable={false}
+          focusable={true}
+          onBlur={[Function]}
+          onClick={[Function]}
+          onFocus={[Function]}
+          onResponderGrant={[Function]}
+          onResponderMove={[Function]}
+          onResponderRelease={[Function]}
+          onResponderTerminate={[Function]}
+          onResponderTerminationRequest={[Function]}
+          onStartShouldSetResponder={[Function]}
+          style={
+            {
+              "width": "100%",
+            }
+          }
+        >
+          <View
+            alignItems="center"
+            data-blade-component="base-box"
+            display="flex"
+            flexDirection="row"
+            gap="spacing.3"
+            style={
+              [
+                {
+                  "alignItems": "center",
+                  "display": "flex",
+                  "flexDirection": "row",
+                  "gap": 8,
+                },
+              ]
+            }
+          >
+            <View
+              alignItems="center"
+              data-blade-component="base-box"
+              display="flex"
+              flexDirection="row"
+              flexShrink={1}
+              gap="spacing.2"
+              minWidth="0px"
+              style={
+                [
+                  {
+                    "alignItems": "center",
+                    "display": "flex",
+                    "flexDirection": "row",
+                    "flexShrink": 1,
+                    "gap": 4,
+                    "minWidth": 0,
+                  },
+                ]
+              }
+            >
+              <View
+                accessibilityElementsHidden={true}
+                data-blade-component="base-box"
+                display="flex"
+                flexShrink={0}
+                importantForAccessibility="no-hide-descendants"
+                style={
+                  [
+                    {
+                      "display": "flex",
+                      "flexShrink": 0,
+                    },
+                  ]
+                }
+              >
+                <RNSVGSvgView
+                  accessibilityElementsHidden={true}
+                  align="xMidYMid"
+                  bbHeight="17px"
+                  bbWidth="12px"
+                  data-blade-component="icon"
+                  fill="none"
+                  focusable={false}
+                  height="17px"
+                  importantForAccessibility="no-hide-descendants"
+                  meetOrSlice={0}
+                  minX={0}
+                  minY={0}
+                  style={
+                    [
+                      {
+                        "backgroundColor": "transparent",
+                        "borderWidth": 0,
+                      },
+                      [
+                        {},
+                      ],
+                      {
+                        "flex": 0,
+                        "height": 17,
+                        "width": 12,
+                      },
+                    ]
+                  }
+                  vbHeight={17}
+                  vbWidth={12}
+                  width="12px"
+                >
+                  <RNSVGGroup
+                    fill={null}
+                    propList={
+                      [
+                        "fill",
+                      ]
+                    }
+                  >
+                    <RNSVGCircle
+                      cx="6"
+                      cy="8.5"
+                      fill={null}
+                      propList={
+                        [
+                          "fill",
+                          "stroke",
+                          "strokeWidth",
+                        ]
+                      }
+                      r="3.5"
+                      stroke={
+                        {
+                          "payload": 4284575093,
+                          "type": 0,
+                        }
+                      }
+                      strokeWidth="1"
+                    />
+                  </RNSVGGroup>
+                </RNSVGSvgView>
+              </View>
+              <Text
+                accessible={true}
+                color="surface.text.gray.muted"
+                data-blade-component="text"
+                fontFamily="text"
+                fontSize={75}
+                fontStyle="normal"
+                fontWeight="regular"
+                letterSpacing={50}
+                lineHeight={75}
+                style={
+                  [
+                    {
+                      "color": "hsla(204, 9%, 42%, 1)",
+                      "fontFamily": "Inter",
+                      "fontSize": 12,
+                      "fontStyle": "normal",
+                      "fontWeight": "400",
+                      "letterSpacing": -0.15600000000000003,
+                      "lineHeight": 17,
+                      "marginBottom": 0,
+                      "marginLeft": 0,
+                      "marginRight": 0,
+                      "marginTop": 0,
+                      "paddingBottom": 0,
+                      "paddingLeft": 0,
+                      "paddingRight": 0,
+                      "paddingTop": 0,
+                      "textDecorationLine": "none",
+                    },
+                  ]
+                }
+              >
+                Plan from before your last message
+              </Text>
+            </View>
+            <View
+              data-blade-component="base-box"
+              flexShrink={0}
+              style={
+                [
+                  {
+                    "flexShrink": 0,
+                  },
+                ]
+              }
+            >
+              <Text
+                accessible={true}
+                color="surface.text.gray.muted"
+                data-blade-component="text"
+                fontFamily="text"
+                fontSize={50}
+                fontStyle="normal"
+                fontWeight="regular"
+                letterSpacing={50}
+                lineHeight={50}
+                style={
+                  [
+                    {
+                      "color": "hsla(204, 9%, 42%, 1)",
+                      "fontFamily": "Inter",
+                      "fontSize": 11,
+                      "fontStyle": "normal",
+                      "fontWeight": "400",
+                      "letterSpacing": -0.14300000000000002,
+                      "lineHeight": 16,
+                      "marginBottom": 0,
+                      "marginLeft": 0,
+                      "marginRight": 0,
+                      "marginTop": 0,
+                      "paddingBottom": 0,
+                      "paddingLeft": 0,
+                      "paddingRight": 0,
+                      "paddingTop": 0,
+                      "textDecorationLine": "none",
+                    },
+                  ]
+                }
+              >
+                · 
+                1
+                 of 
+                2
+                 done
+              </Text>
+            </View>
+            <View
+              data-blade-component="base-box"
+              style={
+                [
+                  {
+                    "flexBasis": 0,
+                    "flexGrow": 1,
+                    "flexShrink": 1,
+                  },
+                ]
+              }
+            />
+            <View
+              accessibilityElementsHidden={true}
+              importantForAccessibility="no-hide-descendants"
+              style={
+                {
+                  "transform": [
+                    {
+                      "rotateZ": "90deg",
+                    },
+                  ],
+                }
+              }
+            >
+              <RNSVGSvgView
+                accessibilityElementsHidden={true}
+                align="xMidYMid"
+                bbHeight="16px"
+                bbWidth="16px"
+                data-blade-component="icon"
+                fill="none"
+                focusable={false}
+                height="16px"
+                importantForAccessibility="no-hide-descendants"
+                meetOrSlice={0}
+                minX={0}
+                minY={0}
+                style={
+                  [
+                    {
+                      "backgroundColor": "transparent",
+                      "borderWidth": 0,
+                    },
+                    [
+                      {},
+                    ],
+                    {
+                      "flex": 0,
+                      "height": 16,
+                      "width": 16,
+                    },
+                  ]
+                }
+                vbHeight={24}
+                vbWidth={24}
+                width="16px"
+              >
+                <RNSVGGroup
+                  fill={null}
+                  propList={
+                    [
+                      "fill",
+                    ]
+                  }
+                >
+                  <RNSVGPath
+                    clipRule={0}
+                    d="M8.29289 5.29289C8.68342 4.90237 9.31658 4.90237 9.70711 5.29289L15.7071 11.2929C16.0976 11.6834 16.0976 12.3166 15.7071 12.7071L9.70711 18.7071C9.31658 19.0976 8.68342 19.0976 8.29289 18.7071C7.90237 18.3166 7.90237 17.6834 8.29289 17.2929L13.5858 12L8.29289 6.70711C7.90237 6.31658 7.90237 5.68342 8.29289 5.29289Z"
+                    fill={
+                      {
+                        "payload": 4284575093,
+                        "type": 0,
+                      }
+                    }
+                    fillRule={0}
+                    propList={
+                      [
+                        "fill",
+                        "fillRule",
+                      ]
+                    }
+                  />
+                </RNSVGGroup>
+              </RNSVGSvgView>
+            </View>
+          </View>
+        </View>
+        <View
+          accessibilityRole="summary"
+          data-blade-component="collapsible-body"
+          id="collapsible-body-3"
+          style={
+            [
+              {
+                "width": "100%",
+              },
+            ]
+          }
+          width="100%"
+        >
+          <View
+            isExpanded={true}
+            style={
+              [
+                {
+                  "overflow": "hidden",
+                },
+                {
+                  "height": undefined,
+                  "opacity": 1,
+                },
+              ]
+            }
+          >
+            <View
+              onLayout={[Function]}
+              style={
+                {
+                  "position": "relative",
+                }
+              }
+            >
+              <View
+                data-blade-component="box"
+                style={
+                  [
+                    {},
+                  ]
+                }
+              >
+                <View
+                  data-blade-component="base-box"
+                  style={
+                    [
+                      {
+                        "paddingTop": 8,
+                      },
+                    ]
+                  }
+                >
+                  <View
+                    accessibilityRole="list"
+                    accessible={true}
+                    backgroundColor="surface.background.gray.intense"
+                    borderColor="surface.border.gray.muted"
+                    borderRadius="medium"
+                    borderWidth="thin"
+                    data-blade-component="base-box"
+                    display="flex"
+                    flexDirection="column"
+                    style={
+                      [
+                        {
+                          "backgroundColor": "hsla(0, 0%, 100%, 1)",
+                          "borderColor": "hsla(206, 10%, 29%, 0.12)",
+                          "borderRadius": 12,
+                          "borderStyle": "solid",
+                          "borderWidth": 1,
+                          "display": "flex",
+                          "flexDirection": "column",
+                          "paddingBottom": 4,
+                          "paddingTop": 4,
+                        },
+                      ]
+                    }
+                  >
+                    <View
+                      accessible={true}
+                      alignItems="flex-start"
+                      data-blade-component="queue-item"
+                      display="flex"
+                      flexDirection="row"
+                      gap="spacing.3"
+                      style={
+                        [
+                          {
+                            "alignItems": "flex-start",
+                            "display": "flex",
+                            "flexDirection": "row",
+                            "gap": 8,
+                            "paddingBottom": 4,
+                            "paddingLeft": 12,
+                            "paddingRight": 12,
+                            "paddingTop": 4,
+                          },
+                        ]
+                      }
+                    >
+                      <View
+                        alignItems="center"
+                        data-blade-component="base-box"
+                        display="flex"
+                        height="17px"
+                        style={
+                          [
+                            {
+                              "alignItems": "center",
+                              "display": "flex",
+                              "height": 17,
+                            },
+                          ]
+                        }
+                      >
+                        <View
+                          accessibilityElementsHidden={true}
+                          data-blade-component="base-box"
+                          display="flex"
+                          flexShrink={0}
+                          height="12px"
+                          importantForAccessibility="no-hide-descendants"
+                          style={
+                            [
+                              {
+                                "display": "flex",
+                                "flexShrink": 0,
+                                "height": 12,
+                                "width": 12,
+                              },
+                            ]
+                          }
+                          width="12px"
+                        >
+                          <RNSVGSvgView
+                            accessibilityElementsHidden={true}
+                            align="xMidYMid"
+                            bbHeight="12px"
+                            bbWidth="12px"
+                            data-blade-component="icon"
+                            fill="none"
+                            focusable={false}
+                            height="12px"
+                            importantForAccessibility="no-hide-descendants"
+                            meetOrSlice={0}
+                            minX={0}
+                            minY={0}
+                            style={
+                              [
+                                {
+                                  "backgroundColor": "transparent",
+                                  "borderWidth": 0,
+                                },
+                                [
+                                  {},
+                                ],
+                                {
+                                  "flex": 0,
+                                  "height": 12,
+                                  "width": 12,
+                                },
+                              ]
+                            }
+                            vbHeight={12}
+                            vbWidth={12}
+                            width="12px"
+                          >
+                            <RNSVGGroup
+                              fill={null}
+                              propList={
+                                [
+                                  "fill",
+                                ]
+                              }
+                            >
+                              <RNSVGCircle
+                                cx="6"
+                                cy="6"
+                                fill={
+                                  {
+                                    "payload": 1380141905,
+                                    "type": 0,
+                                  }
+                                }
+                                propList={
+                                  [
+                                    "fill",
+                                  ]
+                                }
+                                r="6"
+                              />
+                              <RNSVGPath
+                                clipRule={0}
+                                d="M8.90237 3.7643C9.03254 3.89447 9.03254 4.10553 8.90237 4.2357L5.2357 7.90237C5.10553 8.03254 4.89447 8.03254 4.7643 7.90237L3.09763 6.2357C2.96746 6.10553 2.96746 5.89447 3.09763 5.7643C3.22781 5.63412 3.43886 5.63412 3.56904 5.7643L5 7.19526L8.43096 3.7643C8.56114 3.63412 8.77219 3.63412 8.90237 3.7643Z"
+                                fill={
+                                  {
+                                    "payload": 4294967295,
+                                    "type": 0,
+                                  }
+                                }
+                                fillRule={0}
+                                propList={
+                                  [
+                                    "fill",
+                                    "fillRule",
+                                  ]
+                                }
+                              />
+                            </RNSVGGroup>
+                          </RNSVGSvgView>
+                        </View>
+                      </View>
+                      <View
+                        data-blade-component="base-box"
+                        minWidth="0px"
+                        style={
+                          [
+                            {
+                              "flexBasis": 0,
+                              "flexGrow": 1,
+                              "flexShrink": 1,
+                              "minWidth": 0,
+                            },
+                          ]
+                        }
+                      >
+                        <View
+                          data-blade-component="visually-hidden"
+                          style={
+                            [
+                              {
+                                "borderColor": "black",
+                                "borderStyle": "solid",
+                                "borderWidth": 0,
+                                "clip": "rect(0 0 0 0)",
+                                "clipPath": "inset(50%)",
+                                "height": 1,
+                                "left": -10000,
+                                "marginBottom": -1,
+                                "marginLeft": 0,
+                                "marginRight": -1,
+                                "marginTop": 0,
+                                "overflow": "hidden",
+                                "paddingBottom": 0,
+                                "paddingLeft": 0,
+                                "paddingRight": 0,
+                                "paddingTop": 0,
+                                "position": "absolute",
+                                "whiteSpace": "nowrap",
+                                "width": 1,
+                                "wordWrap": "normal",
+                              },
+                            ]
+                          }
+                        >
+                          <Text
+                            accessible={true}
+                            color="surface.text.gray.normal"
+                            data-blade-component="text"
+                            fontFamily="text"
+                            fontSize={100}
+                            fontStyle="normal"
+                            fontWeight="regular"
+                            letterSpacing={50}
+                            lineHeight={100}
+                            style={
+                              [
+                                {
+                                  "color": "hsla(0, 0%, 2%, 1)",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 14,
+                                  "fontStyle": "normal",
+                                  "fontWeight": "400",
+                                  "letterSpacing": -0.18200000000000002,
+                                  "lineHeight": 20,
+                                  "marginBottom": 0,
+                                  "marginLeft": 0,
+                                  "marginRight": 0,
+                                  "marginTop": 0,
+                                  "paddingBottom": 0,
+                                  "paddingLeft": 0,
+                                  "paddingRight": 0,
+                                  "paddingTop": 0,
+                                  "textDecorationLine": "none",
+                                },
+                              ]
+                            }
+                          >
+                            Done: 
+                          </Text>
+                        </View>
+                        <Text
+                          accessible={true}
+                          color="surface.text.gray.disabled"
+                          data-blade-component="text"
+                          fontFamily="text"
+                          fontSize={75}
+                          fontStyle="normal"
+                          fontWeight="regular"
+                          letterSpacing={50}
+                          lineHeight={75}
+                          style={
+                            [
+                              {
+                                "color": "hsla(206, 10%, 29%, 0.32)",
+                                "fontFamily": "Inter",
+                                "fontSize": 12,
+                                "fontStyle": "normal",
+                                "fontWeight": "400",
+                                "letterSpacing": -0.15600000000000003,
+                                "lineHeight": 17,
+                                "marginBottom": 0,
+                                "marginLeft": 0,
+                                "marginRight": 0,
+                                "marginTop": 0,
+                                "paddingBottom": 0,
+                                "paddingLeft": 0,
+                                "paddingRight": 0,
+                                "paddingTop": 0,
+                                "textDecorationLine": "none",
+                              },
+                            ]
+                          }
+                        >
+                          Find failed payments from today
+                        </Text>
+                      </View>
+                    </View>
+                    <View
+                      accessible={true}
+                      alignItems="flex-start"
+                      data-blade-component="queue-item"
+                      display="flex"
+                      flexDirection="row"
+                      gap="spacing.3"
+                      style={
+                        [
+                          {
+                            "alignItems": "flex-start",
+                            "display": "flex",
+                            "flexDirection": "row",
+                            "gap": 8,
+                            "paddingBottom": 4,
+                            "paddingLeft": 12,
+                            "paddingRight": 12,
+                            "paddingTop": 4,
+                          },
+                        ]
+                      }
+                    >
+                      <View
+                        alignItems="center"
+                        data-blade-component="base-box"
+                        display="flex"
+                        height="17px"
+                        style={
+                          [
+                            {
+                              "alignItems": "center",
+                              "display": "flex",
+                              "height": 17,
+                            },
+                          ]
+                        }
+                      >
+                        <View
+                          accessibilityElementsHidden={true}
+                          data-blade-component="base-box"
+                          display="flex"
+                          flexShrink={0}
+                          height="12px"
+                          importantForAccessibility="no-hide-descendants"
+                          style={
+                            [
+                              {
+                                "display": "flex",
+                                "flexShrink": 0,
+                                "height": 12,
+                                "width": 12,
+                              },
+                            ]
+                          }
+                          width="12px"
+                        >
+                          <RNSVGSvgView
+                            accessibilityElementsHidden={true}
+                            align="xMidYMid"
+                            bbHeight="12px"
+                            bbWidth="12px"
+                            data-blade-component="icon"
+                            fill="none"
+                            focusable={false}
+                            height="12px"
+                            importantForAccessibility="no-hide-descendants"
+                            meetOrSlice={0}
+                            minX={0}
+                            minY={0}
+                            style={
+                              [
+                                {
+                                  "backgroundColor": "transparent",
+                                  "borderWidth": 0,
+                                },
+                                [
+                                  {},
+                                ],
+                                {
+                                  "flex": 0,
+                                  "height": 12,
+                                  "width": 12,
+                                },
+                              ]
+                            }
+                            vbHeight={12}
+                            vbWidth={12}
+                            width="12px"
+                          >
+                            <RNSVGGroup
+                              fill={null}
+                              propList={
+                                [
+                                  "fill",
+                                ]
+                              }
+                            >
+                              <RNSVGCircle
+                                cx="6"
+                                cy="6"
+                                fill={null}
+                                propList={
+                                  [
+                                    "fill",
+                                    "stroke",
+                                    "strokeWidth",
+                                  ]
+                                }
+                                r="5.5"
+                                stroke={
+                                  {
+                                    "payload": 4284575093,
+                                    "type": 0,
+                                  }
+                                }
+                                strokeWidth="1"
+                              />
+                              <RNSVGCircle
+                                cx="4"
+                                cy="6"
+                                fill={
+                                  {
+                                    "payload": 4284575093,
+                                    "type": 0,
+                                  }
+                                }
+                                propList={
+                                  [
+                                    "fill",
+                                  ]
+                                }
+                                r="0.5"
+                              />
+                              <RNSVGCircle
+                                cx="6"
+                                cy="6"
+                                fill={
+                                  {
+                                    "payload": 4284575093,
+                                    "type": 0,
+                                  }
+                                }
+                                propList={
+                                  [
+                                    "fill",
+                                  ]
+                                }
+                                r="0.5"
+                              />
+                              <RNSVGCircle
+                                cx="8"
+                                cy="6"
+                                fill={
+                                  {
+                                    "payload": 4284575093,
+                                    "type": 0,
+                                  }
+                                }
+                                propList={
+                                  [
+                                    "fill",
+                                  ]
+                                }
+                                r="0.5"
+                              />
+                            </RNSVGGroup>
+                          </RNSVGSvgView>
+                        </View>
+                      </View>
+                      <View
+                        data-blade-component="base-box"
+                        minWidth="0px"
+                        style={
+                          [
+                            {
+                              "flexBasis": 0,
+                              "flexGrow": 1,
+                              "flexShrink": 1,
+                              "minWidth": 0,
+                            },
+                          ]
+                        }
+                      >
+                        <View
+                          data-blade-component="visually-hidden"
+                          style={
+                            [
+                              {
+                                "borderColor": "black",
+                                "borderStyle": "solid",
+                                "borderWidth": 0,
+                                "clip": "rect(0 0 0 0)",
+                                "clipPath": "inset(50%)",
+                                "height": 1,
+                                "left": -10000,
+                                "marginBottom": -1,
+                                "marginLeft": 0,
+                                "marginRight": -1,
+                                "marginTop": 0,
+                                "overflow": "hidden",
+                                "paddingBottom": 0,
+                                "paddingLeft": 0,
+                                "paddingRight": 0,
+                                "paddingTop": 0,
+                                "position": "absolute",
+                                "whiteSpace": "nowrap",
+                                "width": 1,
+                                "wordWrap": "normal",
+                              },
+                            ]
+                          }
+                        >
+                          <Text
+                            accessible={true}
+                            color="surface.text.gray.normal"
+                            data-blade-component="text"
+                            fontFamily="text"
+                            fontSize={100}
+                            fontStyle="normal"
+                            fontWeight="regular"
+                            letterSpacing={50}
+                            lineHeight={100}
+                            style={
+                              [
+                                {
+                                  "color": "hsla(0, 0%, 2%, 1)",
+                                  "fontFamily": "Inter",
+                                  "fontSize": 14,
+                                  "fontStyle": "normal",
+                                  "fontWeight": "400",
+                                  "letterSpacing": -0.18200000000000002,
+                                  "lineHeight": 20,
+                                  "marginBottom": 0,
+                                  "marginLeft": 0,
+                                  "marginRight": 0,
+                                  "marginTop": 0,
+                                  "paddingBottom": 0,
+                                  "paddingLeft": 0,
+                                  "paddingRight": 0,
+                                  "paddingTop": 0,
+                                  "textDecorationLine": "none",
+                                },
+                              ]
+                            }
+                          >
+                            Interrupted: 
+                          </Text>
+                        </View>
+                        <Text
+                          accessible={true}
+                          color="surface.text.gray.normal"
+                          data-blade-component="text"
+                          fontFamily="text"
+                          fontSize={75}
+                          fontStyle="normal"
+                          fontWeight="regular"
+                          letterSpacing={50}
+                          lineHeight={75}
+                          style={
+                            [
+                              {
+                                "color": "hsla(0, 0%, 2%, 1)",
+                                "fontFamily": "Inter",
+                                "fontSize": 12,
+                                "fontStyle": "normal",
+                                "fontWeight": "400",
+                                "letterSpacing": -0.15600000000000003,
+                                "lineHeight": 17,
+                                "marginBottom": 0,
+                                "marginLeft": 0,
+                                "marginRight": 0,
+                                "marginTop": 0,
+                                "paddingBottom": 0,
+                                "paddingLeft": 0,
+                                "paddingRight": 0,
+                                "paddingTop": 0,
+                                "textDecorationLine": "none",
+                              },
+                            ]
+                          }
+                        >
+                          Create refunds
+                        </Text>
+                      </View>
+                    </View>
+                  </View>
+                </View>
+              </View>
+            </View>
+          </View>
+        </View>
+      </View>
+    </View>
+  </View>
+</View>
+`;

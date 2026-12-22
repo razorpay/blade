@@ -25,6 +25,11 @@ const statusesAt = (doneCount: number): NonNullable<QueueItemProps['status']>[] 
     return 'pending';
   });
 
+// cut off on the second step
+const interruptedStatuses = statusesAt(1).map((status) =>
+  status === 'running' ? 'interrupted' : status,
+);
+
 const Page = (): React.ReactElement => {
   return (
     <StoryPageWrapper
@@ -117,9 +122,59 @@ export const States: StoryFn<typeof PlanComponent> = () => (
         ))}
       </PlanComponent>
     </Box>
+    <Box display="flex" flexDirection="column" gap="spacing.3">
+      <Text size="small" color="surface.text.gray.muted">
+        Interrupted, folded
+      </Text>
+      <PlanComponent title="Plan: refund today’s failed payments" defaultIsExpanded={false}>
+        {interruptedStatuses.map((status, index) => (
+          <QueueItem key={steps[index]} status={status} title={steps[index]} />
+        ))}
+      </PlanComponent>
+    </Box>
+    <Box display="flex" flexDirection="column" gap="spacing.3">
+      <Text size="small" color="surface.text.gray.muted">
+        Interrupted, open
+      </Text>
+      <PlanComponent title="Plan: refund today’s failed payments">
+        {interruptedStatuses.map((status, index) => (
+          <QueueItem key={steps[index]} status={status} title={steps[index]} />
+        ))}
+      </PlanComponent>
+    </Box>
   </Box>
 );
-States.storyName = 'Running and done';
+States.storyName = 'Running, done and interrupted';
+
+export const InterruptedByMessage: StoryFn<typeof PlanComponent> = () => {
+  const [isInterrupted, setIsInterrupted] = React.useState(false);
+  return (
+    <Box maxWidth="480px" display="flex" flexDirection="column" gap="spacing.5">
+      <PlanComponent
+        title={
+          isInterrupted
+            ? 'Plan from before your last message'
+            : 'Plan: refund today’s failed payments'
+        }
+        isStreaming={!isInterrupted}
+      >
+        {(isInterrupted ? interruptedStatuses : statusesAt(1)).map((status, index) => (
+          <QueueItem key={steps[index]} status={status} title={steps[index]} />
+        ))}
+      </PlanComponent>
+      <Box>
+        <Button
+          variant="secondary"
+          size="small"
+          onClick={() => setIsInterrupted((current) => !current)}
+        >
+          {isInterrupted ? 'Start again' : 'Send a new message'}
+        </Button>
+      </Box>
+    </Box>
+  );
+};
+InterruptedByMessage.storyName = 'Interrupted by a new message';
 
 export const AgentWorkingThrough: StoryFn<typeof PlanComponent> = () => {
   const [doneCount, setDoneCount] = React.useState(0);

@@ -1,4 +1,5 @@
 import React from 'react';
+import type { PlanStatus } from './types';
 import { Svg, Circle, Path } from '~components/Icons/_Svg';
 import { useTheme } from '~components/BladeProvider';
 import BaseBox from '~components/Box/BaseBox';
@@ -10,22 +11,41 @@ const starPath =
 
 /**
  * Internal: the shape before a plan's title: a blue star while the agent works through it, a
- * blue dot once done. Decorative; the title and the count say the same in words.
+ * blue dot once done, and a grey ring when it was cut off part way. Decorative; the title, the
+ * count and each step's status say the same in words.
  */
-const PlanStatusIcon = ({ isStreaming }: { isStreaming: boolean }): React.ReactElement => {
+const PlanStatusIcon = ({ status }: { status: PlanStatus }): React.ReactElement => {
   const { theme } = useTheme();
   const blue = theme.colors.interactive.background.primary.default;
-  // the star needs a 20px box; the dot fits the 17px line of text
-  const height = isStreaming ? 20 : 17;
+  // the star needs a 20px box; the dot and the ring fit the 17px line of text
+  const height = status === 'running' ? 20 : 17;
+  // the ring sits in a 12px box, as trace markers do
+  const width = status === 'interrupted' ? 12 : 10;
+
+  const shape = {
+    running: <Path d={starPath} fill={blue} />,
+    interrupted: (
+      <Circle
+        cx="6"
+        cy="8.5"
+        r="3.5"
+        fill="none"
+        stroke={theme.colors.surface.icon.gray.muted}
+        strokeWidth="1"
+      />
+    ),
+    done: <Circle cx="5" cy="8.5" r="3" fill={blue} />,
+  }[status];
 
   return (
     <BaseBox display="flex" flexShrink={0} {...makeAccessible({ hidden: true })}>
-      <Svg width="10px" height={`${height}px`} viewBox={`0 0 10 ${height}`} fill="none">
-        {isStreaming ? (
-          <Path d={starPath} fill={blue} />
-        ) : (
-          <Circle cx="5" cy="8.5" r="3" fill={blue} />
-        )}
+      <Svg
+        width={`${width}px`}
+        height={`${height}px`}
+        viewBox={`0 0 ${width} ${height}`}
+        fill="none"
+      >
+        {shape}
       </Svg>
     </BaseBox>
   );

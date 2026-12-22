@@ -4,12 +4,13 @@ Plan
 
 ## Description
 
-Plan shows the steps an AI agent intends to take and how far it has got. Its header shows a blue star while the agent works through it (`isStreaming`) and a blue dot once done, then the title and a count such as "· 2 of 4 done". Pressing the header folds or opens a checklist of `QueueItem` steps, each marked to do (dashed ring), in progress (turning arc) or done (grey check).
+Plan shows the steps an AI agent intends to take and how far it has got. Its header shows a blue star while the agent works through it (`isStreaming`) and a blue dot once done, then the title and a count such as "· 2 of 4 done". Pressing the header folds or opens a checklist of `QueueItem` steps, each marked to do (dashed ring), in progress (turning arc), interrupted (circle with three dots) or done (grey check).
 
 ## Important Constraints
 
 - Children must be `QueueItem`s. The count in the header is worked out from their `status`, so keep each step's status up to date rather than writing the count yourself.
-- A plan starts running as soon as it appears: there is no start or pause button. Interrupt it from the chat input's stop button.
+- A plan starts running as soon as it appears: there is no start or pause button. The chat input's stop button or a new message interrupts it.
+- When a plan is cut off, turn `isStreaming` off and set the step it was on to `interrupted`. The header then shows a grey ring; without an interrupted step it shows the blue dot, which looks finished.
 - Steps that move money, such as creating refunds, need the user's approval before they run; show that approval separately and enforce it on the server, not through the plan.
 - The plan starts open; pass `defaultIsExpanded={false}` to start folded, or `isExpanded` with `onExpandChange` to control it.
 
@@ -53,10 +54,10 @@ type QueueItemProps = {
    */
   title: string;
   /**
-   * pending: to do. running: in progress. completed: done.
+   * pending: to do. running: in progress. interrupted: where the agent was cut off. completed: done.
    * @default 'pending'
    */
-  status?: 'pending' | 'running' | 'completed';
+  status?: 'pending' | 'running' | 'interrupted' | 'completed';
   testID?: string;
 } & DataAnalyticsAttribute;
 ```
@@ -66,7 +67,8 @@ type QueueItemProps = {
 **Do**
 
 - Use Plan when the agent lays out its steps before doing them, so the user can follow along.
-- Mark exactly one step `running` while the agent works, and set `isStreaming` until every step is done.
+- Mark exactly one step `running` while the agent works, and set `isStreaming` until every step is done or the plan is interrupted.
+- Say why an interrupted plan stopped in its `title`, such as "Plan from before your last message".
 - Keep step titles short and written as actions, such as "Create refunds".
 
 **Don't**
@@ -112,4 +114,23 @@ const FinishedPlan = () => {
 };
 
 export default FinishedPlan;
+```
+
+### Plan interrupted by a new message
+
+```tsx
+import React from 'react';
+import { Plan, QueueItem } from '@razorpay/blade/components';
+
+const InterruptedPlan = () => {
+  return (
+    <Plan title="Plan from before your last message">
+      <QueueItem status="completed" title="Find failed payments from today" />
+      <QueueItem status="interrupted" title="Check refund eligibility" />
+      <QueueItem title="Create refunds" />
+    </Plan>
+  );
+};
+
+export default InterruptedPlan;
 ```

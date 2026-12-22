@@ -14,7 +14,8 @@ type PlanProps = {
   children: React.ReactElement<QueueItemProps> | React.ReactElement<QueueItemProps>[];
   /**
    * Whether the agent is still working through the plan. The header shows a blue star and a blue
-   * title while it is, and a blue dot once it is done.
+   * title while it is, and a blue dot once it is done. If a step is `interrupted` when it stops,
+   * the header shows a grey ring instead, so a plan that was cut off doesn't look finished.
    *
    * @default false
    */
@@ -37,6 +38,11 @@ type PlanProps = {
   DataAnalyticsAttribute &
   StyledPropsBlade;
 
+/**
+ * Internal: what the header shows, worked out from `isStreaming` and the steps
+ */
+type PlanStatus = 'running' | 'interrupted' | 'done';
+
 type PlanToggleProps = {
   children: React.ReactNode;
   isExpanded: boolean;
@@ -44,4 +50,4 @@ type PlanToggleProps = {
   controls: string;
 };
 
-export type { PlanProps, PlanToggleProps };
+export type { PlanProps, PlanStatus, PlanToggleProps };
