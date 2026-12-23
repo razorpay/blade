@@ -12,5 +12,6 @@ type FeedbackBackgroundColors = `feedback.background.${DotNotationColorStringTok
 export type StyledBadgeProps = {
   backgroundColor: FeedbackBackgroundColors | SurfacePrimaryColors;
   size: NonNullable<BadgeProps['size']>;
+  fullWidth?: boolean;
   theme: Theme;
 };

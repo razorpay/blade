@@ -17,7 +17,7 @@ type DividerProps = {
    */
   orientation?: 'horizontal' | 'vertical';
   /**
-   * Sets the style of divider
+   * Defines the line style of the divider
    *
    * @default 'solid'
    */

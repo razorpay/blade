@@ -49,6 +49,12 @@ type BadgeProps = {
    */
   size?: 'xsmall' | 'small' | 'medium' | 'large';
   /**
+   * Makes the badge stretch to the full width of its container.
+   *
+   * @default false
+   */
+  fullWidth?: boolean;
+  /**
    * Icon to be displayed in the badge.
    * Accepts a component of type `IconComponent` from Blade.
    *
@@ -102,6 +108,7 @@ const _Badge = (
     emphasis = 'subtle',
     icon: Icon,
     size = 'medium',
+    fullWidth = false,
     color = 'neutral',
     testID,
     ...props
@@ -158,6 +165,7 @@ const _Badge = (
         height={makeSize(badgeHeight[size])}
         backgroundColor={backgroundColor}
         size={size}
+        fullWidth={fullWidth}
         textAlign={'left' as never}
       >
         <BaseBox

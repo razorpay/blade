@@ -5,7 +5,7 @@ import BaseBox from '~components/Box/BaseBox';
 
 const StyledBadge = styled(BaseBox)<StyledBadgeProps>((props) => ({
   ...getStyledBadgeStyles(props),
-  width: 'fit-content',
+  width: props.fullWidth ? '100%' : 'fit-content',
 }));
 
 export { StyledBadge };
