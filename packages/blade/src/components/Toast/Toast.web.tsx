@@ -99,7 +99,7 @@ const Toast = ({
     <Box>
       <Button
         size="xsmall"
-        variant={isPromotional ? 'secondary' : 'tertiary'}
+        variant="secondary"
         color={isPromotional ? 'primary' : 'white'}
         onClick={(event) => {
           event.stopPropagation();

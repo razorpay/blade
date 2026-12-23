@@ -167,7 +167,7 @@ const propRestrictionMap = {
   large: {
     Button: {
       size: 'xsmall',
-      variant: 'tertiary',
+      variant: 'secondary',
     },
     IconButton: {
       size: 'large',
@@ -190,7 +190,7 @@ const propRestrictionMap = {
   xlarge: {
     Button: {
       size: 'xsmall',
-      variant: 'tertiary',
+      variant: 'secondary',
     },
     IconButton: {
       size: 'large',
@@ -213,7 +213,7 @@ const propRestrictionMap = {
   medium: {
     Button: {
       size: 'xsmall',
-      variant: 'tertiary',
+      variant: 'secondary',
     },
     IconButton: {
       size: 'large',

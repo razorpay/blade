@@ -44,7 +44,7 @@ const CalendarFooter = ({
           <BaseBox display="flex" flexDirection="row" gap={isMobile ? 'spacing.5' : 'spacing.3'}>
             <Button
               isFullWidth={isMobile}
-              variant="tertiary"
+              variant="secondary"
               size="medium"
               onClick={onCancel}
               data-analytics-name={MAKE_ANALYTICS_CONSTANTS.DATE_PICKER.CANCEL_BUTTON}
