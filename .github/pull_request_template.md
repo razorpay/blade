@@ -10,8 +10,9 @@
 
 ## Before / After
 
-<!-- Required. Side-by-side screenshots (or GIFs for motion) of the same stories before and after this change.
-     New component/variant: "N/A (new)" for before. No visual change: write "No visual change: <reason>". -->
+<!-- Required when the UI changes. Side-by-side screenshots (or GIFs for motion) of the same stories before and after this change.
+     New component/variant: "N/A (new)" for before. Feature or fix with no UI change: write "No visual change: <reason>".
+     docs, test, chore, ci and build PRs can skip this. -->
 
 | Story | Before | After |
 | --- | --- | --- |

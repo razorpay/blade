@@ -5,13 +5,13 @@ description: Capture before and after screenshots of a Blade change and embed th
 
 # PR Screenshots
 
-Every Blade PR description has a **Before / After** section. Reviewers should see what changed without checking out the branch.
+Every Blade PR that changes the UI has a **Before / After** section in its description. PRs titled `docs`, `test`, `chore`, `ci` or `build` can skip it, unless they do change the UI. Reviewers should see what changed without checking out the branch.
 
 ## When it applies
 
 - **Visual change** (styles, tokens, layout, motion, new prop that renders differently, new component): real before and after images are required.
 - **New component or new variant**: there is no "before". Put `N/A (new)` in the Before cell and show the after.
-- **No visual change** (CI, types, tests, docs-only, build, refactor with identical output): keep the section and write one line, `No visual change: <reason>`. Never delete the section silently.
+- **No visual change in a `feat`, `fix`, `refactor` or `perf` PR** (types, logic, identical output): keep the section and write one line, `No visual change: <reason>`. Never delete the section silently.
 
 ## Step 1: Pick the stories
 
@@ -84,7 +84,7 @@ Take before/after screenshots from the iOS or Android simulator (the `verify-rn-
 
 ## Before calling the PR done
 
-- [ ] Body has a `## Before / After` section
+- [ ] Body has a `## Before / After` section, unless the PR can skip it
 - [ ] Every visual change has a matching before and after (or `N/A (new)`)
 - [ ] Images load (open one URL)
-- [ ] Non-visual PRs say `No visual change: <reason>`
+- [ ] Other non-visual PRs say `No visual change: <reason>`

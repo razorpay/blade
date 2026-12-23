@@ -14,7 +14,7 @@ const PROBLEMS = {
     id: 'before-after',
     title: 'Before / After is empty',
     message:
-      'Add screenshots under the "## Before / After" heading in the PR description. If nothing changes visually, write "No visual change: <reason>".',
+      'Add screenshots under the "## Before / After" heading in the PR description. If this change does not affect the UI, write "No visual change: <reason>" there. Titles starting with docs, test, chore, ci or build do not need it.',
   },
   linkedIssue: {
     id: 'linked-issue',
@@ -30,7 +30,8 @@ const HEADING = /^(#{1,6})\s/;
 const TEMPLATE_CELL = /^(?:story|before|after|:?-+:?)$/i;
 const MEDIA = /!\[|<img|<video|https?:\/\//i;
 const ISSUE_REFERENCE = /(?:^|[^\w&])#[1-9]\d*\b|\/issues\/\d+/;
-const ISSUE_NOT_NEEDED = /^(?:docs|test|chore|ci|build)(?:\([^()]+\))?!?:/;
+const MAINTENANCE_TITLE = /^(?:docs|test|chore|ci|build)(?:\([^()]+\))?!?:/;
+const CI_SCOPE_TITLE = /^\w+\(ci\)!?:/;
 
 const hasContent = (line) => {
   const text = line.trim();
@@ -62,9 +63,12 @@ const findProblems = ({ title, body, user, head, base }) => {
   if (user.type === 'Bot' || isRelease) return [];
 
   const description = (body ?? '').replace(HTML_COMMENT, '');
+  const isMaintenance = MAINTENANCE_TITLE.test(title);
+  // The payload has no list of changed files, so the title decides whether the UI can change.
+  const canChangeUI = !isMaintenance && !CI_SCOPE_TITLE.test(title);
   const problems = [];
-  if (!hasBeforeAfter(description)) problems.push(PROBLEMS.beforeAfter);
-  if (isFromFork && !ISSUE_NOT_NEEDED.test(title) && !ISSUE_REFERENCE.test(description)) {
+  if (canChangeUI && !hasBeforeAfter(description)) problems.push(PROBLEMS.beforeAfter);
+  if (isFromFork && !isMaintenance && !ISSUE_REFERENCE.test(description)) {
     problems.push(PROBLEMS.linkedIssue);
   }
   return problems;

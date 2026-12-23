@@ -111,6 +111,20 @@ test('treats a PR whose fork was deleted as an outside PR', () => {
   ]);
 });
 
+['docs: a', 'test(Button): a', 'chore: a', 'ci: a', 'build(deps): a', 'fix(ci): a'].forEach(
+  (title) => {
+    test(`does not need Before / After for "${title}"`, () => {
+      assert.deepEqual(problemIds(makePullRequest({ title, body: '' })), []);
+    });
+  },
+);
+
+test('still needs an issue for an outside fix(ci) change', () => {
+  assert.deepEqual(problemIds(makeForkPullRequest({ title: 'fix(ci): a', body: '' })), [
+    'linked-issue',
+  ]);
+});
+
 test('skips bot PRs', () => {
   assert.deepEqual(problemIds(makePullRequest({ body: '', user: { type: 'Bot' } })), []);
 });
