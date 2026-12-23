@@ -1,6 +1,8 @@
+<!-- First time here? Read https://github.com/razorpay/blade/blob/master/CONTRIBUTING.md#before-you-open-a-pull-request -->
+
 ## Description
 
-<!-- Briefly explain the purpose of your PR -->
+<!-- Briefly explain the purpose of your PR. From outside Razorpay? Link the issue it solves, e.g. "Fixes #123". -->
 
 ## Changes
 
@@ -8,8 +10,9 @@
 
 ## Before / After
 
-<!-- Required. Side-by-side screenshots (or GIFs for motion) of the same stories before and after this change.
-     New component/variant: "N/A (new)" for before. No visual change: write "No visual change: <reason>". -->
+<!-- Required when the UI changes. Side-by-side screenshots (or GIFs for motion) of the same stories before and after this change.
+     New component/variant: "N/A (new)" for before. Feature or fix with no UI change: write "No visual change: <reason>".
+     docs, test, chore, ci and build PRs can skip this. -->
 
 | Story | Before | After |
 | --- | --- | --- |
