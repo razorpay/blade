@@ -1,11 +1,11 @@
 import React from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 import { QuestionnaireRowKey } from './QuestionnaireRowContent';
+import { getRowKeyStyles, getRowStyles, rowTrailingStyles } from './questionnaireRowStyles';
 import type { Focusable, QuestionnaireWriteRowProps } from './types';
 import { useTheme } from '~components/BladeProvider';
 import { ArrowRightIcon } from '~components/Icons';
 import { Spinner } from '~components/Spinner';
-import { size } from '~tokens/global';
 import { makeAccessible } from '~utils/makeAccessible';
 
 /**
@@ -21,32 +21,22 @@ const _QuestionnaireWriteRow: React.ForwardRefRenderFunction<
   const isSelected = text.trim().length > 0;
   const isMuted = isDisabled && !isSelected;
   const isHighlighted = isFocused || isSelected;
-  const grey = theme.colors.interactive.background.gray.default;
   const { fonts, lineHeights } = theme.typography;
   const textColors = theme.colors.surface.text.gray;
 
   return (
     <View
       style={{
+        ...getRowStyles({ theme, isHighlighted }),
         flexDirection: 'row',
         alignItems: 'flex-start',
         gap: theme.spacing[isSingle ? 3 : 2],
         // the field has the row's space above and below, so pressing there focuses it too
         paddingHorizontal: theme.spacing[3],
-        borderRadius: theme.border.radius.small,
-        backgroundColor: isHighlighted ? grey : 'transparent',
       }}
     >
       <View
-        style={{
-          alignItems: 'center',
-          justifyContent: 'center',
-          width: size[20],
-          height: size[20],
-          marginVertical: theme.spacing[3],
-          borderRadius: theme.border.radius.xsmall,
-          backgroundColor: isHighlighted ? theme.colors.surface.background.gray.intense : grey,
-        }}
+        style={{ ...getRowKeyStyles({ theme, isHighlighted }), marginVertical: theme.spacing[3] }}
       >
         <QuestionnaireRowKey isMuted={isMuted} />
       </View>
@@ -79,15 +69,7 @@ const _QuestionnaireWriteRow: React.ForwardRefRenderFunction<
         {...makeAccessible({ label: 'Something else', disabled: isDisabled })}
       />
       {isSingle ? (
-        <View
-          style={{
-            alignItems: 'center',
-            justifyContent: 'center',
-            width: size[16],
-            height: size[20],
-            marginVertical: theme.spacing[3],
-          }}
-        >
+        <View style={{ ...rowTrailingStyles, marginVertical: theme.spacing[3] }}>
           {isLoading ? <Spinner color="primary" accessibilityLabel="Sending" /> : null}
           {isSelected && !isDisabled ? (
             <Pressable

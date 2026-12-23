@@ -1,12 +1,12 @@
 import React from 'react';
 import { Pressable, View } from 'react-native';
 import { QuestionnaireRowKey, QuestionnaireRowLabel } from './QuestionnaireRowContent';
+import { getRowKeyStyles, getRowStyles, rowTrailingStyles } from './questionnaireRowStyles';
 import type { Focusable, QuestionnaireRowProps } from './types';
 import { useTheme } from '~components/BladeProvider';
 import { ArrowRightIcon } from '~components/Icons';
 import { Spinner } from '~components/Spinner';
 import { Text } from '~components/Typography';
-import { size } from '~tokens/global';
 import { makeAccessible } from '~utils/makeAccessible';
 
 /**
@@ -20,7 +20,6 @@ const _QuestionnaireRow: React.ForwardRefRenderFunction<Focusable, Questionnaire
   const { theme } = useTheme();
   // the picked row stays readable while its answer is being sent
   const isMuted = isDisabled && !isSelected;
-  const grey = theme.colors.interactive.background.gray.default;
 
   return (
     <Pressable
@@ -28,12 +27,11 @@ const _QuestionnaireRow: React.ForwardRefRenderFunction<Focusable, Questionnaire
       onPress={onPress}
       disabled={isDisabled}
       style={({ pressed }) => ({
+        ...getRowStyles({ theme, isHighlighted: pressed || isSelected }),
         flexDirection: 'row',
         alignItems: 'flex-start',
         gap: theme.spacing[3],
         padding: theme.spacing[3],
-        borderRadius: theme.border.radius.small,
-        backgroundColor: pressed || isSelected ? grey : 'transparent',
       })}
       {...makeAccessible({
         role: 'button',
@@ -44,17 +42,7 @@ const _QuestionnaireRow: React.ForwardRefRenderFunction<Focusable, Questionnaire
     >
       {({ pressed }) => (
         <>
-          <View
-            style={{
-              alignItems: 'center',
-              justifyContent: 'center',
-              width: size[20],
-              height: size[20],
-              borderRadius: theme.border.radius.xsmall,
-              backgroundColor:
-                pressed || isSelected ? theme.colors.surface.background.gray.intense : grey,
-            }}
-          >
+          <View style={getRowKeyStyles({ theme, isHighlighted: pressed || isSelected })}>
             <QuestionnaireRowKey number={number} isMuted={isMuted} />
           </View>
           <View style={{ flex: 1 }}>
@@ -67,14 +55,7 @@ const _QuestionnaireRow: React.ForwardRefRenderFunction<Focusable, Questionnaire
               />
             </Text>
           </View>
-          <View
-            style={{
-              alignItems: 'center',
-              justifyContent: 'center',
-              width: size[16],
-              height: size[20],
-            }}
-          >
+          <View style={rowTrailingStyles}>
             {isLoading ? <Spinner color="primary" accessibilityLabel="Sending" /> : null}
             {pressed && !isLoading ? (
               <ArrowRightIcon size="medium" color="surface.icon.gray.normal" />

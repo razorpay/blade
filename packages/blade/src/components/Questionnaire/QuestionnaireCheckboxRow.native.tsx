@@ -1,6 +1,7 @@
 import React from 'react';
 import { View } from 'react-native';
 import { QuestionnaireRowLabel } from './QuestionnaireRowContent';
+import { getRowStyles } from './questionnaireRowStyles';
 import type { Focusable, QuestionnaireCheckboxRowProps } from './types';
 import { useTheme } from '~components/BladeProvider';
 import { Checkbox } from '~components/Checkbox';
@@ -18,13 +19,10 @@ const _QuestionnaireCheckboxRow: React.ForwardRefRenderFunction<
       // Checkbox doesn't pass its ref on in React Native
       ref={ref as React.Ref<View>}
       style={{
+        ...getRowStyles({ theme, isHighlighted: isSelected }),
         paddingHorizontal: theme.spacing[3],
         // Checkbox adds the rest of the row's space itself
         paddingVertical: theme.spacing[3] - theme.spacing[1],
-        borderRadius: theme.border.radius.small,
-        backgroundColor: isSelected
-          ? theme.colors.interactive.background.gray.default
-          : 'transparent',
       }}
     >
       <Checkbox
