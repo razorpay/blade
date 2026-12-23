@@ -11,8 +11,10 @@ const focusElement = (element: Focusable | null): void => {
 };
 
 /**
- * The screen reader's position can't be read on React Native
+ * Always false when the status changes on React Native. The screen reader's position can't be read
+ * there, so moving it could pull the user away from somewhere else, such as the chat input. A
+ * failed send and a closed question are announced instead.
  */
-const canMoveFocus = (_card: Focusable | null): boolean => true;
+const canMoveFocus = (_card: Focusable | null): boolean => false;
 
 export { focusElement, canMoveFocus };

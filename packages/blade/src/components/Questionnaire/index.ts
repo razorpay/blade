@@ -4,5 +4,6 @@ export type {
   QuestionnaireOption,
   QuestionnaireProps,
   QuestionnaireQuestion,
+  QuestionnaireStatus,
   QuestionnaireValue,
 } from './types';

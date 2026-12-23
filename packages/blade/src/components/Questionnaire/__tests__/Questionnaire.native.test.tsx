@@ -8,7 +8,7 @@ import renderWithTheme from '~utils/testing/renderWithTheme.native';
 const mockFocusElement = jest.fn();
 jest.mock('../focusElement', () => ({
   focusElement: (element: unknown) => mockFocusElement(element),
-  canMoveFocus: () => true,
+  canMoveFocus: () => false,
 }));
 
 beforeAll(() => jest.spyOn(console, 'error').mockImplementation());
