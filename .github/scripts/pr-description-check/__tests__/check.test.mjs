@@ -59,6 +59,23 @@ test('fails when only the story name is filled in the table', () => {
   assert.deepEqual(problemIds(makePullRequest({ body })), ['before-after']);
 });
 
+test('fails when only the story cell is filled, even with a link', () => {
+  const body =
+    '## Before / After\n\n| Story | Before | After |\n| --- | --- | --- |\n| [Button](https://x/story) |  |  |\n';
+  assert.deepEqual(problemIds(makePullRequest({ body })), ['before-after']);
+});
+
+test('fails when a table without outer pipes has only a story name', () => {
+  const body = '## Before / After\n\nStory | Before | After\n--- | --- | ---\nButton | |\n';
+  assert.deepEqual(problemIds(makePullRequest({ body })), ['before-after']);
+});
+
+test('passes when a table without outer pipes has screenshots', () => {
+  const body =
+    '## Before / After\n\nBefore | After\n--- | ---\n![a](https://x/a.png) | ![b](https://x/b.png)\n';
+  assert.deepEqual(problemIds(makePullRequest({ body })), []);
+});
+
 test('passes when the table has screenshots', () => {
   const body =
     '## Before / After\n\n| Story | Before | After |\n| --- | --- | --- |\n| Button | ![a](https://x/a.png) | ![b](https://x/b.png) |\n';
@@ -90,6 +107,11 @@ test('fails when the issue is only mentioned in a hidden comment', () => {
 
 test('passes when an outside fix links an issue number', () => {
   assert.deepEqual(problemIds(makeForkPullRequest({ body: `Part of #4061.\n\n${FILLED}` })), []);
+});
+
+test('passes when an outside fix links an issue as razorpay/blade#number', () => {
+  const body = `Fixes razorpay/blade#4061\n\n${FILLED}`;
+  assert.deepEqual(problemIds(makeForkPullRequest({ body })), []);
 });
 
 test('passes when an outside fix links an issue URL', () => {

@@ -28,19 +28,18 @@ const HTML_COMMENT = /<!--[\s\S]*?-->/g;
 const BEFORE_AFTER_HEADING = /^(#{1,6})\s*before\s*(?:\/|&|and)\s*after\b/i;
 const HEADING = /^(#{1,6})\s/;
 const TEMPLATE_CELL = /^(?:story|before|after|:?-+:?)$/i;
-const MEDIA = /!\[|<img|<video|https?:\/\//i;
-const ISSUE_REFERENCE = /(?:^|[^\w&])#[1-9]\d*\b|\/issues\/\d+/;
+const ISSUE_REFERENCE = /(?:^|[^\w&]|razorpay\/blade)#[1-9]\d*\b|\/issues\/\d+/;
 const MAINTENANCE_TITLE = /^(?:docs|test|chore|ci|build)(?:\([^()]+\))?!?:/;
 const CI_SCOPE_TITLE = /^\w+\(ci\)!?:/;
 
 const hasContent = (line) => {
   const text = line.trim();
   if (HEADING.test(text)) return false;
-  if (!text.startsWith('|')) return /\w/.test(text);
-  if (MEDIA.test(text)) return true;
+  if (!text.includes('|')) return /\w/.test(text);
 
-  // The first cell only names the story, so it does not count as a before or an after.
-  const [, ...cells] = text.split('|').slice(1);
+  // Outer pipes are optional in markdown tables. The first cell only names the story, so it does
+  // not count as a before or an after.
+  const [, ...cells] = text.replace(/^\|/, '').split('|');
   return cells.some((cell) => /\w/.test(cell) && !TEMPLATE_CELL.test(cell.trim()));
 };
 
