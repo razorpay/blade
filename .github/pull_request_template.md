@@ -1,6 +1,8 @@
+<!-- First time here? Read https://github.com/razorpay/blade/blob/master/CONTRIBUTING.md#before-you-open-a-pull-request -->
+
 ## Description
 
-<!-- Briefly explain the purpose of your PR -->
+<!-- Briefly explain the purpose of your PR. From outside Razorpay? Link the issue it solves, e.g. "Fixes #123". -->
 
 ## Changes
 

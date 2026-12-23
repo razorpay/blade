@@ -1,0 +1,30 @@
+name: Blade PR Description Check
+
+# pull_request_target, not pull_request, so first-time contributors see the result straight away
+# instead of after a maintainer approves the run. It is safe only because the job uses the
+# script from the base branch and reads the PR title and description as data.
+# Never check out or run code from the pull request here.
+on:
+  pull_request_target:
+    types: [opened, edited, reopened, synchronize]
+
+concurrency: # github.ref is the base branch for this event, so group by PR number instead
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  pr-description-check:
+    name: PR Description Check
+    runs-on: ubuntu-latest # nosemgrep: non-self-hosted-runner
+    steps:
+      - name: Checkout the check script from the base branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/scripts/pr-description-check
+      - name: Check PR description
+        run: node .github/scripts/pr-description-check/check.js

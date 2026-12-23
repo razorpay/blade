@@ -1,5 +1,17 @@
 # Contributing guidelines for `blade`
 
+## Before You Open a Pull Request
+
+1. **Start with an issue.** If you are outside Razorpay, [open an issue](https://github.com/razorpay/blade/issues/new) before a feature, fix or behaviour change, so we can agree on the approach before you spend time on it. Link it in the PR description, e.g. `Fixes #123`. Small `docs`, `test`, `chore`, `ci` and `build` changes don't need one.
+2. **Sign your commits.** GitHub blocks merging if any commit is unsigned. Follow [GitHub's guide to signing commits](https://docs.github.com/en/authentication/managing-commit-signature-verification/signing-commits).
+3. **Use a conventional title**, e.g. `fix(Button): correct the loading state`.
+4. **Fill in Before / After.** Add screenshots (or GIFs for motion) of the same stories before and after your change. If nothing changes visually, write `No visual change: <reason>`.
+5. **Add a changeset** if you change a published package. Run `yarn changeset` from the root of the repo and commit the file it creates.
+
+An automatic check reads your PR description and tells you if the linked issue or Before / After is missing. Edit the description and it runs again.
+
+If this is your first PR here, the other checks wait until a maintainer approves them.
+
 ## Local Development Setup
 
 These steps should get you up and started for local development setup. Please ensure you've NodeJS and Yarn installed on your machine before proceeding.
