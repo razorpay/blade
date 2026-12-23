@@ -83,6 +83,7 @@ type TextInputCommonProps = Pick<
   | 'onKeyDown'
   | 'as'
   | 'activeInteraction'
+  | 'additionalDescribedById'
   | keyof DataAnalyticsAttribute
 > & {
   /**

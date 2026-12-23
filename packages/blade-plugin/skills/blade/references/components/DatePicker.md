@@ -129,18 +129,37 @@ type DatePickerProps<Type extends DateSelectionType> = {
   onOpenChange?: ({ isOpen }: { isOpen: boolean }) => void;
 
   /**
-   * Presets for quick selection
+   * Presets for quick selection. Works with both selection types.
+   * A preset whose value returns `null` (single) or `[null, null]` (range) is the Custom item:
+   * picking it keeps the calendar open so a date can be chosen.
    */
   presets?: Array<{
     /**
-     * Label for the preset
+     * Label for the preset. Must be unique when `preset` / `onPresetChange` are used
      */
     label: string;
     /**
-     * Function that returns a date range based on current date
+     * Function that returns the preset's value, counted from the date it receives:
+     * one date for `selectionType="single"`, a date range for `selectionType="range"`
      */
-    value: (date: Date) => DatesRangeValue;
+    value: (date: Date) => DateValue | DatesRangeValue;
   }>;
+
+  /**
+   * Label of the selected preset, for controlled usage. Keeps a picked preset (e.g. "In 30 days")
+   * selected when the picker is reopened later, even if its date has moved on.
+   * - `undefined`: uncontrolled; the selected preset is matched from the date
+   * - `null`: no preset picked; the selected preset is matched from the date
+   * - a preset's label: that preset is shown as selected
+   * Web only for now.
+   */
+  preset?: string | null;
+
+  /**
+   * Fires when the selected preset changes: the preset's label when a preset is picked,
+   * `null` when a date is picked on the calendar, typed or cleared. Web only for now.
+   */
+  onPresetChange?: ({ preset }: { preset: string | null }) => void;
 
   /**
    * Sets the first day of the week in the calendar (0 = Sunday, 1 = Monday, etc.)
@@ -209,10 +228,13 @@ type DatePickerProps<Type extends DateSelectionType> = {
 
   /**
    * Controls how the selected date is displayed in the input field.
-   * - `compact`: While closed, shows the preset label (e.g., "Last 7 days") if a preset is selected,
-   *   otherwise a humanised date (e.g., "17 Nov 2026", "11-17 Nov 2026", "28 Oct - 3 Nov 2026").
-   *   Humanised dates apply to the day picker (`format="DD/MM/YYYY"`) only and work without presets.
-   *   On FilterChipDatePicker, the chip always shows this compact value.
+   * - `compact`: While closed, a selected preset shows its label (e.g., "Last 7 days") followed by the
+   *   date(s) it stands for as small muted text. The date is shown whole or hidden when it does not
+   *   fit beside the full label. Any other selection shows a humanised date (e.g., "17 Nov 2026",
+   *   "11-17 Nov 2026", "28 Oct - 3 Nov 2026"); this applies to the day picker
+   *   (`format="DD/MM/YYYY"`) only and works without presets.
+   *   On FilterChipDatePicker, the chip keeps the compact value even while open, and a selected
+   *   preset shows its label only.
    * - `default`: Shows the actual date values (e.g., "11/11/2026 - 17/11/2026").
    * @default 'default'
    */
@@ -347,7 +369,10 @@ type FilterChipDatePickerProps = Omit<DatePickerProps<'single' | 'range'>, 'labe
 **Do**
 
 - Use `DatePicker` for date selection with a calendar interface — supports single date and date range modes.
-- Use `presets` prop with range selection to offer quick options like "Last 7 days", "This month".
+- Use `presets` to offer quick options: "Last 7 days", "This month" for a range; "Tomorrow", "In 30 days" for a single date (e.g. a due date).
+- Add a Custom preset (`value: () => null` for single) so users can still pick any day on the calendar.
+- Use `preset` / `onPresetChange` when the picked preset itself must be saved (e.g. a payment term), so it still shows as selected when the picker is reopened later.
+- Use `showFooterActions={false}` to apply a preset and close the picker on pick, without Apply / Cancel.
 - Use `minDate`/`maxDate` to constrain selectable dates to valid ranges.
 - Use `excludeDate` function to disable specific dates (holidays, unavailable slots).
 - Use object syntax for `label` and `name` in range mode: `label={{ start: 'From', end: 'To' }}`.
@@ -357,7 +382,8 @@ type FilterChipDatePickerProps = Omit<DatePickerProps<'single' | 'range'>, 'labe
 
 - Don't use `picker="month"` or `picker="year"` with `selectionType="range"` — range only supports day-level selection.
 - Don't combine date and time selection in one component — use `DatePicker` + `TimePicker` separately.
-- Don't use `presets` with single date selection — presets are designed for range mode only.
+- Don't give two presets the same label — `preset` / `onPresetChange` identify presets by label.
+- Don't return a date range from a single-date preset, or one date from a range preset — `value` must match `selectionType`.
 - Don't forget to handle state updates in controlled mode — `onChange` won't auto-update the value.
 - Don't use a generic `TextInput` for date entry — `DatePicker` provides calendar UI, validation, and formatting.
 
@@ -410,6 +436,51 @@ const SingleDatePickerExample = () => {
 };
 
 export default SingleDatePickerExample;
+```
+
+### Single Date with Presets
+
+This example shows presets for a single date (a due date), with the picked preset kept as controlled state and the picker closing on pick.
+
+```tsx
+import React, { useState } from 'react';
+import { DatePicker, Box } from '@razorpay/blade/components';
+import dayjs from 'dayjs';
+
+const dueDatePresets = [
+  { label: 'Today', value: (date: Date) => date },
+  { label: 'In 7 days', value: (date: Date) => dayjs(date).add(7, 'day').toDate() },
+  { label: 'In 30 days', value: (date: Date) => dayjs(date).add(30, 'day').toDate() },
+  // Returns null: the Custom item, which keeps the calendar open to pick any day
+  { label: 'Custom', value: () => null },
+];
+
+const DueDatePickerExample = () => {
+  const [dueDate, setDueDate] = useState<Date | null>(null);
+  // The picked term, saved with the date, so "In 30 days" still shows when reopened later
+  const [dueTerm, setDueTerm] = useState<string | null>(null);
+
+  return (
+    <Box maxWidth="320px">
+      <DatePicker
+        selectionType="single"
+        label="Invoice due date"
+        minDate={new Date()}
+        presets={dueDatePresets}
+        preset={dueTerm}
+        onPresetChange={({ preset }) => setDueTerm(preset)}
+        value={dueDate}
+        onChange={(date) => setDueDate(date as Date | null)}
+        // Picking a preset or a day applies it and closes the picker
+        showFooterActions={false}
+        // Shows "In 30 days" with the date as muted text, e.g. "In 30 days   15 Jan 2027"
+        displayFormat="compact"
+      />
+    </Box>
+  );
+};
+
+export default DueDatePickerExample;
 ```
 
 ### Size Variants and Controlled State
@@ -688,13 +759,13 @@ export default DateRangeExample;
 
 The `displayFormat="compact"` prop changes how the DatePicker input displays selected values:
 
-- **Preset selected, closed (not focused):** The input shows the preset label (e.g., "Last 7 days") instead of the actual date range
+- **Preset selected, closed (not focused):** The input shows the preset label (e.g., "Last 7 days") followed by the dates it stands for as small muted text (e.g., "3-10 Dec 2026"). The dates are shown whole, or hidden when they don't fit beside the full label; the label is never cut. Works the same for single and range selection
 - **Custom dates or no presets, closed (not focused):** The input shows a humanised date, for example "17 Nov 2026" (single), "11-17 Nov 2026" (same month), "28 Oct - 3 Nov 2026" (same year) or "28 Dec 2025 - 3 Jan 2026" (across years). This only applies to the day picker (`format="DD/MM/YYYY"`), and does not need presets
 - **When focused or picker is open:** The input switches to the editable `DD/MM/YYYY` value, so users can see and type the dates
 
 This is useful when a readable value gives more context than raw dates (e.g., "Last quarter" or "1 Oct - 31 Dec 2024" instead of "01/10/2024 - 31/12/2024"). `format` does not accept custom patterns, so use `displayFormat="compact"` when you want dates like "11 Nov 2026".
 
-`FilterChipDatePicker` supports the same prop. The chip always shows the compact value, because it has no editable input.
+`FilterChipDatePicker` supports the same prop. The chip always shows the compact value, because it has no editable input. With a preset selected it shows the label only, without the muted dates.
 
 ```tsx
 import React, { useState } from 'react';
@@ -748,7 +819,7 @@ const PresetsCompactDisplayExample = () => {
         />
 
         <Text size="small" marginTop="spacing.3">
-          {/* With displayFormat="compact", input shows the preset label (e.g., "Last 7 days") or a humanised date (e.g., "11-17 Nov 2026") */}
+          {/* With displayFormat="compact", input shows the preset label (e.g., "Last 7 days") and its dates as muted text, or a humanised date (e.g., "11-17 Nov 2026") for custom dates */}
           Selected: {dateRange[0] ? dayjs(dateRange[0]).format('DD MMM YYYY') : 'None'} -{' '}
           {dateRange[1] ? dayjs(dateRange[1]).format('DD MMM YYYY') : 'None'}
         </Text>

@@ -27,22 +27,6 @@ type RaySize = 'small' | 'medium';
 /** How an answer ended (`outcome`): his success, or his error (sad). */
 type RayOutcome = 'success' | 'error';
 
-/** His hair (`_wear`), by its name in Ray Studio's wardrobe: `cap` is a cap with a smiley pin on it. */
-type RayHair = 'none' | 'spiky' | 'curly' | 'cap' | 'cloud' | 'slick';
-
-/** His eyewear (`_wear`), by its name in Ray Studio's wardrobe: `sunglasses` and `ovals` shimmer as he moves. */
-type RayEyewear = 'none' | 'sunglasses' | 'ovals' | 'pixel' | 'classic';
-
-/** His outfit (`_wear`), by its name in Ray Studio's wardrobe: `cape` and `grey` (a hoodie) go up behind him too. */
-type RayOutfit = 'none' | 'aloha' | 'black' | 'cape' | 'grey';
-
-/** What he wears (`_wear`): each item `'none'` (nothing there) when it isn't given. */
-type RayWear = {
-  hair?: RayHair;
-  eyewear?: RayEyewear;
-  outfit?: RayOutfit;
-};
-
 type RayProps = {
   /**
    * How he arrives when he first appears. `dash`: the dashboard's landing: he dashes in along the surface from its left (from 200px
@@ -146,18 +130,6 @@ type RayProps = {
    */
   outcome?: RayOutcome;
   /**
-   * @private What he wears: Ray Studio's wardrobe of hair, eyewear and outfits, drawn on him as he moves (the hair swings on its
-   * springs). Private until design settles the wardrobe (its names are Ray Studio's), so it isn't in his docs and its types
-   * aren't exported. He wears it through the landing dash, his idles, his answer's states, the coin flip, the hops and Success,
-   * and in his still with reduced motion. His offline, error and listening states have no wardrobe yet: he's shown without it
-   * there. Its code (about 14 KB gzipped) loads only for a Ray given something to wear, once for the page; a dressed Ray waits
-   * for it before he first appears, so he never appears without it. Change it while he's up and he changes at once; `'none'`
-   * (or no `_wear`) takes it off.
-   *
-   * @default undefined (nothing: every item 'none')
-   */
-  _wear?: RayWear;
-  /**
    * @private Every look in his films this many px of his box lower (− = higher): his eyes, and the glass that rides his open
    * eye. Button's Ray hover (`hoverEffect="ray-…"`) lifts them, as flow 9's Investigate with Ray does.
    */
@@ -176,14 +148,4 @@ type RayProps = {
   DataAnalyticsAttribute &
   StyledPropsBlade;
 
-export type {
-  RayProps,
-  RayState,
-  RayIdle,
-  RaySize,
-  RayOutcome,
-  RayWear,
-  RayHair,
-  RayEyewear,
-  RayOutfit,
-};
+export type { RayProps, RayState, RayIdle, RaySize, RayOutcome };

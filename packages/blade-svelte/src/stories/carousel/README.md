@@ -8,7 +8,8 @@ scrolling work as the platform does them.
 | --- | --- |
 | `items`, `itemKey`, `children(item, i)` | One full-width slide per item; slides off show are `inert` |
 | `activeSlide` | Bindable, or host-driven (scrolls there), default `0`; `onChange(slideIndex)` |
-| `autoPlay` | A slide every 6s, wrapping; off by default. Held while the pointer or focus is inside; off under reduced motion |
+| `autoPlay` | A slide every `autoPlayInterval`, wrapping; off by default. Held while the pointer or focus is inside; off under reduced motion |
+| `autoPlayInterval` | ms between slides under `autoPlay`, default `6000`; a value that is not a positive finite number keeps the default |
 | `showIndicators` | The dots under the slides (default `true`), each going to its slide; with fewer than two slides (or none, while loading) neither dots nor previous/next buttons show |
 | `showNavigationButtons` | The previous and next buttons (default `true`); off hides them at every width (Blade hides them on phones only) |
 | `navigationButtonPosition` | `bottom` (default, around the dots), `side` or `side-overlap` (half past the edge); phones always use `bottom` |

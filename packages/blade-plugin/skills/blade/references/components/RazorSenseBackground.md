@@ -8,6 +8,7 @@ RazorSenseBackground is RazorSense's big piece for a page's background, as Razor
 
 ## Important Constraints
 
+- **Razorpay products only.** `RazorSenseBackground` is not under Blade's MIT License. See the [Ray and RazorSense License](https://github.com/razorpay/blade/blob/master/packages/blade/LICENSE-RAY-RAZORSENSE.md).
 - Web only: it draws with WebGL2. On React Native it throws.
 - Light and dark follow `BladeProvider`'s color scheme; there is no color scheme prop. Each is its own tuning.
 - It fills its box (`width` and `height`, `100%` by default): give it a sized container, such as a login page's visual panel or a full-screen layer behind the page. The piece is placed as the login page has it: cover-fitted to the box (on a 1512 x 862 box, 1 px of the design is 0.5 px), turned slightly, and cut off by the box.

@@ -1,5 +1,143 @@
 # @razorpay/blade
 
+## 12.135.0
+
+### Minor Changes
+
+- a4c6331df: feat(DatePicker): presets for single-date selection, and a controlled `preset` / `onPresetChange` pair
+
+  - `presets` now render for `selectionType="single"` too (web): a list beside the calendar on desktop and chips under the month in the mobile bottom sheet, as range does today. A single preset's `value` returns one date, counted from the date it receives. A preset that returns `null` is the Custom item.
+  - New optional `preset` / `onPresetChange` (web only for now): the selected preset's label as controlled state, so a picked preset (e.g. "In 30 days") still shows as selected when the picker is reopened later. `onPresetChange` receives `{ preset }`, the label or `null`. `preset` holds the label, so preset labels must be unique. Without it, the selected preset is matched from the date, as before.
+  - `showFooterActions={false}` now applies a single preset and closes the card on pick, as it does for range. Picking Custom keeps the card open so a day can be chosen. Apply / Cancel stays the default.
+  - Single presets whose date falls outside `minDate` / `maxDate` (or is excluded by `excludeDate`) are disabled.
+  - The presets column scrolls within the calendar's height instead of making the card taller, and scrolls to show the selected preset in full when the card opens.
+  - Presets are matched again when the value is cleared from outside (e.g. a form reset), so the old preset no longer shows as selected.
+  - The Blade plugin's DatePicker guidance (read by AI agents through the plugin and the MCP server) now covers single-date presets, `preset` / `onPresetChange` and the compact trailing date.
+
+  **Visual change for range pickers using `displayFormat="compact"`:** with a preset selected, the field now shows the preset's label followed by the dates it stands for as small muted trailing text (e.g. "Past 7 days 3-10 Dec 2026"). Before, it showed the label alone. Single and range now mean the same thing by compact. The trailing date is shown whole or not at all: it hides when it does not fit beside the full label. `FilterChipDatePicker` is unchanged and stays label-only.
+
+  React Native: single-date presets will follow on the same API; this release changes web only.
+
+### Patch Changes
+
+- 4a3304d2a: chore(license): license Ray and RazorSense separately from Blade
+
+  Blade stays under the MIT License. Ray and RazorSense are now under `LICENSE-RAY-RAZORSENSE.md`, which ships in the package: only Razorpay may use them. No component, import or behaviour changes.
+
+## 12.134.0
+
+### Minor Changes
+
+- 75ed30e: feat(Button): add `hoverEffect`: `"razorsense"` (RazorSense on hover, on the neutral primary button) and `"ray-investigate"` (on hover a secondary button with the default `color="primary"` widens for Ray, at any size, and he searches with his magnifying glass; more Ray actions will come as new values). Both are web only and fall back to the button's own hover where they can't play (reduced motion, no usable GPU, a ButtonGroup, a full-width button, and for Ray an icon-only button, one its container stretches, or a right-to-left layout). Keyboard focus plays them as hovering does (a click's focus doesn't), with Blade's focus ring kept on top. Their code is downloaded only once the pointer comes within 150px of the button or a keyboard focuses it, not as the button mounts (until it arrives the button keeps its own hover), and their canvases are made only while the pointer is on or near the button, or it's focused from the keyboard.
+- 80d8a38: feat(GenUI): new default layout for GenUI cards, details, long values and grids
+
+  This is a visual change for every app that renders GenUI, with no opt-out. There is no new prop and no API to change. Check your GenUI screens after you upgrade.
+
+  What changes:
+
+  - DIVIDER inside a CARD: 12px a side, the header divider included. Next to a DIVIDER, nothing else stacks on it. The last block in a CARD adds no space, so the card padding (16px) is the bottom edge.
+  - A CARD with a CHART and no TABLE shows no divider under its header.
+  - A TABLE inside a CARD sits flush to the card's sides and the card clips it to its corners.
+  - INFO_GROUP, inside and outside a CARD: label and value on one row, small text, values right-aligned. Before, values were medium text and left-aligned.
+  - Long ids, emails, VPAs and URLs in INFO_GROUP values, TABLE text cells and CARD titles, inside and outside a CARD: one line, cut in the middle, with the full value in a tooltip. INFO_GROUP values, CARD titles and `copyable` TABLE cells also get a copy button. Before, they wrapped.
+  - GRID, inside and outside a CARD: columns are never under 120px, so metric tiles wrap in a narrow box. Before, columns shrank to fit.
+
+- 8ab970d: feat(GenUI, Charts): a new look for the web charts, and responsive GenUI charts
+
+  **Every web line, area, bar and donut chart changes look on upgrade.** There is no opt-out and no `version` prop. The native charts do not change. The changes:
+
+  - The Y labels sit in a narrow column: as wide as the widest label plus `spacing.3`, with no fixed gutter. A bar chart with `layout="vertical"` puts its category names in the same column, and cuts a name longer than 40% of the chart width with an ellipsis.
+  - No axis lines. A chart with a `ChartXAxis` or a `ChartYAxis` has a border by default: a line on each of the 4 sides of the plot, in the gridline colour and width. A chart with no axis, or only hidden axes, has no border, and its bottom gridline is the baseline.
+  - Gridlines are 0.5px (`border.width.thinner`).
+  - A category axis with no `interval` keeps at least `spacing.3` between two X labels. A line or area chart shows the labels that fit the width, each on one line. A bar chart shows each category name: on one line when all fit, else on up to 2 lines, with an ellipsis on a second line that is still too wide. A label breaks only at a space or after `-`, `_` or `/`, and splits inside a word only when it has none of these. The X axis is 2 lines high only when a label wraps. The full name shows in the tooltip and in an SVG title. Only when a bar is narrower than about 4 characters does a bar chart thin its labels. A number X axis thins its ticks to fit, and its end labels stay inside the chart.
+  - The app's own X label rules stay. With `interval` set, the chart does not thin the labels. When two of the app's labels meet, each label goes on up to 2 lines, and a blank label gives its room to its neighbours. A line that still does not fit ends with an ellipsis, and the full text sits in an SVG title. With no `interval`, it thins by the text `tickFormatter` writes, and never shows a label that `tickFormatter` leaves empty. No X label reaches past the left or the right edge of the chart: a bar label wider than its room starts or ends at its tick.
+  - `<ChartYAxis hide />` hides the Y labels with every `labelPosition`. The plot takes the full width, and the gridlines and the tooltip stay. Use it in place of a small `width`.
+  - New legend spacing: `spacing.5` between the legend and the chart, `spacing.4` between two items, `spacing.3` between two rows. A line chart shows a line swatch in the legend, in the line's `strokeStyle`.
+  - The donut ring fits its box, at most the `radius` size. The ring and the legend are one group, centred in the box.
+  - `ChartTooltip` now shows what its `formatter` and `labelFormatter` props return. It accepted both before but showed the raw value and label.
+  - No chart margin: `spacing.3` between the plot and the X labels, and no space under the X labels unless the X axis has a `label`. The plot height is the same with and without a border.
+
+  **New props, web only.** The native charts ignore the display props and `valueFormat`, and log a warning in development when one is set.
+
+  - `valueFormat: { type: 'currency' | 'count' | 'percent' }` on the four wrappers: en-IN compact ticks on the Y axis and on a number X axis, and full values in the tooltip. `currency` is INR, the only currency. For another currency, use the axis `tickFormatter` and the tooltip `formatter`. `count` gives whole ticks on the value axis when every plotted value is a whole number, unless the axis sets its own `allowDecimals`. Data with a fraction keeps decimal ticks.
+  - `ChartCartesianGrid`: `showBorder` (a line on each of the 4 sides of the plot, in the gridline colour and width; default on for a chart with an axis, else off; a set value always wins; `<ChartCartesianGrid showBorder={false} horizontal={false} />` gives no border and no gridlines) and `lineWidth` (`thin`, `thinner`; default `thinner`).
+  - `ChartYAxis`: `labelPosition` (`left`, `right`, `overlap`; default `left`). `overlap` with `showBorder` set to true shows as `left`. `overlap` with no `showBorder` stays inside the plot, and the chart has no border. A bar chart shows `overlap` as `left`: the bars would hide the labels, so `overlap` is for line and area charts.
+  - `ChartLegend`: `placement` (`top`, `bottom`; on a donut also `left` and `right`; default `bottom`) and `gap` (`spacing.3` to `spacing.8`; default `spacing.5`). A `ChartLegend` child shows the legend, as before. With none, the chart has no legend.
+
+  A Blade prop wins over the recharts prop it sets: `placement` over `verticalAlign`, `lineWidth` over `strokeWidth`, `labelPosition` over `orientation` and `mirror`. When both are set on one component, a warning shows in development.
+
+  The dash of a `dashed` or `dotted` `ChartLine` comes from the new `border.style` theme token.
+
+  `ChartAreaWrapper` now uses Blade's own `useId`, so area charts draw on React 17 hosts. Only the gradient ids change.
+
+  **GenUI.** The `CHART`:
+
+  - takes its height from its width: `clamp(200px, width / 1.6, 350px)`. `tiny` stays 100px.
+  - labels a date axis on a calendar step that fits the width, as "1 Oct". Blade keeps the end labels inside the chart, so the X axis has no padding of its own. A category axis shows the labels that fit.
+  - passes INR amounts, counts and percents to Blade's `valueFormat`: ticks in lakh and crore (₹1.5L, 1.5K), whole ticks for counts of whole numbers, and full values in the tooltip (₹1,23,450.00, 1,23,450, 12.5%). GenUI writes `string`, a `suffix` and another currency itself, the other currency through i18nify. A date heading in the tooltip reads "4 Oct".
+  - has no border in a box of 640px or less and a border above, unless the node sets `showBorder`. The node can set `yLabelPosition`: `left` (the default), `right` or `overlap`. `outside` is a GenUI-only alias for old nodes: it is `right`.
+  - adds a `ChartLegend` for 2 or more series or pie slices, and none for one, unless the node sets `showLegend`. A donut takes the `small` radius under 440px.
+  - takes Blade's format names in `valueFormatter.type`: `currency`, `count`, `percent`, and GenUI's `string`. The older names still work as aliases: `number` is `count`, `percentage` is `percent`.
+  - shows a pie of more than 4 slices, or in a box under 300px, as a list of bars, scaled to the total, in categorical blue.
+  - shows the title and one line for a finished chart with no rows. While the answer streams, it keeps the skeleton.
+
+- e915cb1: feat(Preview): add `minZoom`, `maxZoom` and `PreviewBody` `fit` to fit content to the frame
+
+  - `minZoom` (default `0.1`) and `maxZoom` (default `8`) on `Preview` set how far it can zoom. The defaults match the old fixed limits, so nothing changes unless you pass them.
+  - A `defaultZoom` outside `minZoom`–`maxZoom` is clamped into that range, for both the starting zoom and Reset.
+  - The footer's Zoom Out and Zoom In buttons now disable at these limits in both layouts. Before, the `ButtonGroup` layout (without `showZoomPercentage`) never disabled them.
+  - `fit` on `PreviewBody` (`'none' | 'contain'`, default `'none'`). `'contain'` makes the body fill the frame and centre its child, so content can fit the frame with `max-width: 100%` and `max-height: 100%`. The default keeps today's natural size, because `'contain'` makes an `<img width="100%" height="100%">` child stretch to the frame's shape.
+
+- 75ed30e: feat(Ray): add Ray, Razorpay's AI mascot. On the chat input he idles, watches what's typed, looks at the pointer and flips a coin when clicked; in an answer's row he plays its states (reading, thinking, searching, calling, writing, working). He shows how an answer ended (`outcome`: success or error), goes offline with the app (`isOffline`) and holds a mic while the page listens (`isListening` with its own `voiceStream`).
+- 4e14e64: feat(RayChatOutput): add `RayChatOutput` and `rayChatOutputGenUI`
+
+  Draws RAY's chat text (an AI assistant's Markdown reply) the way RAY's chat looks, all on Blade tokens:
+
+  - the opening paragraph's first sentence (the answer) as the main title from its first word, short replies included, so a streaming reply never restyles what it has drawn; RAY's "Fetching …" progress line stays body text;
+  - TASA Orbiter 20/26 titles;
+  - Inter 14/24 body and 14/26 lists;
+  - 12 / 16 / 24 gaps.
+
+  It tidies RAY's JSON wrapper, literal `\n` and emoji before drawing. `rayChatOutputGenUI` makes GenUI draw its `TEXT` this way. Web only.
+
+  GenUI's spacing changes with it, for every GenUI app: text sits 16px from a CARD or TABLE, so a card reads as part of the same answer. The ring container's 12px margin was added on top of the spacing contract, so the gaps next to a CARD or TABLE were wider than the contract said:
+
+  - After a paragraph, text to a CARD or TABLE goes from 36px to 16px (`textToCardTable`: `spacing.7` → `spacing.2`).
+  - After a heading, it goes from 20px to 16px (`h3ToCardTable`: `spacing.3` → `spacing.2`).
+  - A CARD or TABLE to the next section's heading goes from 36px to 24px (`cardTableToNextH3`: `spacing.7` → `spacing.4`).
+
+  These are the gaps with RayChatOutput's `TEXT`. GenUI's own `TEXT` keeps its paragraph's 8px bottom margin, which is larger than the new gap, so there text sits 20px from a card or table.
+
+- 75ed30e: feat(RayLoader): add `RayLoader`, the Ray loader (secondary). Ray dashes across the box while the page loads, then slides, turns, jumps and drops through the floor (`isLoading`, `onComplete`). A still of his first frame holds his place from the first render while his film loads, and with reduced motion a still of the film shows and nothing of it is downloaded.
+
+  `RazorSense`'s `rippleWave` preset is deprecated in favour of `RayLoader` and will be removed in the next major version. It still draws as before, and warns in development as it mounts. To move a screen off it, replace `<RazorSense preset="rippleWave" />`, and any logo or Ray mark drawn over it, with `<RayLoader isLoading={…} onComplete={…} accessibilityLabel="…" />` (it draws Ray, so a mark over it would show him twice), and drop `preloadRazorSenseAssets('rippleWave')`.
+
+- 75ed30e: feat(blade): `RazorSense` now renders with RazorSense 2.0. Its props, presets and ref are unchanged, so existing screens get the new look on upgrade with no code change:
+
+  - `default`: `RazorSenseBackground`'s look, filling the box.
+  - `zoomed`: the 2.0 thinking glow when the box is a thinking band (at most 320 px tall and at least twice as wide as tall), and `RazorSenseBackground`'s look in a bigger box.
+  - `circleSlideUp`: `RazorSenseSuccess`'s orb on its own. It rises to where the screen's tick goes and hands over to it, with no badge or check of its own. `onLoad` comes at its first frame, as today, and the orb hands over about 1 s later, as today's circle did. Its rise plays about 2.3x as fast as `RazorSenseSuccess`'s own, so screens that time their tick from `onLoad`, or take `RazorSense` away 1.4 to 1.5 s after mount, keep their timing. The orb grows and shrinks with its box, as today's circle does (its approved size in a 500 x 800 box). A new optional `orbSize` prop, for `circleSlideUp` only, sets its size instead (as `RazorSenseSuccess`'s: 1 its approved size, held between 0.4 and 1.5).
+  - `bottomWave`: `RazorSenseBottomWave`'s wave. It settles under the chat input laid over the box and pulses as someone types in it. With no input over the box, it drifts in the box.
+  - `rippleWave`: rendered as before. It's deprecated in favour of `RayLoader` (see its changeset) and will be removed in the next major version.
+
+  For `default`, `zoomed`, `bottomWave` and `circleSlideUp`, the props that set up today's shader and video (`startTime`, `endTime`, `zoom`, `panX`, `panY`, `edgeFeather`, the gradient maps and `gradientMapBlend`, `backgroundColor` and the shader settings) are accepted and ignored, with no warning: a screen that sets them to change the look (an `edgeFeather`, or a `gradientMapBlend` on focus) no longer sees that change. They still apply to `rippleWave`. `paused` still holds it still, and `onLoad` and `onError` still fire. For the 2.0 presets, `RazorSense` no longer loads a video or images from the CDN, and `preloadRazorSenseAssets` preloads the 2.0 engine instead.
+
+  Also adds RazorSense 2.0 as components of their own:
+
+  - `RazorSenseLoader`: the loading splash.
+  - `RazorSenseChatBackground`: behind a landing page's chat input.
+  - `RazorSenseThinking`, `RazorSenseBottomWave` and `RazorSenseChat`: for an assistant chat. `RazorSenseChat` connects the other two with the bottom surge.
+
+  Inside a `RazorSenseChat`, a loading `ChatMessage` (`isLoading` with its `loadingText`) drives the thinking as it is. Outside one, `ChatMessage` is unchanged. Web only. Each piece shows a still frame of itself where it can't animate.
+
+- 75ed30e: feat(blade): RazorSense 2.0's big piece and success moment. `RazorSenseBackground` is the login page's big RazorSense as a page background: it fills its box, draws only the part of the piece inside it, and plays its loop, drift and colour loop on one canvas. `RazorSenseSuccess` is the success orb rising into place, then turning into Blade's success badge with its check; it plays once when it mounts and calls `onComplete`. Its `orbSize` sets the orb's settled size as a factor of its tuned size, from 0.4 to 1.5 (the dashboard's all-clear card uses 0.47). With `showBadge={false}` it has no badge of its own: the orb and its white tick fade out, and `onSettle`, called as the tick lands, tells a screen to bring in its own badge (the dashboard's all-clear card: `showBadge={false}`, `orbSize={0.47}`). Its `playbackRate` plays the whole piece faster or slower (as `RazorSense`'s `playbackRate`), `onSettle` and `onComplete` with it (the dashboard's all-clear card: 1.725; held between 0.5 and 2). Both follow Blade's color scheme, each with its own light and dark tuning. Paused from when it mounts, `RazorSenseBackground` shows its still and uses no GPU memory until it plays.
+- 75ed30e: feat(blade): RazorSense 2.0 states, with the same props as Ray: `isOffline` (`RazorSenseChatBackground` fades away, the chat's bottom strip drops below the page), `isListening` with the page's own `voiceStream` (the voice dashboard on a landing, the voice bottom on a chat's strip; it never opens the microphone itself) and, on `RazorSenseChat` and `RazorSenseBottomWave`, `outcome` (`'success'` or `'error'`: the strip's green or red wave, once). Each state is loaded the first time it's wanted and draws on the component's existing canvas.
+
+### Patch Changes
+
+- 75ed30e: fix(blade): RazorSense 2.0 adjusts to the device both ways. A page starts at its device's level (today's RazorSense's GPU class: a known weak GPU a step or two down) and steps back up once frames hold again, so a short stall no longer cuts quality for the rest of the page. Its steps down cut pixels on any screen (every other frame, then its canvas at 0.75 and 0.5 of a CSS px) and meet a sharp drop within about a second. RazorSenseBackground keeps its canvas within a pixel budget on big screens. RazorSenseSuccess plays its orb on a page with other RazorSense pieces or below the fold. Each blur, and a small shape's outline, is drawn only over its shape's box, and at rest RazorSenseChat's canvas covers only its strip: the voice look's GPU time halves, with the same picture. Each piece downloads only its color scheme's look; a new color scheme downloads its own then, and the one on screen stays until it's in.
+- 045d149: chore: patch release to verify the updated release workflow
+
 ## 12.133.0
 
 ### Minor Changes

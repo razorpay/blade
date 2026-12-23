@@ -28,6 +28,12 @@
     isDisabled?: boolean;
     /** A change is being saved: the counter takes no input (its field is disabled) and shows a bar. @default false */
     isLoading?: boolean;
+    /**
+     * The number field is read-only: it keeps its name, value and focus but
+     * takes no typing and opens no on-screen keyboard. The buttons still step.
+     * @default false
+     */
+    isInputReadOnly?: boolean;
     onFocus?: (event: FocusEvent) => void;
     onBlur?: (event: FocusEvent) => void;
     testID?: string;
@@ -46,6 +52,7 @@
     name,
     isDisabled = false,
     isLoading = false,
+    isInputReadOnly = false,
     onFocus,
     onBlur,
     testID,
@@ -71,6 +78,7 @@
     name: () => name,
     isDisabled: () => isDisabled,
     isLoading: () => isLoading,
+    isInputReadOnly: () => isInputReadOnly,
   });
 </script>
 
@@ -110,6 +118,8 @@
           {name}
           value={counter.current}
           disabled={counter.isInert}
+          readonly={isInputReadOnly || undefined}
+          inputmode={isInputReadOnly ? 'none' : undefined}
           aria-label={label ? undefined : accessibilityLabel}
           aria-valuemin={min}
           aria-valuemax={max}

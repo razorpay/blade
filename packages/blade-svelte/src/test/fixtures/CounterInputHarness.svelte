@@ -7,6 +7,7 @@
     max?: number;
     isDisabled?: boolean;
     isLoading?: boolean;
+    isInputReadOnly?: boolean;
     onChange?: (change: { name: string | undefined; value: number }) => void;
   }
 
@@ -16,6 +17,7 @@
     max,
     isDisabled,
     isLoading,
+    isInputReadOnly,
     onChange,
   }: Props = $props();
 
@@ -31,6 +33,7 @@
   {max}
   {isDisabled}
   {isLoading}
+  {isInputReadOnly}
   {onChange}
   testID="counter"
 />

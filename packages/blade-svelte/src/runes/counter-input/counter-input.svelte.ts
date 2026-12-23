@@ -16,6 +16,8 @@ export interface CounterInputOptions {
   name: () => string | undefined;
   isDisabled: () => boolean;
   isLoading: () => boolean;
+  /** The field takes no typing; the buttons still step. */
+  isInputReadOnly?: () => boolean;
 }
 
 export interface CounterInput {
@@ -161,8 +163,9 @@ export function createCounterInput(options: CounterInputOptions): CounterInput {
     decrement: () => step(-1),
     handleInput(event) {
       const target = event.target as HTMLInputElement;
-      // Loading disables the field too, as Blade; this is the backstop.
-      if (isInert) {
+      // Loading disables the field too, as Blade, and a read-only field
+      // takes no typing; this is the backstop.
+      if (isInert || options.isInputReadOnly?.()) {
         target.value = String(current);
         return;
       }

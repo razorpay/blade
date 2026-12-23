@@ -9,7 +9,6 @@
  */
 import { RayCore } from './engine';
 import type { RayCoreApi } from './engineTypes';
-import type { Wardrobe } from './rayWardrobe';
 import { freeCanvas } from './FilmHost';
 
 const RC: RayCoreApi = RayCore; // (typed: an export that no longer matches fails the type check)
@@ -51,8 +50,6 @@ const script = (D: number, k: number): { script: any; end: number } => {
 class RayEntrance {
   readonly canvas: HTMLCanvasElement;
   mode: 'light' | 'dark' = 'light';
-  /** what he wears (`wear`): his own Ray's wardrobe, lent for the dash (one copy, so the hair's springs carry on at the hand-over) */
-  wear: Wardrobe | null = null;
   private readonly ctx: CanvasRenderingContext2D;
   private readonly sim: any;
   private readonly end: number;
@@ -105,7 +102,6 @@ class RayEntrance {
       clear: true,
       shadow: false,
     });
-    this.wear?.wearDraw(this.ctx, drawn, view, this.mode);
     return t >= this.end;
   }
 

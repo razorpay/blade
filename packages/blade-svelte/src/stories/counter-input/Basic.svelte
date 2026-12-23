@@ -8,6 +8,7 @@
       max?: number;
       isLoading?: boolean;
       isDisabled?: boolean;
+      isInputReadOnly?: boolean;
     };
   }
 
@@ -27,6 +28,7 @@
     emphasis={args.emphasis}
     isLoading={args.isLoading}
     isDisabled={args.isDisabled}
+    isInputReadOnly={args.isInputReadOnly}
   />
   <Text size="small" color="muted">value: {value}</Text>
 </div>

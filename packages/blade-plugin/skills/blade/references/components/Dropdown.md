@@ -263,7 +263,7 @@ type FilterChipGroupProps = {
   onClearButtonClick?: () => void;
 
   /**
-   * Fired when the group's **Reset** action is clicked. Providing this renders the Reset action.
+   * Fired when the group's **Reset** action is clicked. Providing this renders the Reset action when at least one filter is selected.
    * Reset does not empty chips; restore each filter's default value in this callback.
    */
   onResetButtonClick?: () => void;

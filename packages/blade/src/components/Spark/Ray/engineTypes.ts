@@ -15,7 +15,7 @@ type FilmModule = {
   shared: Record<string, SharedFactory>;
 };
 
-/** A stateful shared module (wardrobe, nightcap, tour, flip), made once per film. */
+/** A stateful shared module (nightcap, tour, flip), made once per film. */
 type SharedFactory = (host: FilmHost) => Record<string, any>;
 
 /** A frame of him, as the engine makes and draws it (his pose, eyes, props, …). */

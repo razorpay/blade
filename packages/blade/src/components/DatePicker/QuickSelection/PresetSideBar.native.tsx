@@ -27,7 +27,7 @@ const PresetSideBar = ({
         onChange={({ values }) => {
           const selectedPreset = presetStates.find((state) => state.preset.label === values[0]);
           if (selectedPreset) {
-            onSelection(selectedPreset.preset.value);
+            onSelection(selectedPreset.preset);
           }
         }}
       >

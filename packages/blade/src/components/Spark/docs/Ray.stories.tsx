@@ -2,7 +2,6 @@ import type { StoryFn, Meta } from '@storybook/react-vite';
 import { Source } from '@storybook/addon-docs/blocks';
 import React, { useEffect, useRef, useState } from 'react';
 import type { RayProps, RayState, RayIdle, RayOutcome } from '../Ray';
-import type { RayHair, RayEyewear, RayOutfit } from '../Ray/types';
 import { Ray } from '../Ray';
 import type { RayLoaderProps } from '../RayLoader';
 import { RayLoader } from '../RayLoader';
@@ -85,7 +84,7 @@ const LOADER_PROPS: [name: string, type: string, byDefault: string, description:
 const Page = (): React.ReactElement => (
   <StoryPageWrapper
     componentName="Ray"
-    componentDescription="Ray, Razorpay's AI mascot. On the chat input he idles, watches what's typed, looks at the pointer and flips a coin when clicked; when a question is sent he hops off, and a second Ray in the answer's row plays its states (reading, thinking, searching, calling, writing, working) until the answer is done."
+    componentDescription="Ray, Razorpay's AI mascot. On the chat input he idles, watches what's typed, looks at the pointer and flips a coin when clicked; when a question is sent he hops off, and a second Ray in the answer's row plays its states (reading, thinking, searching, calling, writing, working) until the answer is done. Only for Razorpay products: Ray is not under Blade's MIT License (see LICENSE-RAY-RAZORSENSE.md)."
     apiDecisionComponentName="Spark/Ray"
   >
     <Heading size="large">Usage</Heading>
@@ -136,8 +135,6 @@ export default {
     _lookY: { table: { disable: true } },
     _scale: { table: { disable: true } },
     _preloadState: { table: { disable: true } },
-    // (private until design settles the wardrobe: the Wardrobe story shows it)
-    _wear: { table: { disable: true } },
     ...getStyledPropsArgTypes(),
   },
   parameters: { docs: { page: Page } },
@@ -468,42 +465,6 @@ const AllIdlesTemplate: StoryFn<typeof Ray> = () => (
 export const AllIdles = AllIdlesTemplate.bind({});
 AllIdles.storyName = 'All idles';
 AllIdles.parameters = { controls: { disable: true } };
-
-const HAIRS: RayHair[] = ['none', 'spiky', 'curly', 'cap', 'cloud', 'slick'];
-const EYEWEAR: RayEyewear[] = ['none', 'sunglasses', 'ovals', 'pixel', 'classic'];
-const OUTFITS: RayOutfit[] = ['none', 'aloha', 'black', 'cape', 'grey'];
-
-/**
- * What he wears (`_wear`, private for now): Ray Studio's hair, eyewear and outfits, on him through his idles, an answer's states, the coin flip
- * (click him) and the hops. Change them while he's up and he changes at once. Its code loads only for a Ray given something to
- * wear: a plain Ray never downloads it.
- */
-const WardrobeTemplate: StoryFn<
-  RayProps & { hair: RayHair; eyewear: RayEyewear; outfit: RayOutfit }
-> = ({ hair, eyewear, outfit, ...args }) => (
-  <Box padding="spacing.10" display="flex" justifyContent="center">
-    <OnChatInput rayProps={{ ...args, _wear: { hair, eyewear, outfit } }} />
-  </Box>
-);
-
-export const Wardrobe = WardrobeTemplate.bind({});
-Wardrobe.storyName = 'Wardrobe';
-Wardrobe.args = {
-  hair: 'spiky',
-  eyewear: 'sunglasses',
-  outfit: 'none',
-  idle: 'look',
-  state: 'idle',
-  size: 'medium',
-};
-Wardrobe.argTypes = {
-  hair: { control: 'select', options: HAIRS, description: '`_wear.hair`' },
-  eyewear: { control: 'select', options: EYEWEAR, description: '`_wear.eyewear`' },
-  outfit: { control: 'select', options: OUTFITS, description: '`_wear.outfit`' },
-};
-Wardrobe.parameters = {
-  controls: { include: ['hair', 'eyewear', 'outfit', 'idle', 'state', 'size'] },
-};
 
 /**
  * A made-up voice for the mic: a quiet buzz shaped into syllables, phrases and pauses, as a MediaStream (what a page's own mic

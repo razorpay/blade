@@ -16,6 +16,7 @@ RazorSense is Razorpay's AI glass, drawn with RazorSense 2.0 (the same engine as
 
 ## Important Constraints
 
+- **Razorpay products only.** `RazorSense` is not under Blade's MIT License. See the [Ray and RazorSense License](https://github.com/razorpay/blade/blob/master/packages/blade/LICENSE-RAY-RAZORSENSE.md).
 - For `default`, `zoomed`, `bottomWave` and `circleSlideUp`, only `width`, `height`, `className`, `style`, `ref`, `paused`, `onLoad` and `onError` take effect, and `orbSize` for `circleSlideUp`. The props that set up the old shader and video (`startTime`, `endTime`, `zoom`, `panX`, `panY`, `edgeFeather`, the gradient maps, `backgroundColor`, the colorama, displacement, light and color-correction settings) are accepted and ignored, with no warnings. They still apply to `rippleWave`.
 - `zoomed` picks the thinking glow or the background once, from its box when it mounts. A box that changes size later doesn't switch it.
 - `paused` holds it on a still frame. `zoomed` animates unless `paused` is set. `default` paused from when it mounts shows its still (the same frame) and draws nothing on the GPU until `paused` turns false.

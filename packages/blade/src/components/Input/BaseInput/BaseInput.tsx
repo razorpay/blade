@@ -332,6 +332,12 @@ type BaseInputCommonProps = FormInputLabelProps &
      */
     activeInteraction?: ActionStates;
     /**
+     * @internal Ids of more elements that describe the input, added to its `aria-describedby`
+     * after the help, error or success text. Used by DatePicker's compact display for the date
+     * shown beside the preset label.
+     */
+    additionalDescribedById?: string;
+    /**
      * @internal Tighter spacing around the leading interaction element, used by
      * PhoneNumberInput for its country selector:
      * - even gap between the field edge and the leading element on all sides
@@ -1007,6 +1013,7 @@ const _BaseInput: React.ForwardRefRenderFunction<BladeElementRef, BaseInputProps
     popupId,
     isPopupExpanded,
     activeInteraction,
+    additionalDescribedById,
     maxTagRows,
     shouldIgnoreBlurAnimation,
     setShouldIgnoreBlurAnimation,
@@ -1113,19 +1120,20 @@ const _BaseInput: React.ForwardRefRenderFunction<BladeElementRef, BaseInputProps
   const visualInteraction = activeInteraction ?? currentInteraction;
   const _isRequired = isRequired || necessityIndicator === 'required';
 
+  const describedByElementId = getDescribedByElementId({
+    validationState,
+    hasErrorText: Boolean(errorText),
+    hasSuccessText: Boolean(successText),
+    hasHelpText: Boolean(helpText),
+    errorTextId,
+    successTextId,
+    helpTextId,
+  });
   const accessibilityProps = makeAccessible({
     required: Boolean(_isRequired),
     disabled: Boolean(_isDisabled),
     invalid: Boolean(validationState === 'error'),
-    describedBy: getDescribedByElementId({
-      validationState,
-      hasErrorText: Boolean(errorText),
-      hasSuccessText: Boolean(successText),
-      hasHelpText: Boolean(helpText),
-      errorTextId,
-      successTextId,
-      helpTextId,
-    }),
+    describedBy: [describedByElementId, additionalDescribedById].filter(Boolean).join(' '),
     label: accessibilityLabel,
     hasPopup,
     // a text box may not carry aria-expanded, so a textbox with a popup only gets

@@ -87,6 +87,42 @@ describe('Carousel', () => {
     expect(onChange).toHaveBeenCalledTimes(3);
   });
 
+  it('autoPlayInterval sets the pace', () => {
+    vi.useFakeTimers();
+    const onChange = vi.fn();
+    render(CarouselHarness, { props: { autoPlay: true, autoPlayInterval: 4000, onChange } });
+    flushSync();
+    vi.advanceTimersByTime(3999);
+    expect(onChange).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(4001);
+    expect(onChange.mock.calls.map(([index]) => index)).toEqual([1, 2]);
+  });
+
+  it('autoPlayInterval does nothing without autoPlay', () => {
+    vi.useFakeTimers();
+    const onChange = vi.fn();
+    render(CarouselHarness, { props: { autoPlayInterval: 1000, onChange } });
+    flushSync();
+    vi.advanceTimersByTime(10000);
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('a non-positive or non-finite autoPlayInterval falls back to 6s', () => {
+    vi.useFakeTimers();
+    for (const autoPlayInterval of [0, -1000, Number.NaN, Number.POSITIVE_INFINITY]) {
+      const onChange = vi.fn();
+      const { unmount } = render(CarouselHarness, {
+        props: { autoPlay: true, autoPlayInterval, onChange },
+      });
+      flushSync();
+      vi.advanceTimersByTime(5999);
+      expect(onChange).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(1);
+      expect(onChange).toHaveBeenCalledTimes(1);
+      unmount();
+    }
+  });
+
   it('turning autoPlay on later starts at its pace, not at the pace it mounted with', () => {
     vi.useFakeTimers();
     const onChange = vi.fn();

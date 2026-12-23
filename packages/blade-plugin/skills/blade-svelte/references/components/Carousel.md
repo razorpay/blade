@@ -4,7 +4,7 @@ Carousel
 
 ## Description
 
-Carousel shows a row of full-width slides one at a time, swiped, scrolled, picked from the dots under them or stepped with its previous/next buttons: offers, onboarding tips, featured cards. It takes its slides as data (`items` with `itemKey`) and renders each with the `children(item, index)` snippet; it binds `activeSlide`, reports `onChange(slideIndex)` with the bare index, can `autoPlay` every 6 seconds (held while the pointer or focus is inside, off under reduced motion), and names its slides, dots and buttons through localizable label props.
+Carousel shows a row of full-width slides one at a time, swiped, scrolled, picked from the dots under them or stepped with its previous/next buttons: offers, onboarding tips, featured cards. It takes its slides as data (`items` with `itemKey`) and renders each with the `children(item, index)` snippet; it binds `activeSlide`, reports `onChange(slideIndex)` with the bare index, can `autoPlay` every 6 seconds or every `autoPlayInterval` ms (held while the pointer or focus is inside, off under reduced motion), and names its slides, dots and buttons through localizable label props.
 
 ## Important Constraints
 
@@ -28,8 +28,10 @@ interface CarouselProps<T> {
   activeSlide?: number;
   /** The slide on show changed. */
   onChange?: (slideIndex: number) => void;
-  /** Moves to the next slide every 6 seconds, wrapping; held while the pointer or focus is inside, never under reduced motion. @default false */
+  /** Moves to the next slide every `autoPlayInterval`, wrapping; held while the pointer or focus is inside, never under reduced motion. @default false */
   autoPlay?: boolean;
+  /** ms between slides under `autoPlay`; a value that is not a positive finite number keeps the default. @default 6000 */
+  autoPlayInterval?: number;
   /** The dots under the slides, each going to its slide. @default true */
   showIndicators?: boolean;
   /** The previous and next buttons; off hides them at every width. @default true */
