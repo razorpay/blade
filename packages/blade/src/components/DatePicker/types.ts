@@ -219,11 +219,17 @@ type CalendarProps<SelectionType extends DateSelectionType> = Pick<
   /**
    * Controls how the selected date is displayed in the input field.
    *
-   * - `compact`: When a preset is selected, shows the preset label (e.g., "Last 7 days") followed by
-   *   the date(s) it stands for as muted trailing text. The trailing date is shown whole or not at
-   *   all: it hides when it does not fit beside the full label. A custom selection shows the date(s)
-   *   alone. Applies to both single and range selection.
-   * - `default`: Shows the actual date values in the input field.
+   * - `compact`: Shows a short, readable value while the picker is closed:
+   *   - With a preset selected, shows the preset label (e.g., "Last 7 days") followed by the date(s)
+   *     it stands for as muted trailing text. The trailing date is shown whole or not at all: it
+   *     hides when it does not fit beside the full label.
+   *   - Otherwise shows a humanised date (e.g., "17 Nov 2026", "11-17 Nov 2026" or "28 Oct - 3 Nov 2026").
+   *     This applies to the day picker (`format="DD/MM/YYYY"`) only, and works without presets.
+   *   Applies to both single and range selection. The input switches back to the editable
+   *   `DD/MM/YYYY` value while it is focused or open.
+   *   On `FilterChipDatePicker`, the chip keeps the compact value even while open, and a selected
+   *   preset shows its label only (no trailing date).
+   * - `default`: Shows the actual date values (e.g., "11/11/2026 - 17/11/2026").
    *
    * @default 'default'
    */
