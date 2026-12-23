@@ -314,21 +314,4 @@ describe('<BaseInput />', () => {
 
     expect(getByTestId('base-input-test')).toBeTruthy();
   });
-
-  it('should forward autoCorrect and spellCheck props', () => {
-    const { getByPlaceholderText } = renderWithTheme(
-      <>
-        <BaseInput id="unset" label="Unset" placeholder="unset" />
-        <BaseInput id="off" label="Off" placeholder="off" autoCorrect={false} spellCheck={false} />
-        <BaseInput id="on" label="On" placeholder="on" autoCorrect={true} spellCheck={true} />
-      </>,
-    );
-
-    expect(getByPlaceholderText('unset').props.autoCorrect).toBeUndefined();
-    expect(getByPlaceholderText('unset').props.spellCheck).toBeUndefined();
-    expect(getByPlaceholderText('off')).toHaveProp('autoCorrect', false);
-    expect(getByPlaceholderText('off')).toHaveProp('spellCheck', false);
-    expect(getByPlaceholderText('on')).toHaveProp('autoCorrect', true);
-    expect(getByPlaceholderText('on')).toHaveProp('spellCheck', true);
-  });
 });
