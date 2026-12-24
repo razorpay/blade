@@ -358,6 +358,18 @@ type BaseInputCommonProps = FormInputLabelProps &
      * sets the autocapitalize behavior for the input
      */
     autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
+    /**
+     * Decides whether the keyboard or browser can autocorrect the text as the user types.
+     *
+     * Leaves the platform's default behavior in place when not set.
+     */
+    autoCorrect?: boolean;
+    /**
+     * Decides whether the text is checked for spelling mistakes.
+     *
+     * Leaves the platform's default behavior in place when not set.
+     */
+    spellCheck?: boolean;
 
     /**
      * constraints the height of input to given number rows
@@ -1018,6 +1030,8 @@ const _BaseInput: React.ForwardRefRenderFunction<BladeElementRef, BaseInputProps
     shouldIgnoreBlurAnimation,
     setShouldIgnoreBlurAnimation,
     autoCapitalize,
+    autoCorrect,
+    spellCheck,
     setInputWrapperRef,
     testID,
     isDropdownTrigger,
@@ -1383,6 +1397,8 @@ const _BaseInput: React.ForwardRefRenderFunction<BladeElementRef, BaseInputProps
                 hasTags={!!(tags && tags.length > 0)}
                 shouldIgnoreBlurAnimation={shouldIgnoreBlurAnimation}
                 autoCapitalize={autoCapitalize}
+                autoCorrect={autoCorrect}
+                spellCheck={spellCheck}
                 isDropdownTrigger={isDropdownTrigger}
                 $size={_size}
                 $padding={padding}

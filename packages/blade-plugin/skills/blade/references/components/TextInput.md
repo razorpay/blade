@@ -116,6 +116,16 @@ type TextInputCommonProps = {
   trailing?: React.ReactElement | React.ComponentType<any>;
   textAlign?: 'left' | 'center' | 'right';
   autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
+
+  /**
+   * Decides whether the keyboard or browser can autocorrect the text as the user types.
+   */
+  autoCorrect?: boolean;
+
+  /**
+   * Decides whether the text is checked for spelling mistakes.
+   */
+  spellCheck?: boolean;
   showClearButton?: boolean;
   onClearButtonClick?: () => void;
   isLoading?: boolean;
