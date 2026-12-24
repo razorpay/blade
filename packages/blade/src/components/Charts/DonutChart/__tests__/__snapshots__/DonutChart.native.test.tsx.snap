@@ -3259,7 +3259,7 @@ exports[`<DonutChart /> (native) should render an interactive legend and tooltip
             <View
               style={
                 {
-                  "backgroundColor": "hsla(218, 89%, 51%, 1)",
+                  "backgroundColor": "hsla(218, 100%, 63%, 1)",
                   "borderRadius": 2,
                   "height": 12,
                   "marginRight": 4,
@@ -3347,7 +3347,7 @@ exports[`<DonutChart /> (native) should render an interactive legend and tooltip
             <View
               style={
                 {
-                  "backgroundColor": "hsla(153, 100%, 30%, 1)",
+                  "backgroundColor": "hsla(150, 48%, 44%, 1)",
                   "borderRadius": 2,
                   "height": 12,
                   "marginRight": 4,
@@ -3435,7 +3435,7 @@ exports[`<DonutChart /> (native) should render an interactive legend and tooltip
             <View
               style={
                 {
-                  "backgroundColor": "hsla(44, 100%, 37%, 1)",
+                  "backgroundColor": "hsla(46, 93%, 43%, 1)",
                   "borderRadius": 2,
                   "height": 12,
                   "marginRight": 4,
@@ -3523,7 +3523,7 @@ exports[`<DonutChart /> (native) should render an interactive legend and tooltip
             <View
               style={
                 {
-                  "backgroundColor": "hsla(258, 93%, 68%, 1)",
+                  "backgroundColor": "hsla(259, 100%, 74%, 1)",
                   "borderRadius": 2,
                   "height": 12,
                   "marginRight": 4,
@@ -3611,7 +3611,7 @@ exports[`<DonutChart /> (native) should render an interactive legend and tooltip
             <View
               style={
                 {
-                  "backgroundColor": "hsla(23, 92%, 53%, 1)",
+                  "backgroundColor": "hsla(22, 100%, 63%, 1)",
                   "borderRadius": 2,
                   "height": 12,
                   "marginRight": 4,
