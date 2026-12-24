@@ -9,7 +9,7 @@ import { Text } from '~components/Typography';
 const TraceWithDetails = (): React.ReactElement => (
   <Box maxWidth="480px">
     <Trace title="Explored 2 steps" description="0:12">
-      <TraceItem status="done" title="Searched payments" target="order 4512">
+      <TraceItem status="completed" title="Searched payments" target="order 4512">
         <Text size="small">Found pay_Qx81Lm2, captured</Text>
       </TraceItem>
       <TraceItem status="running" title="Checking" target="refund eligibility" />

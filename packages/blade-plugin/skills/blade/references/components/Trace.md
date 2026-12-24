@@ -12,7 +12,7 @@ Trace shows what an AI agent did or is doing, as a titled, folded list of steps.
 - `title` is required on both. Write it as a verb phrase in the right tense: present while running ("Searching payments"), past when done ("Searched payments").
 - A `TraceItem` only becomes a button (with a chevron) when it has `children`.
 - `Trace` starts folded. Pass `defaultIsExpanded` or control it with `isExpanded` and `onExpandChange`.
-- The status marker is decorative. The step's text must say what happened.
+- The status marker is decorative. Screen readers hear the status before the title for `pending`, `running`, `error` and `interrupted` steps. The step's text must still say what happened: `completed` steps have no spoken status, so write their title in the past tense.
 
 ## TypeScript Types
 
@@ -58,12 +58,12 @@ type TraceItemProps = {
    */
   type?: 'action' | 'thought';
   /**
-   * pending: dashed ring. running: spinning blue arc and blue title. done: blue dot.
+   * pending: dashed ring. running: spinning blue arc and blue title. completed: blue dot.
    * error: red dot and red title. approval: orange dot and a "Needs approval" badge.
    * interrupted: grey ring.
-   * @default 'done'
+   * @default 'completed'
    */
-  status?: 'pending' | 'running' | 'done' | 'error' | 'approval' | 'interrupted';
+  status?: 'pending' | 'running' | 'completed' | 'error' | 'approval' | 'interrupted';
   /**
    * Details shown when the step is opened, such as its output or an error.
    */
@@ -84,7 +84,7 @@ type TraceItemProps = {
 **Do**
 
 - Use `Trace` to show an agent's tool calls and steps in a chat, above its answer.
-- Map your agent's step state onto `status`: not started is `pending`, in progress is `running`, finished is `done`, failed is `error`, waiting for a person is `approval`, stopped early is `interrupted`.
+- Map your agent's step state onto `status`: not started is `pending`, in progress is `running`, finished is `completed`, failed is `error`, waiting for a person is `approval`, stopped early is `interrupted`.
 - Use `type="thought"` for a line of the agent's reasoning rather than an action.
 - Put output, search results or an error in `children`, so people can open the step to check it.
 - Label each part of the details (Input, Output, Error) with `<Text size="xsmall" weight="semibold" textTransform="uppercase" color="surface.text.gray.muted">`, so the labels sit behind the step row. Use `color="feedback.text.negative.intense"` for Error.
@@ -106,7 +106,7 @@ import { Trace, TraceItem, Text } from '@razorpay/blade/components';
 const AgentSteps = () => {
   return (
     <Trace title="Explored 3 steps" description="0:12" defaultIsExpanded>
-      <TraceItem status="done" title="Searched payments" target="order 4512" description="0.4s">
+      <TraceItem status="completed" title="Searched payments" target="order 4512" description="0.4s">
         <Text
           size="xsmall"
           weight="semibold"

@@ -25,7 +25,7 @@ const Page = (): React.ReactElement => {
           function App() {
             return (
               <Trace title="Explored 3 steps" description="0:12" defaultIsExpanded>
-                <TraceItem status="done" title="Searched payments" target="order 4512" description="0.4s" />
+                <TraceItem status="completed" title="Searched payments" target="order 4512" description="0.4s" />
                 <TraceItem status="running" title="Checking" target="refund eligibility" />
                 <TraceItem status="pending" title="Preparing" target="refund for pay_Qx81Lm2" />
               </Trace>
@@ -97,7 +97,12 @@ const Output = ({
 const TraceTemplate: StoryFn<typeof TraceComponent> = (args) => (
   <Box maxWidth="480px">
     <TraceComponent {...args}>
-      <TraceItem status="done" title="Searched payments" target="order 4512" description="0.4s">
+      <TraceItem
+        status="completed"
+        title="Searched payments"
+        target="order 4512"
+        description="0.4s"
+      >
         <Output label="Output">{'{ "payment_id": "pay_Qx81Lm2", "status": "captured" }'}</Output>
       </TraceItem>
       <TraceItem status="running" title="Checking" target="refund eligibility" />
@@ -115,7 +120,7 @@ Folded.args = {
 };
 
 const itemStates: TraceItemProps[] = [
-  { status: 'done', title: 'Searched payments', target: 'order 4512', description: '0.4s' },
+  { status: 'completed', title: 'Searched payments', target: 'order 4512', description: '0.4s' },
   { status: 'running', title: 'Searching payments', target: 'order 4512' },
   { status: 'error', title: 'Couldn’t create refund', target: 'order 4512' },
   { status: 'approval', title: 'Wants to create a refund', target: 'order 4512' },
@@ -139,7 +144,7 @@ TraceItemStates.storyName = 'TraceItem: states';
 export const TraceItemWithDetails: StoryFn<typeof TraceItem> = () => (
   <Box maxWidth="480px" display="flex" flexDirection="column" gap="spacing.4">
     <TraceItem
-      status="done"
+      status="completed"
       title="Searched payments"
       target="order 4512"
       description="0.4s"
@@ -177,8 +182,8 @@ export const Controlled: StoryFn<typeof TraceComponent> = (args) => {
         isExpanded={isExpanded}
         onExpandChange={({ isExpanded: next }) => setIsExpanded(next)}
       >
-        <TraceItem status="done" title="Searched payments" target="order 4512" />
-        <TraceItem status="done" title="Checked" target="refund eligibility" />
+        <TraceItem status="completed" title="Searched payments" target="order 4512" />
+        <TraceItem status="completed" title="Checked" target="refund eligibility" />
         <TraceItem status="error" title="Couldn’t create refund" target="pay_Qx81Lm2" />
       </TraceComponent>
     </Box>

@@ -2,13 +2,19 @@ import React from 'react';
 import { TraceMarker } from './TraceMarker';
 import { TraceDisclosure } from './TraceDisclosure';
 import { useTraceItemPosition } from './TraceContext';
-import { getTraceItemOffsets, traceItemStatusToMarker, traceItemTitleColor } from './traceTokens';
+import {
+  getTraceItemOffsets,
+  traceItemStatusLabel,
+  traceItemStatusToMarker,
+  traceItemTitleColor,
+} from './traceTokens';
 import type { TraceItemProps } from './types';
 import BaseBox from '~components/Box/BaseBox';
 import { getStyledProps } from '~components/Box/styledProps';
 import { Badge } from '~components/Badge';
 import { Divider } from '~components/Divider';
 import { Text } from '~components/Typography';
+import { VisuallyHidden } from '~components/VisuallyHidden';
 import { useTheme } from '~components/BladeProvider';
 import { makeSize } from '~utils/makeSize';
 import { metaAttribute, MetaConstants } from '~utils/metaAttribute';
@@ -32,6 +38,7 @@ const TraceItemRow = ({
 }: TraceItemRowProps): React.ReactElement => {
   const { theme } = useTheme();
   const isThought = type === 'thought';
+  const statusLabel = isThought ? null : traceItemStatusLabel[status];
 
   return (
     <BaseBox
@@ -62,6 +69,12 @@ const TraceItemRow = ({
         flex={1}
         minWidth="0px"
       >
+        {/* out of the layout, so it adds no gap to the row */}
+        {statusLabel ? (
+          <VisuallyHidden>
+            <Text>{`${statusLabel}: `}</Text>
+          </VisuallyHidden>
+        ) : null}
         <Text
           size="small"
           color={isThought ? 'surface.text.gray.muted' : traceItemTitleColor[status]}
@@ -149,7 +162,7 @@ const _TraceItem = ({
   target,
   description,
   type = 'action',
-  status = 'done',
+  status = 'completed',
   children,
   isExpanded,
   defaultIsExpanded,
@@ -212,7 +225,7 @@ const _TraceItem = ({
  *
  * @example
  * ```tsx
- * <TraceItem status="done" title="Searched payments" target="order 4512" description="0.4s" />
+ * <TraceItem status="completed" title="Searched payments" target="order 4512" description="0.4s" />
  * ```
  */
 const TraceItem = assignWithoutSideEffects(_TraceItem, {

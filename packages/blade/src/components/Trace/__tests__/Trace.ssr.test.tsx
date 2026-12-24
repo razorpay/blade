@@ -7,7 +7,7 @@ describe('<Trace />', () => {
   it('should render Trace on server', () => {
     const { container } = renderWithSSR(
       <Trace title="Explored 2 steps" description="0:12" defaultIsExpanded>
-        <TraceItem status="done" title="Searched payments" target="order 4512" />
+        <TraceItem status="completed" title="Searched payments" target="order 4512" />
         <TraceItem status="running" title="Checking" target="refund eligibility" />
       </Trace>,
     );

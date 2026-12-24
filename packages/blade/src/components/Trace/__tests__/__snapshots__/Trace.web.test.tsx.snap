@@ -236,20 +236,20 @@ exports[`<Trace /> should render open with every step status 1`] = `
   left: 17.5px;
 }
 
-.c29.c29.c29.c29.c29 {
+.c31.c31.c31.c31.c31 {
   display: -webkit-inline-box;
   display: -webkit-inline-flex;
   display: -ms-inline-flexbox;
   display: inline-flex;
 }
 
-.c30.c30.c30.c30.c30 {
+.c32.c32.c32.c32.c32 {
   text-align: left;
   height: 16px;
   background-color: hsla(25,100%,44%,0.09);
 }
 
-.c32.c32.c32.c32.c32 {
+.c34.c34.c34.c34.c34 {
   display: -webkit-box;
   display: -webkit-flex;
   display: -ms-flexbox;
@@ -346,7 +346,24 @@ exports[`<Trace /> should render open with every step status 1`] = `
   overflow-wrap: break-word;
 }
 
-.c27.c27.c27.c27.c27 {
+.c28.c28.c28.c28.c28 {
+  color: hsla(0,0%,2%,1);
+  font-family: "Inter","Inter Fallback Arial",Arial;
+  font-size: 0.875rem;
+  font-weight: 400;
+  font-style: normal;
+  -webkit-text-decoration-line: none;
+  text-decoration-line: none;
+  line-height: 1.25rem;
+  -webkit-letter-spacing: -0.18200000000000002px;
+  -moz-letter-spacing: -0.18200000000000002px;
+  -ms-letter-spacing: -0.18200000000000002px;
+  letter-spacing: -0.18200000000000002px;
+  margin: 0;
+  padding: 0;
+}
+
+.c29.c29.c29.c29.c29 {
   color: hsla(218,87%,43%,1);
   font-family: "Inter","Inter Fallback Arial",Arial;
   font-size: 0.75rem;
@@ -363,7 +380,7 @@ exports[`<Trace /> should render open with every step status 1`] = `
   padding: 0;
 }
 
-.c28.c28.c28.c28.c28 {
+.c30.c30.c30.c30.c30 {
   color: hsla(4,85%,44%,1);
   font-family: "Inter","Inter Fallback Arial",Arial;
   font-size: 0.75rem;
@@ -380,7 +397,7 @@ exports[`<Trace /> should render open with every step status 1`] = `
   padding: 0;
 }
 
-.c33.c33.c33.c33.c33 {
+.c35.c35.c35.c35.c35 {
   color: hsla(25,100%,39%,1);
   font-family: "Inter","Inter Fallback Arial",Arial;
   font-size: 0.625rem;
@@ -416,7 +433,7 @@ exports[`<Trace /> should render open with every step status 1`] = `
   animation-play-state: running;
 }
 
-.c31.c31.c31.c31.c31 {
+.c33.c33.c33.c33.c33 {
   background-color: hsla(25,100%,44%,0.09);
   border-radius: 9999px;
   display: -webkit-box;
@@ -448,6 +465,23 @@ exports[`<Trace /> should render open with every step status 1`] = `
   -webkit-flex-grow: 1;
   -ms-flex-positive: 1;
   flex-grow: 1;
+}
+
+.c27.c27.c27.c27.c27 {
+  border: 0;
+  -webkit-clip: rect(0 0 0 0);
+  clip: rect(0 0 0 0);
+  -webkit-clip-path: inset(50%);
+  clip-path: inset(50%);
+  height: 1px;
+  margin: 0 -1px -1px 0;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  width: 1px;
+  left: -10000px;
+  white-space: nowrap;
+  word-wrap: normal;
 }
 
 @media (prefers-reduced-motion:reduce) {
@@ -816,8 +850,20 @@ exports[`<Trace /> should render open with every step status 1`] = `
                         class="c20"
                         data-blade-component="base-box"
                       >
-                        <p
+                        <div
                           class="c27"
+                          data-blade-component="visually-hidden"
+                        >
+                          <p
+                            class="c28"
+                            data-blade-component="text"
+                            letter-spacing="50"
+                          >
+                            In progress: 
+                          </p>
+                        </div>
+                        <p
+                          class="c29"
                           data-blade-component="text"
                           letter-spacing="50"
                         >
@@ -908,6 +954,18 @@ exports[`<Trace /> should render open with every step status 1`] = `
                         class="c20"
                         data-blade-component="base-box"
                       >
+                        <div
+                          class="c27"
+                          data-blade-component="visually-hidden"
+                        >
+                          <p
+                            class="c28"
+                            data-blade-component="text"
+                            letter-spacing="50"
+                          >
+                            Not started: 
+                          </p>
+                        </div>
                         <p
                           class="c6"
                           data-blade-component="text"
@@ -1000,8 +1058,20 @@ exports[`<Trace /> should render open with every step status 1`] = `
                         class="c20"
                         data-blade-component="base-box"
                       >
+                        <div
+                          class="c27"
+                          data-blade-component="visually-hidden"
+                        >
+                          <p
+                            class="c28"
+                            data-blade-component="text"
+                            letter-spacing="50"
+                          >
+                            Failed: 
+                          </p>
+                        </div>
                         <p
-                          class="c28"
+                          class="c30"
                           data-blade-component="text"
                           letter-spacing="50"
                         >
@@ -1113,19 +1183,19 @@ exports[`<Trace /> should render open with every step status 1`] = `
                         </div>
                       </div>
                       <div
-                        class="c29"
+                        class="c31"
                         data-blade-component="badge"
                       >
                         <div
-                          class="c30 c31"
+                          class="c32 c33"
                           data-blade-component="base-box"
                         >
                           <div
-                            class="c32"
+                            class="c34"
                             data-blade-component="base-box"
                           >
                             <p
-                              class="c33"
+                              class="c35"
                               data-blade-component="text"
                               letter-spacing="50"
                             >
@@ -1208,6 +1278,18 @@ exports[`<Trace /> should render open with every step status 1`] = `
                         class="c20"
                         data-blade-component="base-box"
                       >
+                        <div
+                          class="c27"
+                          data-blade-component="visually-hidden"
+                        >
+                          <p
+                            class="c28"
+                            data-blade-component="text"
+                            letter-spacing="50"
+                          >
+                            Interrupted: 
+                          </p>
+                        </div>
                         <p
                           class="c6"
                           data-blade-component="text"

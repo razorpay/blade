@@ -1,6 +1,6 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
-exports[`<Trace /> should render Trace on server 1`] = `"<div id="root"><div data-blade-component="trace" class="BaseBox-bksIuc iqVdFF"><div data-blade-component="collapsible" class="BaseBox-bksIuc"><div data-blade-component="base-box" class="BaseBox-bksIuc cxEuSn"><button type="button" aria-expanded="true" aria-controls="collapsible-body-undefined" class="TraceToggleweb__StyledTraceToggle-sc-131rdkg-0 hiSsFU"><div data-blade-component="base-box" class="BaseBox-bksIuc hlJngZ"><div data-blade-component="base-box" class="BaseBox-bksIuc eHGxoV"><div data-blade-component="base-box" class="BaseBox-bksIuc bORiUs"></div><p letter-spacing="50" class="StyledBaseText-foUshD eddmwE" data-blade-component="text">Explored 2 steps</p></div><div data-blade-component="base-box" class="BaseBox-bksIuc fZLfoV"><p letter-spacing="50" class="StyledBaseText-foUshD iwHjer" data-blade-component="text">· <!-- -->0:12</p></div><span aria-hidden="true" class="TraceChevronweb__StyledTraceChevron-x4fa8b-0 kaTGBk"><svg aria-hidden="true" data-blade-component="icon" height="16px" viewBox="0 0 24 24" width="16px" fill="none" class="Svgweb__StyledSvg-vcmjs8-0"><path d="M8.29289 5.29289C8.68342 4.90237 9.31658 4.90237 9.70711 5.29289L15.7071 11.2929C16.0976 11.6834 16.0976 12.3166 15.7071 12.7071L9.70711 18.7071C9.31658 19.0976 8.68342 19.0976 8.29289 18.7071C7.90237 18.3166 7.90237 17.6834 8.29289 17.2929L13.5858 12L8.29289 6.70711C7.90237 6.31658 7.90237 5.68342 8.29289 5.29289Z" clip-rule="evenodd" fill="hsla(204, 9%, 42%, 1)" fill-rule="evenodd" data-blade-component="svg-path"></path></svg></span></div></button><div id="collapsible-body-undefined" role="region" aria-hidden="false" data-blade-component="collapsible-body" class="BaseBox-bksIuc iqVdFF"><div data-blade-component="base-box" class="BaseBox-bksIuc CollapsibleBodyContentweb__StyledCollapsibleBodyContent-sc-1oi3ngc-0  hfYPNJ"><div data-blade-component="box" class="BaseBox-bksIuc"><div data-blade-component="base-box" class="BaseBox-bksIuc hOdRKU"><div data-blade-component="base-box" class="BaseBox-bksIuc fVFpHI"><div data-blade-component="trace-item" class="BaseBox-bksIuc iFjRPZ"><div data-blade-component="base-box" class="BaseBox-bksIuc cLbZah"><div data-blade-component="divider" role="separator" class="BaseBox-bksIuc Divider__StyledDivider-sc-8k3avj-0 bZCvNK gGLlXo"></div></div><div data-blade-component="base-box" class="BaseBox-bksIuc dBDigm"><div data-blade-component="base-box" class="BaseBox-bksIuc cbqRsN"><div aria-hidden="true" data-blade-component="base-box" class="BaseBox-bksIuc hXvpHV"><svg aria-hidden="true" data-blade-component="icon" height="12px" viewBox="0 0 12 12" width="12px" fill="none" class="Svgweb__StyledSvg-vcmjs8-0"><circle cx="6" cy="6" r="3" fill="hsla(218, 89%, 51%, 1)" data-blade-component="svg-circle"></circle></svg></div></div><div data-blade-component="base-box" class="BaseBox-bksIuc jRusRi"><p letter-spacing="50" class="StyledBaseText-foUshD eddmwE" data-blade-component="text">Searched payments</p><div data-blade-component="base-box" class="BaseBox-bksIuc fZLfoV"><p letter-spacing="50" class="StyledBaseText-foUshD iKdxhp" data-blade-component="text">order 4512</p></div></div></div></div><div data-blade-component="trace-item" class="BaseBox-bksIuc iFjRPZ"><div data-blade-component="base-box" class="BaseBox-bksIuc cMKpvl"><div data-blade-component="divider" role="separator" class="BaseBox-bksIuc Divider__StyledDivider-sc-8k3avj-0 cmGCfK bfYGzZ"></div></div><div data-blade-component="base-box" class="BaseBox-bksIuc dlJoAq"><div data-blade-component="divider" role="separator" class="BaseBox-bksIuc Divider__StyledDivider-sc-8k3avj-0 bZCvNK gGLlXo"></div></div><div data-blade-component="base-box" class="BaseBox-bksIuc dBDigm"><div data-blade-component="base-box" class="BaseBox-bksIuc cbqRsN"><div aria-hidden="true" data-blade-component="base-box" class="BaseBox-bksIuc hXvpHV"><span class="TraceMarkerSpinweb__StyledTraceMarkerSpin-dpi5oq-0 tCmJT"><svg aria-hidden="true" data-blade-component="icon" height="12px" viewBox="0 0 12 12" width="12px" fill="none" class="Svgweb__StyledSvg-vcmjs8-0"><circle cx="6" cy="6" r="3.5" fill="none" stroke="hsla(206, 10%, 29%, 0.12)" stroke-width="1" data-blade-component="svg-circle"></circle><path d="M 6 2.5 A 3.5 3.5 0 0 1 9.031 7.75" fill="none" stroke="hsla(218, 89%, 51%, 1)" stroke-linecap="round" stroke-width="1" data-blade-component="svg-path"></path></svg></span></div></div><div data-blade-component="base-box" class="BaseBox-bksIuc jRusRi"><p letter-spacing="50" class="StyledBaseText-foUshD hrJJji" data-blade-component="text">Checking</p><div data-blade-component="base-box" class="BaseBox-bksIuc fZLfoV"><p letter-spacing="50" class="StyledBaseText-foUshD iKdxhp" data-blade-component="text">refund eligibility</p></div></div></div></div></div></div></div></div></div></div></div></div></div>"`;
+exports[`<Trace /> should render Trace on server 1`] = `"<div id="root"><div data-blade-component="trace" class="BaseBox-bksIuc iqVdFF"><div data-blade-component="collapsible" class="BaseBox-bksIuc"><div data-blade-component="base-box" class="BaseBox-bksIuc cxEuSn"><button type="button" aria-expanded="true" aria-controls="collapsible-body-undefined" class="TraceToggleweb__StyledTraceToggle-sc-131rdkg-0 hiSsFU"><div data-blade-component="base-box" class="BaseBox-bksIuc hlJngZ"><div data-blade-component="base-box" class="BaseBox-bksIuc eHGxoV"><div data-blade-component="base-box" class="BaseBox-bksIuc bORiUs"></div><p letter-spacing="50" class="StyledBaseText-foUshD eddmwE" data-blade-component="text">Explored 2 steps</p></div><div data-blade-component="base-box" class="BaseBox-bksIuc fZLfoV"><p letter-spacing="50" class="StyledBaseText-foUshD iwHjer" data-blade-component="text">· <!-- -->0:12</p></div><span aria-hidden="true" class="TraceChevronweb__StyledTraceChevron-x4fa8b-0 kaTGBk"><svg aria-hidden="true" data-blade-component="icon" height="16px" viewBox="0 0 24 24" width="16px" fill="none" class="Svgweb__StyledSvg-vcmjs8-0"><path d="M8.29289 5.29289C8.68342 4.90237 9.31658 4.90237 9.70711 5.29289L15.7071 11.2929C16.0976 11.6834 16.0976 12.3166 15.7071 12.7071L9.70711 18.7071C9.31658 19.0976 8.68342 19.0976 8.29289 18.7071C7.90237 18.3166 7.90237 17.6834 8.29289 17.2929L13.5858 12L8.29289 6.70711C7.90237 6.31658 7.90237 5.68342 8.29289 5.29289Z" clip-rule="evenodd" fill="hsla(204, 9%, 42%, 1)" fill-rule="evenodd" data-blade-component="svg-path"></path></svg></span></div></button><div id="collapsible-body-undefined" role="region" aria-hidden="false" data-blade-component="collapsible-body" class="BaseBox-bksIuc iqVdFF"><div data-blade-component="base-box" class="BaseBox-bksIuc CollapsibleBodyContentweb__StyledCollapsibleBodyContent-sc-1oi3ngc-0  hfYPNJ"><div data-blade-component="box" class="BaseBox-bksIuc"><div data-blade-component="base-box" class="BaseBox-bksIuc hOdRKU"><div data-blade-component="base-box" class="BaseBox-bksIuc fVFpHI"><div data-blade-component="trace-item" class="BaseBox-bksIuc iFjRPZ"><div data-blade-component="base-box" class="BaseBox-bksIuc cLbZah"><div data-blade-component="divider" role="separator" class="BaseBox-bksIuc Divider__StyledDivider-sc-8k3avj-0 bZCvNK gGLlXo"></div></div><div data-blade-component="base-box" class="BaseBox-bksIuc dBDigm"><div data-blade-component="base-box" class="BaseBox-bksIuc cbqRsN"><div aria-hidden="true" data-blade-component="base-box" class="BaseBox-bksIuc hXvpHV"><svg aria-hidden="true" data-blade-component="icon" height="12px" viewBox="0 0 12 12" width="12px" fill="none" class="Svgweb__StyledSvg-vcmjs8-0"><circle cx="6" cy="6" r="3" fill="hsla(218, 89%, 51%, 1)" data-blade-component="svg-circle"></circle></svg></div></div><div data-blade-component="base-box" class="BaseBox-bksIuc jRusRi"><p letter-spacing="50" class="StyledBaseText-foUshD eddmwE" data-blade-component="text">Searched payments</p><div data-blade-component="base-box" class="BaseBox-bksIuc fZLfoV"><p letter-spacing="50" class="StyledBaseText-foUshD iKdxhp" data-blade-component="text">order 4512</p></div></div></div></div><div data-blade-component="trace-item" class="BaseBox-bksIuc iFjRPZ"><div data-blade-component="base-box" class="BaseBox-bksIuc cMKpvl"><div data-blade-component="divider" role="separator" class="BaseBox-bksIuc Divider__StyledDivider-sc-8k3avj-0 cmGCfK bfYGzZ"></div></div><div data-blade-component="base-box" class="BaseBox-bksIuc dlJoAq"><div data-blade-component="divider" role="separator" class="BaseBox-bksIuc Divider__StyledDivider-sc-8k3avj-0 bZCvNK gGLlXo"></div></div><div data-blade-component="base-box" class="BaseBox-bksIuc dBDigm"><div data-blade-component="base-box" class="BaseBox-bksIuc cbqRsN"><div aria-hidden="true" data-blade-component="base-box" class="BaseBox-bksIuc hXvpHV"><span class="TraceMarkerSpinweb__StyledTraceMarkerSpin-dpi5oq-0 tCmJT"><svg aria-hidden="true" data-blade-component="icon" height="12px" viewBox="0 0 12 12" width="12px" fill="none" class="Svgweb__StyledSvg-vcmjs8-0"><circle cx="6" cy="6" r="3.5" fill="none" stroke="hsla(206, 10%, 29%, 0.12)" stroke-width="1" data-blade-component="svg-circle"></circle><path d="M 6 2.5 A 3.5 3.5 0 0 1 9.031 7.75" fill="none" stroke="hsla(218, 89%, 51%, 1)" stroke-linecap="round" stroke-width="1" data-blade-component="svg-path"></path></svg></span></div></div><div data-blade-component="base-box" class="BaseBox-bksIuc jRusRi"><div data-blade-component="visually-hidden" class="VisuallyHiddenweb__StyledVisuallyHidden-g3hls3-0 fVGPRy"><p letter-spacing="50" class="StyledBaseText-foUshD izyCsZ" data-blade-component="text">In progress: </p></div><p letter-spacing="50" class="StyledBaseText-foUshD hrJJji" data-blade-component="text">Checking</p><div data-blade-component="base-box" class="BaseBox-bksIuc fZLfoV"><p letter-spacing="50" class="StyledBaseText-foUshD iKdxhp" data-blade-component="text">refund eligibility</p></div></div></div></div></div></div></div></div></div></div></div></div></div>"`;
 
 exports[`<Trace /> should render Trace on server 2`] = `
 .c2.c2.c2.c2.c2 {
@@ -314,7 +314,24 @@ exports[`<Trace /> should render Trace on server 2`] = `
   overflow-wrap: break-word;
 }
 
-.c27.c27.c27.c27.c27 {
+.c28.c28.c28.c28.c28 {
+  color: hsla(0,0%,2%,1);
+  font-family: "Inter","Inter Fallback Arial",Arial;
+  font-size: 0.875rem;
+  font-weight: 400;
+  font-style: normal;
+  -webkit-text-decoration-line: none;
+  text-decoration-line: none;
+  line-height: 1.25rem;
+  -webkit-letter-spacing: -0.18200000000000002px;
+  -moz-letter-spacing: -0.18200000000000002px;
+  -ms-letter-spacing: -0.18200000000000002px;
+  letter-spacing: -0.18200000000000002px;
+  margin: 0;
+  padding: 0;
+}
+
+.c29.c29.c29.c29.c29 {
   color: hsla(218,87%,43%,1);
   font-family: "Inter","Inter Fallback Arial",Arial;
   font-size: 0.75rem;
@@ -359,6 +376,23 @@ exports[`<Trace /> should render Trace on server 2`] = `
   -webkit-flex-grow: 1;
   -ms-flex-positive: 1;
   flex-grow: 1;
+}
+
+.c27.c27.c27.c27.c27 {
+  border: 0;
+  -webkit-clip: rect(0 0 0 0);
+  clip: rect(0 0 0 0);
+  -webkit-clip-path: inset(50%);
+  clip-path: inset(50%);
+  height: 1px;
+  margin: 0 -1px -1px 0;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  width: 1px;
+  left: -10000px;
+  white-space: nowrap;
+  word-wrap: normal;
 }
 
 @media (prefers-reduced-motion:reduce) {
@@ -713,8 +747,20 @@ exports[`<Trace /> should render Trace on server 2`] = `
                         class="c20"
                         data-blade-component="base-box"
                       >
-                        <p
+                        <div
                           class="c27"
+                          data-blade-component="visually-hidden"
+                        >
+                          <p
+                            class="c28"
+                            data-blade-component="text"
+                            letter-spacing="50"
+                          >
+                            In progress: 
+                          </p>
+                        </div>
+                        <p
+                          class="c29"
                           data-blade-component="text"
                           letter-spacing="50"
                         >

@@ -53,17 +53,18 @@ type TraceItemProps = {
    */
   type?: 'action' | 'thought';
   /**
-   * State of the step, shown by the marker and the title colour:
+   * State of the step, shown by the marker and the title colour. Screen readers hear it before the
+   * title, except for `completed` (the title says it) and `approval` (the badge does):
    * - `pending`: not started yet (dashed ring)
    * - `running`: in progress (spinning blue arc, blue title)
-   * - `done`: finished (blue dot)
+   * - `completed`: finished (blue dot)
    * - `error`: failed (red dot, red title)
    * - `approval`: waiting for someone to approve it (orange dot and a "Needs approval" badge)
    * - `interrupted`: stopped before it finished (grey ring)
    *
-   * @default 'done'
+   * @default 'completed'
    */
-  status?: 'pending' | 'running' | 'done' | 'error' | 'approval' | 'interrupted';
+  status?: 'pending' | 'running' | 'completed' | 'error' | 'approval' | 'interrupted';
   /**
    * Details shown when the step is opened, such as its output or an error. When set, the row gets
    * a chevron and can be opened.

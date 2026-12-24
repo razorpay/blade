@@ -42,7 +42,7 @@ const getTraceItemOffsets = (
 const traceItemStatusToMarker: Record<NonNullable<TraceItemProps['status']>, TraceMarkerStatus> = {
   pending: 'pending',
   running: 'running',
-  done: 'completed',
+  completed: 'completed',
   error: 'error',
   approval: 'waiting',
   interrupted: 'interrupted',
@@ -51,10 +51,29 @@ const traceItemStatusToMarker: Record<NonNullable<TraceItemProps['status']>, Tra
 const traceItemTitleColor: Record<NonNullable<TraceItemProps['status']>, BaseTextProps['color']> = {
   pending: 'surface.text.gray.muted',
   running: 'interactive.text.primary.normal',
-  done: 'surface.text.gray.muted',
+  completed: 'surface.text.gray.muted',
   error: 'feedback.text.negative.intense',
   approval: 'surface.text.gray.muted',
   interrupted: 'surface.text.gray.muted',
 };
 
-export { traceMarkerGeometry, getTraceItemOffsets, traceItemStatusToMarker, traceItemTitleColor };
+/**
+ * Read by screen readers before the step's title, as the marker is decorative. Null where the row
+ * already says it: a completed step's title is in the past tense, and approval has a badge.
+ */
+const traceItemStatusLabel: Record<NonNullable<TraceItemProps['status']>, string | null> = {
+  pending: 'Not started',
+  running: 'In progress',
+  completed: null,
+  error: 'Failed',
+  approval: null,
+  interrupted: 'Interrupted',
+};
+
+export {
+  traceMarkerGeometry,
+  getTraceItemOffsets,
+  traceItemStatusToMarker,
+  traceItemTitleColor,
+  traceItemStatusLabel,
+};

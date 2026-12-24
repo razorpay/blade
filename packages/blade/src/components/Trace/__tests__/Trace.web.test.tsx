@@ -10,7 +10,7 @@ import { Text } from '~components/Typography';
 const steps = [
   <TraceItem
     key="1"
-    status="done"
+    status="completed"
     title="Searched payments"
     target="order 4512"
     description="0.4s"
@@ -97,7 +97,7 @@ describe('<Trace />', () => {
     const user = userEvent.setup();
     const { getByRole } = renderWithTheme(
       <Trace title="Explored 1 step" defaultIsExpanded>
-        <TraceItem status="done" title="Searched payments">
+        <TraceItem status="completed" title="Searched payments">
           <Text>payment found</Text>
         </TraceItem>
       </Trace>,
@@ -150,7 +150,7 @@ describe('<Trace />', () => {
 describe('<TraceItem />', () => {
   it('should not be a button when it has no details', () => {
     const { queryByRole, getByText } = renderWithTheme(
-      <TraceItem status="done" title="Searched payments" target="order 4512" />,
+      <TraceItem status="completed" title="Searched payments" target="order 4512" />,
     );
     expect(queryByRole('button')).not.toBeInTheDocument();
     expect(getByText('order 4512')).toBeInTheDocument();
@@ -159,7 +159,7 @@ describe('<TraceItem />', () => {
   it('should not be a button when its only details are empty conditionals', () => {
     const hasOutput = false;
     const { queryByRole } = renderWithTheme(
-      <TraceItem status="done" title="Searched payments">
+      <TraceItem status="completed" title="Searched payments">
         {hasOutput && <Text>payment found</Text>}
         {null}
       </TraceItem>,
@@ -172,7 +172,7 @@ describe('<TraceItem />', () => {
     const onExpandChange = jest.fn();
     const { getByRole } = renderWithTheme(
       <TraceItem
-        status="done"
+        status="completed"
         title="Searched payments"
         target="order 4512"
         onExpandChange={onExpandChange}
@@ -194,11 +194,42 @@ describe('<TraceItem />', () => {
     expect(approval.getByText('Needs approval')).toBeInTheDocument();
     approval.unmount();
 
-    const done = renderWithTheme(
-      <TraceItem status="done" title="Created a refund" target="order 4512" />,
+    const completed = renderWithTheme(
+      <TraceItem status="completed" title="Created a refund" target="order 4512" />,
     );
-    expect(done.queryByText('Needs approval')).not.toBeInTheDocument();
+    expect(completed.queryByText('Needs approval')).not.toBeInTheDocument();
   });
+
+  it.each([
+    ['pending', 'Not started: Refund'],
+    ['running', 'In progress: Refund'],
+    ['error', 'Failed: Refund'],
+    ['interrupted', 'Interrupted: Refund'],
+    ['completed', 'Refund'],
+    ['approval', 'Refund Needs approval'],
+  ] as const)('should name a %s step "%s"', (status, name) => {
+    const { getByRole } = renderWithTheme(
+      <TraceItem status={status} title="Refund">
+        <Text>details</Text>
+      </TraceItem>,
+    );
+    expect(getByRole('button', { name })).toBeInTheDocument();
+  });
+
+  it('should read the status before the title when the step is not a button', () => {
+    const { container } = renderWithTheme(<TraceItem status="running" title="Searching" />);
+    expect(container).toHaveTextContent(/^In progress: Searching$/);
+  });
+
+  it.each(['pending', 'running', 'error', 'interrupted', 'completed', 'approval'] as const)(
+    'should not read a status for a thought with status %s',
+    (status) => {
+      const { container } = renderWithTheme(
+        <TraceItem type="thought" status={status} title="Checking the policy." />,
+      );
+      expect(container).toHaveTextContent(/^Checking the policy\.$/);
+    },
+  );
 
   it('should hide the decorative marker from assistive tech', () => {
     const { container } = renderWithTheme(<TraceItem status="running" title="Searching" />);

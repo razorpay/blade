@@ -969,6 +969,71 @@ exports[`<Trace /> should render open with steps 1`] = `
                             ]
                           }
                         >
+                          <View
+                            data-blade-component="visually-hidden"
+                            style={
+                              [
+                                {
+                                  "borderColor": "black",
+                                  "borderStyle": "solid",
+                                  "borderWidth": 0,
+                                  "clip": "rect(0 0 0 0)",
+                                  "clipPath": "inset(50%)",
+                                  "height": 1,
+                                  "left": -10000,
+                                  "marginBottom": -1,
+                                  "marginLeft": 0,
+                                  "marginRight": -1,
+                                  "marginTop": 0,
+                                  "overflow": "hidden",
+                                  "paddingBottom": 0,
+                                  "paddingLeft": 0,
+                                  "paddingRight": 0,
+                                  "paddingTop": 0,
+                                  "position": "absolute",
+                                  "whiteSpace": "nowrap",
+                                  "width": 1,
+                                  "wordWrap": "normal",
+                                },
+                              ]
+                            }
+                          >
+                            <Text
+                              accessible={true}
+                              color="surface.text.gray.normal"
+                              data-blade-component="text"
+                              fontFamily="text"
+                              fontSize={100}
+                              fontStyle="normal"
+                              fontWeight="regular"
+                              letterSpacing={50}
+                              lineHeight={100}
+                              style={
+                                [
+                                  {
+                                    "color": "hsla(0, 0%, 2%, 1)",
+                                    "fontFamily": "Inter",
+                                    "fontSize": 14,
+                                    "fontStyle": "normal",
+                                    "fontWeight": "400",
+                                    "letterSpacing": -0.18200000000000002,
+                                    "lineHeight": 20,
+                                    "marginBottom": 0,
+                                    "marginLeft": 0,
+                                    "marginRight": 0,
+                                    "marginTop": 0,
+                                    "paddingBottom": 0,
+                                    "paddingLeft": 0,
+                                    "paddingRight": 0,
+                                    "paddingTop": 0,
+                                    "textDecorationLine": "none",
+                                  },
+                                ]
+                              }
+                            >
+                              In progress: 
+                            </Text>
+                          </View>
                           <Text
                             accessible={true}
                             color="interactive.text.primary.normal"

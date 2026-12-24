@@ -103,7 +103,7 @@ const _Trace = ({
  * @example
  * ```tsx
  * <Trace title="Explored 3 steps" description="0:12">
- *   <TraceItem status="done" title="Searched payments" target="order 4512" />
+ *   <TraceItem status="completed" title="Searched payments" target="order 4512" />
  *   <TraceItem status="running" title="Checking" target="refund eligibility" />
  *   <TraceItem status="pending" title="Preparing" target="refund for pay_Qx81Lm2" />
  * </Trace>
