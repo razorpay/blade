@@ -148,7 +148,7 @@ Only when run on its own from the `slash-ui-review` label. When spawned as a sub
 
    If the push is rejected because the branch moved, start again from `git fetch`. Never force-push. If it still fails, post the review without images and say why.
 
-2. **Post one review comment**: `gh pr review {PR_NUMBER} --repo razorpay/blade --comment --body-file {FILE}`. Never approve or request changes. If GitHub answers "submitted too quickly", wait 5 minutes before trying again, check first that the review isn't already there, and stop after 3 failed tries.
+2. **Post one review comment**: `gh pr review {PR_NUMBER} --repo razorpay/blade --comment --body-file {FILE}`. Never approve or request changes. If GitHub answers "submitted too quickly", make no GitHub writes for 15 minutes before trying again, check first that the review isn't already there, and stop after 3 failed tries.
 
    ```md
    ## UI Review
