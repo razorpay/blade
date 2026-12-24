@@ -3021,13 +3021,67 @@ exports[`<DonutChart /> should render DonutChart with custom colors 1`] = `
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
                 >
-                  <g />
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="re-2"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(46, 80%, 68%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(46, 93%, 43%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#re-2)"
+                      opacity="1"
+                      stroke="url(#re-2)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
                 </g>
                 <g
                   class="recharts-layer recharts-pie-sector"
                   tabindex="-1"
                 >
-                  <g />
+                  <g>
+                    <defs>
+                      <radialgradient
+                        cx="200"
+                        cy="200"
+                        gradientUnits="userSpaceOnUse"
+                        id="re-3"
+                        r="120"
+                      >
+                        <stop
+                          offset="0.6666666666666666"
+                          stop-color="hsla(263, 100%, 84%, 1)"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(259, 100%, 74%, 1)"
+                        />
+                      </radialgradient>
+                    </defs>
+                    <path
+                      d=""
+                      fill="url(#re-3)"
+                      opacity="1"
+                      stroke="url(#re-3)"
+                      stroke-linejoin="round"
+                      stroke-width="8"
+                    />
+                  </g>
                 </g>
               </g>
             </g>

@@ -7,7 +7,7 @@ import {
   Label,
   usePlotArea,
 } from 'recharts';
-import { useChartsColorTheme, sanitizeString, assignDataColorMapping } from '../utils';
+import { useChartsColorTheme, sanitizeString } from '../utils';
 import { useGradientNamespace } from '../utils/useGradientNamespace';
 import { useEasedFade, useFadeMemory } from '../utils/useEasedFade';
 import type { FadeMemory } from '../utils/useEasedFade';
@@ -112,6 +112,14 @@ const getItemName = (
   return item[nameKey];
 };
 
+// The `ChartDonutCell` children, in order. The first cell colours the first data item, and so on.
+const getDonutCells = (
+  children: ChartDonutProps['children'],
+): React.ReactElement<ChartDonutCellProps>[] =>
+  Array.isArray(children)
+    ? children.filter((child) => getComponentId(child) === componentId.cell)
+    : [];
+
 const ChartDonutWrapper: React.FC<ChartDonutWrapperProps & TestID & DataAnalyticsAttribute> = ({
   children,
   content,
@@ -214,36 +222,20 @@ const ChartDonutWrapper: React.FC<ChartDonutWrapperProps & TestID & DataAnalytic
     if (Array.isArray(children)) {
       children.forEach((child) => {
         if (getComponentId(child) === componentId.chartDonut) {
-          const data = (child as React.ReactElement<ChartDonutProps>).props.data;
-          const nameKey = (child as React.ReactElement<ChartDonutProps>).props.nameKey;
-          // Donut Chart can also have <Cell/>  which will come under donutChildren.
-          const donutChildren = (child as React.ReactElement<ChartDonutProps>).props.children;
-          if (Array.isArray(donutChildren)) {
-            donutChildren.forEach((child, index) => {
-              const itemName = getItemName(data[index], nameKey);
-              if (getComponentId(child) === componentId.cell && itemName) {
-                //  assign  colors to the dataColorMapping, if no color is assigned  we assign color in `assignDataColorMapping`
-
-                dataColorMapping[sanitizeString(itemName as string)] = {
-                  colorToken: child.props?.color,
-                  isCustomColor: Boolean(child.props?.color),
-                };
-              }
-            });
-          } else {
-            // if we don't have cell as child component then we can we directly assign theme colors
-            data.forEach((item, index) => {
-              const itemName = getItemName(item, nameKey);
-              dataColorMapping[sanitizeString(itemName as string)] = {
-                colorToken: themeColors[index],
-                isCustomColor: false,
-              };
-            });
-          }
+          const donutProps = (child as React.ReactElement<ChartDonutProps>).props;
+          const cells = getDonutCells(donutProps.children);
+          // An item with no cell, or whose cell has no colour, takes its theme colour.
+          donutProps.data.forEach((item, index) => {
+            const itemName = getItemName(item, donutProps.nameKey);
+            const customColor = cells[index]?.props.color;
+            dataColorMapping[sanitizeString(itemName as string)] = {
+              colorToken: customColor ?? themeColors[index],
+              isCustomColor: Boolean(customColor),
+            };
+          });
         }
       });
     }
-    assignDataColorMapping(dataColorMapping, themeColors);
 
     return dataColorMapping;
   }, [children, themeColors]);
@@ -422,72 +414,40 @@ const ChartDonutBody: React.FC<ChartDonutProps & { fittedOuterRadius: number }> 
   };
 
   const modifiedChildren = useMemo(() => {
-    if (Array.isArray(children)) {
-      // Filter children based on selectedDataKeys to match filtered data
-      const filteredChildren = selectedDataKeys
-        ? children.filter((child, index) => {
-            if (getComponentId(child) !== componentId.cell) return true;
-            const itemName = getItemName(data[index], nameKey) as string;
-            return selectedDataKeys.includes(sanitizeString(itemName));
-          })
-        : children;
+    const cells = getDonutCells(children);
+    const otherChildren = Array.isArray(children)
+      ? children.filter((child) => getComponentId(child) !== componentId.cell)
+      : [];
 
-      return filteredChildren.map((child, filteredIndex) => {
-        if (getComponentId(child) === componentId.cell) {
-          /* 
-           Why we are not using React.cloneElement ?  just use ChartDonutCell no?
-           cell can never be  custom component in recharts. (as of v3.1.2)
-           (https://github.com/recharts/recharts/issues/2788)
-           https://github.com/recharts/recharts/discussions/5474
+    /* 
+     Why we are not using React.cloneElement ?  just use ChartDonutCell no?
+     cell can never be  custom component in recharts. (as of v3.1.2)
+     (https://github.com/recharts/recharts/issues/2788)
+     https://github.com/recharts/recharts/discussions/5474
 
-           So we have placeholder component ChartDonutCell. which we replaced by RechartsCell internally so dev can see hover effects
-           working out of box. 
-           */
-          // Use original index for color lookup to maintain consistent colors
-          const originalIndex = filteredToOriginalIndexMap
-            ? filteredToOriginalIndexMap[filteredIndex]
-            : filteredIndex;
-          const colorToken = child.props.color || themeColors[originalIndex];
-          return (
-            <RechartsCell
-              {...child.props}
-              {...sliceColorProps(colorToken)}
-              fill={getIn(theme.colors, colorToken)}
-              key={filteredIndex}
-              opacity={getCellOpacity(hoveredIndex, filteredIndex)}
-              strokeWidth={0}
-            />
-          );
-        } else {
-          return child;
-        }
-      });
-    }
-    return filteredData?.map((_, index) => {
+     So we have placeholder component ChartDonutCell. which we replaced by RechartsCell internally so dev can see hover effects
+     working out of box. Every data item gets a cell, as a slice with no cell has no colour to draw with.
+     */
+    const sliceCells = filteredData.map((_, index) => {
       // Use original index for color lookup to maintain consistent colors
       const originalIndex = filteredToOriginalIndexMap ? filteredToOriginalIndexMap[index] : index;
+      const cellProps = cells[originalIndex]?.props;
+      const colorToken = cellProps?.color ?? themeColors[originalIndex];
       return (
         <RechartsCell
-          {...sliceColorProps(themeColors[originalIndex])}
-          fill={getIn(theme.colors, themeColors[originalIndex])}
+          {...cellProps}
+          {...sliceColorProps(colorToken)}
+          fill={getIn(theme.colors, colorToken)}
           key={index}
           opacity={getCellOpacity(hoveredIndex, index)}
           strokeWidth={0}
         />
       );
     });
+
+    return [...otherChildren, ...sliceCells];
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    children,
-    data,
-    filteredData,
-    colorTheme,
-    hoveredIndex,
-    themeColors,
-    selectedDataKeys,
-    filteredToOriginalIndexMap,
-    nameKey,
-  ]);
+  }, [children, filteredData, hoveredIndex, themeColors, filteredToOriginalIndexMap]);
 
   return (
     <RechartsPie
