@@ -1,23 +1,32 @@
 import React from 'react';
 import { ChatInputButton } from './ChatInputButton';
-import { ChatInputSendSlot } from './ChatInputSendSlot';
-import type { ChatInputStatus } from './types';
+import { ChatInputTooltip } from './ChatInputTooltip';
+import type { ChatInputProps, ChatInputStatus } from './types';
 import BaseButton from '~components/Button/BaseButton';
-import { ArrowUpIcon, RotateCounterClockWiseIcon, StopCircleIcon } from '~components/Icons';
+import {
+  ArrowRightIcon,
+  ArrowUpIcon,
+  RotateCounterClockWiseIcon,
+  StopCircleIcon,
+} from '~components/Icons';
 
 type ChatInputSubmitProps = {
   status: ChatInputStatus;
   /**
-   * Whether there is text or a file to send. Send only shows when there is.
+   * No text and no file
    */
-  hasContent: boolean;
+  isEmpty: boolean;
+  /**
+   * Nothing to send, or a file that is uploading or failed
+   */
   isSubmitDisabled: boolean;
   isDisabled: boolean;
   /**
-   * `small` (32 px) in the toolbar, `xsmall` (28 px) inline in the compact size
+   * `small` (32 px) in the toolbar and the floating row, `xsmall` (28 px) in the small row
    */
   size: 'small' | 'xsmall';
   onSubmit: () => void;
+  sendIconDirection: NonNullable<ChatInputProps['sendIconDirection']>;
   /**
    * Sends the message that failed again
    */
@@ -30,16 +39,17 @@ type ChatInputSubmitProps = {
 };
 
 /**
- * The button at the end of ChatInput, by `status`: Send, a loader, Stop or Retry.
- * The accessible names "Submit" and "Stop generation" are the ones ChatInput has always used.
+ * The button at the end of ChatInput, by `status`: Send, Stop or Retry. On web each one has a
+ * tooltip with the same text as its accessible name.
  */
 const ChatInputSubmit = ({
   status,
-  hasContent,
+  isEmpty,
   isSubmitDisabled,
   isDisabled,
   size,
   onSubmit,
+  sendIconDirection,
   onRetry,
   canRetry,
   onStop,
@@ -52,7 +62,7 @@ const ChatInputSubmit = ({
       <ChatInputButton
         icon={StopCircleIcon}
         size={size}
-        accessibilityLabel="Stop generation"
+        accessibilityLabel="Stop"
         // without onStop there is nothing to stop, so don't offer a button that does nothing
         isDisabled={isDisabled || !onStop}
         onClick={() => onStop?.()}
@@ -62,32 +72,36 @@ const ChatInputSubmit = ({
 
   if (status === 'error') {
     return (
-      <BaseButton
-        variant="secondary"
-        color="negative"
-        size={size}
-        icon={RotateCounterClockWiseIcon}
-        accessibilityProps={{ label: 'Retry' }}
-        onClick={onRetry}
-        // like Stop, don't offer a Retry that does nothing
-        isDisabled={isDisabled || !canRetry}
-      />
+      <ChatInputTooltip content="Retry">
+        <BaseButton
+          variant="secondary"
+          color="negative"
+          size={size}
+          icon={RotateCounterClockWiseIcon}
+          accessibilityProps={{ label: 'Retry' }}
+          onClick={onRetry}
+          // like Stop, don't offer a Retry that does nothing
+          isDisabled={isDisabled || !canRetry}
+        />
+      </ChatInputTooltip>
     );
   }
 
+  // Send always shows, so people can see what Enter does. While the box is empty it is the
+  // disabled secondary button. With text or a file it is the black primary button; a file that is
+  // uploading or failed keeps it black but disabled.
   return (
-    <ChatInputSendSlot isVisible={hasContent && !isDisabled}>
+    <ChatInputTooltip content="Send">
       <BaseButton
-        variant="primary"
-        color="neutral"
+        variant={isEmpty ? 'secondary' : 'primary'}
+        color={isEmpty ? 'primary' : 'neutral'}
         size={size}
-        icon={ArrowUpIcon}
-        accessibilityProps={{ label: 'Submit' }}
+        icon={sendIconDirection === 'right' ? ArrowRightIcon : ArrowUpIcon}
+        accessibilityProps={{ label: 'Send' }}
         onClick={onSubmit}
-        // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
-        isDisabled={isSubmitDisabled || isDisabled}
+        isDisabled={isDisabled || isSubmitDisabled}
       />
-    </ChatInputSendSlot>
+    </ChatInputTooltip>
   );
 };
 

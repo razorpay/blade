@@ -3,7 +3,7 @@ import BaseBox from '~components/Box/BaseBox';
 
 type ChatInputActionBarProps = {
   /**
-   * The "+" button, on the left
+   * The "+" that opens `actionMenu`, or else the paperclip that opens the file picker, on the left
    */
   leadingAction?: React.ReactNode;
   /**
