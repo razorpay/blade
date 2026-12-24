@@ -76,13 +76,17 @@ Scan the provided `DIFF`, `PR_TITLE`, and `PR_BODY` for changed component names 
 agent-browser open {url} [--headed]  # add --headed if HEADED=true
 ```
 
-Test the main flows and interactions for each changed component.
+Test the main flows and interactions for each changed component. Set props through the URL to reach the changed code, for example `args=value:99;max:99`. When the change touches a condition or limit, test below, at and above it. Read values only after the story has rendered.
+
+Judge what you see against the component's documented behaviour on master: prop descriptions in its types, and its docs. A visible change that contradicts them is a `FAILURE`, even if the diff clearly makes it on purpose, unless the PR also updates that documentation and explains why. "It does what the diff says" is not a pass.
 
 After testing each story, take a screenshot and save it to a tmp path:
 
 ```bash
 agent-browser screenshot /tmp/ui-critique-{story-id}.png --full
 ```
+
+Look at each screenshot before reporting it. The Slash sandbox can only view images inside its workspace, so save them there instead of `/tmp`. Never commit them to the PR.
 
 If relevant and needed, compare it with same story in master storybook.
 
@@ -144,7 +148,7 @@ Only when run on its own from the `slash-ui-review` label. When spawned as a sub
 
    If the push is rejected because the branch moved, start again from `git fetch`. Never force-push. If it still fails, post the review without images and say why.
 
-2. **Post one review comment**: `gh pr review {PR_NUMBER} --repo razorpay/blade --comment --body-file {FILE}`. Never approve or request changes.
+2. **Post one review comment**: `gh pr review {PR_NUMBER} --repo razorpay/blade --comment --body-file {FILE}`. Never approve or request changes. If GitHub answers "submitted too quickly", wait 5 minutes before trying again, check first that the review isn't already there, and stop after 3 failed tries.
 
    ```md
    ## UI Review
