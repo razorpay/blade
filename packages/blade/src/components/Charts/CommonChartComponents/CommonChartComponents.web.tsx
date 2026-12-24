@@ -52,6 +52,7 @@ import {
   REFERENCE_BAND_LOWER_CLASS,
   REFERENCE_BAND_UPPER_CLASS,
   X_LABEL_ASCENT_EM,
+  HOVER_GUIDE_WIDTH,
   componentId,
 } from './tokens';
 import { calculateTextWidth, measureTextWidth, truncateToFit, truncateToWidth } from './utils';
@@ -1063,7 +1064,10 @@ const CustomTooltip = ({
 
 const ChartTooltip: React.FC<ChartTooltipProps> = (props) => {
   const { theme } = useTheme();
-  const { valueFormat } = useCommonChartComponentsContext();
+  const { valueFormat, chartName } = useCommonChartComponentsContext();
+  // Line and area charts show a 1px guide at the hovered point. Other charts draw no cursor: a bar
+  // chart's cursor is a rectangle, which a stroke would outline.
+  const hasHoverGuide = chartName === 'line' || chartName === 'area';
   // `valueFormat` on the wrapper: full values, unless the tooltip has its own formatter.
   const formatter: ChartTooltipProps['formatter'] =
     props.formatter ??
@@ -1099,7 +1103,15 @@ const ChartTooltip: React.FC<ChartTooltipProps> = (props) => {
           </div>
         );
       }}
-      cursor={{ fill: 'transparent', stroke: 'transparent' }}
+      cursor={
+        hasHoverGuide
+          ? {
+              fill: 'transparent',
+              stroke: theme.colors.surface.text.gray.muted,
+              strokeWidth: HOVER_GUIDE_WIDTH,
+            }
+          : { fill: 'transparent', stroke: 'transparent' }
+      }
       {...props}
     />
   );

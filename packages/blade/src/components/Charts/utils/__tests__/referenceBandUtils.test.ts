@@ -1,6 +1,7 @@
 import {
   buildBandAreaPath,
   getExtendedBandEndFade,
+  getPointBandEndFade,
   getSeriesBandColorToken,
 } from '../referenceBandUtils';
 
@@ -72,6 +73,23 @@ describe('getExtendedBandEndFade', () => {
 
   it('should give nothing for a plot with no width', () => {
     expect(getExtendedBandEndFade(10, 20, 50, 50)).toBeNull();
+  });
+});
+
+describe('getPointBandEndFade', () => {
+  it('should soften the outer half-gap at each end to 32%, not to nothing', () => {
+    const points = [0, 100, 200, 300, 400].map((x) => ({ x, y: 10 }));
+    expect(getPointBandEndFade(points)).toEqual({
+      left: 0,
+      right: 400,
+      start: 0.125,
+      end: 0.875,
+      edgeOpacity: 0.32,
+    });
+  });
+
+  it('should give nothing with fewer than two points', () => {
+    expect(getPointBandEndFade([{ x: 10, y: 10 }])).toBeNull();
   });
 });
 

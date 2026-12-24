@@ -16,6 +16,7 @@ AreaChart is a data visualization component built on top of Recharts that displa
 - `name` prop is required for each `ChartArea` component for legend and tooltip display
 - Data array must contain objects with consistent key structure across all data points
 - `colorTheme` currently only supports 'categorical' value
+- Each area is a 2px line over a fill of the same colour, at 24% at the top fading to nothing. Hovering shows a 1px guide line and an 8px dot with a 2px ring in the area's colour
 
 ## TypeScript Types
 

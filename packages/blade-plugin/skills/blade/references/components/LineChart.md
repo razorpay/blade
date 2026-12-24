@@ -15,6 +15,7 @@ LineChart is a data visualization component built on top of Recharts with Blade 
 - Currently only supports `colorTheme="categorical"` - other color themes will fallback to categorical
 - When hovering over a line, other lines fade to 24% opacity (the one fade level every Blade chart shares) to highlight the hovered line
 - Lines have an invisible 15px hover target area for better mouse interaction UX
+- Each line is 2px with a soft wash under it, its colour at 18% fading to nothing. Hovering shows a 1px guide line and an 8px dot with a 2px ring in the line's colour
 
 ## TypeScript Types
 
@@ -81,7 +82,7 @@ interface ChartLineProps {
   rangeName?: string;
   /**
    * Fill color of this line's reference band.
-   * @default the color of the line
+   * @default the faintest step of the line's color (`.faint`, `.intense` for gray); a sequential color is used as it is
    */
   rangeColor?: ChartsCategoricalColorToken | ChartSequentialColorToken;
   /**
