@@ -3297,7 +3297,7 @@ exports[`<DonutChart /> (native) should render an interactive legend and tooltip
                       gradient={
                         [
                           0,
-                          -15506191,
+                          -12417025,
                           1,
                           -5715713,
                         ]
@@ -3449,7 +3449,7 @@ exports[`<DonutChart /> (native) should render an interactive legend and tooltip
                       gradient={
                         [
                           0,
-                          -16737964,
+                          -12933520,
                           1,
                           -6499400,
                         ]
@@ -3601,7 +3601,7 @@ exports[`<DonutChart /> (native) should render an interactive legend and tooltip
                       gradient={
                         [
                           0,
-                          -4355584,
+                          -2841592,
                           1,
                           -1060756,
                         ]
@@ -3753,7 +3753,7 @@ exports[`<DonutChart /> (native) should render an interactive legend and tooltip
                       gradient={
                         [
                           0,
-                          -7380231,
+                          -5997825,
                           1,
                           -3297793,
                         ]
@@ -3905,7 +3905,7 @@ exports[`<DonutChart /> (native) should render an interactive legend and tooltip
                       gradient={
                         [
                           0,
-                          -692967,
+                          -30910,
                           1,
                           -13917,
                         ]

@@ -1015,12 +1015,12 @@ exports[`<BarChart /> should render complete chart with all components 1`] = `
                       >
                         <stop
                           offset="0"
-                          stop-color="hsla(153, 100%, 30%, 1)"
+                          stop-color="hsla(150, 48%, 44%, 1)"
                           stop-opacity="1"
                         />
                         <stop
                           offset="1"
-                          stop-color="hsla(153, 100%, 30%, 1)"
+                          stop-color="hsla(150, 48%, 44%, 1)"
                           stop-opacity="0.48"
                         />
                       </lineargradient>
@@ -1066,12 +1066,12 @@ exports[`<BarChart /> should render complete chart with all components 1`] = `
                       >
                         <stop
                           offset="0"
-                          stop-color="hsla(218, 89%, 51%, 1)"
+                          stop-color="hsla(218, 100%, 63%, 1)"
                           stop-opacity="1"
                         />
                         <stop
                           offset="1"
-                          stop-color="hsla(218, 89%, 51%, 1)"
+                          stop-color="hsla(218, 100%, 63%, 1)"
                           stop-opacity="0.48"
                         />
                       </lineargradient>
@@ -2264,12 +2264,12 @@ exports[`<ChartReferenceBand /> inside a BarChart should render a BarChart with 
                       >
                         <stop
                           offset="0"
-                          stop-color="hsla(218, 89%, 51%, 1)"
+                          stop-color="hsla(218, 100%, 63%, 1)"
                           stop-opacity="1"
                         />
                         <stop
                           offset="1"
-                          stop-color="hsla(218, 89%, 51%, 1)"
+                          stop-color="hsla(218, 100%, 63%, 1)"
                           stop-opacity="0.48"
                         />
                       </lineargradient>

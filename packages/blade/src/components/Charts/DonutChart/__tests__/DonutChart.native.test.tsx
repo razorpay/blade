@@ -1,6 +1,8 @@
 import React from 'react';
-import { fireEvent } from '@testing-library/react-native';
+import { fireEvent, within } from '@testing-library/react-native';
 import { ChartDonutWrapper, ChartDonut, ChartDonutCell } from '../DonutChart';
+import { AnimatedDonutSlice } from '../AnimatedDonutSlice';
+import { ChartLegendSwatch } from '../../utils/ChartLegendSwatch';
 import { ChartLegend, ChartTooltip } from '../../CommonChartComponents';
 import renderWithTheme from '~utils/testing/renderWithTheme.native';
 import { Box } from '~components/Box';
@@ -223,5 +225,37 @@ describe('<DonutChart /> interactions (native)', () => {
     expect(onSelectedDataKeysChange).toHaveBeenCalledTimes(1);
     const { selectedKeysArray } = onSelectedDataKeysChange.mock.calls[0][0];
     expect(selectedKeysArray).toEqual(expect.arrayContaining(['Group A', 'Group B']));
+  });
+
+  it.each([
+    ['default', null],
+    [
+      'custom',
+      [
+        <ChartDonutCell key="a" color="data.background.categorical.gold.faint" />,
+        <ChartDonutCell key="b" color="data.background.sequential.blue.300" />,
+      ],
+    ],
+  ])('should give the legend swatches the colours of the slices: %s colours', (_, cells) => {
+    const data = mockData.slice(0, 2);
+    const { getByTestId, getByLabelText, UNSAFE_getAllByType: getAllByType } = renderWithTheme(
+      <ChartDonutWrapper>
+        <ChartDonut data={data} dataKey="value" nameKey="name">
+          {cells}
+        </ChartDonut>
+        <ChartLegend />
+      </ChartDonutWrapper>,
+    );
+    flushLayout(getByTestId);
+
+    const sliceColors = getAllByType(AnimatedDonutSlice)
+      .map(({ props }) => props.fill)
+      .filter((fill) => fill !== 'transparent');
+    const swatchColors = data.map(({ name }) => {
+      const { UNSAFE_getByType: getInItem } = within(getByLabelText(name));
+      return getInItem(ChartLegendSwatch).props.startColor;
+    });
+    expect(sliceColors).toHaveLength(2);
+    expect(swatchColors).toEqual(sliceColors);
   });
 });

@@ -16,11 +16,9 @@ import {
   formatChartValueCompact,
   formatChartValueFull,
   getHighestColorInRange,
-  isSequentialColor,
   isWholeNumberData,
   readDataKey,
   sanitizeString,
-  totalChartColors,
 } from '../utils';
 import type {
   ChartReferenceLineProps,
@@ -80,22 +78,7 @@ import { getLegendSwatchFade } from '../utils/legendSwatchFade';
 import { ChartLegendSwatch } from '../utils/ChartLegendSwatch';
 
 /**
- * Helper function to get the appropriate color for chart elements (tooltip, legend)
- *
- * This function resolves the color token for chart elements based on the chart type and color mapping.
- * The logic varies by chart type:
- * - For line/area charts: Returns the mapped color directly if it's not a custom color.
- *   If it is a custom color, it maps to the highest color in the range (unless it's sequential).
- * - For sequential colors: Returns the mapped color as-is
- * - For other cases: Uses getHighestColorInRange to get the highest intensity color from the range,
- *   with special handling for donut charts when custom colors are used or when there are more
- *   data points than the default color palette
- *
- * @param dataKey - The data key for the chart element
- * @param name - The name/value of the chart element
- * @param dataColorMapping - Color mapping object
- * @param chartName - Type of chart (line, area, donut, etc.)
- * @returns The resolved color token
+ * The colour of a series or slice in the legend and tooltip: the colour its mark is drawn in.
  */
 const getChartColor = (
   dataKey: string,
@@ -104,29 +87,16 @@ const getChartColor = (
   chartName: string | undefined,
 ): ChartColorToken => {
   const colorKey = chartName === 'donut' ? sanitizeString(name ?? '') : dataKey;
-  const mappedColorData = dataColorMapping?.[colorKey ?? ''];
+  // A key can have no colour for a moment, for example while a donut's nameKey changes.
+  const {
+    colorToken = 'data.background.categorical.azure.faint' as ChartColorToken,
+    isCustomColor,
+  } = dataColorMapping[colorKey] ?? {};
 
-  // Handle case where mappedColorData is undefined (e.g., during dynamic nameKey changes)
-  if (!mappedColorData) {
-    return 'data.background.categorical.azure.faint' as ChartColorToken;
-  }
-
-  const mappedColor = mappedColorData.colorToken;
-  const isCustomColor = mappedColorData.isCustomColor;
-
-  if ((chartName === 'line' || chartName === 'area') && !isCustomColor) {
-    return mappedColor;
-  }
-
-  if (mappedColor && isSequentialColor(mappedColor)) {
-    return mappedColor ?? 'data.background.categorical.azure.faint';
-  }
-  return getHighestColorInRange({
-    colorToken: mappedColor ?? ('data.background.categorical.azure.faint' as ChartColorToken),
-    followIntensityMapping:
-      chartName === 'donut' &&
-      (isCustomColor || Object.keys(dataColorMapping).length > totalChartColors),
-  });
+  // An area draws a custom colour in its darkest step. Every other mark uses the colour as given.
+  return chartName === 'area' && isCustomColor
+    ? getHighestColorInRange({ colorToken })
+    : colorToken;
 };
 
 /**
