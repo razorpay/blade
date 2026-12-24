@@ -45,6 +45,15 @@ const FunnelContext = React.createContext<{
 
 type FunnelFont = { size: number; weight: number | string; family: string };
 
+/**
+ * A count in its short form: 48K, 9.8K, 1.2L. The axis ticks' short form keeps a decimal (48.2K),
+ * which is hardly narrower than the count itself, so this one rounds to two digits or more.
+ */
+const shortCountFormatter = new Intl.NumberFormat('en-IN', { notation: 'compact' });
+
+const getChipWidth = (text: string, font: FunnelFont): number =>
+  measureTextWidth(text, font) + FUNNEL_CHIP_PADDING_X * 2;
+
 /** A stage's row, as recharts hands it to the stage shape. */
 type FunnelStageProps = FunnelRow & { stageIndex: number };
 
@@ -54,6 +63,7 @@ const FunnelChip = ({
   y,
   text,
   align,
+  maxWidth,
   font,
   theme,
 }: {
@@ -62,10 +72,12 @@ const FunnelChip = ({
   text: string;
   /** `end` puts the chip's right edge at `x`; `middle` centres it on `x`. */
   align: 'middle' | 'end';
+  /** In a tight stage the chip gives up its side padding, so it stays within this width. */
+  maxWidth: number;
   font: FunnelFont;
   theme: Theme;
 }): React.ReactElement => {
-  const width = measureTextWidth(text, font) + FUNNEL_CHIP_PADDING_X * 2;
+  const width = Math.min(getChipWidth(text, font), maxWidth);
   const left = align === 'end' ? x - width : x - width / 2;
   return (
     <g aria-hidden="true">
@@ -170,8 +182,7 @@ const _ChartFunnel = (_props: ChartFunnelProps): JSX.Element | null => {
     // A vertical funnel keeps room on its left for the widest count chip and on its right for the
     // longest name, up to a share of the width. A horizontal one keeps a row for the names below.
     const countGutter = isVertical
-      ? Math.max(0, ...rows.map((row) => measureTextWidth(String(row[VALUE_KEY]), chipFont))) +
-        FUNNEL_CHIP_PADDING_X * 2 +
+      ? Math.max(0, ...rows.map((row) => getChipWidth(String(row[VALUE_KEY]), chipFont))) +
         FUNNEL_LABEL_GAP
       : 0;
     const nameGutter = isVertical
@@ -190,24 +201,32 @@ const _ChartFunnel = (_props: ChartFunnelProps): JSX.Element | null => {
     });
   }, [plot, rows, orientation, isVertical, chipFont, nameFont]);
 
-  // Each stage's name, shortened to fit, and whether its share fits inside the band: measured once
-  // per layout, not on every hover.
-  const labels = React.useMemo(
-    () =>
-      layout.map((stage, index) => {
-        const share = rows[index]?.share;
-        const shareWidth = share
-          ? measureTextWidth(share, chipFont) + FUNNEL_CHIP_PADDING_X * 2
-          : 0;
-        return {
-          name: truncateToWidth(rows[index]?.[NAME_KEY] ?? '', stage.nameMaxWidth, nameFont),
-          isShareInside: isVertical
-            ? stage.thickness >= shareWidth + FUNNEL_LABEL_GAP
-            : stage.thickness >= FUNNEL_CHIP_HEIGHT + FUNNEL_LABEL_GAP / 2,
-        };
-      }),
-    [layout, rows, isVertical, chipFont, nameFont],
-  );
+  // Each stage's labels, made to fit, and whether its share fits inside the band: measured once per
+  // layout, not on every hover.
+  const labels = React.useMemo(() => {
+    // Once one count does not fit its stage, all of them go short, so the row reads as one.
+    const hasShortCounts = layout.some(
+      (stage, index) =>
+        getChipWidth(String(rows[index][VALUE_KEY]), chipFont) > stage.labelMaxWidth,
+    );
+    return layout.map((stage, index) => {
+      const row = rows[index];
+      // A label wider than its stage is left out: the tooltip has the count.
+      const fitOrHide = (text: string): string | undefined =>
+        measureTextWidth(text, chipFont) <= stage.labelMaxWidth ? text : undefined;
+      const share = row.share ? fitOrHide(row.share) : undefined;
+      return {
+        name: truncateToWidth(row[NAME_KEY], stage.nameMaxWidth, nameFont),
+        count: fitOrHide(
+          hasShortCounts ? shortCountFormatter.format(row[VALUE_KEY]) : String(row[VALUE_KEY]),
+        ),
+        share,
+        isShareInside: isVertical
+          ? stage.thickness >= (share ? getChipWidth(share, chipFont) : 0) + FUNNEL_LABEL_GAP
+          : stage.thickness >= FUNNEL_CHIP_HEIGHT + FUNNEL_LABEL_GAP / 2,
+      };
+    });
+  }, [layout, rows, isVertical, chipFont, nameFont]);
 
   // recharts places a step's tooltip at its `tooltipPosition`. A row's own fields win over the ones
   // recharts works out for its vertical trapezoid, so each row carries the middle of the stage as
@@ -244,8 +263,7 @@ const _ChartFunnel = (_props: ChartFunnelProps): JSX.Element | null => {
           count: layout.length,
           colorScheme: colorScheme === 'dark' ? 'dark' : 'light',
         });
-        const { share } = stage;
-        const { name, isShareInside } = labels[index];
+        const { name, count, share, isShareInside } = labels[index];
         return (
           <FunnelStage
             role={stage.role}
@@ -255,14 +273,17 @@ const _ChartFunnel = (_props: ChartFunnelProps): JSX.Element | null => {
             fadeMemory={fadeMemory}
           >
             <path d={stageLayout.path} fill={fill} fillOpacity={stageOpacity} />
-            <FunnelChip
-              x={stageLayout.countAnchor.x}
-              y={stageLayout.countAnchor.y}
-              text={String(stage[VALUE_KEY])}
-              align={isVertical ? 'end' : 'middle'}
-              font={chipFont}
-              theme={theme}
-            />
+            {count ? (
+              <FunnelChip
+                x={stageLayout.countAnchor.x}
+                y={stageLayout.countAnchor.y}
+                text={count}
+                align={isVertical ? 'end' : 'middle'}
+                maxWidth={stageLayout.labelMaxWidth}
+                font={chipFont}
+                theme={theme}
+              />
+            ) : null}
             {/* The share sits inside the band when it fits, else just past the band's edge. */}
             {share ? (
               isShareInside ? (
@@ -271,6 +292,7 @@ const _ChartFunnel = (_props: ChartFunnelProps): JSX.Element | null => {
                   y={stageLayout.centre.y}
                   text={share}
                   align="middle"
+                  maxWidth={stageLayout.labelMaxWidth}
                   font={chipFont}
                   theme={theme}
                 />

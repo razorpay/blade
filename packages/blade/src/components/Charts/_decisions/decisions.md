@@ -789,15 +789,17 @@ const steps = [
 
 The wrapper keeps only the name and count of each row, and adds the share and the screen reader label, before passing them on. Recharts spreads every key of a row over the step it draws, so a row with keys like `x` or `height` would otherwise move the shapes.
 
-| Case                             | Drawn as                                            |
-| -------------------------------- | --------------------------------------------------- |
-| Step smaller than the one before | Band easing in to the next step's thickness         |
-| Last step                        | Band at its own thickness, with rounded far corners |
-| Tiny count                       | At least 4px thick, so it still shows               |
-| 100% drop (count `0`)            | No band; its name, count and `0%` still show        |
-| Missing or non-numeric count     | Treated as `0`                                      |
-| First step is `0`                | Thickness against the largest step; no shares       |
-| Every count `0`, or no data      | Nothing drawn                                       |
+| Case                                    | Drawn as                                                                        |
+| --------------------------------------- | ------------------------------------------------------------------------------- |
+| Step smaller than the one before        | Band easing in to the next step's thickness                                     |
+| Last step                               | Band at its own thickness, with rounded far corners                             |
+| Tiny count                              | At least 4px thick, so it still shows                                           |
+| 100% drop (count `0`)                   | No band; its name, count and `0%` still show                                    |
+| Missing or non-numeric count            | Treated as `0`                                                                  |
+| First step is `0`                       | Thickness against the largest step; no shares                                   |
+| Every count `0`, or no data             | Nothing drawn                                                                   |
+| Horizontal, a count wider than its step | Every count goes short (`48210` to `48K`); the exact count stays in the tooltip |
+| Horizontal, a label still too wide      | The chip gives up its side padding, then the label is hidden                    |
 
 #### `ChartFunnelWrapper` Props
 

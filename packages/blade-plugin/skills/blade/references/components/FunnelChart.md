@@ -16,6 +16,7 @@ FunnelChart shows how many reach each step of a sequence. It draws one band that
 - If the first step is 0, the labels show step names and counts without a share
 - `color` accepts only categorical color tokens. Each step is a step deeper of it: from 32% to full in light mode, 48% to full in dark
 - A vertical funnel shows the counts on its left and the names on its right; a horizontal one shows the counts above and the names below. Long names are shortened to fit, and the full name is in the tooltip
+- In a horizontal funnel, once one count is wider than its step, every count is shown short (`48210` as `48K`). A count or share that still does not fit is hidden. The tooltip and the screen reader label keep the exact count
 - The tooltip works on hover only. Recharts' funnel has no keyboard tooltip
 - Each step is an `img` named with its label, so screen readers can read the steps
 - `ChartFunnelWrapper` throws unless it has exactly one `ChartFunnel` child, or if no data row has the `dataKey` or the `nameKey`

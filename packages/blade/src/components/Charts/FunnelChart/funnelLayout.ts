@@ -27,6 +27,11 @@ type FunnelStageLayout = {
   nameAnchor: Point;
   /** The widest the stage name can be before it is shortened. */
   nameMaxWidth: number;
+  /**
+   * The widest the count and the share can be: the stage's length in a horizontal funnel, so they
+   * never reach the next stage's. A vertical funnel gives them room of their own.
+   */
+  labelMaxWidth: number;
 };
 
 /**
@@ -121,6 +126,7 @@ const getFunnelLayout = ({
       nameMaxWidth: isVertical
         ? Math.max(0, plot.x + plot.width - (bandStart + bandSize + FUNNEL_LABEL_GAP))
         : Math.max(0, flowLength - FUNNEL_LABEL_GAP),
+      labelMaxWidth: isVertical ? Infinity : Math.max(0, end - start),
     };
   });
 };
