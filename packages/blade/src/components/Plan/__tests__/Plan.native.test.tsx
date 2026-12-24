@@ -32,6 +32,18 @@ describe('<Plan />', () => {
     expect(toJSON()).toMatchSnapshot();
   });
 
+  it('should only use accessibility roles that React Native supports', () => {
+    const consoleLog = jest.spyOn(console, 'log').mockImplementation();
+    renderWithTheme(
+      <Plan title="Plan: refund today’s failed payments">
+        <QueueItem status="completed" title="Find failed payments from today" />
+      </Plan>,
+    );
+    // makeAccessible logs each unsupported role, in production too
+    expect(consoleLog).not.toHaveBeenCalled();
+    consoleLog.mockRestore();
+  });
+
   it('should fold when the header is pressed', () => {
     const onExpandChange = jest.fn();
     const { getByRole } = renderWithTheme(

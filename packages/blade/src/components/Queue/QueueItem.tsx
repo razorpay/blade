@@ -6,6 +6,7 @@ import type { QueueItemProps } from './types';
 import BaseBox from '~components/Box/BaseBox';
 import { Text } from '~components/Typography';
 import { VisuallyHidden } from '~components/VisuallyHidden';
+import { isReactNative } from '~utils';
 import { assignWithoutSideEffects } from '~utils/assignWithoutSideEffects';
 import { makeAccessible } from '~utils/makeAccessible';
 import { makeAnalyticsAttribute } from '~utils/makeAnalyticsAttribute';
@@ -30,7 +31,8 @@ const _QueueItem = ({
       gap="spacing.3"
       paddingX="spacing.4"
       paddingY="spacing.2"
-      {...makeAccessible({ role: 'listitem' })}
+      // React Native has no listitem role
+      {...makeAccessible(isReactNative() ? {} : { role: 'listitem' })}
       {...metaAttribute({ name: MetaConstants.QueueItem, testID })}
       {...makeAnalyticsAttribute(rest)}
     >
