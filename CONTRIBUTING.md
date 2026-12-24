@@ -10,6 +10,8 @@
 
 An automatic check reads your PR description and tells you if the linked issue or Before / After is missing. Edit the description and it runs again.
 
+To have Slash, our AI agent, work through the open review comments, a maintainer can add the `slash-resolve` label. Slash pushes small fixes to your branch and replies in each thread, leaving anything large or unclear to a person. It removes the label when it is done; add it again to rerun.
+
 If this is your first PR here, the other checks wait until a maintainer approves them.
 
 ## Local Development Setup
