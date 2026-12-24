@@ -1,4 +1,5 @@
 import { CHART_FADE_OPACITY } from '../CommonChartComponents/tokens';
+import { border, opacity, size } from '~tokens/global';
 
 /**
  * SankeyChart layout and interaction tokens.
@@ -8,8 +9,13 @@ import { CHART_FADE_OPACITY } from '../CommonChartComponents/tokens';
  */
 
 // ── Layout ────────────────────────────────────────────────────────────────────
-/** Width of each node bar in px */
-export const NODE_WIDTH = 14;
+/** Width of each node bar in px (size.10) */
+export const NODE_WIDTH = size[10];
+/**
+ * Corner radius of each node bar (border.radius.2xsmall, 2px). A node is only 10px wide, so the 4px
+ * corner other marks use turns its ends into half-circles; 2px keeps it a rounded rectangle.
+ */
+export const NODE_CORNER_RADIUS = border.radius['2xsmall'];
 
 // ── Label chip geometry ───────────────────────────────────────────────────────
 /** Minimum width for a label chip in px */
@@ -76,10 +82,24 @@ export const NODE_MIN_HEIGHT = 1;
 export const VERTICAL_LABEL_RESERVE = 44;
 
 // ── Link opacity states ────────────────────────────────────────────────────────
-export const LINK_DEFAULT_OPACITY = 0.55;
-export const LINK_HOVER_OPACITY = 0.85;
-// Everything but the hovered item fades to the one level every chart shares.
+// A flow's own opacity is in its gradient (`SANKEY_FLOW_OPACITY`), so a link at rest or hovered
+// draws at full opacity, and everything but the hovered item fades to the one level every chart
+// shares.
+export const LINK_ACTIVE_OPACITY = 1;
 export const LINK_DIMMED_OPACITY = CHART_FADE_OPACITY;
+
+/**
+ * Each flow runs from its source node's colour to its target node's colour, along the flow: 48% to
+ * 24% (opacity.600 to opacity.400). In dark mode 64% to 32% (opacity.800 to opacity.500), as 48%
+ * to 24% looks muddy on a dark card.
+ */
+const SANKEY_FLOW_OPACITY = {
+  light: { source: opacity[600], target: opacity[400] },
+  dark: { source: opacity[800], target: opacity[500] },
+} as const;
+export const getSankeyFlowOpacity = (
+  colorScheme: 'light' | 'dark',
+): typeof SANKEY_FLOW_OPACITY[keyof typeof SANKEY_FLOW_OPACITY] => SANKEY_FLOW_OPACITY[colorScheme];
 
 // ── Node opacity states ───────────────────────────────────────────────────────
 export const NODE_DEFAULT_OPACITY = 1;

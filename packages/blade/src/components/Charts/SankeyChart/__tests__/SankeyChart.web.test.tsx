@@ -252,11 +252,37 @@ describe('SankeyChart — color token resolution', () => {
       { linkColorOverride: 'data.background.categorical.blue.subtle' },
       { showLabels: false },
     );
-    const allPaths = Array.from(container.querySelectorAll('svg path'));
-    const fills = new Set(allPaths.map((p) => p.getAttribute('fill')).filter(Boolean));
-    expect(fills.size).toBe(1);
-    const [fill] = fills;
-    expect(fill).toMatch(/^#|^rgb|^hsl/);
+    // Each flow is a gradient; with one link colour both of its ends are that colour.
+    const stopColors = new Set(
+      Array.from(container.querySelectorAll('svg linearGradient stop')).map((stop) =>
+        stop.getAttribute('stop-color'),
+      ),
+    );
+    expect(stopColors.size).toBe(1);
+    const [stopColor] = stopColors;
+    expect(stopColor).toMatch(/^#|^rgb|^hsl/);
+  });
+
+  it('runs each flow from its source colour at 48% to its target colour at 24%', () => {
+    const { container } = renderWithTheme(
+      <ChartSankeyWrapper>
+        <ChartSankey
+          data={{
+            nodes: [
+              { id: 'a', name: 'A', color: 'data.background.categorical.green.intense' },
+              { id: 'b', name: 'B', color: 'data.background.categorical.purple.intense' },
+            ],
+            links: [{ source: 'a', target: 'b', value: 100 }],
+          }}
+          showLabels={false}
+        />
+      </ChartSankeyWrapper>,
+    );
+    const link = container.querySelector('svg path[fill^="url(#"]');
+    const gradientId = link?.getAttribute('fill')?.slice(5, -1) ?? '';
+    const stops = Array.from(container.querySelectorAll(`[id="${gradientId}"] stop`));
+    expect(stops.map((stop) => stop.getAttribute('stop-opacity'))).toEqual(['0.48', '0.24']);
+    expect(stops[0].getAttribute('stop-color')).not.toBe(stops[1].getAttribute('stop-color'));
   });
 
   it('applies per-node color from node.color field when no nodeColorOverride is set', () => {

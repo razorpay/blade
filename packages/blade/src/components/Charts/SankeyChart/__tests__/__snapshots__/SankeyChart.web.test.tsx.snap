@@ -24,102 +24,234 @@ exports[`SankeyChart — rendering matches snapshot 1`] = `
           width="800"
         >
           <g>
-            <path
-              d="
-      M22,217.2103662917066
-      C163.75,217.2103662917066
-        163.75,214.66666666666669
-        305.5,214.66666666666669
-      L305.5,8.000000000000043
-      C163.75,8.000000000000043
-        163.75,10.543699625039949
-        22,10.543699625039949
+            <g>
+              <defs>
+                <lineargradient
+                  id="r8-0"
+                  x1="0"
+                  x2="1"
+                  y1="0"
+                  y2="0"
+                >
+                  <stop
+                    offset="0"
+                    stop-color="hsla(218, 100%, 63%, 1)"
+                    stop-opacity="0.48"
+                  />
+                  <stop
+                    offset="1"
+                    stop-color="hsla(150, 48%, 44%, 1)"
+                    stop-opacity="0.24"
+                  />
+                </lineargradient>
+              </defs>
+              <path
+                d="
+      M13,217.2103662917066
+      C162.75,217.2103662917066
+        162.75,214.66666666666669
+        312.5,214.66666666666669
+      L312.5,8.000000000000043
+      C162.75,8.000000000000043
+        162.75,10.543699625039949
+        13,10.543699625039949
       Z
     "
-              fill="hsla(218, 100%, 63%, 1)"
-              fill-opacity="0.55"
-              style="cursor: pointer; transition: fill-opacity 200ms cubic-bezier(0.3, 0, 0.2, 1);"
-            />
-            <path
-              d="
-      M22,382.54369962503995
-      C163.75,382.54369962503995
-        163.75,392.00000000000006
-        305.5,392.00000000000006
-      L305.5,226.66666666666669
-      C163.75,226.66666666666669
-        163.75,217.21036629170658
-        22,217.21036629170658
+                fill="url(#r8-0)"
+                fill-opacity="1"
+                style="cursor: pointer; transition: fill-opacity 200ms cubic-bezier(0.3, 0, 0.2, 1);"
+              />
+            </g>
+            <g>
+              <defs>
+                <lineargradient
+                  id="r8-1"
+                  x1="0"
+                  x2="1"
+                  y1="0"
+                  y2="0"
+                >
+                  <stop
+                    offset="0"
+                    stop-color="hsla(218, 100%, 63%, 1)"
+                    stop-opacity="0.48"
+                  />
+                  <stop
+                    offset="1"
+                    stop-color="hsla(46, 93%, 43%, 1)"
+                    stop-opacity="0.24"
+                  />
+                </lineargradient>
+              </defs>
+              <path
+                d="
+      M13,382.54369962503995
+      C162.75,382.54369962503995
+        162.75,392.00000000000006
+        312.5,392.00000000000006
+      L312.5,226.66666666666669
+      C162.75,226.66666666666669
+        162.75,217.21036629170658
+        13,217.21036629170658
       Z
     "
-              fill="hsla(218, 100%, 63%, 1)"
-              fill-opacity="0.55"
-              style="cursor: pointer; transition: fill-opacity 200ms cubic-bezier(0.3, 0, 0.2, 1);"
-            />
-            <path
-              d="
-      M319.5,188.83333333333337
-      C461.25,188.83333333333337
-        461.25,188.83333333333337
-        603,188.83333333333337
-      L603,8.000000000000014
-      C461.25,8.000000000000014
-        461.25,8.000000000000043
-        319.5,8.000000000000043
+                fill="url(#r8-1)"
+                fill-opacity="1"
+                style="cursor: pointer; transition: fill-opacity 200ms cubic-bezier(0.3, 0, 0.2, 1);"
+              />
+            </g>
+            <g>
+              <defs>
+                <lineargradient
+                  id="r8-2"
+                  x1="0"
+                  x2="1"
+                  y1="0"
+                  y2="0"
+                >
+                  <stop
+                    offset="0"
+                    stop-color="hsla(150, 48%, 44%, 1)"
+                    stop-opacity="0.48"
+                  />
+                  <stop
+                    offset="1"
+                    stop-color="hsla(259, 100%, 74%, 1)"
+                    stop-opacity="0.24"
+                  />
+                </lineargradient>
+              </defs>
+              <path
+                d="
+      M312.5,188.83333333333337
+      C462.25,188.83333333333337
+        462.25,188.83333333333337
+        612,188.83333333333337
+      L612,8.000000000000014
+      C462.25,8.000000000000014
+        462.25,8.000000000000043
+        312.5,8.000000000000043
       Z
     "
-              fill="hsla(150, 48%, 44%, 1)"
-              fill-opacity="0.55"
-              style="cursor: pointer; transition: fill-opacity 200ms cubic-bezier(0.3, 0, 0.2, 1);"
-            />
-            <path
-              d="
-      M319.5,214.66666666666669
-      C461.25,214.66666666666669
-        461.25,371.33333333333337
-        603,371.33333333333337
-      L603,345.5
-      C461.25,345.5
-        461.25,188.83333333333337
-        319.5,188.83333333333337
+                fill="url(#r8-2)"
+                fill-opacity="1"
+                style="cursor: pointer; transition: fill-opacity 200ms cubic-bezier(0.3, 0, 0.2, 1);"
+              />
+            </g>
+            <g>
+              <defs>
+                <lineargradient
+                  id="r8-3"
+                  x1="0"
+                  x2="1"
+                  y1="0"
+                  y2="0"
+                >
+                  <stop
+                    offset="0"
+                    stop-color="hsla(150, 48%, 44%, 1)"
+                    stop-opacity="0.48"
+                  />
+                  <stop
+                    offset="1"
+                    stop-color="hsla(22, 100%, 63%, 1)"
+                    stop-opacity="0.24"
+                  />
+                </lineargradient>
+              </defs>
+              <path
+                d="
+      M312.5,214.66666666666669
+      C462.25,214.66666666666669
+        462.25,371.33333333333337
+        612,371.33333333333337
+      L612,345.5
+      C462.25,345.5
+        462.25,188.83333333333337
+        312.5,188.83333333333337
       Z
     "
-              fill="hsla(150, 48%, 44%, 1)"
-              fill-opacity="0.55"
-              style="cursor: pointer; transition: fill-opacity 200ms cubic-bezier(0.3, 0, 0.2, 1);"
-            />
-            <path
-              d="
-      M319.5,371.3333333333333
-      C461.25,371.3333333333333
-        461.25,333.5
-        603,333.5
-      L603,188.83333333333337
-      C461.25,188.83333333333337
-        461.25,226.66666666666669
-        319.5,226.66666666666669
+                fill="url(#r8-3)"
+                fill-opacity="1"
+                style="cursor: pointer; transition: fill-opacity 200ms cubic-bezier(0.3, 0, 0.2, 1);"
+              />
+            </g>
+            <g>
+              <defs>
+                <lineargradient
+                  id="r8-4"
+                  x1="0"
+                  x2="1"
+                  y1="0"
+                  y2="0"
+                >
+                  <stop
+                    offset="0"
+                    stop-color="hsla(46, 93%, 43%, 1)"
+                    stop-opacity="0.48"
+                  />
+                  <stop
+                    offset="1"
+                    stop-color="hsla(259, 100%, 74%, 1)"
+                    stop-opacity="0.24"
+                  />
+                </lineargradient>
+              </defs>
+              <path
+                d="
+      M312.5,371.3333333333333
+      C462.25,371.3333333333333
+        462.25,333.5
+        612,333.5
+      L612,188.83333333333337
+      C462.25,188.83333333333337
+        462.25,226.66666666666669
+        312.5,226.66666666666669
       Z
     "
-              fill="hsla(46, 93%, 43%, 1)"
-              fill-opacity="0.55"
-              style="cursor: pointer; transition: fill-opacity 200ms cubic-bezier(0.3, 0, 0.2, 1);"
-            />
-            <path
-              d="
-      M319.5,392
-      C461.25,392
-        461.25,391.99999999999994
-        603,391.99999999999994
-      L603,371.3333333333333
-      C461.25,371.3333333333333
-        461.25,371.33333333333337
-        319.5,371.33333333333337
+                fill="url(#r8-4)"
+                fill-opacity="1"
+                style="cursor: pointer; transition: fill-opacity 200ms cubic-bezier(0.3, 0, 0.2, 1);"
+              />
+            </g>
+            <g>
+              <defs>
+                <lineargradient
+                  id="r8-5"
+                  x1="0"
+                  x2="1"
+                  y1="0"
+                  y2="0"
+                >
+                  <stop
+                    offset="0"
+                    stop-color="hsla(46, 93%, 43%, 1)"
+                    stop-opacity="0.48"
+                  />
+                  <stop
+                    offset="1"
+                    stop-color="hsla(22, 100%, 63%, 1)"
+                    stop-opacity="0.24"
+                  />
+                </lineargradient>
+              </defs>
+              <path
+                d="
+      M312.5,392
+      C462.25,392
+        462.25,391.99999999999994
+        612,391.99999999999994
+      L612,371.3333333333333
+      C462.25,371.3333333333333
+        462.25,371.33333333333337
+        312.5,371.33333333333337
       Z
     "
-              fill="hsla(46, 93%, 43%, 1)"
-              fill-opacity="0.55"
-              style="cursor: pointer; transition: fill-opacity 200ms cubic-bezier(0.3, 0, 0.2, 1);"
-            />
+                fill="url(#r8-5)"
+                fill-opacity="1"
+                style="cursor: pointer; transition: fill-opacity 200ms cubic-bezier(0.3, 0, 0.2, 1);"
+              />
+            </g>
           </g>
           <g>
             <g
@@ -129,9 +261,9 @@ exports[`SankeyChart — rendering matches snapshot 1`] = `
               <rect
                 fill="hsla(218, 100%, 63%, 1)"
                 height="372"
-                rx="0"
+                rx="2"
                 style="cursor: pointer;"
-                width="14"
+                width="10"
                 x="8"
                 y="10.543699625039944"
               />
@@ -148,13 +280,13 @@ exports[`SankeyChart — rendering matches snapshot 1`] = `
                   stroke-opacity="1"
                   stroke-width="1"
                   width="82"
-                  x="30.5"
+                  x="26.5"
                   y="183.04369962503995"
                 />
                 <text
                   font-size="12"
                   style="user-select: none; font-family: "Inter", "Inter Fallback Arial", Arial;"
-                  x="38"
+                  x="34"
                   y="200.86369962503994"
                 >
                   <tspan
@@ -180,10 +312,10 @@ exports[`SankeyChart — rendering matches snapshot 1`] = `
               <rect
                 fill="hsla(150, 48%, 44%, 1)"
                 height="206.66666666666666"
-                rx="0"
+                rx="2"
                 style="cursor: pointer;"
-                width="14"
-                x="305.5"
+                width="10"
+                x="307.5"
                 y="8.000000000000043"
               />
               <g
@@ -199,13 +331,13 @@ exports[`SankeyChart — rendering matches snapshot 1`] = `
                   stroke-opacity="1"
                   stroke-width="1"
                   width="103"
-                  x="328"
+                  x="326"
                   y="97.83333333333337"
                 />
                 <text
                   font-size="12"
                   style="user-select: none; font-family: "Inter", "Inter Fallback Arial", Arial;"
-                  x="335.5"
+                  x="333.5"
                   y="115.65333333333336"
                 >
                   <tspan
@@ -231,10 +363,10 @@ exports[`SankeyChart — rendering matches snapshot 1`] = `
               <rect
                 fill="hsla(46, 93%, 43%, 1)"
                 height="165.33333333333334"
-                rx="0"
+                rx="2"
                 style="cursor: pointer;"
-                width="14"
-                x="305.5"
+                width="10"
+                x="307.5"
                 y="226.66666666666669"
               />
               <g
@@ -250,13 +382,13 @@ exports[`SankeyChart — rendering matches snapshot 1`] = `
                   stroke-opacity="1"
                   stroke-width="1"
                   width="124"
-                  x="328"
+                  x="326"
                   y="295.83333333333337"
                 />
                 <text
                   font-size="12"
                   style="user-select: none; font-family: "Inter", "Inter Fallback Arial", Arial;"
-                  x="335.5"
+                  x="333.5"
                   y="313.65333333333336"
                 >
                   <tspan
@@ -282,10 +414,10 @@ exports[`SankeyChart — rendering matches snapshot 1`] = `
               <rect
                 fill="hsla(259, 100%, 74%, 1)"
                 height="325.5"
-                rx="0"
+                rx="2"
                 style="cursor: pointer;"
-                width="14"
-                x="603"
+                width="10"
+                x="607"
                 y="8.00000000000001"
               />
               <g
@@ -333,10 +465,10 @@ exports[`SankeyChart — rendering matches snapshot 1`] = `
               <rect
                 fill="hsla(22, 100%, 63%, 1)"
                 height="46.5"
-                rx="0"
+                rx="2"
                 style="cursor: pointer;"
-                width="14"
-                x="603"
+                width="10"
+                x="607"
                 y="345.5"
               />
               <g
