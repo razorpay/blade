@@ -1,4 +1,4 @@
-/** Demo only, do not merge. Returns the initials of a name, e.g. "Asha Rao" gives "AR". */
+/** Demo only, do not merge. Returns the initials of the first two words of a name, e.g. "Asha Rao" gives "AR". */
 export const demoGetInitials = (name: string): string => {
   return name
     .trim()
