@@ -62,6 +62,7 @@ export * from './QuickFilters';
 export * from './Radio';
 export * from './TrustBadge';
 export * from './Scale';
+export * from './Shimmer';
 export * from './SegmentedControl';
 export * from './SideNav';
 export * from './Skeleton';
