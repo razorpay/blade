@@ -107,7 +107,8 @@ const _Carousel = (
   const slideWidth =
     scrollViewWidth *
     percentageStringToNumber(castNativeType(getResponsiveValue(carouselItemWidth)));
-  const totalNumberOfSlides = React.Children.count(children);
+  const slides = React.Children.toArray(children);
+  const totalNumberOfSlides = slides.length;
 
   const goToSlideIndex = (slideIndex: number): void => {
     if (!containerRef.current) return;
@@ -166,11 +167,23 @@ const _Carousel = (
     },
   );
 
+  // The active slide no longer exists, e.g. because a conditional slide was hidden
+  const isActiveSlideRemoved = activeSlide >= totalNumberOfSlides;
+
   useDidUpdate(() => {
+    if (isActiveSlideRemoved && totalNumberOfSlides > 0) {
+      goToSlideIndex(totalNumberOfSlides - 1);
+    }
+  }, [totalNumberOfSlides]);
+
+  // The effects below skip a removed slide, they run again with the last slide
+  useDidUpdate(() => {
+    if (isActiveSlideRemoved) return;
     onChange?.(activeSlide);
   }, [activeSlide, onChange]);
 
   React.useEffect(() => {
+    if (isActiveSlideRemoved) return;
     announce(`Slide ${activeSlide + 1} of ${totalNumberOfSlides}`);
   }, [activeSlide, totalNumberOfSlides]);
 
@@ -221,7 +234,7 @@ const _Carousel = (
             // adding some padding so that if a card is placed the shadows don't cut off
             contentContainerStyle={{ paddingVertical: size[10] }}
           >
-            {React.Children.map(children, (child, index) => {
+            {React.Children.map(slides, (child, index) => {
               return React.cloneElement(child as React.ReactElement, {
                 index,
                 shouldHaveStartSpacing: index === 0,
