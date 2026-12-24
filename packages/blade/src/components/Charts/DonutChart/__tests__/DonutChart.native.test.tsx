@@ -1,5 +1,7 @@
 import React from 'react';
-import { fireEvent } from '@testing-library/react-native';
+import { fireEvent, within } from '@testing-library/react-native';
+import { View } from 'react-native';
+import { Stop } from 'react-native-svg';
 import { ChartDonutWrapper, ChartDonut, ChartDonutCell } from '../DonutChart';
 import { ChartLegend, ChartTooltip } from '../../CommonChartComponents';
 import renderWithTheme from '~utils/testing/renderWithTheme.native';
@@ -223,5 +225,38 @@ describe('<DonutChart /> interactions (native)', () => {
     expect(onSelectedDataKeysChange).toHaveBeenCalledTimes(1);
     const { selectedKeysArray } = onSelectedDataKeysChange.mock.calls[0][0];
     expect(selectedKeysArray).toEqual(expect.arrayContaining(['Group A', 'Group B']));
+  });
+
+  it.each([
+    ['default', null],
+    [
+      'custom',
+      [
+        <ChartDonutCell key="a" color="data.background.categorical.gold.faint" />,
+        <ChartDonutCell key="b" color="data.background.sequential.blue.300" />,
+      ],
+    ],
+  ])('should give the legend swatches the colours of the slices: %s colours', (_, cells) => {
+    const data = mockData.slice(0, 2);
+    const { getByTestId, getByLabelText, UNSAFE_getAllByType: getAllByType } = renderWithTheme(
+      <ChartDonutWrapper>
+        <ChartDonut data={data} dataKey="value" nameKey="name">
+          {cells}
+        </ChartDonut>
+        <ChartLegend />
+      </ChartDonutWrapper>,
+    );
+    flushLayout(getByTestId);
+
+    // A slice's gradient ends in its own colour, at the outer edge.
+    const sliceColors = getAllByType(Stop)
+      .filter(({ props }) => props.offset === 1)
+      .map(({ props }) => props.stopColor);
+    const swatchColors = data.map(({ name }) => {
+      const { UNSAFE_getAllByType: getAllInItem } = within(getByLabelText(name));
+      return getAllInItem(View)[0].props.style.backgroundColor;
+    });
+    expect(sliceColors).toHaveLength(2);
+    expect(swatchColors).toEqual(sliceColors);
   });
 });

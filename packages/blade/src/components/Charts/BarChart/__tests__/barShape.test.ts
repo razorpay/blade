@@ -74,4 +74,17 @@ describe('barShape', () => {
       getStackPosition({ dataKey: 'app', stackDataKeys, row: { website: 10, app: 5, links: 0 } }),
     ).toEqual({ isBase: false, isOuter: true });
   });
+
+  it('should read nested data keys when it finds the base and outer segment', () => {
+    const stackDataKeys = ['metrics.sales', 'metrics.profit'];
+    const row = { metrics: { sales: 10, profit: 5 } };
+    expect(getStackPosition({ dataKey: 'metrics.sales', stackDataKeys, row })).toEqual({
+      isBase: true,
+      isOuter: false,
+    });
+    expect(getStackPosition({ dataKey: 'metrics.profit', stackDataKeys, row })).toEqual({
+      isBase: false,
+      isOuter: true,
+    });
+  });
 });
