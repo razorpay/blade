@@ -1549,6 +1549,9 @@ const ChartLegendBody: React.FC<ChartLegendProps & LegendGroupPosition> = ({
         ...getGapStyle(),
         ...groupPosition,
       }}
+      // recharts 3 sorts legend items by name. Keep the order the series are drawn in, so the
+      // legend reads in the same order as the bars, lines and areas. A prop on ChartLegend wins.
+      itemSorter={null}
       content={
         <CustomSquareLegend
           layout={layout ?? 'horizontal'}

@@ -168,7 +168,9 @@ const readChildSlots = (children: React.ReactNode): ChildSlots => {
         dataKey: String(props.dataKey),
         name: props.name,
         color: props.color,
-        stackId: props.stackId != null ? String(props.stackId) : '1',
+        // No stackId: the area draws from zero on its own, as on web. A shared stackId stacks.
+        stackId:
+          props.stackId != null ? String(props.stackId) : `__unstacked-${String(props.dataKey)}`,
         type: props.type ?? 'monotone',
         connectNulls: Boolean(props.connectNulls),
         connectNullsStyle: props.connectNullsStyle === 'dashed' ? 'dashed' : 'solid',
@@ -759,8 +761,8 @@ const ChartAreaWrapper: React.FC<ChartAreaWrapperProps & TestID & DataAnalyticsA
     return map;
   }, [data, slots.xSecondaryDataKey]);
 
-  // Group visible areas by stackId (recharts default stackId === 1 stacks all
-  // areas that don't override it).
+  // Group visible areas by stackId. Areas that share a stackId stack; an area without one is a
+  // group of its own, so it draws from zero.
   const stackGroups = useMemo(() => {
     const groupOrder: string[] = [];
     const map = new Map<string, AreaSlot[]>();

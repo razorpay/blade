@@ -333,7 +333,7 @@ import {
 > **Restrict max Area :** We will add a check for max. area In Chart Container.(design will tell the number of max area).
 > if more than decided number of max area, we will show an error message.
 
-> **Stacking Behavior:** If you have more than 2 areas, you need to pass `stackId` to each area. Otherwise, all areas will be considered part of a single stack.
+> **Stacking Behavior:** Areas do not stack by default: each area without a `stackId` draws from zero, so its line shows its own value. To stack areas, pass the same `stackId` to each of them.
 
 > **Color Handling:** Area Charts will not support sequential colors. A limited, curated palette of theme colors will be available. Colors are automatically assigned from the predefined palette if not specified.
 
