@@ -167,18 +167,23 @@ const _Carousel = (
     },
   );
 
-  // Go to the last slide if the active one no longer exists, e.g. because a conditional slide was hidden
+  // The active slide no longer exists, e.g. because a conditional slide was hidden
+  const isActiveSlideRemoved = totalNumberOfSlides > 0 && activeSlide >= totalNumberOfSlides;
+
   useDidUpdate(() => {
-    if (totalNumberOfSlides > 0 && activeSlide >= totalNumberOfSlides) {
+    if (isActiveSlideRemoved) {
       goToSlideIndex(totalNumberOfSlides - 1);
     }
   }, [totalNumberOfSlides]);
 
+  // The effects below skip a removed slide, they run again with the last slide
   useDidUpdate(() => {
+    if (isActiveSlideRemoved) return;
     onChange?.(activeSlide);
   }, [activeSlide, onChange]);
 
   React.useEffect(() => {
+    if (isActiveSlideRemoved) return;
     announce(`Slide ${activeSlide + 1} of ${totalNumberOfSlides}`);
   }, [activeSlide, totalNumberOfSlides]);
 
