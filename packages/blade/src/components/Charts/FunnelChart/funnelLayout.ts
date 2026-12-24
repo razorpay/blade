@@ -83,7 +83,8 @@ const getFunnelLayout = ({
     const end = flowStart + (index + 1) * flowLength - (index < n - 1 ? FUNNEL_STAGE_GAP / 2 : 0);
     const middle = (start + end) / 2;
     const from = thicknessOf(count) / 2;
-    const to = index < n - 1 ? thicknessOf(counts[index + 1]) / 2 : from;
+    // A stage with no count stays empty: it does not widen to the next stage's count.
+    const to = count > 0 && index < n - 1 ? thicknessOf(counts[index + 1]) / 2 : from;
     // The funnel's two ends, the opening of the first stage and the far end of the last, get the
     // corner radius of every chart mark. It is capped so the corners never overlap.
     const cornerCap = (half: number): number =>
