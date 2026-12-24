@@ -8,7 +8,8 @@
 # resolve-comments skill does NOT mark threads resolved — we read reactions.
 #
 # A new commit (pull_request synchronize) drops the label immediately. The
-# label is earned again only when Blade Validate completes via workflow_run.
+# label is earned again when Blade Validate completes via workflow_run. A
+# submitted review re-checks it, so requesting changes drops the label.
 #
 # WHY workflow_run and NOT check_suite: GitHub does not fire check_suite for
 # Actions-created suites.
@@ -29,6 +30,8 @@ on:
     types: [completed]
   pull_request:
     types: [synchronize]
+  pull_request_review:
+    types: [submitted]
 
 permissions:
   contents: read
@@ -39,7 +42,8 @@ permissions:
   issues: write
 
 concurrency:
-  group: agentic-merge-ready-${{ github.event.workflow_run.head_sha || github.event.pull_request.number }}
+  # Keyed by event so a review cannot cancel the run that drops the label on a new commit.
+  group: agentic-merge-ready-${{ github.event_name }}-${{ github.event.workflow_run.head_sha || github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
