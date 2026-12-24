@@ -5,6 +5,7 @@ import { ChartLegend } from '../../CommonChartComponents';
 import renderWithTheme from '~utils/testing/renderWithTheme';
 import assertAccessible from '~utils/testing/assertAccessible';
 import { Box } from '~components/Box/Box';
+import { bladeTheme } from '~tokens/theme';
 
 const mockData = [
   { name: 'Desktop', value: 400, color: '#0088FE' },
@@ -326,5 +327,23 @@ describe('<ChartDonutCell />', () => {
 
     expect(getByText('SERVER_ERROR')).toBeInTheDocument();
     expect(container.querySelectorAll('radialGradient')).toHaveLength(data.length);
+  });
+
+  it('should use the colour of a lone ChartDonutCell', () => {
+    const { container } = renderWithTheme(
+      <Box width="500px" height="500px">
+        <ChartDonutWrapper>
+          <ChartDonut data={errorCodeData} dataKey="value" nameKey="name">
+            <ChartDonutCell color="data.background.categorical.pink.moderate" />
+          </ChartDonut>
+        </ChartDonutWrapper>
+      </Box>,
+    );
+
+    const [firstSlice, secondSlice] = Array.from(
+      container.querySelectorAll('radialGradient stop:last-child'),
+    ).map((stop) => stop.getAttribute('stop-color'));
+    expect(firstSlice).toBe(bladeTheme.colors.onLight.data.background.categorical.pink.moderate);
+    expect(secondSlice).toBe(bladeTheme.colors.onLight.data.background.categorical.green.intense);
   });
 });

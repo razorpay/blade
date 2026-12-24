@@ -116,9 +116,9 @@ const getItemName = (
 const getDonutCells = (
   children: ChartDonutProps['children'],
 ): React.ReactElement<ChartDonutCellProps>[] =>
-  Array.isArray(children)
-    ? children.filter((child) => getComponentId(child) === componentId.cell)
-    : [];
+  React.Children.toArray(children).filter(
+    (child) => getComponentId(child) === componentId.cell,
+  ) as React.ReactElement<ChartDonutCellProps>[];
 
 const ChartDonutWrapper: React.FC<ChartDonutWrapperProps & TestID & DataAnalyticsAttribute> = ({
   children,
@@ -415,9 +415,9 @@ const ChartDonutBody: React.FC<ChartDonutProps & { fittedOuterRadius: number }> 
 
   const modifiedChildren = useMemo(() => {
     const cells = getDonutCells(children);
-    const otherChildren = Array.isArray(children)
-      ? children.filter((child) => getComponentId(child) !== componentId.cell)
-      : [];
+    const otherChildren = React.Children.toArray(children).filter(
+      (child) => getComponentId(child) !== componentId.cell,
+    );
 
     /* 
      Why we are not using React.cloneElement ?  just use ChartDonutCell no?
