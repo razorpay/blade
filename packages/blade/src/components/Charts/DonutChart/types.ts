@@ -6,6 +6,7 @@ import type {
   Align,
   ChartLegendProps,
   ChartTooltipProps,
+  ChartActivePointProps,
 } from '../CommonChartComponents/types';
 import type { ColorTheme } from '../utils';
 import type { ChartValueFormat } from '../utils/chartValueFormat';
@@ -70,7 +71,8 @@ type ChartDonutWrapperProps = {
    * 1,23,450, 12.5%, unless it gets its own `formatter`. Web only: the native chart ignores it.
    */
   valueFormat?: ChartValueFormat;
-} & BoxProps;
+} & BoxProps &
+  ChartActivePointProps;
 
 type ChartDonutCellProps = CellProps & {
   color?: ChartsCategoricalColorToken | ChartSequentialColorToken;
