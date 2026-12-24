@@ -105,6 +105,7 @@ One line per component. Read `<Name>.md` in this directory for full props, const
 - **Toast**: The Toast component displays temporary feedback messages in the interface.
 - **Tooltip**: The Tooltip component provides additional context about elements or their functions.
 - **TopNav**: The TopNav component is a navigation bar positioned at the top of the screen that provides quick access to different products, search functionality, and user profile.
+- **Trace**: Trace shows an AI agent's steps as a titled, folded list. Each `TraceItem` has a status marker, a verb and what it acted on, and can open to show output or an error.
 - **TreeView**: TreeView renders a hierarchical list of expandable, selectable items.
 - **TrustBadge**: TrustBadge shows that a business is trusted.
 - **VisuallyHidden**: The VisuallyHidden component makes content hidden from sighted users but available for screen reader users.
