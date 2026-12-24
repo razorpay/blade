@@ -8,7 +8,8 @@ import {
   ChartLegend,
   ChartReferenceBand,
 } from '../../CommonChartComponents';
-import { fireEvent, waitFor } from '@testing-library/react';
+import { waitFor } from '@testing-library/react';
+import userEvents from '@testing-library/user-event';
 import renderWithTheme from '~utils/testing/renderWithTheme.web';
 import assertAccessible from '~utils/testing/assertAccessible.web';
 import { Box } from '~components/Box/Box';
@@ -689,15 +690,16 @@ describe('LineChart active dot', () => {
   it.each([
     ['object', (handlers: React.SVGProps<SVGElement>) => handlers],
     ['element', (handlers: React.SVGProps<SVGElement>) => <circle {...(handlers as object)} />],
-  ])("should call a custom activeDot %s's own hover handlers", (_type, getActiveDot) => {
+  ])("should call a custom activeDot %s's own hover handlers", async (_type, getActiveDot) => {
+    const user = userEvents.setup();
     const onMouseEnter = jest.fn();
     const onMouseLeave = jest.fn();
     const container = renderWithActivePoint(
       getActiveDot({ onMouseEnter, onMouseLeave }) as React.ReactElement,
     );
-    fireEvent.mouseEnter(container.querySelector('.recharts-active-dot circle')!);
+    await user.hover(container.querySelector('.recharts-active-dot circle')!);
     expect(onMouseEnter).toHaveBeenCalledTimes(1);
-    fireEvent.mouseLeave(container.querySelector('.recharts-active-dot circle')!);
+    await user.unhover(container.querySelector('.recharts-active-dot circle')!);
     expect(onMouseLeave).toHaveBeenCalledTimes(1);
   });
 
