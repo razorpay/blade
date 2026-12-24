@@ -266,20 +266,22 @@ DatePickerSingleChangePicker.play = async () => {
   await userEvent.tab();
   await sleep(400);
   await expect(getByRole('button', { name: dayjs().format('YYYY') })).toHaveFocus();
-  await sleep(400);
-  getByRole('button', { name: /previous/i }).focus();
-  await userEvent.tab();
-  await userEvent.tab();
-  await userEvent.keyboard('{ArrowRight}');
-  await userEvent.keyboard('{ArrowLeft}');
+  // select the current year. Same non-wrapping grid caveat as the month grid below, so
+  // don't rely on ArrowRight + ArrowLeft cancelling each other out.
   await userEvent.keyboard('{Enter}');
   await sleep(400);
   getByRole('button', { name: /previous/i }).focus();
   await userEvent.tab();
   await userEvent.tab();
   await userEvent.tab();
-  await userEvent.keyboard('{ArrowRight}');
-  await userEvent.keyboard('{ArrowLeft}');
+  // The month in tab order is the month that is selected (or the current month when
+  // nothing is selected yet). Focus it explicitly instead of relying on ArrowRight +
+  // ArrowLeft cancelling each other out: Mantine's month grid does not wrap, so for
+  // December - the last cell in the grid - ArrowRight is a no-op and ArrowLeft moves
+  // focus to November, which selected the wrong month and made this test fail for most
+  // of December.
+  const currentMonth = getByRole('button', { name: dayjs().format('MMM') });
+  await expect(currentMonth).toHaveFocus();
   await userEvent.keyboard('{Enter}');
   await sleep(400);
   getByRole('button', { name: /previous/i }).focus();
