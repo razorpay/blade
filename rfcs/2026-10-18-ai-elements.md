@@ -379,28 +379,28 @@ In review in #4190. The one step row that every agent pattern is built from, aft
 
 **TraceItem**
 
-| Blade prop                                          | Type                                                                         | Default    | Maps to                                                                   |
-| --------------------------------------------------- | ---------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------- |
-| `title`                                             | `string`                                                                     | required   | `TraceTitle`. The verb, such as "Searched payments"                       |
-| `target`                                            | `string`                                                                     | none       | (Blade addition) What the step acted on, in darker text, cut to one line  |
-| `description`                                       | `string`                                                                     | none       | `TraceDescription`, shown at the end of the row (such as "0.4s")          |
-| `type`                                              | `'action' \| 'thought'`                                                      | `'action'` | Linear `thought` activity. Narration with a grey dot                      |
-| `status`                                            | `'pending' \| 'running' \| 'done' \| 'error' \| 'approval' \| 'interrupted'` | `'done'`   | `TraceLine status` (no status means done). `approval` is a Blade addition |
-| `children`                                          | `React.ReactNode`                                                            | none       | `TraceCollapsibleContent`. Makes the row a toggle                         |
-| `isExpanded`, `defaultIsExpanded`, `onExpandChange` | Blade expand props                                                           | `false`    | `TraceCollapsible open`, `defaultOpen`, `onOpenChange`                    |
+| Blade prop                                          | Type                                                                              | Default       | Maps to                                                                        |
+| --------------------------------------------------- | --------------------------------------------------------------------------------- | ------------- | ------------------------------------------------------------------------------ |
+| `title`                                             | `string`                                                                          | required      | `TraceTitle`. The verb, such as "Searched payments"                            |
+| `target`                                            | `string`                                                                          | none          | (Blade addition) What the step acted on, in darker text, cut to one line       |
+| `description`                                       | `string`                                                                          | none          | `TraceDescription`, shown at the end of the row (such as "0.4s")               |
+| `type`                                              | `'action' \| 'thought'`                                                           | `'action'`    | Linear `thought` activity. Narration with a grey dot                           |
+| `status`                                            | `'pending' \| 'running' \| 'completed' \| 'error' \| 'approval' \| 'interrupted'` | `'completed'` | `TraceLine status` (no status means completed). `approval` is a Blade addition |
+| `children`                                          | `React.ReactNode`                                                                 | none          | `TraceCollapsibleContent`. Makes the row a toggle                              |
+| `isExpanded`, `defaultIsExpanded`, `onExpandChange` | Blade expand props                                                                | `false`       | `TraceCollapsible open`, `defaultOpen`, `onOpenChange`                         |
 
-The status names are not final: `QueueItem` says `completed` where `TraceItem` says `done`. We suggest `completed` in both, before either PR merges (see [Open Questions](#open-questions)).
+`completed` and `interrupted` are the same names `QueueItem` uses.
 
 States, matching upstream's meaning with Blade visuals:
 
-| Status        | Marker                                                               | Verb             | Planned for screen readers |
-| ------------- | -------------------------------------------------------------------- | ---------------- | -------------------------- |
-| `pending`     | Dashed grey ring, 8 px                                               | Grey             | "Not started"              |
-| `running`     | Grey ring with a blue arc that spins, 8 px                           | Primary blue     | "In progress"              |
-| `done`        | Blue dot, 6 px                                                       | Grey             | none                       |
-| `approval`    | Orange dot, 6 px, with a "Needs approval" badge that shows by itself | Grey             | none; the badge says it    |
-| `error`       | Red dot, 6 px                                                        | Negative colour  | "Failed"                   |
-| `interrupted` | Solid grey ring, 8 px                                                | Grey ("Stopped") | "Stopped"                  |
+| Status        | Marker                                                               | Verb             | Read by screen readers before the title |
+| ------------- | -------------------------------------------------------------------- | ---------------- | --------------------------------------- |
+| `pending`     | Dashed grey ring, 8 px                                               | Grey             | "Not started"                           |
+| `running`     | Grey ring with a blue arc that spins, 8 px                           | Primary blue     | "In progress"                           |
+| `completed`   | Blue dot, 6 px                                                       | Grey             | none; the past-tense title says it      |
+| `approval`    | Orange dot, 6 px, with a "Needs approval" badge that shows by itself | Grey             | none; the badge says it                 |
+| `error`       | Red dot, 6 px                                                        | Negative colour  | "Failed"                                |
+| `interrupted` | Solid grey ring, 8 px                                                | Grey ("Stopped") | "Interrupted"                           |
 
 - **Drawn shapes, not icons.** Markers come from one internal component (Figma: `_Trace Marker`). It draws simple shapes, so they all carry about the same weight: dots are 6 px, and rings are 8 px with a 1 px line. Tokens: the dashed ring is `surface.icon.gray.disabled`; the running track is `surface.border.gray.muted` with the arc in `interactive.background.primary.default`; done uses the same blue; approval is `feedback.icon.notice.intense`; error is `feedback.icon.negative.intense`; stopped is `surface.icon.gray.muted`; thought is `interactive.background.neutral.disabled`. Green stays for business outcomes, such as a "Refunded" badge: markers show the agent's progress, not success.
 - **The star marks the parent, not the row.** While a run works, the blue star sits on the outermost header that is working: `ChainOfThought`, `Plan`, `Task`, `Subagent`, or a `Tool` shown on its own. So there is one star per run, and the row that is running inside shows the arc. A `Plan` or `Subagent` nested inside another component counts as a row. Once work ends, headers use dots and rings: blue when done, red when something failed, and a grey ring when stopped. `Trace` itself always shows the blue dot in its header.
@@ -415,7 +415,7 @@ States, matching upstream's meaning with Blade visuals:
 
 **Not in the first version**
 
-- Status text for screen readers, and list semantics on web. #4190 relies on the title's wording and the badge. `QueueItem` already reads its status, so `TraceItem` should match it.
+- List semantics for screen readers. `Plan` already marks its steps as a list, and `Trace` doesn't yet.
 - The shimmer on a running verb. It waits for the shared `ShimmerText` described above.
 - `icon`, `trailing`, `href` and `target` as a link, `onClick`, and `shouldUnmountWhenHidden`. `Tool` on its own needs the star and `Task` needs file links, so those two decide how these are added.
 
@@ -676,7 +676,7 @@ Row status, verb and details by `state`, following upstream's meaning:
 | `approval-requested`                            | `approval`: orange dot and an orange "Needs approval" badge                  | "Wants to run {toolName}"     | Row only. The approval shows above the chat input |
 | `approval-responded`, approved                  | `running`                                                                    | "Running {toolName}"          | Row only                                          |
 | `approval-responded` or `output-denied`, denied | `interrupted`: solid grey ring                                               | "Didn't run {toolName}"       | Row only                                          |
-| `output-available`                              | `done`: blue dot                                                             | "Ran {toolName}"              | Opens to the tool name, Input and Output          |
+| `output-available`                              | `completed`: blue dot                                                        | "Ran {toolName}"              | Opens to the tool name, Input and Output          |
 | `output-error`                                  | `error`: red dot and red verb                                                | "Couldn't run {toolName}"     | Opens to the tool name, Input and `errorText`     |
 
 - **Readable titles.** Teams should pass `title` as a verb and `target` as the thing it acted on ("Searched payments" and "order 4512"). The verb follows the state: present tense while running, past tense when done. The raw `toolName` then shows only inside the opened details, as a small label for people who need it. The "{verb} {toolName}" defaults are a fallback.
@@ -707,18 +707,18 @@ What the agent did to reach an answer: its thinking, steps, tool calls, search r
 
 **ChainOfThoughtStep** renders a `TraceItem`, so it has the same row, markers and states.
 
-| Blade prop                                          | Type                                                                         | Default       | Maps to                                                                                |
-| --------------------------------------------------- | ---------------------------------------------------------------------------- | ------------- | -------------------------------------------------------------------------------------- |
-| `title`                                             | `string`                                                                     | required      | `label`. The verb, such as "Searched payments"                                         |
-| `target`                                            | `string`                                                                     | none          | (Blade addition) What the step acted on, cut to one line                               |
-| `status`                                            | `'pending' \| 'running' \| 'done' \| 'error' \| 'approval' \| 'interrupted'` | `'done'`      | `status` (`active` is `running`, `complete` is `done`). Same names as `TraceItem`      |
-| `type`                                              | `'action' \| 'thought'`                                                      | `'action'`    | Linear `thought` activity, AI SDK reasoning text                                       |
-| `description`                                       | `string`                                                                     | none          | `description`                                                                          |
-| `icon`                                              | `IconComponent`                                                              | status marker | `icon`                                                                                 |
-| `searchResults`                                     | `{ title: string; url?: string }[]`                                          | none          | `ChainOfThoughtSearchResults`, `ChainOfThoughtSearchResult` (badges with the hostname) |
-| `images`                                            | `{ src: string; alt: string; caption?: string }[]`                           | none          | `ChainOfThoughtImage caption`                                                          |
-| `children`                                          | `React.ReactNode`                                                            | none          | Other details, such as a `CodeBlock`                                                   |
-| `isExpanded`, `defaultIsExpanded`, `onExpandChange` | Blade expand props                                                           | `false`       | (Blade addition) Opens the row's details                                               |
+| Blade prop                                          | Type                                                                              | Default       | Maps to                                                                                |
+| --------------------------------------------------- | --------------------------------------------------------------------------------- | ------------- | -------------------------------------------------------------------------------------- |
+| `title`                                             | `string`                                                                          | required      | `label`. The verb, such as "Searched payments"                                         |
+| `target`                                            | `string`                                                                          | none          | (Blade addition) What the step acted on, cut to one line                               |
+| `status`                                            | `'pending' \| 'running' \| 'completed' \| 'error' \| 'approval' \| 'interrupted'` | `'completed'` | `status` (`active` is `running`, `complete` is `completed`). Same names as `TraceItem` |
+| `type`                                              | `'action' \| 'thought'`                                                           | `'action'`    | Linear `thought` activity, AI SDK reasoning text                                       |
+| `description`                                       | `string`                                                                          | none          | `description`                                                                          |
+| `icon`                                              | `IconComponent`                                                                   | status marker | `icon`                                                                                 |
+| `searchResults`                                     | `{ title: string; url?: string }[]`                                               | none          | `ChainOfThoughtSearchResults`, `ChainOfThoughtSearchResult` (badges with the hostname) |
+| `images`                                            | `{ src: string; alt: string; caption?: string }[]`                                | none          | `ChainOfThoughtImage caption`                                                          |
+| `children`                                          | `React.ReactNode`                                                                 | none          | Other details, such as a `CodeBlock`                                                   |
+| `isExpanded`, `defaultIsExpanded`, `onExpandChange` | Blade expand props                                                                | `false`       | (Blade addition) Opens the row's details                                               |
 
 - **Status marker:** each row starts with `TraceItem`'s marker: a dashed ring not started, a grey ring with a blue arc running, a blue dot done, an orange dot waiting, a red dot failed, and a solid grey ring stopped. Thought rows get a grey dot. The blue star sits only on the header while the run works.
 - **Action rows:** after the marker comes the verb in grey, then the target in darker text, then a chevron when the row has details (`searchResults`, `images` or `children`). The verb is primary blue while running and red on error. Teams pass the verb for the current state: present tense while running ("Searching payments"), past tense when done ("Searched payments").
@@ -1192,8 +1192,7 @@ Built on `Marker` with `variant="separator"`: the label centred with a line on e
 7. **Step progress.** Should `TraceItem` and `QueueItem` take an optional `progress` value (0 to 1), so the running arc fills to show how far a step has got ("3 of 5 pages read") instead of only turning?
 8. **Public compact chip.** Should `FileUploadItem`'s compact chip become public (as `isCompact`, or a `variant`) for teams that show attachments outside `ChatInput`? It is private today.
 9. **One-press approval.** Is one press enough for every action, or should actions that can't be undone ask for a second confirmation? See [D5](#decisions-that-need-sign-off). We would like the security team's view.
-10. **Status names.** A finished step is `done` in `TraceItem` and `completed` in `QueueItem`. We suggest `completed` in both. Is that fine?
-11. **Other languages.** `Questionnaire` has fixed English labels, such as "Skip" and "Something else". Should they become props, or wait for a Blade-wide answer?
+10. **Other languages.** `Questionnaire` has fixed English labels, such as "Skip" and "Something else". Should they become props, or wait for a Blade-wide answer?
 
 # References
 
