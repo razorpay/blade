@@ -494,7 +494,7 @@ For example, words may be too wide to fit into the horizontal space available to
 | [Braid - Seek](https://seek-oss.github.io/braid-design-system/)                          | px         | px     | revisiting decision                      |
 | [Styled System](https://styled-system.com/)                                              | px         | px     | default px, can change by suffixing unit |
 | [Facebook](https://twitter.com/naman34/status/1362626358539481090)                       | rems       | px     | NA                                       |
-| [Chakra](https://chakra-ui.com/docs/getting-started)                                     | rems       | rems   | default rems, option for other units     |
+| [Chakra](https://chakra-ui.com/docs/get-started/installation)                                     | rems       | rems   | default rems, option for other units     |
 | [Wix](https://github.com/wix/react-native-ui-lib)                                        | dp         | dp     | NA                                       |
 | [Ant](https://github.com/ant-design/ant-design-mobile-rn)                                | dp         | dp     | NA                                       |
 
