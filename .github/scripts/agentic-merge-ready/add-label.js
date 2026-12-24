@@ -179,7 +179,25 @@ async function run({ github, context, core }) {
     if (timeline.length > 0) timeline[timeline.length - 1].gates = headGates;
 
     const commentEval = evaluateComments(reviewState.threads, reviewState.reviewDecision);
-    const decision = decide({ headGates, commentEval, commits: timeline, hasLabel });
+    let decision = decide({ headGates, commentEval, commits: timeline, hasLabel });
+    if (decision.action === 'add') {
+      // A push can land after this run read the PR. Do not label a head that
+      // is no longer current; the synchronize run owns the new head.
+      const { data: latestPr } = await github.rest.pulls.get({
+        owner,
+        repo,
+        pull_number: pr.number,
+      });
+      if (latestPr.head.sha !== prHead) {
+        decision = {
+          action: 'noop',
+          skip: 'head_changed',
+          headSha: prHead.slice(0, 8),
+          eligible: false,
+          gateStatus: decision.gateStatus,
+        };
+      }
+    }
     reportOutcome(core, pr.number, decision);
     await applyLabelAction(github, owner, repo, pr.number, decision.action, core);
   } catch (error) {
