@@ -334,11 +334,12 @@ const ChartBarWrapper: React.FC<ChartBarWrapperProps & TestID & DataAnalyticsAtt
   const groupBarsWidth = barWidth * barsPerGroup + BAR_GAP * Math.max(0, barsPerGroup - 1);
   const groupBarsOffset = Math.max(0, (groupContentWidth - groupBarsWidth) / 2);
   // One gradient per series, shared by all its bars: each bar fills it in its own box. The ids must
-  // not clash with another chart on the screen.
+  // not clash with another chart on the screen. They use the bar's position, not its dataKey: keys
+  // such as `a-b` and `ab` would end up with one id once cleaned up for `url(#…)`.
   const gradientNamespace = useGradientNamespace('bar');
   const barGradient = getBarGradient('top');
-  const getGradientId = (dataKey: string): string =>
-    `${gradientNamespace}-${dataKey.replace(/[^a-zA-Z0-9]/g, '')}`;
+  const getGradientId = (bar: typeof visibleBars[number]): string =>
+    `${gradientNamespace}-${visibleBars.indexOf(bar)}`;
 
   const xLabelStep = Math.max(1, (slots.xInterval ?? 0) + 1);
 
@@ -519,7 +520,7 @@ const ChartBarWrapper: React.FC<ChartBarWrapperProps & TestID & DataAnalyticsAtt
                       return (
                         <LinearGradient
                           key={`${bar.dataKey}-${barIndex}`}
-                          id={getGradientId(bar.dataKey)}
+                          id={getGradientId(bar)}
                           x1={barGradient.x1}
                           y1={barGradient.y1}
                           x2={barGradient.x2}
@@ -565,7 +566,7 @@ const ChartBarWrapper: React.FC<ChartBarWrapperProps & TestID & DataAnalyticsAtt
                               <Path
                                 key={`bar-${groupIndex}-${stackIndex}-${barInStackIndex}`}
                                 d={path}
-                                fill={`url(#${getGradientId(bar.dataKey)})`}
+                                fill={`url(#${getGradientId(bar)})`}
                               />
                             );
                           });
