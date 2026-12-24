@@ -9,7 +9,8 @@
 #
 # A new commit (pull_request synchronize) drops the label immediately. The
 # label is earned again when Blade Validate completes via workflow_run. A
-# submitted review re-checks it, so requesting changes drops the label.
+# submitted or dismissed review re-checks it, so requesting changes drops the
+# label and dismissing that review restores it.
 #
 # WHY workflow_run and NOT check_suite: GitHub does not fire check_suite for
 # Actions-created suites.
@@ -31,7 +32,7 @@ on:
   pull_request:
     types: [synchronize]
   pull_request_review:
-    types: [submitted]
+    types: [submitted, dismissed]
 
 permissions:
   contents: read

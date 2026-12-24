@@ -49,12 +49,12 @@ test('workflow drops the label on synchronize and does not run on ready_for_revi
   assert.doesNotMatch(yml, /ready_for_review/);
 });
 
-test('workflow re-checks the label when a review is submitted', () => {
+test('workflow re-checks the label when a review is submitted or dismissed', () => {
   const yml = fs.readFileSync(
     path.join(__dirname, '..', '..', '..', 'workflows', 'agentic-merge-ready.yml'),
     'utf8',
   );
-  assert.match(yml, /pull_request_review:\s*types:\s*\[submitted\]/);
+  assert.match(yml, /pull_request_review:\s*types:\s*\[submitted,\s*dismissed\]/);
 });
 
 test('pickGateConclusion: an in-progress run hides an older success', () => {
