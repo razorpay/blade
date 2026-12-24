@@ -168,10 +168,10 @@ const _Carousel = (
   );
 
   // The active slide no longer exists, e.g. because a conditional slide was hidden
-  const isActiveSlideRemoved = totalNumberOfSlides > 0 && activeSlide >= totalNumberOfSlides;
+  const isActiveSlideRemoved = activeSlide >= totalNumberOfSlides;
 
   useDidUpdate(() => {
-    if (isActiveSlideRemoved) {
+    if (isActiveSlideRemoved && totalNumberOfSlides > 0) {
       goToSlideIndex(totalNumberOfSlides - 1);
     }
   }, [totalNumberOfSlides]);
