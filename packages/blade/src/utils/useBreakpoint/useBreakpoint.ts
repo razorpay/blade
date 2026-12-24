@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/restrict-plus-operands */
 import { useState, useCallback, useMemo } from 'react';
 import { getPlatformType } from '../getPlatformType';
 import { getMediaQuery } from '../getMediaQuery';

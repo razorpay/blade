@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/restrict-plus-operands */
 import styled from 'styled-components';
 import dayjs from 'dayjs';
 import type { PickerType } from './types';

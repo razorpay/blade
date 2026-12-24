@@ -3,7 +3,6 @@
 // [x] Add tokens to coverage % - done
 // [x] Add card check for frames for custom components - done
 // [x] Add check for override of tokens - done
-/* eslint-disable @typescript-eslint/restrict-plus-operands */
 import {
   getParentNode,
   traverseNode,
