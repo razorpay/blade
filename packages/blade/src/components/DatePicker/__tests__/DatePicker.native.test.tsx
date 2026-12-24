@@ -2,6 +2,7 @@ import React from 'react';
 import dayjs from 'dayjs';
 import { fireEvent } from '@testing-library/react-native';
 import { DatePicker } from '../DatePicker.native';
+import { FilterChipDatePicker } from '../FilterChipDatePicker/FilterChipDatePicker.native';
 import renderWithTheme from '~utils/testing/renderWithTheme.native';
 
 /**
@@ -79,5 +80,36 @@ describe('<DatePicker /> (native)', () => {
     fireEvent.press(dayCell);
 
     expect(onChange).not.toHaveBeenCalled();
+  });
+});
+
+describe('<FilterChipDatePicker /> range value text (native)', () => {
+  it('should show a single date when the range starts and ends on the same day', () => {
+    const { queryByText } = renderWithTheme(
+      <FilterChipDatePicker
+        label="Date"
+        selectionType="range"
+        defaultValue={[
+          dayjs('1999-04-22').startOf('day').toDate(),
+          dayjs('1999-04-22').endOf('day').toDate(),
+        ]}
+      />,
+    );
+
+    expect(queryByText('22/04/1999')).toBeTruthy();
+    expect(queryByText('22/04/1999  -  22/04/1999')).toBeFalsy();
+  });
+
+  it('should show both dates when the range spans two different days', () => {
+    const { queryByText } = renderWithTheme(
+      <FilterChipDatePicker
+        label="Date"
+        selectionType="range"
+        defaultValue={[dayjs('1999-04-22').toDate(), dayjs('1999-04-23').toDate()]}
+      />,
+    );
+
+    expect(queryByText('22/04/1999  -  23/04/1999')).toBeTruthy();
+    expect(queryByText('22/04/1999')).toBeFalsy();
   });
 });
