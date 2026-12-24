@@ -33,19 +33,38 @@ Blade Issue: (leave this empty if no issue yet)
 
 # Status
 
-Updated 17 December 2026. Part of phase 1 shipped ahead of sign-off, because `ChatInput` was already a public component and the changes were additive. Everything else waits for sign-off on this RFC.
+Updated 24 December 2026. Part of phase 1 shipped ahead of sign-off, because `ChatInput` was already a public component and the changes were additive. Five more components are built and in review. None of them is merged, so feedback on this RFC can still change them.
 
-| Piece                                                                                   | State           | Where                                          |
-| --------------------------------------------------------------------------------------- | --------------- | ---------------------------------------------- |
-| `ChatInput` in the AI Elements look, with `status`, compact size, menus, voice          | Merged          | PR #4096                                       |
-| `FileUploadItem` compact 32 px chip, used for `ChatInput` attachments                   | Merged, private | PR #4134, behind the private `_isCompact` prop |
-| Icons: `TerminalIcon`, `FolderOpenIcon`, `ListTodoIcon`, `ListChecksIcon`, `WrenchIcon` | Merged          | React web and native; Svelte not yet           |
-| `ChatInput` `tools` slot and a public `ChatInputButton`                                 | Not built       | Waits for `ModelSelector` (phase 1)            |
-| `FileUploadItem` `queued`, `processing`, `previewSrc`, `actions`                        | Not built       | Phase 0                                        |
-| Every other component in this RFC                                                       | Not built       | Phases 0 to 2                                  |
-| Figma: all components except `ModelSelector` and `ContextUsage`                         | Designed        | AI Elements page in the Blade DSL file         |
+| Piece                                                                                   | State               | Where                                          |
+| --------------------------------------------------------------------------------------- | ------------------- | ---------------------------------------------- |
+| `ChatInput` in the AI Elements look, with `status`, compact size, menus, voice          | Merged              | PR #4096                                       |
+| `FileUploadItem` compact 32 px chip, used for `ChatInput` attachments                   | Merged, private     | PR #4134, behind the private `_isCompact` prop |
+| Icons: `TerminalIcon`, `FolderOpenIcon`, `ListTodoIcon`, `ListChecksIcon`, `WrenchIcon` | Merged              | React web and native; Svelte not yet           |
+| `Trace`, `TraceItem`                                                                    | In review           | PR #4190                                       |
+| `CodeBlock`                                                                             | In review           | PR #4191                                       |
+| `Suggestion`, `SuggestionGroup`                                                         | In review           | PR #4193                                       |
+| `Plan`, `QueueItem`                                                                     | In review           | PR #4194                                       |
+| `Questionnaire`                                                                         | In review           | PR #4199                                       |
+| `ApprovalRequest`                                                                       | Designed, not built | Figma. Its props here are a proposal           |
+| `ChatInput` `tools` slot and a public `ChatInputButton`                                 | Not built           | Waits for `ModelSelector` (phase 1)            |
+| `FileUploadItem` `queued`, `processing`, `previewSrc`, `actions`                        | Not built           | Phase 0                                        |
+| Every other component in this RFC                                                       | Not built           | Phases 0 to 2                                  |
+| Figma: all components except `ModelSelector` and `ContextUsage`                         | Designed            | AI Elements page in the Blade DSL file         |
 
-Where `ChatInput` shipped differently from the first draft of this RFC, the [ChatInput section](#chatinput-extended) now describes what shipped and says what changed.
+Sections for merged and in-review components describe what was built, and say what was left out. Sections for the rest are still the plan. Where the RFC and Figma differ, Figma is the source of truth.
+
+**What changed since the first draft**
+
+| Change                                                                                                                                           | Why                                                                                                     |
+| ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| Approvals are their own component, `ApprovalRequest`, and no longer a `type` of `Questionnaire`. Approving takes one press instead of two.       | See [D5](#decisions-that-need-sign-off). This changes a safety behaviour, so please review it.          |
+| `Questionnaire` answers a single choice with one press. Numbered rows replace radio buttons, and "1 of 2" with arrows replaces the progress bar. | Most agent questions are one quick choice. Picking and then pressing Submit was an extra step.          |
+| `CodeBlock` has no colouring at all, not even for JSON.                                                                                          | See [D4](#decisions-that-need-sign-off).                                                                |
+| `SuggestionGroup` doesn't turn itself off after a press.                                                                                         | Only the product knows whether the message was sent. It sets `isDisabled`.                              |
+| `Plan` and `QueueItem` have an `interrupted` state.                                                                                              | A plan that was cut off looked the same as a finished one.                                              |
+| Several props were left out of first versions.                                                                                                   | No design uses them yet. Adding a prop later is safe, and removing one is not. Each section lists them. |
+
+Where `ChatInput` shipped differently from the first draft, the [ChatInput section](#chatinput-extended) says what changed.
 
 # Summary
 
@@ -56,7 +75,7 @@ The answer itself (its text and markdown, sources, citations, message actions an
 Upstream AI Elements has 21 patterns built on 9 building blocks. Of those 30 items:
 
 - 2 existing components are extended: `ChatInput` (Prompt Input) and `FileUploadItem` (Attachment).
-- 18 new exports are added, in three phases: foundations, the chat input, and agent activity.
+- 19 new exports are added, in three phases: foundations, the chat input, and agent activity.
 - 2 are left to product teams: Chat and Message Scroller. Blade doesn't ship a conversation container; teams build their own scroll area, with `EmptyState` for the empty chat.
 - 7 belong to the response team and are reference only: Message (primitive and pattern), Bubble, Marker, Sources, Inline Citation and Checkpoint.
 - 4 developer tools are dropped: File Tree, Terminal, Stack Trace and Test Results.
@@ -83,7 +102,7 @@ import {
   ChainOfThoughtStep,
   Trace,
   Tool,
-  Questionnaire,
+  ApprovalRequest,
   Sources,
   SuggestionGroup,
   Suggestion,
@@ -120,7 +139,7 @@ import {
       }
     >
       <ChainOfThought duration={4}>
-        <ChainOfThoughtStep kind="thought" title={thinkingText} />
+        <ChainOfThoughtStep type="thought" title={thinkingText} />
       </ChainOfThought>
 
       <Trace title="Ran 2 tools">
@@ -143,20 +162,21 @@ import {
     </ChatMessage>
   </Box>
 
-  <SuggestionGroup>
-    <Suggestion onClick={({ value }) => send(value)}>Show today's failed payments</Suggestion>
+  <SuggestionGroup onSuggestionClick={({ value }) => send(value)}>
+    <Suggestion>Show today's failed payments</Suggestion>
   </SuggestionGroup>
 
   {refundPart.state === 'approval-requested' && (
-    <Questionnaire
-      type="approval"
-      approval={refundPart.approval}
-      state={refundPart.state}
+    <ApprovalRequest
+      approvalId={refundPart.approval.id}
+      status={approvalStatus}
       title="Refund ₹2,499.00 to Priya Sharma?"
       parameters={[
         { label: 'Payment', value: 'pay_Qx81Lm2' },
         { label: 'Amount', value: '₹2,499.00' },
       ]}
+      approveText="Approve refund"
+      reversibility="irreversible"
       onApprove={({ approvalId }) => respond({ approvalId, isApproved: true })}
       onDeny={({ approvalId, reason }) => respond({ approvalId, isApproved: false, reason })}
     />
@@ -230,44 +250,57 @@ import {
 - Containers use Blade's `*Group` suffix where Blade already does: `Suggestions` is `SuggestionGroup`.
 - Where Blade already ships the same thing, reuse it: upstream's Attachment is Blade's `FileUploadItem`.
 
-**D3. Tool state uses the AI SDK's seven state strings as they are:** `input-streaming`, `input-available`, `approval-requested`, `approval-responded`, `output-available`, `output-error`, `output-denied`. They describe a tool call's lifecycle, not SDK internals, and the most common SDK can pass them straight through. Other backends map their states onto them. `Tool`, `Subagent` and the approval `Questionnaire` all use them.
+**D3. Tool state uses the AI SDK's seven state strings as they are:** `input-streaming`, `input-available`, `approval-requested`, `approval-responded`, `output-available`, `output-error`, `output-denied`. They describe a tool call's lifecycle, not SDK internals, and the most common SDK can pass them straight through. Other backends map their states onto them. `Tool` and `Subagent` use them. `ApprovalRequest` shows while a tool is in `approval-requested`, and has its own `status` for sending the decision, which the seven strings don't cover.
 
-**D4. `CodeBlock` ships without a general syntax highlighter in v1.** Shiki, which both upstream and AI SDK use, adds hundreds of kilobytes. v1 colours only JSON and ANSI terminal output with small built-in tokenisers, and renders other languages as plain monospace text. A pluggable highlighter is an [open question](#open-questions).
+**D4. `CodeBlock` ships without syntax highlighting in v1.** Every language, including JSON, shows as plain monospace text, and `language` is only a label. Shiki, which both upstream and AI SDK use, adds hundreds of kilobytes.
+
+- What changed: the first draft coloured JSON and ANSI terminal output with small built-in tokenisers. The design uses no code colours, so v1 has none. Adding colour later doesn't break the API. It is an [open question](#open-questions).
+
+**D5. Approvals are a separate component, and approving takes one press.**
+
+- **Separate component.** An earlier draft (28 October) made approvals a `type` of `Questionnaire`, because they shared a card. They now share very little. A question has options, several steps and Skip. An approval has exact details, a warning, an expiry and failure states. With one component, about half the props would do nothing in each mode. A separate one also makes approvals easy to find and audit in code.
+- **One press.** An earlier draft asked people to pick Approve and then press Submit, and called those two deliberate actions a safety feature. The new design drops that step. **This is a trade-off, and we want reviewers to challenge it.** The reasoning: with every approval taking two presses, the second soon becomes a habit and stops being a check. What protects people instead:
+  - The button names the action ("Approve refund"), so nobody presses a generic "Submit" or "Yes".
+  - The exact details sit directly above the button, with a warning when the action can't be undone.
+  - Focus starts on the title, never on Approve. There are no shortcut keys, so typing can't approve anything.
+  - There is no "always allow", no suggested choice and no default choice.
+  - The server decides. It checks permission, expiry and the exact details again, and runs each request once.
+- Alternative: keep one press for actions that can be undone, and ask for a second confirmation when `reversibility` is `irreversible`. This adds a step only where a mistake is permanent.
 
 ## Parity map
 
-| Upstream item       | Kind      | AI SDK exports covered                                                                                                                  | Blade                                                                                               | Today                                      | Phase or owner |
-| ------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------ | -------------- |
-| Trace               | Primitive | (none; upstream only)                                                                                                                   | `Trace`, `TraceItem`                                                                                | Ships inside `ChatMessage` (reused)        | 0              |
-| Shimmer             | Primitive | `Shimmer`                                                                                                                               | `ChatMessage` `isLoading` + `loadingText` (reused; no new component)                                | Ships                                      | 0              |
-| Code Block          | Primitive | `CodeBlock` and 12 parts                                                                                                                | `CodeBlock`                                                                                         | Private in `GenUI`                         | 0              |
-| Marker              | Primitive | (none; upstream only)                                                                                                                   | `Marker`                                                                                            | Missing                                    | Response team  |
-| Attachment          | Primitive | `Attachments`, `Attachment` and 7 parts                                                                                                 | `FileUploadItem` (extended; no new component)                                                       | Ships; compact chip in `ChatInput` (#4134) | 0              |
-| Message Scroller    | Primitive | (none; upstream only)                                                                                                                   | None. Teams build their own scroll area                                                             | Missing                                    | Not offered    |
-| Message (primitive) | Primitive | (none; upstream only)                                                                                                                   | `ChatMessage` (extended), `ChatMessageGroup`                                                        | Partial                                    | Response team  |
-| Bubble              | Primitive | (none; upstream only)                                                                                                                   | `ChatMessage` bubble styles                                                                         | Partial                                    | Response team  |
-| Chat                | Pattern   | `Conversation`, `ConversationContent`, `ConversationEmptyState`, `ConversationScrollButton`                                             | None. Teams build their own scroll area, with `EmptyState` for the empty chat                       | Missing                                    | Not offered    |
-| Message             | Pattern   | `Message`, `MessageContent`, `MessageResponse`, `MessageActions`, `MessageAction`, `MessageToolbar`, `MessageBranch` and 5 branch parts | `ChatMessage`, `ChatMessageResponse`, `IconButton` (reused in `footerActions`), `ChatMessageBranch` | Partial                                    | Response team  |
-| Prompt Input        | Pattern   | `PromptInput` and about 30 parts and hooks                                                                                              | `ChatInput` (extended), `ChatInputButton`                                                           | Extended in #4096; `tools` not yet         | 1              |
-| Suggestion          | Pattern   | `Suggestions`, `Suggestion`                                                                                                             | `SuggestionGroup`, `Suggestion`                                                                     | Missing                                    | 1              |
-| Reasoning           | Pattern   | `Reasoning`, `ReasoningTrigger`, `ReasoningContent`, `useReasoning`                                                                     | `ChainOfThought` (thought rows)                                                                     | Partial                                    | 2              |
-| Tool                | Pattern   | `Tool`, `ToolHeader`, `ToolContent`, `ToolInput`, `ToolOutput`, `getStatusBadge`                                                        | `Tool`                                                                                              | Missing                                    | 2              |
-| Confirmation        | Pattern   | `Confirmation` and 6 parts                                                                                                              | `Questionnaire` with `type="approval"`                                                              | Missing                                    | 2              |
-| Chain of Thought    | Pattern   | `ChainOfThought` and 6 parts, `useChainOfThought`                                                                                       | `ChainOfThought`, `ChainOfThoughtStep`                                                              | Partial                                    | 2              |
-| Plan                | Pattern   | `Plan` and 7 parts                                                                                                                      | `Plan`                                                                                              | Partial                                    | 2              |
-| Task                | Pattern   | `Task`, `TaskTrigger`, `TaskContent`, `TaskItem`, `TaskItemFile`                                                                        | `Task`                                                                                              | Partial                                    | 2              |
-| Queue               | Pattern   | `Queue` and 14 parts                                                                                                                    | `Queue`, `QueueSection`, `QueueItem`                                                                | Missing                                    | 2              |
-| Subagent            | Pattern   | `Agent` and 6 parts                                                                                                                     | `Subagent`                                                                                          | Missing                                    | 2              |
-| Questionnaire       | Primitive | `Question` and 7 parts                                                                                                                  | `Questionnaire`                                                                                     | Missing                                    | 2              |
-| Sources             | Pattern   | `Sources`, `SourcesTrigger`, `SourcesContent`, `Source`                                                                                 | `Sources`                                                                                           | Missing                                    | Response team  |
-| Inline Citation     | Pattern   | `InlineCitation` and 13 parts                                                                                                           | `InlineCitation`                                                                                    | Missing                                    | Response team  |
-| Model Selector      | Pattern   | `ModelSelector` and 13 parts                                                                                                            | `ModelSelector`                                                                                     | Missing                                    | 1              |
-| Context             | Pattern   | `Context` and 9 parts                                                                                                                   | `ContextUsage`                                                                                      | Missing                                    | 1              |
-| Checkpoint          | Pattern   | `Checkpoint`, `CheckpointIcon`, `CheckpointTrigger`                                                                                     | `Checkpoint`                                                                                        | Missing                                    | Response team  |
-| File Tree           | Pattern   | `FileTree`, `FileTreeFolder`, `FileTreeFile`, `FileTreeIcon`, `FileTreeName`, `FileTreeActions`                                         | `FileTree`, `FileTreeFolder`, `FileTreeFile`                                                        | `TreeView` (web)                           | Dropped        |
-| Terminal            | Pattern   | `Terminal` and 7 parts                                                                                                                  | `Terminal`                                                                                          | Missing                                    | Dropped        |
-| Stack Trace         | Pattern   | `StackTrace` and 9 parts                                                                                                                | `StackTrace`                                                                                        | Missing                                    | Dropped        |
-| Test Results        | Pattern   | `TestResults`, `TestSuite`, `Test` and 14 parts                                                                                         | `TestResults`, `TestSuite`, `TestCase`                                                              | Missing                                    | Dropped        |
+| Upstream item       | Kind      | AI SDK exports covered                                                                                                                  | Blade                                                                                               | Today                                                       | Phase or owner |
+| ------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | -------------- |
+| Trace               | Primitive | (none; upstream only)                                                                                                                   | `Trace`, `TraceItem`                                                                                | Ships inside `ChatMessage`; new component in review (#4190) | 0              |
+| Shimmer             | Primitive | `Shimmer`                                                                                                                               | `ChatMessage` `isLoading` + `loadingText` (reused; no new component)                                | Ships                                                       | 0              |
+| Code Block          | Primitive | `CodeBlock` and 12 parts                                                                                                                | `CodeBlock`                                                                                         | In review (#4191); private one in `GenUI`                   | 0              |
+| Marker              | Primitive | (none; upstream only)                                                                                                                   | `Marker`                                                                                            | Missing                                                     | Response team  |
+| Attachment          | Primitive | `Attachments`, `Attachment` and 7 parts                                                                                                 | `FileUploadItem` (extended; no new component)                                                       | Ships; compact chip in `ChatInput` (#4134)                  | 0              |
+| Message Scroller    | Primitive | (none; upstream only)                                                                                                                   | None. Teams build their own scroll area                                                             | Missing                                                     | Not offered    |
+| Message (primitive) | Primitive | (none; upstream only)                                                                                                                   | `ChatMessage` (extended), `ChatMessageGroup`                                                        | Partial                                                     | Response team  |
+| Bubble              | Primitive | (none; upstream only)                                                                                                                   | `ChatMessage` bubble styles                                                                         | Partial                                                     | Response team  |
+| Chat                | Pattern   | `Conversation`, `ConversationContent`, `ConversationEmptyState`, `ConversationScrollButton`                                             | None. Teams build their own scroll area, with `EmptyState` for the empty chat                       | Missing                                                     | Not offered    |
+| Message             | Pattern   | `Message`, `MessageContent`, `MessageResponse`, `MessageActions`, `MessageAction`, `MessageToolbar`, `MessageBranch` and 5 branch parts | `ChatMessage`, `ChatMessageResponse`, `IconButton` (reused in `footerActions`), `ChatMessageBranch` | Partial                                                     | Response team  |
+| Prompt Input        | Pattern   | `PromptInput` and about 30 parts and hooks                                                                                              | `ChatInput` (extended), `ChatInputButton`                                                           | Extended in #4096; `tools` not yet                          | 1              |
+| Suggestion          | Pattern   | `Suggestions`, `Suggestion`                                                                                                             | `SuggestionGroup`, `Suggestion`                                                                     | In review (#4193)                                           | 1              |
+| Reasoning           | Pattern   | `Reasoning`, `ReasoningTrigger`, `ReasoningContent`, `useReasoning`                                                                     | `ChainOfThought` (thought rows)                                                                     | Partial                                                     | 2              |
+| Tool                | Pattern   | `Tool`, `ToolHeader`, `ToolContent`, `ToolInput`, `ToolOutput`, `getStatusBadge`                                                        | `Tool`                                                                                              | Missing                                                     | 2              |
+| Confirmation        | Pattern   | `Confirmation` and 6 parts                                                                                                              | `ApprovalRequest`                                                                                   | Designed, not built                                         | 2              |
+| Chain of Thought    | Pattern   | `ChainOfThought` and 6 parts, `useChainOfThought`                                                                                       | `ChainOfThought`, `ChainOfThoughtStep`                                                              | Partial                                                     | 2              |
+| Plan                | Pattern   | `Plan` and 7 parts                                                                                                                      | `Plan`                                                                                              | In review (#4194)                                           | 2              |
+| Task                | Pattern   | `Task`, `TaskTrigger`, `TaskContent`, `TaskItem`, `TaskItemFile`                                                                        | `Task`                                                                                              | Partial                                                     | 2              |
+| Queue               | Pattern   | `Queue` and 14 parts                                                                                                                    | `Queue`, `QueueSection`, `QueueItem`                                                                | `QueueItem` in review (#4194); the rest missing             | 2              |
+| Subagent            | Pattern   | `Agent` and 6 parts                                                                                                                     | `Subagent`                                                                                          | Missing                                                     | 2              |
+| Questionnaire       | Primitive | `Question` and 7 parts                                                                                                                  | `Questionnaire`                                                                                     | In review (#4199)                                           | 2              |
+| Sources             | Pattern   | `Sources`, `SourcesTrigger`, `SourcesContent`, `Source`                                                                                 | `Sources`                                                                                           | Missing                                                     | Response team  |
+| Inline Citation     | Pattern   | `InlineCitation` and 13 parts                                                                                                           | `InlineCitation`                                                                                    | Missing                                                     | Response team  |
+| Model Selector      | Pattern   | `ModelSelector` and 13 parts                                                                                                            | `ModelSelector`                                                                                     | Missing                                                     | 1              |
+| Context             | Pattern   | `Context` and 9 parts                                                                                                                   | `ContextUsage`                                                                                      | Missing                                                     | 1              |
+| Checkpoint          | Pattern   | `Checkpoint`, `CheckpointIcon`, `CheckpointTrigger`                                                                                     | `Checkpoint`                                                                                        | Missing                                                     | Response team  |
+| File Tree           | Pattern   | `FileTree`, `FileTreeFolder`, `FileTreeFile`, `FileTreeIcon`, `FileTreeName`, `FileTreeActions`                                         | `FileTree`, `FileTreeFolder`, `FileTreeFile`                                                        | `TreeView` (web)                                            | Dropped        |
+| Terminal            | Pattern   | `Terminal` and 7 parts                                                                                                                  | `Terminal`                                                                                          | Missing                                                     | Dropped        |
+| Stack Trace         | Pattern   | `StackTrace` and 9 parts                                                                                                                | `StackTrace`                                                                                        | Missing                                                     | Dropped        |
+| Test Results        | Pattern   | `TestResults`, `TestSuite`, `Test` and 14 parts                                                                                         | `TestResults`, `TestSuite`, `TestCase`                                                              | Missing                                                     | Dropped        |
 
 Phases follow dependencies: phases 1 and 2 are built from phase 0, and components within one phase can be built in parallel. Rows marked "Response team" are reference only, and "Dropped" rows are out of scope.
 
@@ -294,32 +327,30 @@ Blade already has the shimmer. `ChatMessage` with `isLoading` and `loadingText` 
 
 ### CodeBlock
 
-Code, JSON, terminal output or diffs, with a copy button. Built from the private markdown code block in `GenUI/GenUIComponents.web.tsx`.
+Code, JSON or terminal output as plain text, with a copy button and line numbers. In review in #4191. The private markdown code block in `GenUI/GenUIComponents.web.tsx` can move to it later.
 
-| Blade prop        | Type                                                      | Default     | Maps to                                                    |
-| ----------------- | --------------------------------------------------------- | ----------- | ---------------------------------------------------------- |
-| `code`            | `string`                                                  | required    | AI SDK `code`, upstream children                           |
-| `language`        | `string` (`'json'`, `'ansi'` and `'text'` coloured in v1) | `'text'`    | AI SDK `language`, upstream `useHighlightedCode(language)` |
-| `title`           | `string`                                                  | none        | `CodeBlockTitle`, `CodeBlockFilename`                      |
-| `showLineNumbers` | `boolean`                                                 | `false`     | AI SDK `showLineNumbers`, upstream `lineNumbers`           |
-| `startLine`       | `number`                                                  | `1`         | Upstream `startLine`                                       |
-| `shouldWrapLines` | `boolean`                                                 | `false`     | Upstream `wrap`                                            |
-| `lineDecorations` | `Record<number, 'added' \| 'removed' \| 'highlighted'>`   | none        | Upstream `CodeBlockLine variant`                           |
-| `size`            | `'small' \| 'medium'`                                     | `'medium'`  | Upstream `size` (`sm`, `default`)                          |
-| `color`           | `'neutral' \| 'negative'`                                 | `'neutral'` | Upstream `variant` (`default`, `destructive`)              |
-| `maxHeight`       | Blade size token or `number`                              | none        | `max-h-64`                                                 |
-| `onCopy`          | `({ code }) => void`                                      | none        | `CodeBlockCopyButton onCopy`                               |
-| `actions`         | `React.ReactElement`                                      | none        | `CodeBlockActions` (e.g. a language `Dropdown`)            |
-| `footer`          | `React.ReactElement`                                      | none        | Upstream `CodeBlockFooter` ("Show more")                   |
+| Blade prop        | Type                      | Default     | Maps to                                                                         |
+| ----------------- | ------------------------- | ----------- | ------------------------------------------------------------------------------- |
+| `code`            | `string`                  | required    | AI SDK `code`, upstream children                                                |
+| `title`           | `string`                  | none        | `CodeBlockTitle`, `CodeBlockFilename`                                           |
+| `language`        | `string`                  | none        | AI SDK `language`. A label at the end of the header; it doesn't colour the code |
+| `showLineNumbers` | `boolean`                 | `true`      | AI SDK `showLineNumbers`, upstream `lineNumbers`                                |
+| `showHeader`      | `boolean`                 | `true`      | (Blade addition) The row with the title, language and copy button               |
+| `size`            | `'small' \| 'medium'`     | `'medium'`  | Upstream `size` (`sm`, `default`)                                               |
+| `color`           | `'neutral' \| 'negative'` | `'neutral'` | Upstream `variant` (`default`, `destructive`)                                   |
+| `onCopy`          | `({ code }) => void`      | none        | `CodeBlockCopyButton onCopy`                                                    |
 
-- The copy button is built in. It shows a check for 2 seconds (AI SDK `timeout` default). Line numbers and diff markers are left out of the copied text.
-- Content is always plain text. ANSI colour codes become styled text, never HTML.
-- Web: `pre` and `code` with `dir="ltr"`, focusable so keyboard users can scroll it. Line numbers are hidden from screen readers. Diff lines carry a `+` or `−` marker as well as colour. "Copied" is announced through `LiveAnnouncer`.
-- Native: monospace `Text` inside a horizontal `ScrollView` when lines don't wrap.
+- Content is always plain text, never HTML or markdown.
+- Long lines scroll sideways, so the code keeps its shape. Tabs are two spaces wide.
+- The copy button shows a check for 2 seconds (AI SDK `timeout` default), and its label changes from "Copy code" to "Copied". Line numbers are left out of the copied text and hidden from screen readers.
+- On web, the copy button hides where the browser gives no clipboard, such as a page not served over https.
+- On native, Blade ships no clipboard library. The copy button shows only when `onCopy` is set, and the product copies the code there.
+
+**Not in the first version:** `startLine`, `shouldWrapLines` (upstream `wrap`), `lineDecorations` (added, removed and highlighted lines), `maxHeight`, `actions`, `footer`, and colour for any language, including ANSI. Each can be added without breaking anything. `Tool` needs a height limit for long output, so `maxHeight` is the most likely next one.
 
 ### Trace and TraceItem
 
-The one step row that every agent pattern is built from, after Claude's activity log, as Linear and Supabase also show. A row has a status marker, a grey verb, the thing it acted on, an optional description such as a duration, and a chevron that opens details. The marker is a small dot or ring that shows the step's state (see the table below). The star from `ChatMessage`'s reasoning step, now in primary blue, marks only the parent that is working, such as the `ChainOfThought` header, so it shows once per run. `ChainOfThought`, `Tool`, `Task`, `Subagent` and `ChatMessage`'s `reasoningTraces` render their steps as `TraceItem`s. `Plan` and `Queue` are checklists and use `QueueItem` rows instead.
+In review in #4190. The one step row that every agent pattern is built from, after Claude's activity log, as Linear and Supabase also show. A row has a status marker, a grey verb, the thing it acted on, an optional description such as a duration, and a chevron that opens details. The marker is a small dot or ring that shows the step's state (see the table below). The star from `ChatMessage`'s reasoning step, now in primary blue, marks only the parent that is working, such as the `ChainOfThought` header, so it shows once per run. `ChainOfThought`, `Tool`, `Task`, `Subagent` and `ChatMessage`'s `reasoningTraces` will render their steps as `TraceItem`s. `Plan` and `Queue` are checklists and use `QueueItem` rows instead.
 
 ```jsx
 <Trace title="Explored 3 steps">
@@ -337,52 +368,56 @@ The one step row that every agent pattern is built from, after Claude's activity
 | --------------------------------------------------- | ------------------ | -------- | ------------------------------------------------------------------------------------------------------------- |
 | `children`                                          | `React.ReactNode`  | required | `Trace` children                                                                                              |
 | `title`                                             | `string`           | required | (Blade addition) The summary line, such as "Explored 3 steps". The card of steps shows only when it is opened |
+| `description`                                       | `string`           | none     | (Blade addition) Short detail after the title, such as "0:12"                                                 |
 | `isExpanded`, `defaultIsExpanded`, `onExpandChange` | Blade expand props | `false`  | Opens the card under the title                                                                                |
 
 - The list is a bordered card (`border.radius.medium`, `surface.border.gray.muted`) with one row per step and dividers between rows.
-- A 1 px vertical line (`surface.border.gray.subtle`) joins the markers, so the card reads as a timeline. It starts at the first marker, ends at the last, leaves a small gap around each marker, and runs past open details. `Trace` draws it from each row's position, so there is no prop. A one-row trace, such as `Tool`, has no line.
+- A 1 px vertical line (`surface.border.gray.subtle`) joins the markers, so the card reads as a timeline. It starts at the first marker, ends at the last, leaves a small gap around each marker, and runs past open details. `Trace` draws it from each row's position, so there is no prop. A one-row trace has no line.
 - Dividers between rows start where the text starts, so they never cross the line.
 - `ChainOfThought`, `Task` and `Subagent` use the same card and line under their own header, so the card inside them has no title of its own (Figma: `_Trace Body`). `Plan` and `Queue` are checklists without the line (see `QueueItem`).
-- **Folded by default.** Every agent view starts as its title line, and the card of steps shows only when someone opens it: `Trace`, `ChainOfThought`, `Task`, `Subagent` and a `Tool` on its own. `Plan` is the one exception and opens straight away; `Queue` sections, also a to-do list, stay open too. A step waiting for approval stays folded too, with its "Needs approval" badge, and a working header says "Waiting for your approval". The approval itself shows above the chat input (see Approvals under `Questionnaire`).
+- **Folded by default.** Every agent view starts as its title line, and the card of steps shows only when someone opens it: `Trace`, `ChainOfThought`, `Task`, `Subagent` and a `Tool` on its own. `Plan` is the one exception and opens straight away; `Queue` sections, also a to-do list, stay open too. A step waiting for approval stays folded too, with its "Needs approval" badge, and a working header says "Waiting for your approval". The approval itself shows above the chat input (see [ApprovalRequest](#approvalrequest)).
 
 **TraceItem**
 
-| Blade prop                                          | Type                                                                             | Default       | Maps to                                                                       |
-| --------------------------------------------------- | -------------------------------------------------------------------------------- | ------------- | ----------------------------------------------------------------------------- |
-| `title`                                             | `string`                                                                         | required      | `TraceTitle`. The verb, such as "Searched payments"                           |
-| `target`                                            | `string`                                                                         | none          | (Blade addition) What the step acted on, in darker text, cut to one line      |
-| `description`                                       | `string`                                                                         | none          | `TraceDescription`, shown at the end of the row (such as "0.4s")              |
-| `status`                                            | `'pending' \| 'running' \| 'completed' \| 'waiting' \| 'error' \| 'interrupted'` | `'completed'` | `TraceLine status` (no status means completed). `waiting` is a Blade addition |
-| `kind`                                              | `'action' \| 'thought'`                                                          | `'action'`    | Linear `thought` activity. Narration with a grey dot                          |
-| `icon`                                              | `IconComponent`                                                                  | status marker | `TraceIcon` before the title                                                  |
-| `trailing`                                          | `React.ReactElement`                                                             | none          | `TraceIcon` after the title, or a `Badge` such as "Needs approval"            |
-| `children`                                          | `React.ReactNode`                                                                | none          | `TraceCollapsibleContent`. Makes the row a toggle                             |
-| `isExpanded`, `defaultIsExpanded`, `onExpandChange` | Blade expand props                                                               | `false`       | `TraceCollapsible open`, `defaultOpen`, `onOpenChange`                        |
-| `shouldUnmountWhenHidden`                           | `boolean`                                                                        | `true`        | `TraceCollapsibleContent keepMounted` (inverse)                               |
-| `href`, `target`                                    | Link props                                                                       | none          | `TraceLine` inside `<a>`                                                      |
-| `onClick`                                           | `() => void`                                                                     | none          | `TraceLine` inside a Dialog, Sheet or Popover trigger                         |
+| Blade prop                                          | Type                                                                         | Default    | Maps to                                                                   |
+| --------------------------------------------------- | ---------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------- |
+| `title`                                             | `string`                                                                     | required   | `TraceTitle`. The verb, such as "Searched payments"                       |
+| `target`                                            | `string`                                                                     | none       | (Blade addition) What the step acted on, in darker text, cut to one line  |
+| `description`                                       | `string`                                                                     | none       | `TraceDescription`, shown at the end of the row (such as "0.4s")          |
+| `type`                                              | `'action' \| 'thought'`                                                      | `'action'` | Linear `thought` activity. Narration with a grey dot                      |
+| `status`                                            | `'pending' \| 'running' \| 'done' \| 'error' \| 'approval' \| 'interrupted'` | `'done'`   | `TraceLine status` (no status means done). `approval` is a Blade addition |
+| `children`                                          | `React.ReactNode`                                                            | none       | `TraceCollapsibleContent`. Makes the row a toggle                         |
+| `isExpanded`, `defaultIsExpanded`, `onExpandChange` | Blade expand props                                                           | `false`    | `TraceCollapsible open`, `defaultOpen`, `onOpenChange`                    |
+
+The status names are not final: `QueueItem` says `completed` where `TraceItem` says `done`. We suggest `completed` in both, before either PR merges (see [Open Questions](#open-questions)).
 
 States, matching upstream's meaning with Blade visuals:
 
-| Status        | Marker                                                             | Verb                                  | Added for screen readers |
-| ------------- | ------------------------------------------------------------------ | ------------------------------------- | ------------------------ |
-| `pending`     | Dashed grey ring, 8 px                                             | Grey                                  | "Not started"            |
-| `running`     | Grey ring with a blue arc that spins, 8 px                         | Primary blue, with the shared shimmer | "In progress"            |
-| `completed`   | Blue dot, 6 px, or the item's `icon`                               | Grey                                  | none                     |
-| `waiting`     | Orange dot, 6 px, with a `trailing` badge such as "Needs approval" | Grey                                  | "Waiting for you"        |
-| `error`       | Red dot, 6 px                                                      | Negative colour                       | "Failed"                 |
-| `interrupted` | Solid grey ring, 8 px                                              | Grey ("Stopped")                      | "Stopped"                |
+| Status        | Marker                                                               | Verb             | Planned for screen readers |
+| ------------- | -------------------------------------------------------------------- | ---------------- | -------------------------- |
+| `pending`     | Dashed grey ring, 8 px                                               | Grey             | "Not started"              |
+| `running`     | Grey ring with a blue arc that spins, 8 px                           | Primary blue     | "In progress"              |
+| `done`        | Blue dot, 6 px                                                       | Grey             | none                       |
+| `approval`    | Orange dot, 6 px, with a "Needs approval" badge that shows by itself | Grey             | none; the badge says it    |
+| `error`       | Red dot, 6 px                                                        | Negative colour  | "Failed"                   |
+| `interrupted` | Solid grey ring, 8 px                                                | Grey ("Stopped") | "Stopped"                  |
 
-- **Drawn shapes, not icons.** Markers come from one internal component, `_TraceMarker` (Figma: `_Trace Marker`), shared by `TraceItem` and the headers of `ChainOfThought`, `Plan`, `Task`, `Subagent` and a lone `Tool`. Its `status` adds `thought` and `working` (the star) to the row states. It draws simple shapes, so they all carry about the same weight: dots are 6 px, and rings are 8 px with a 1 px line. Tokens: the dashed ring is `surface.icon.gray.disabled`; the running track is `surface.border.gray.normal` with the arc in `interactive.background.primary.default`; done uses the same blue; waiting is `feedback.icon.notice.intense`; error is `feedback.icon.negative.intense`; stopped is `surface.icon.gray.muted`; thought is `interactive.background.neutral.disabled`. A custom `icon` replaces the marker. Green stays for business outcomes, such as a "Refunded" badge: markers show the agent's progress, not success.
-- **The star marks the parent, not the row.** While a run works, the blue star sits on the outermost header that is working: `ChainOfThought`, `Plan`, `Task`, `Subagent`, or a `Tool` shown on its own. So there is one star per run, and the row that is running inside shows the arc. A `Plan` or `Subagent` nested inside another component counts as a row. Once work ends, headers use the same dots: blue when done, red when something failed, and the solid grey ring when stopped.
-- **Thought rows** (`kind="thought"`) have no status. They get a grey dot, sit at the same level as other rows, and are read as plain text. The dot is hidden from screen readers.
-- **Colour and words together.** Several states are dots that differ only by colour, so the words change with the state too: a failed verb is red and says what went wrong ("Couldn't…"), a running verb is blue and in the present tense, a waiting row has its badge, and each state has the screen-reader text above. The rings (not started, running, stopped) differ by shape. Running and done share blue, so they differ by shape (a ring with an arc, or a dot) and by tense.
-- **Motion.** The arc turns once a second. With reduced motion it stays still.
+- **Drawn shapes, not icons.** Markers come from one internal component (Figma: `_Trace Marker`). It draws simple shapes, so they all carry about the same weight: dots are 6 px, and rings are 8 px with a 1 px line. Tokens: the dashed ring is `surface.icon.gray.disabled`; the running track is `surface.border.gray.muted` with the arc in `interactive.background.primary.default`; done uses the same blue; approval is `feedback.icon.notice.intense`; error is `feedback.icon.negative.intense`; stopped is `surface.icon.gray.muted`; thought is `interactive.background.neutral.disabled`. Green stays for business outcomes, such as a "Refunded" badge: markers show the agent's progress, not success.
+- **The star marks the parent, not the row.** While a run works, the blue star sits on the outermost header that is working: `ChainOfThought`, `Plan`, `Task`, `Subagent`, or a `Tool` shown on its own. So there is one star per run, and the row that is running inside shows the arc. A `Plan` or `Subagent` nested inside another component counts as a row. Once work ends, headers use dots and rings: blue when done, red when something failed, and a grey ring when stopped. `Trace` itself always shows the blue dot in its header.
+- **Thought rows** (`type="thought"`) have no status. They get a grey dot, sit at the same level as other rows, and are read as plain text. The dot is hidden from screen readers.
+- **Colour and words together.** Several states are dots that differ only by colour, so the words change with the state too: a failed verb is red and says what went wrong ("Couldn't…"), a running verb is blue and in the present tense, and a row waiting for approval has its badge. The rings (not started, running, stopped) differ by shape. Running and done share blue, so they differ by shape (a ring with an arc, or a dot) and by tense.
+- **Motion.** The arc turns once a second. With reduced motion it stays still, and it stops while the list is folded.
 - Rows open with a chevron that turns when open. Details sit indented under the verb: output in a `CodeBlock`, search results as hostname badges, or images. Approvals never open inside a row; they show above the chat input.
 - Rows nest: a `TraceItem`'s `children` can hold another `Trace`.
-- The verb follows the state: present tense while running, past tense when done. The full title and target together are the accessible name.
-- Web: `Trace` is a list. An expandable row is a `<button>` with `aria-expanded`. Icons are `aria-hidden`. Native: `accessibilityRole="button"` and `accessibilityState={{ expanded }}`.
-- `ChatMessage`'s `reasoningTraces` props keep working and render a `Trace` internally. **This changes how a shipped component looks:** its steps move from the dots-and-connectors list to these rows in a card, still joined by a line, and the running step shows the arc instead of the star. No props change.
+- The verb follows the state: present tense while running, past tense when done.
+- Web: an expandable row is a `<button>` with `aria-expanded`. Markers are hidden from screen readers. Native: `accessibilityRole="button"` and `accessibilityState={{ expanded }}`.
+- `ChatMessage`'s `reasoningTraces` props will keep working and render a `Trace` internally. This is not part of #4190. **It will change how a shipped component looks:** its steps move from the dots-and-connectors list to these rows in a card, still joined by a line, and the running step shows the arc instead of the star. No props change.
+
+**Not in the first version**
+
+- Status text for screen readers, and list semantics on web. #4190 relies on the title's wording and the badge. `QueueItem` already reads its status, so `TraceItem` should match it.
+- The shimmer on a running verb. It waits for the shared `ShimmerText` described above.
+- `icon`, `trailing`, `href` and `target` as a link, `onClick`, and `shouldUnmountWhenHidden`. `Tool` on its own needs the star and `Task` needs file links, so those two decide how these are added.
 
 ### Attachment: reuse FileUploadItem
 
@@ -525,26 +560,27 @@ The AI SDK's command palette, tabs and hover card parts (`PromptInputCommand*`, 
 
 ### Suggestion and SuggestionGroup
 
-One-press prompts.
+One-press prompts. In review in #4193.
 
 **Suggestion**
 
-| Blade prop   | Type                  | Default    | Maps to                           |
-| ------------ | --------------------- | ---------- | --------------------------------- |
-| `children`   | `string`              | required   | Visible label (AI SDK `children`) |
-| `value`      | `string`              | `children` | AI SDK `suggestion`               |
-| `onClick`    | `({ value }) => void` | none       | AI SDK `onClick(suggestion)`      |
-| `icon`       | `IconComponent`       | none       | (Blade addition, chip look only)  |
-| `isDisabled` | `boolean`             | `false`    | Button `disabled`                 |
+| Blade prop   | Type                  | Default    | Maps to                                                                   |
+| ------------ | --------------------- | ---------- | ------------------------------------------------------------------------- |
+| `children`   | `string`              | required   | Visible label (AI SDK `children`)                                         |
+| `value`      | `string`              | `children` | AI SDK `suggestion`                                                       |
+| `onClick`    | `({ value }) => void` | none       | AI SDK `onClick(suggestion)`. Runs before the group's `onSuggestionClick` |
+| `icon`       | `IconComponent`       | none       | (Blade addition, chip look only)                                          |
+| `isDisabled` | `boolean`             | `false`    | Button `disabled`                                                         |
 
 **SuggestionGroup**
 
-| Blade prop           | Type                            | Default               | Maps to                          |
-| -------------------- | ------------------------------- | --------------------- | -------------------------------- |
-| `children`           | Suggestion elements             | required              | `Suggestions`                    |
-| `layout`             | `'scroll' \| 'wrap' \| 'stack'` | `'scroll'`            | Both libraries scroll sideways   |
-| `isDisabled`         | `boolean`                       | `false`               | (Blade addition)                 |
-| `accessibilityLabel` | `string`                        | `'Suggested prompts'` | (Blade addition: `role="group"`) |
+| Blade prop           | Type                            | Default               | Maps to                                                                        |
+| -------------------- | ------------------------------- | --------------------- | ------------------------------------------------------------------------------ |
+| `children`           | Suggestion elements             | required              | `Suggestions`                                                                  |
+| `layout`             | `'scroll' \| 'wrap' \| 'stack'` | `'scroll'`            | Both libraries scroll sideways                                                 |
+| `onSuggestionClick`  | `({ value }) => void`           | none                  | (Blade addition) One handler for the whole group. Most products need only this |
+| `isDisabled`         | `boolean`                       | `false`               | (Blade addition)                                                               |
+| `accessibilityLabel` | `string`                        | `'Suggested prompts'` | (Blade addition: `role="group"`)                                               |
 
 - `scroll` matches upstream: one row, scrollbar hidden, the edge with more content fades. `wrap` is a Blade addition.
 - The fade is a mask on the row (CSS `mask-image`), not a coloured overlay. It blends into any surface, including gray subtle, moderate and intense, in light and dark themes, so no surface prop is needed. This differs from `Carousel`, which takes a `scrollOverlayColor` and paints a gradient in that colour. Each fade is 48 px. The end fade shows while more chips are hidden to the right. The start fade shows once the row has been scrolled. Blade already uses `mask-image` in `SliderTrack` and `TabNavIndicator`.
@@ -553,7 +589,7 @@ One-press prompts.
 - `scroll` and `wrap` show each suggestion with `Chip`'s look at size small, unselected. Upstream uses a fully rounded pill here; Blade uses its own Chip shape instead. That means height 28, `spacing.3` side padding plus `spacing.2` around the label, `border.radius.small`, `surface.background.gray.intense` background, a thin `interactive.border.gray.faded` border, `interactive.background.gray.faded` on hover, body medium `interactive.text.gray.subtle` text, a small (12 px) icon, the shared focus ring, one line with truncation, and a 420 px max width. Gaps are `spacing.3`, the same as a size small `ChipGroup`. The code reads these values from `Chip/chipTokens.ts` so the two never drift apart.
 - `stack` is what Blade already shows in Storybook as "Chat Message with Suggested Questions": numbered rows in `ChatMessage`'s `footerActions`, no icons, `spacing.3` padding and gap, `border.radius.small`, `interactive.background.gray.default` on hover, medium `surface.text.gray.normal` text. Today it is hand-built in the story (`StyledSuggestionButton`, `SuggestedQuestionList`); `SuggestionGroup layout="stack"` makes it a real component with the same look, and the story switches to it.
 - Suggestions look like `Chip`s but are buttons, not `Chip`s. `Chip` is a form control: it renders a hidden checkbox or radio, has to sit inside a `ChipGroup`, and stays selected after a press. A suggestion sends a message, so screen readers should hear "button" and nothing should stay selected.
-- One press per row. After any suggestion is pressed, `SuggestionGroup` disables all of its suggestions. The same prompt can't be sent twice, and it is clear the row has been used. The group turns back on only when it gets a new set of suggestions (a different list of `value`s). Products can also remove the row once the agent replies. This used state sets `aria-disabled` rather than the native `disabled` attribute, so keyboard focus stays on the pressed suggestion instead of jumping to the top of the page. `isDisabled` still covers other cases, such as while the agent is replying.
+- **The group doesn't turn itself off.** The first draft disabled every suggestion after one press. That was dropped: if sending fails, the person would be left with prompts they can't press, and only the product knows what happened. The product sets `isDisabled` on the group while the agent replies, or removes the row.
 - Figma: the Suggestion component has two variants, `chip` (used by scroll and wrap) and `row` (used by stack).
 - Figma: Suggestion Group's scroll variant has a `fade-mask` layer and a `showFade` toggle. It is on by default; turn it off to show the row scrolled to its end. The Suggestion Group doc shows the fade on all three gray surfaces.
 - Figma: the existing Chat Message component has a hidden `showSuggestions` slot. It used to point at a "Suggestions" component from another library that no longer loads in Blade DSL. It now uses the new Suggestion Group (stack), so turning on `showSuggestions` shows the same numbered list as the Storybook example.
@@ -562,12 +598,12 @@ One-press prompts.
 
 Suggestions, chips in a message and Questionnaire can look alike. Pick by what happens when the user presses.
 
-| What the user does                                                               | Use                                    | Why                                                                                                   |
-| -------------------------------------------------------------------------------- | -------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| Presses a prompt, and it is sent as their next message right away                | `Suggestion` in a `SuggestionGroup`    | One press, nothing stays selected. Chip look above the input, row look under a message.               |
-| Picks one or more options inside an agent message, then confirms with a button   | `ChipGroup` inside `ChatMessage`       | The choice stays visibly selected until the user confirms. This is the Storybook "Full Chat Example". |
-| Fills in a short form: several questions, options with descriptions or free text | `Questionnaire`                        | Steps, validation, Back and Skip.                                                                     |
-| Approves or denies an action the agent wants to run                              | `Questionnaire` with `type="approval"` | The exact parameters, a single-use approval, and Deny with a note.                                    |
+| What the user does                                                                 | Use                                 | Why                                                                                                   |
+| ---------------------------------------------------------------------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Presses a prompt, and it is sent as their next message right away                  | `Suggestion` in a `SuggestionGroup` | One press, nothing stays selected. Chip look above the input, row look under a message.               |
+| Picks one or more options inside an agent message, then confirms with a button     | `ChipGroup` inside `ChatMessage`    | The choice stays visibly selected until the user confirms. This is the Storybook "Full Chat Example". |
+| Answers a question the agent asks: one choice, several choices or a written answer | `Questionnaire`                     | One question at a time, with "Something else" for an answer that isn't listed.                        |
+| Approves or denies an action the agent wants to run                                | `ApprovalRequest`                   | The exact details, a single-use approval, and Deny with a note.                                       |
 
 - Don't build send-on-press with `ChipGroup`'s `onChange`. The chip stays selected after the message goes, and screen readers announce a radio button or checkbox.
 - Don't use `Suggestion` for a choice the user should be able to check or change before it is sent.
@@ -637,16 +673,16 @@ Row status, verb and details by `state`, following upstream's meaning:
 | ----------------------------------------------- | ---------------------------------------------------------------------------- | ----------------------------- | ------------------------------------------------- |
 | `input-streaming`, `input-available`            | `running`: the arc (the star when the Tool is on its own), primary blue verb | "Running {toolName}"          | Row only                                          |
 | ...the same, with `isInterrupted`               | `interrupted`: solid grey ring                                               | "Stopped {toolName}"          | Row only                                          |
-| `approval-requested`                            | `waiting`: orange dot and an orange "Needs approval" badge                   | "Wants to run {toolName}"     | Row only. The approval shows above the chat input |
+| `approval-requested`                            | `approval`: orange dot and an orange "Needs approval" badge                  | "Wants to run {toolName}"     | Row only. The approval shows above the chat input |
 | `approval-responded`, approved                  | `running`                                                                    | "Running {toolName}"          | Row only                                          |
 | `approval-responded` or `output-denied`, denied | `interrupted`: solid grey ring                                               | "Didn't run {toolName}"       | Row only                                          |
-| `output-available`                              | `completed`: blue dot                                                        | "Ran {toolName}"              | Opens to the tool name, Input and Output          |
+| `output-available`                              | `done`: blue dot                                                             | "Ran {toolName}"              | Opens to the tool name, Input and Output          |
 | `output-error`                                  | `error`: red dot and red verb                                                | "Couldn't run {toolName}"     | Opens to the tool name, Input and `errorText`     |
 
 - **Readable titles.** Teams should pass `title` as a verb and `target` as the thing it acted on ("Searched payments" and "order 4512"). The verb follows the state: present tense while running, past tense when done. The raw `toolName` then shows only inside the opened details, as a small label for people who need it. The "{verb} {toolName}" defaults are a fallback.
-- **Approval happens at the input.** The row doesn't disappear when approval is needed. It stays in the list with the orange dot and the badge, and the approval `Questionnaire` shows above the chat input. Once decided, the same row updates: approved goes to running, then done, and denied becomes "Didn't …" with the solid grey ring, because it ended without running.
-- **The star on its own.** A `Tool` shown on its own is the parent, so while it runs it passes the blue star as the row's `icon`. Inside a `ChainOfThought` it shows the arc, because the star is on the header.
-- Input and output render in a small `CodeBlock`, capped at 256 px with scrolling. Objects are indented JSON. Text is plain: no HTML, no markdown, no automatic links. Errors use the negative `CodeBlock`.
+- **Approval happens at the input.** The row doesn't disappear when approval is needed. It stays in the list with the orange dot and the badge, and an [`ApprovalRequest`](#approvalrequest) shows above the chat input. Once decided, the same row updates: approved goes to running, then done, and denied becomes "Didn't …" with the solid grey ring, because it ended without running.
+- **The star on its own.** A `Tool` shown on its own is the parent, so while it runs its row shows the blue star instead of the arc. `TraceItem` can't show the star yet, so this needs a small addition. Inside a `ChainOfThought` it shows the arc, because the star is on the header.
+- Input and output render in a small `CodeBlock`, capped at 256 px with scrolling (this needs `maxHeight` on `CodeBlock`). Objects are indented JSON. Text is plain: no HTML, no markdown, no automatic links. Errors use the negative `CodeBlock`.
 - `description` sits at the end of the row, usually the duration ("0.3s").
 - AI SDK's `getStatusBadge` isn't needed: the state is in the marker and the verb.
 
@@ -666,52 +702,52 @@ What the agent did to reach an answer: its thinking, steps, tool calls, search r
 
 - **Header:** it uses `ChatMessage`'s reasoning step. While streaming, it shows the blue star, "Working", an elapsed timer and the current step ("0:42 · Reading refund policy"). When done, it shows the blue dot and "Worked for {duration} · {n} steps", or "{n} steps" without a `duration`. It starts folded, so the steps never push the answer down; people open it to see them. If any step failed, the header shows the red dot.
 - **Thinking only.** When every step is a thought, as with a model that thinks before it answers, the card has one thought row with the thinking text. The header shows the star and "Thinking" with the timer while it streams, then the blue dot and "Thought for {duration} seconds", or "Thought for a few seconds" with no `duration`. If `duration` isn't passed, Blade measures the time between `isStreaming` turning on and off, rounded up, as the AI SDK does. It stays folded unless the person opens it.
-- **Reasoning text** from the AI SDK maps to a `ChainOfThoughtStep` with `kind="thought"`. Long thinking wraps inside the row, and its dot lines up with the first line. AI SDK `useReasoning` (open state and duration) maps to the controlled props.
+- **Reasoning text** from the AI SDK maps to a `ChainOfThoughtStep` with `type="thought"`. Long thinking wraps inside the row, and its dot lines up with the first line. AI SDK `useReasoning` (open state and duration) maps to the controlled props.
 - **Body:** a bordered card (`border.radius.medium`, `surface.border.gray.muted`) with one row per step, separated by dividers, and the `Trace` line joining the markers. Nested steps keep their open state while the summary is closed.
 
 **ChainOfThoughtStep** renders a `TraceItem`, so it has the same row, markers and states.
 
-| Blade prop                                          | Type                                                                             | Default       | Maps to                                                                                |
-| --------------------------------------------------- | -------------------------------------------------------------------------------- | ------------- | -------------------------------------------------------------------------------------- |
-| `title`                                             | `string`                                                                         | required      | `label`. The verb, such as "Searched payments"                                         |
-| `target`                                            | `string`                                                                         | none          | (Blade addition) What the step acted on, cut to one line                               |
-| `status`                                            | `'pending' \| 'running' \| 'completed' \| 'waiting' \| 'error' \| 'interrupted'` | `'completed'` | `status` (`active` is `running`, `complete` is `completed`)                            |
-| `kind`                                              | `'action' \| 'thought'`                                                          | `'action'`    | Linear `thought` activity, AI SDK reasoning text                                       |
-| `description`                                       | `string`                                                                         | none          | `description`                                                                          |
-| `icon`                                              | `IconComponent`                                                                  | status marker | `icon`                                                                                 |
-| `searchResults`                                     | `{ title: string; url?: string }[]`                                              | none          | `ChainOfThoughtSearchResults`, `ChainOfThoughtSearchResult` (badges with the hostname) |
-| `images`                                            | `{ src: string; alt: string; caption?: string }[]`                               | none          | `ChainOfThoughtImage caption`                                                          |
-| `children`                                          | `React.ReactNode`                                                                | none          | Other details, such as a `CodeBlock`                                                   |
-| `isExpanded`, `defaultIsExpanded`, `onExpandChange` | Blade expand props                                                               | `false`       | (Blade addition) Opens the row's details                                               |
+| Blade prop                                          | Type                                                                         | Default       | Maps to                                                                                |
+| --------------------------------------------------- | ---------------------------------------------------------------------------- | ------------- | -------------------------------------------------------------------------------------- |
+| `title`                                             | `string`                                                                     | required      | `label`. The verb, such as "Searched payments"                                         |
+| `target`                                            | `string`                                                                     | none          | (Blade addition) What the step acted on, cut to one line                               |
+| `status`                                            | `'pending' \| 'running' \| 'done' \| 'error' \| 'approval' \| 'interrupted'` | `'done'`      | `status` (`active` is `running`, `complete` is `done`). Same names as `TraceItem`      |
+| `type`                                              | `'action' \| 'thought'`                                                      | `'action'`    | Linear `thought` activity, AI SDK reasoning text                                       |
+| `description`                                       | `string`                                                                     | none          | `description`                                                                          |
+| `icon`                                              | `IconComponent`                                                              | status marker | `icon`                                                                                 |
+| `searchResults`                                     | `{ title: string; url?: string }[]`                                          | none          | `ChainOfThoughtSearchResults`, `ChainOfThoughtSearchResult` (badges with the hostname) |
+| `images`                                            | `{ src: string; alt: string; caption?: string }[]`                           | none          | `ChainOfThoughtImage caption`                                                          |
+| `children`                                          | `React.ReactNode`                                                            | none          | Other details, such as a `CodeBlock`                                                   |
+| `isExpanded`, `defaultIsExpanded`, `onExpandChange` | Blade expand props                                                           | `false`       | (Blade addition) Opens the row's details                                               |
 
 - **Status marker:** each row starts with `TraceItem`'s marker: a dashed ring not started, a grey ring with a blue arc running, a blue dot done, an orange dot waiting, a red dot failed, and a solid grey ring stopped. Thought rows get a grey dot. The blue star sits only on the header while the run works.
 - **Action rows:** after the marker comes the verb in grey, then the target in darker text, then a chevron when the row has details (`searchResults`, `images` or `children`). The verb is primary blue while running and red on error. Teams pass the verb for the current state: present tense while running ("Searching payments"), past tense when done ("Searched payments").
-- **Thought rows:** `kind="thought"` is plain grey narration between steps ("Checking the refund policy"), lined up with the verbs. They sit at the same level as action rows, not nested, and their grey dot keeps them on the timeline.
+- **Thought rows:** `type="thought"` is plain grey narration between steps ("Checking the refund policy"), lined up with the verbs. They sit at the same level as action rows, not nested, and their grey dot keeps them on the timeline.
 - **Details:** an open row shows search results as hostname badges, images with captions, and any `children`, indented under the verb.
 - **Interrupted:** after the person presses Stop, unfinished rows show the solid grey ring and "Stopped".
 
 ### Plan
 
-The steps an agent intends to take, and how far it has got.
+The steps an agent intends to take, and how far it has got. In review in #4194.
 
-| Blade prop                                          | Type                 | Default  | Maps to                                                  |
-| --------------------------------------------------- | -------------------- | -------- | -------------------------------------------------------- |
-| `title`                                             | `string`             | required | `PlanTitle` (e.g. "Plan: reconcile settlements")         |
-| `description`                                       | `string`             | none     | `PlanDescription` (e.g. "2 of 5 done")                   |
-| `children`                                          | QueueItem elements   | required | `PlanContent` steps                                      |
-| `isStreaming`                                       | `boolean`            | `false`  | `isStreaming` (running line with shimmer)                |
-| `action`                                            | `React.ReactElement` | none     | `PlanAction`. Optional, kept for parity; no designed use |
-| `footer`                                            | `React.ReactElement` | none     | `PlanFooter`                                             |
-| `isExpanded`, `defaultIsExpanded`, `onExpandChange` | Blade expand props   | `true`   | `defaultOpen`, Collapsible props                         |
+| Blade prop                                          | Type               | Default  | Maps to                                          |
+| --------------------------------------------------- | ------------------ | -------- | ------------------------------------------------ |
+| `title`                                             | `string`           | required | `PlanTitle` (e.g. "Plan: reconcile settlements") |
+| `children`                                          | QueueItem elements | required | `PlanContent` steps                              |
+| `isStreaming`                                       | `boolean`          | `false`  | `isStreaming`                                    |
+| `isExpanded`, `defaultIsExpanded`, `onExpandChange` | Blade expand props | `true`   | `defaultOpen`, Collapsible props                 |
 
-A plan starts running as soon as it appears. There is no Start or Pause button:
+A plan starts running as soon as it appears. There is no Start or Pause button. `Plan` works out the count ("· 2 of 4 done") and the header's state from its steps, so the two can't disagree:
 
-- **Running.** `isStreaming` is on. The header shows the blue star, the title and the progress ("· 2 of 4 done"). To interrupt, the person uses Stop in the chat input, the same as for any reply.
+- **Running.** `isStreaming` is on. The header shows the blue star, a blue title and the count. To interrupt, the person uses Stop in the chat input or sends a new message, the same as for any reply.
+- **Interrupted.** `isStreaming` is off and a step is `interrupted`. The header shows a grey ring, so a plan that was cut off doesn't look finished.
 - **Done.** The blue dot, the title and "· 4 of 4 done". It can fold to the header line.
 
-Steps that change money, such as creating refunds, ask through an approval `Questionnaire` when they are reached, with the exact parameters. That per-step approval is the control that matters, so the plan doesn't ask for a go-ahead of its own. If a team needs one, the agent asks in words and offers `Suggestion`s such as "Go ahead" and "Change the plan".
+Steps that change money, such as creating refunds, ask through an [`ApprovalRequest`](#approvalrequest) when they are reached, with the exact details. That per-step approval is the control that matters, so the plan doesn't ask for a go-ahead of its own. If a team needs one, the agent asks in words and offers `Suggestion`s such as "Go ahead" and "Change the plan".
 
-The header ends with a chevron. The steps are a checklist of `QueueItem`s, the same row `Queue` uses, usually without actions: a dashed circle to do, a blue arc in progress, and a grey check when done, with done steps dimmed. A plan is a to-do list, not a log, so it has no timeline line and no dividers. `PlanTrigger` is not needed: the whole header toggles.
+The header ends with a chevron. The steps are a checklist of `QueueItem`s, the same row `Queue` uses. A plan is a to-do list, not a log, so it has no timeline line and no dividers. `PlanTrigger` is not needed: the whole header toggles.
+
+**Not in the first version:** `description` (`PlanDescription`), because the count is worked out from the steps, and `action` and `footer` (`PlanAction`, `PlanFooter`), because no design uses them. The running title is blue without a shimmer until `ShimmerText` is shared.
 
 ### Task
 
@@ -747,23 +783,32 @@ The Queue sits in the same bordered card as `Trace`: `surface.background.gray.in
 
 Each section opens with a full-width header band (`surface.background.gray.subtle`) holding the icon, the label with its count ("2 to do"), and the chevron at the end, as in `ChainOfThought` and `Plan`. The whole band toggles the section.
 
-**QueueItem**
+**QueueItem** (in review with `Plan` in #4194; `Queue` and `QueueSection` are not built)
 
-| Blade prop    | Type                                    | Default     | Maps to                                                     |
-| ------------- | --------------------------------------- | ----------- | ----------------------------------------------------------- |
-| `title`       | `string`                                | required    | `QueueItemContent`                                          |
-| `description` | `string`                                | none        | `QueueItemDescription` (upstream makes the item expandable) |
-| `status`      | `'pending' \| 'running' \| 'completed'` | `'pending'` | `completed` boolean, upstream in-progress state             |
-| `attachments` | `FileUploadItem` elements               | none        | `QueueItemAttachment`, `QueueItemImage`, `QueueItemFile`    |
-| `actions`     | `React.ReactElement` (icon buttons)     | none        | `QueueItemActions`, `QueueItemAction`                       |
+| Blade prop | Type                                                     | Default     | Maps to                                                                            |
+| ---------- | -------------------------------------------------------- | ----------- | ---------------------------------------------------------------------------------- |
+| `title`    | `string`                                                 | required    | `QueueItemContent`                                                                 |
+| `status`   | `'pending' \| 'running' \| 'interrupted' \| 'completed'` | `'pending'` | `completed` boolean, upstream in-progress state. `interrupted` is a Blade addition |
+
+These three are still planned, and come with `Queue`:
+
+| Blade prop    | Type                                | Default | Maps to                                                     |
+| ------------- | ----------------------------------- | ------- | ----------------------------------------------------------- |
+| `description` | `string`                            | none    | `QueueItemDescription` (upstream makes the item expandable) |
+| `attachments` | `FileUploadItem` elements           | none    | `QueueItemAttachment`, `QueueItemImage`, `QueueItemFile`    |
+| `actions`     | `React.ReactElement` (icon buttons) | none    | `QueueItemActions`, `QueueItemAction`                       |
 
 Each item is a checklist row, and `Plan` uses the same row for its steps.
 
-- **Marker:** an internal `_ChecklistMarker` (Figma: `_Checklist Marker`), shared by `QueueItem` and therefore `Plan`. It is a 12 px circle with a 1.5 px line. To do is a dashed grey ring (`surface.icon.gray.disabled`). In progress is a grey ring (`surface.border.gray.normal`) with a primary blue arc (`interactive.background.primary.default`) that turns (it stays still with reduced motion). Done is a filled grey circle (`surface.icon.gray.disabled`) with a white check. The shape alone tells the three states apart.
-- **Done items** are dimmed (`surface.text.gray.disabled`) instead of struck through, so attention lands on what's left.
+- **Marker:** an internal component (Figma: `_Checklist Marker`), shared by `QueueItem` and therefore `Plan`. It is a 12 px circle. The shape alone tells the four states apart:
+  - To do is a dashed grey ring with a 1.5 px line (`surface.icon.gray.disabled`).
+  - In progress is a grey ring (`surface.border.gray.normal`) with a primary blue arc (`interactive.background.primary.default`) that turns. It stays still with reduced motion.
+  - Interrupted is a grey ring with three dots (`surface.icon.gray.muted`). Its line is 1 px, because its grey is darker and a 1.5 px line looked too heavy beside the others.
+  - Done is a filled grey circle (`surface.icon.gray.disabled`) with a white check.
+- **Done items** are dimmed (`surface.text.gray.disabled`) instead of struck through, so attention lands on what's left. An interrupted item keeps full-strength text (`surface.text.gray.normal`), so it is easy to see where the agent stopped.
 - **Layout:** rows have `spacing.2` above and below and `spacing.4` at the sides, with no dividers and no connector line, because a to-do list is not a trace.
-- **Screen readers:** each item reads its state ("To do", "In progress", "Done") before the title.
-- Actions show on hover or focus on web, and always on touch screens.
+- **Screen readers:** each item reads its state ("To do", "In progress", "Interrupted", "Done") before the title.
+- Actions, once built, show on hover or focus on web, and always on touch screens.
 
 ### Subagent
 
@@ -788,80 +833,109 @@ Title follows `Tool`: "Running {name}", "Ran {name}" or "Failed to run {name}". 
 
 ### Questionnaire
 
-A short form the agent asks the user to fill in: single choice, multiple choice or free text, one question at a time. Covers upstream's `Questionnaire` and AI SDK's `Question`.
+Questions the agent asks before it carries on: one choice, several choices or a written answer, one question at a time. It covers upstream's `Questionnaire` and AI SDK's `Question`. In review in #4199. To approve an action, use [`ApprovalRequest`](#approvalrequest) instead.
 
-| Blade prop                                                       | Type                                                          | Default                                  | Maps to                                                                            |
-| ---------------------------------------------------------------- | ------------------------------------------------------------- | ---------------------------------------- | ---------------------------------------------------------------------------------- |
-| `type`                                                           | `'form' \| 'approval'`                                        | `'form'`                                 | (Blade addition) `approval` asks to approve an action instead: see Approvals below |
-| `questions`                                                      | `QuestionnaireQuestion[]` (below)                             | required for `form`                      | Upstream `items`, `QuestionnaireItem`                                              |
-| `value`, `defaultValue`, `onChange`                              | `Record<string, { selectedValues: string[]; text?: string }>` | empty                                    | AI SDK `value`, `defaultValue`, `onValueChange`                                    |
-| `questionIndex`, `defaultQuestionIndex`, `onQuestionIndexChange` | `number`                                                      | `0`                                      | Upstream `item`, `defaultItem`, `onItemChange`                                     |
-| `shortcuts`                                                      | `'letters' \| 'numbers' \| 'none'`                            | `'none'`                                 | Upstream `shortcuts`                                                               |
-| `onSubmit`                                                       | `({ answers }) => void \| Promise<void>`                      | required                                 | `onSubmit`                                                                         |
-| `isDisabled`                                                     | `boolean`                                                     | `false`                                  | AI SDK `disabled`                                                                  |
-| `submitText`, `nextText`, `previousText`, `skipText`             | `string`                                                      | `'Submit'`, `'Next'`, `'Back'`, `'Skip'` | Navigation buttons                                                                 |
-| `suggestedText`                                                  | `string`                                                      | `'Suggested'`                            | (Blade addition) The tag on a suggested option                                     |
+| Blade prop              | Type                                                          | Default                                            | Maps to                                                      |
+| ----------------------- | ------------------------------------------------------------- | -------------------------------------------------- | ------------------------------------------------------------ |
+| `questions`             | `QuestionnaireQuestion[]` (below)                             | required                                           | Upstream `items`, `QuestionnaireItem`                        |
+| `value`, `defaultValue` | `Record<string, { selectedValues: string[]; text?: string }>` | empty                                              | AI SDK `value`, `defaultValue`                               |
+| `onChange`              | `({ value }) => void`                                         | none                                               | AI SDK `onValueChange`                                       |
+| `onSubmit`              | `({ value }) => void`                                         | required                                           | `onSubmit`. Skipped questions are left out of `value`        |
+| `status`                | `'ready' \| 'submitted' \| 'error' \| 'answered' \| 'closed'` | `'ready'`                                          | (Blade addition) Also covers AI SDK `disabled` while sending |
+| `closedText`            | `string`                                                      | `'Question closed: Ray no longer needs an answer'` | (Blade addition) The line shown when `closed`                |
 
 ```typescript
 type QuestionnaireQuestion = {
   name: string; // QuestionnaireItem name
   title: string; // QuestionnaireTitle, AI SDK QuestionPrompt
   description?: string; // QuestionnaireDescription
-  choices?: { value: string; label: string; description?: string; isSuggested?: boolean }[]; // QuestionnaireChoice; isSuggested is a Blade addition
-  isMultiple?: boolean; // upstream multiple, AI SDK selectionMode
-  hasTextInput?: boolean; // QuestionnaireInput, AI SDK QuestionInput
-  isRequired?: boolean; // upstream required (optional questions show Skip)
+  options?: { value: string; title: string; description?: string; isSuggested?: boolean }[]; // QuestionnaireChoice; isSuggested is a Blade addition
+  selectionType?: 'single' | 'multiple'; // upstream multiple, AI SDK selectionMode. Default 'single'
+  isRequired?: boolean; // upstream required. Default false; optional questions show Skip
+  placeholder?: string; // for a written answer, used only when there are no options
 };
 ```
 
-- Shows "Question 1 of 3" with a progress bar. Choice rows have a light grey fill (`surface.background.gray.subtle`) and a faint border (`surface.border.gray.muted`). The picked row turns white (`surface.background.gray.intense`) with a dark neutral border (`interactive.border.neutral.highlighted`) and keeps its `Radio` (single choice) or `Checkbox` (multiple choice), so selection never relies on colour alone. An option can show a `description` under its label, and a "Suggested" tag at the end of its row (`isSuggested`). Approvals never show a Suggested tag, so the card never nudges anyone towards Approve.
-- Back shows after the first question, Skip only on optional questions, Submit on the last.
-- A missing required answer shows an error and moves focus to the choices.
-- Built on Blade `Radio`, `Checkbox` and `TextArea` semantics. Web: `fieldset` and `legend`, `aria-invalid`, `aria-keyshortcuts` when shortcuts are on.
+- **Single choice.** Options are numbered rows. Pressing one answers the question and moves on, so there is no Submit button. On web, keys 1 to 9 do the same while focus is in the card and not in a text field.
+- **Several choices.** Options are checkbox rows, followed by a Submit button.
+- **Written answer.** Leave `options` out, and the question shows a text box.
+- **"Something else"** is always the last row when there are options. It is a text field in the row itself, so nobody is stuck with a list that doesn't fit.
+- **Moving between questions.** With more than one question, "1 of 2" and two arrows sit in the header. The arrows let people go back and change an answer. Skip shows only on optional questions.
+- **Suggested tag.** An option can carry a "Suggested" tag. `ApprovalRequest` has no such tag, so nothing nudges anyone towards Approve.
+
+| `status`    | What shows                                                                       |
+| ----------- | -------------------------------------------------------------------------------- |
+| `ready`     | The question                                                                     |
+| `submitted` | The answers are being sent. Every control is locked, so they can't be sent twice |
+| `error`     | Sending failed. The answers stay, with "Try again"                               |
+| `answered`  | A short summary of the questions and answers                                     |
+| `closed`    | One line. The agent no longer needs an answer                                    |
+
+- The product sets `status`. `ready`, `submitted` and `error` mean the same as in `ChatInput`.
+- Two quick presses never answer two questions.
+- After an answer, focus moves to the next question. The card never takes focus from somewhere else on the page.
+- The card is a group named by its question. Option rows are buttons that say whether they are pressed.
+- Questions and options often come from a model, so all text is shown as plain text.
 - For one quick choice inside an agent message, a `ChipGroup` inside `ChatMessage` is enough. See "When to use which" under Suggestion.
-- With `type="approval"` it asks for an approval instead: see Approvals below.
 
-#### Approvals (`type="approval"`)
+**Dropped from the first draft:** `type` (approvals are separate), `questionIndex` and its callbacks (the card opens on the first unanswered question), `shortcuts` (number keys always work on web), `hasTextInput` (replaced by "Something else" and written answers), `isDisabled` (replaced by `status`), and the button text props. The buttons are in English only for now (see [Open Questions](#open-questions)).
 
-Asks the merchant to approve or deny a tool call before it runs. It covers upstream's and AI SDK's `Confirmation`. It's always one question, with no progress bar, Back or Skip, and `questions`, `value`, `questionIndex` and `onSubmit` aren't used. These props apply: Products show it at the bottom of the conversation, just above the chat input, as Claude does. It isn't part of `ChatInput`.
+### ApprovalRequest
 
-| Blade prop                       | Type                                                                     | Default                                           | Maps to                                                                                                    |
-| -------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `approval`                       | `{ id: string; isApproved?: boolean; reason?: string }`                  | none                                              | `Confirmation approval`                                                                                    |
-| `state`                          | The 7 tool states                                                        | required                                          | `Confirmation state`                                                                                       |
-| `title`                          | `string`                                                                 | required                                          | `ConfirmationTitle`, upstream `ItemTitle`                                                                  |
-| `description`                    | `string`                                                                 | none                                              | Upstream `ItemDescription`, `ConfirmationRequest`                                                          |
-| `onApprove`, `onDeny`            | `({ approvalId }) => void`, `({ approvalId, reason }) => void`           | required                                          | The two `ConfirmationAction` buttons. `reason` is the note from the third choice, AI SDK `approval.reason` |
-| `approveText`, `denyText`        | `string`                                                                 | `'Approve'`, `'Deny'`                             | `ConfirmationAction` children                                                                              |
-| `denyWithReasonText`             | `string`                                                                 | `'Deny, and tell {agentName} what to do instead'` | (Blade addition) The third choice                                                                          |
-| `agentName`                      | `string`                                                                 | `'the agent'`                                     | (Blade addition) Used in the label, "{agentName} needs your approval"                                      |
-| `approvalIndex`, `approvalCount` | `number`                                                                 | none                                              | (Blade addition) Queue position, shown as "1 of 3"                                                         |
-| `reasonMaxLength`                | `number`                                                                 | `500`                                             | (Blade addition) Limit for the note                                                                        |
-| `parameters`                     | `{ label: string; value: string }[]`                                     | none                                              | (Blade addition, see security rules)                                                                       |
-| `reversibility`                  | `'readOnly' \| 'reversible' \| 'externallyReversible' \| 'irreversible'` | `'reversible'`                                    | (Blade addition)                                                                                           |
-| `expiresAt`, `onExpire`          | `Date`, `({ approvalId }) => void`                                       | none                                              | (Blade addition)                                                                                           |
-| `errorText`                      | `string`                                                                 | none                                              | (Blade addition: decision failed to send)                                                                  |
+Asks the merchant to approve or deny a tool call before it runs. It covers upstream's and AI SDK's `Confirmation`. **It is designed in Figma and not built. The props below are a proposal.** [D5](#decisions-that-need-sign-off) explains why it is separate from `Questionnaire` and why approving takes one press.
 
-Render rules, as in the AI SDK:
+| Blade prop          | Type                                                                     | Default   | Maps to                                                                                                     |
+| ------------------- | ------------------------------------------------------------------------ | --------- | ----------------------------------------------------------------------------------------------------------- |
+| `approvalId`        | `string`                                                                 | required  | `Confirmation approval.id`. Sent back with every decision                                                   |
+| `status`            | The states below                                                         | `'ready'` | `Confirmation state`, plus what happens after the press                                                     |
+| `title`             | `string`                                                                 | required  | `ConfirmationTitle`, upstream `ItemTitle`                                                                   |
+| `description`       | `string`                                                                 | none      | Upstream `ItemDescription`, `ConfirmationRequest`                                                           |
+| `parameters`        | `{ label: string; value: string }[]`                                     | required  | (Blade addition, see security rules)                                                                        |
+| `approveText`       | `string`                                                                 | required  | `ConfirmationAction` children. Names the action, such as "Approve refund"                                   |
+| `onApprove`         | `({ approvalId }) => void`                                               | required  | `ConfirmationAction`                                                                                        |
+| `onDeny`            | `({ approvalId, reason }) => void`                                       | required  | `ConfirmationAction`. `reason` is the note from "Suggest a change", AI SDK `approval.reason`                |
+| `showSuggestChange` | `boolean`                                                                | `true`    | (Blade addition) Offers "Suggest a change"                                                                  |
+| `reversibility`     | `'readOnly' \| 'reversible' \| 'externallyReversible' \| 'irreversible'` | required  | (Blade addition) `irreversible` shows the warning                                                           |
+| `expiresAt`         | `Date`                                                                   | none      | (Blade addition) Shows the time left                                                                        |
+| `errorText`         | `string`                                                                 | none      | (Blade addition) Why the decision didn't go through, such as "You don't have permission to approve refunds" |
+| `onCheckStatus`     | `({ approvalId }) => void`                                               | none      | (Blade addition) The only action when `unconfirmed`                                                         |
 
-- Nothing renders without `approval`, or while `state` is `input-streaming` or `input-available`.
-- The card renders only in `approval-requested`.
-- After a decision, the card goes away. The outcome shows in the step's own row in the trace, not in the card: approved goes to running, then the blue dot when done; denied shows the solid grey ring and "Didn't run …" (see `Tool`). AI SDK `ConfirmationAccepted` and `ConfirmationRejected` map to those row states.
+**Where it shows.** At the bottom of the conversation, just above the chat input and at its width. The product places it; `ChatInput` has no slot for it. The step in the trace keeps its orange dot and "Needs approval" badge.
 
-Behaviour and visuals:
+**What people can do**
 
-- **Where it shows.** At the bottom of the conversation, just above the chat input and at its width. The product places it; `ChatInput` has no slot for it. The step in the trace keeps only its orange dot and "Needs approval" badge, as in Claude.
-- **Same card as `Questionnaire`.** `surface.background.gray.intense`, a thin `surface.border.gray.subtle` border, `border.radius.medium` and `spacing.5` padding. From the top: the label ("Ray needs your approval", with "· 1 of 3" when several wait), the title and description, the parameters as plain label and value rows, three choice rows (Approve, Deny, and Deny and tell Ray what to do instead), then the "Can't be undone" warning and the expiry on the left and Submit on the right. No icon: upstream's `ItemMedia` is left out.
-- **Choose, then submit.** Nothing is selected at first. Keys 1, 2 and 3 pick a choice and Enter submits. Submit with no choice shows "Choose an option to continue." Approve is never pre-selected or auto-focused, so approving takes two deliberate actions.
-- **Deny with a note.** The third choice opens a `TextArea` for telling the agent what to do instead. The note goes back as `reason`. It has a limit (`reasonMaxLength`) and a counter; a longer note shows an error and blocks Submit, and is never cut silently. The note is plain text and reaches the agent like any chat message.
-- **One at a time.** When several approvals wait, they queue in order with "1 of 3" in the label. Each has its own `approval.id` and expiry. Moving to the next one clears the choice and the note, so a selection never carries over to a different action.
-- **No "always allow".** Every action that moves money is asked on its own.
-- One Submit disables the card until `state` changes or `errorText` is set, so a decision is never sent twice.
-- **Security rules** (part of the component's contract):
-  1. The server enforces the approval. `approval.id` must be single-use and tied to the exact parameters, the user, the session and an expiry. The component only reports which choice was submitted, and in a queue it sends only the `approval.id` of the request on screen.
-  2. Show exactly what will run. Pass every parameter as the server canonicalised it, as strings. Don't shorten ids or humanise amounts. Values wrap instead of truncating. Invisible and text-direction control characters are shown as visible escapes.
-  3. For multi-step actions, ask once for the whole chain and set `reversibility` to the most severe step.
-  4. No answer means no action. When `expiresAt` passes, Submit turns off and the card says the request expired.
+- **Approve** with one press on a button that names the action.
+- **Deny** with one press.
+- **Suggest a change.** This opens a text box for telling the agent what to do instead, and the button becomes "Deny and send". The note goes back as `reason`. The action is denied either way: a note never approves a changed version.
+
+**States.** The `status` names follow `Questionnaire` and `ChatInput` where the meaning is the same.
+
+| `status`      | In Figma                                            | What shows                                                                                                  |
+| ------------- | --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `ready`       | `waiting`, `suggest-change`, `suggest-change-error` | The request, or the note box. The card opens the note box itself                                            |
+| `submitted`   | `sending`                                           | The pressed button shows a loader and everything is locked                                                  |
+| `error`       | `send-failed`                                       | The decision didn't reach the server and **nothing ran**. The person can try again. A note they wrote stays |
+| `unconfirmed` | `unconfirmed`                                       | We don't know whether it ran. The only action is "Check status"                                             |
+| `approved`    | `approved`                                          | One line with the result                                                                                    |
+| `denied`      | `denied`                                            | One line with the result                                                                                    |
+| `expired`     | `expired`                                           | Time ran out. Nothing ran                                                                                   |
+| `closed`      | `closed`                                            | The request is no longer needed, or its details changed                                                     |
+| `failed`      | `action-failed`                                     | It was approved, but the action itself failed                                                               |
+
+- **`error` and `unconfirmed` are different on purpose.** Use `error` only when the product knows nothing ran. If a request timed out, use `unconfirmed`. Offering "Try again" there could move money twice.
+- **The result isn't said twice.** When a trace row already shows the outcome, the product removes the card. The one-line result is for chats without a trace.
+- **If the details change, ask again.** Close the request and show a new one with a new id. Never swap the details under someone's finger.
+- Focus starts on the title. Approve is never focused, selected or suggested, and has no shortcut key.
+- There is no "always allow". Every action that moves money is asked on its own.
+
+**Security rules** (part of the component's contract):
+
+1. **The server enforces the approval, not this card.** The approval id must be single-use and tied to the exact parameters, the user, the session and an expiry. When a decision arrives, the server checks permission, expiry and the exact details again, and runs each request at most once. The component only reports what was pressed.
+2. **Show exactly what will run.** Pass every parameter as the server canonicalised it, as strings. Don't shorten ids or round amounts. Values wrap instead of being cut. Invisible and text-direction control characters are shown as visible escapes. All text is plain text.
+3. **For multi-step actions, ask once for the whole chain** and set `reversibility` to the most severe step.
+4. **No answer means no action.** When `expiresAt` passes, the buttons turn off and the card says the request expired. The server must refuse late approvals too.
+
+**Still open:** how several waiting requests show. The first draft had a "1 of 3" count, and the new design doesn't draw one. Until it does, show one request at a time, each with its own id.
 
 ---
 
@@ -1062,21 +1136,25 @@ Built on `Marker` with `variant="separator"`: the label centred with a line on e
 
 # Drawbacks/Constraints
 
-- **Size.** 18 new exports is a lot to build, document and maintain. Phasing spreads the work, and phase 0 makes later phases mostly composition.
+- **Size.** 19 new exports is a lot to build, document and maintain. Phasing spreads the work, and phase 0 makes later phases mostly composition.
 - **Not copy-paste compatible with upstream.** Code from upstream's docs won't run unchanged on Blade. The mapping tables make porting mechanical, but it is still porting.
 - **Visual drift from upstream.** Blade's look (primary blue running state, Blade icons and type) is deliberately different. "Parity" means the same anatomy and states, not the same pixels.
-- **No full syntax highlighting in v1.** Code in languages other than JSON looks plainer than upstream's.
-- **Bundle size.** Markdown repair and ANSI parsing add weight. Each needs a bundle-size check (see `rfcs/2023-04-18-bundle-check.md`).
+- **No syntax highlighting in v1.** Code looks plainer than upstream's.
+- **First versions offer less than upstream.** The parity contract says Blade never offers less, and `Trace`, `CodeBlock`, `Plan` and `QueueItem` leave some props out for now. Each section lists them. A component reaches parity only when that list is empty or each item is dropped on purpose.
+- **Approving is faster, so a careless press counts.** Approvals take one press instead of two. See [D5](#decisions-that-need-sign-off) for what protects people and for a stricter alternative.
+- **Bundle size.** Markdown repair adds weight. It needs a bundle-size check (see `rfcs/2023-04-18-bundle-check.md`).
 
 # Alternatives
 
 **Mirror every AI SDK export.** Matching all ~150 export names (`ToolHeader`, `ToolContent`…) would let teams paste upstream examples with only import changes. It was rejected for v1: it goes against how Blade components are built (`StepItem`, `Card`), it lets each team assemble parts differently and drift visually, and it makes Blade's API surface hard to keep consistent. Props-first components with mapping tables keep wiring just as direct.
 
+**Keep approvals inside `Questionnaire`.** One card for everything the agent asks, with `type="approval"`. This was the plan until December. Rejected: the two share few props, and a mistake in an approval costs far more than one in a question. See [D5](#decisions-that-need-sign-off).
+
 **Wrap a library.** Use assistant-ui or the AI SDK Elements source under the hood. Rejected: they bring their own state models, Tailwind styling and SDK assumptions, which conflict with "components first, SDK later" and with Blade's styling.
 
 **Parity only for merchant-relevant items.** Skip the four developer tools. Rejected per the goal of full parity, but they are scheduled last.
 
-**Keep the earlier Blade-specific names** (`ToolCall`, `ToolApproval`, `ChatThread`, `PromptSuggestion`). Rejected: matching AI SDK names makes mapping obvious. Upstream's `Confirmation` becomes `Questionnaire` with `type="approval"`, because it uses the same card and parts.
+**Keep the earlier Blade-specific names** (`ToolCall`, `ToolApproval`, `ChatThread`, `PromptSuggestion`). Rejected: matching AI SDK names makes mapping obvious. Upstream's `Confirmation` is the exception. It becomes `ApprovalRequest`, because "confirmation" can also mean a message saying something is done.
 
 # Adoption strategy
 
@@ -1090,33 +1168,38 @@ Built on `Marker` with `variant="separator"`: the label centred with a line on e
 
 - **"Patterns/AI Chat" story** that builds the [Basic Example](#basic-example) end to end, linked from every component's stories.
 - **Porting guide** (above) for teams coming from upstream or AI SDK Elements.
-- **Copy guidelines.** Trace titles are full sentences in the right tense: "Running…", "Ran…", "Failed to…", "Denied…". Approval titles are questions that name the amount and the target.
+- **Copy guidelines.** Trace titles are full sentences in the right tense: "Running…", "Ran…", "Failed to…", "Denied…". Approval titles are questions that name the amount and the target, and approve buttons name the action ("Approve refund").
 - **Terms:**
 
-| Term         | Meaning                                                                                 |
-| ------------ | --------------------------------------------------------------------------------------- |
-| Trace        | A live list of what the agent did or is doing                                           |
-| Tool call    | One action the agent ran, with input and output                                         |
-| Approval     | A `Questionnaire` with `type="approval"`: a request to approve an action before it runs |
-| Conversation | One chat thread. Teams build its scroll area                                            |
-| Suggestion   | A ready-made prompt sent with one press                                                 |
-| Marker       | A line in the conversation that isn't a message                                         |
+| Term         | Meaning                                                                     |
+| ------------ | --------------------------------------------------------------------------- |
+| Trace        | A live list of what the agent did or is doing                               |
+| Tool call    | One action the agent ran, with input and output                             |
+| Approval     | An `ApprovalRequest`: a request to approve or deny an action before it runs |
+| Conversation | One chat thread. Teams build its scroll area                                |
+| Suggestion   | A ready-made prompt sent with one press                                     |
+| Question     | A `Questionnaire`: something the agent asks before it carries on            |
+| Marker       | A line in the conversation that isn't a message                             |
 
 # Open Questions
 
 1. **D1 sign-off.** Props-first components with mapping tables, or mirror the AI SDK's export names?
 2. **Names.** `ContextUsage` vs `Context`, `SuggestionGroup` vs `Suggestions`?
-3. **Syntax highlighting.** Add a pluggable highlighter to `CodeBlock` later (lazy-loaded Shiki), or keep JSON and ANSI only?
+3. **Syntax highlighting.** Should `CodeBlock` get colour later through a pluggable, lazy-loaded highlighter, or stay plain?
 4. **Tool states.** Is using the AI SDK's seven state strings acceptable for Razorpay's own agent backends?
-5. **Designs.** The AI Elements page in Figma covers every component except `ModelSelector` and `ContextUsage`, which are designed next. Do the existing designs need review before phase 0 starts?
+5. **Designs.** The AI Elements page in Figma covers every component except `ModelSelector` and `ContextUsage`. Do the existing designs need review before the PRs in review merge?
 6. **Public Shimmer.** Should the shared shimmer also become a public `Shimmer` export for teams that need it outside chat?
 7. **Step progress.** Should `TraceItem` and `QueueItem` take an optional `progress` value (0 to 1), so the running arc fills to show how far a step has got ("3 of 5 pages read") instead of only turning?
 8. **Public compact chip.** Should `FileUploadItem`'s compact chip become public (as `isCompact`, or a `variant`) for teams that show attachments outside `ChatInput`? It is private today.
+9. **One-press approval.** Is one press enough for every action, or should actions that can't be undone ask for a second confirmation? See [D5](#decisions-that-need-sign-off). We would like the security team's view.
+10. **Status names.** A finished step is `done` in `TraceItem` and `completed` in `QueueItem`. We suggest `completed` in both. Is that fine?
+11. **Other languages.** `Questionnaire` has fixed English labels, such as "Skip" and "Something else". Should they become props, or wait for a Blade-wide answer?
 
 # References
 
 - AI SDK Elements: https://elements.ai-sdk.dev/
 - AI SDK Elements source: https://github.com/vercel/ai-elements
 - Shipped so far: PR #4096 (`ChatInput`), PR #4134 (`FileUploadItem` compact chip)
+- In review: PR #4190 (`Trace`), PR #4191 (`CodeBlock`), PR #4193 (`Suggestion`), PR #4194 (`Plan`, `QueueItem`), PR #4199 (`Questionnaire`)
 - Existing Blade code: `ChatInput/`, `ChatMessage/ReasoningTraces.web.tsx`, `ChatMessage/DefaultMessageBubble.web.tsx`, `GenUI/GenUIComponents.web.tsx`, `GenUI/GenUISchemaRenderer.web.tsx`, `RollingText/RollingText.web.tsx`, `TreeView/`, `Popover/`, `Dropdown/`, `ProgressBar/`, `EmptyState/`, `LiveAnnouncer/`
 - Security guidance applied: `genai/agent-authorization-governance`, `genai/model-input-output-controls`, `validation/untrusted-input`
