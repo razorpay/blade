@@ -492,12 +492,17 @@ const _BaseHeader = ({
               paddingRight="spacing.5"
               marginRight="auto"
               flex="auto"
+              // A long title or subtitle must wrap inside the header, not widen
+              // it: as a flex item, its automatic minimum width would otherwise
+              // be the content's min-content width. Web only, as the fix is a
+              // CSS flex rule.
+              minWidth={isReactNative() ? undefined : '0px'}
               display="flex"
               flexDirection="row"
               alignItems={alignItems}
             >
               {renderLeadingElement()}
-              <BaseBox flex="auto">
+              <BaseBox flex="auto" minWidth={isReactNative() ? undefined : '0px'}>
                 <BaseBox
                   // Explicitly setting maxWidth in React Native because text is not being wrapped properly when multiple fix width components are rendered in header
                   // In web, flex containers seem to work a expected
@@ -546,6 +551,10 @@ const _BaseHeader = ({
                     variant="body"
                     size="small"
                     weight="regular"
+                    // The title already breaks its words; without this the
+                    // subtitle is the one part of the header that can paint
+                    // outside the panel when a value has no natural break.
+                    wordBreak="break-word"
                     color={isDisabled ? 'surface.text.gray.disabled' : 'surface.text.gray.muted'}
                   >
                     {subtitle}
