@@ -102,6 +102,8 @@ const Area: React.FC<ChartAreaProps> = ({
     <RechartsArea
       {...props}
       fill={`url(#color-${_gradientNamespace}-${_index}-${dataKey})`}
+      // Full: the gradient carries the fill's strength (Recharts' default is 0.6).
+      fillOpacity={1}
       dataKey={dataKey}
       name={name}
       stroke={colorToken}

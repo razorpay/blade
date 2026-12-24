@@ -210,18 +210,24 @@ const Line: React.FC<ChartLineProps> = ({
     updateHoveredDataKey(null);
   }, [updateHoveredDataKey]);
 
-  // The hovered point: an 8px dot in the surface colour with a 2px ring in the line's colour.
-  const activeDotConfig = useMemo(
-    () =>
-      activeDot
-        ? {
-            ...getActiveDotStyle(theme, colorToken),
-            onMouseEnter: () => updateHoveredDataKey(dataKey as string),
-            onMouseLeave: () => updateHoveredDataKey(null),
-          }
-        : false,
-    [activeDot, dataKey, updateHoveredDataKey, colorToken, theme],
-  );
+  // The hovered point: an 8px dot in the surface colour with a 2px ring in the line's colour. A custom
+  // `activeDot` goes over that (object) or replaces it (element, function). Each keeps the line's hover.
+  const activeDotConfig = useMemo((): ChartLineProps['activeDot'] => {
+    if (!activeDot) return false;
+    const hoverHandlers = {
+      onMouseEnter: () => updateHoveredDataKey(dataKey as string),
+      onMouseLeave: () => updateHoveredDataKey(null),
+    };
+    if (React.isValidElement(activeDot)) return React.cloneElement(activeDot, hoverHandlers);
+    if (typeof activeDot === 'function') {
+      return (dotProps) => <g {...hoverHandlers}>{activeDot(dotProps)}</g>;
+    }
+    return {
+      ...getActiveDotStyle(theme, colorToken),
+      ...(activeDot === true ? {} : activeDot),
+      ...hoverHandlers,
+    };
+  }, [activeDot, dataKey, updateHoveredDataKey, colorToken, theme]);
 
   // The wash under the line: its colour at 18% at the top, fading to nothing. The namespace is this
   // line's own.

@@ -651,3 +651,43 @@ describe('LineChart per-line reference bands (range on ChartLine)', () => {
     });
   });
 });
+
+describe('LineChart active dot', () => {
+  // `defaultIndex` opens the tooltip on a point, so its active dot is drawn.
+  const renderWithActivePoint = (
+    activeDot: React.ComponentProps<typeof ChartLine>['activeDot'],
+  ): HTMLElement =>
+    renderWithTheme(
+      <Box width="500px" height="500px">
+        <ChartLineWrapper data={mockData}>
+          <ChartTooltip defaultIndex={1} />
+          <ChartLine dataKey="sales" activeDot={activeDot} />
+        </ChartLineWrapper>
+      </Box>,
+    ).container;
+
+  it('should draw the default active dot', () => {
+    const dot = renderWithActivePoint(true).querySelector('.recharts-active-dot circle');
+    expect(dot).toHaveAttribute('r', '4');
+    expect(dot).toHaveAttribute('stroke-width', '2');
+  });
+
+  it('should apply a custom activeDot object over the default dot', () => {
+    const dot = renderWithActivePoint({ fill: 'green', r: 6 }).querySelector(
+      '.recharts-active-dot circle',
+    );
+    expect(dot).toHaveAttribute('fill', 'green');
+    expect(dot).toHaveAttribute('r', '6');
+    expect(dot).toHaveAttribute('stroke-width', '2');
+  });
+
+  it('should draw a custom activeDot element', () => {
+    const container = renderWithActivePoint(<rect />);
+    expect(container.querySelector('.recharts-active-dot rect')).toBeInTheDocument();
+  });
+
+  it('should draw a custom activeDot render function', () => {
+    const container = renderWithActivePoint(({ cx, cy }) => <rect x={cx} y={cy} />);
+    expect(container.querySelector('.recharts-active-dot rect')).toBeInTheDocument();
+  });
+});
