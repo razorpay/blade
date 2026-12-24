@@ -99,6 +99,15 @@ test('evaluateComments: rocket from rzp-slash-public is handled', () => {
   }
 });
 
+test('evaluateComments: rocket from razorpay-slash-internal is handled', () => {
+  for (const login of ['razorpay-slash-internal', 'razorpay-slash-internal[bot]']) {
+    assert.equal(
+      evaluateComments([thread({ reactions: [{ content: 'ROCKET', user: { login } }] })]).ready,
+      true,
+    );
+  }
+});
+
 test('evaluateComments: rocket from a human is not handled', () => {
   assert.equal(
     evaluateComments([

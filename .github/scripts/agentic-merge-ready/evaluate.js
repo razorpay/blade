@@ -29,7 +29,12 @@ const BLOCKING_REACTIONS = new Set(['CONFUSED']);
 // GraphQL's Actor.login omits the "[bot]" suffix that REST logins carry
 // (e.g. "rzp-slash" vs "rzp-slash[bot]"); loginOf() strips it so both
 // naming conventions resolve to the same entries below.
-const SLASH_REACTION_LOGINS = new Set(['rzp-slash', 'rzp-slash-public', 'rzp-slash-reviewer']);
+const SLASH_REACTION_LOGINS = new Set([
+  'razorpay-slash-internal',
+  'rzp-slash',
+  'rzp-slash-public',
+  'rzp-slash-reviewer',
+]);
 const WORKFLOW_TO_GATES = {
   [VALIDATE_WORKFLOW_FILE]: GATE_CHECK_NAMES,
 };

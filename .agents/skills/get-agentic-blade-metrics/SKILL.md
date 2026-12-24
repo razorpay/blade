@@ -49,7 +49,7 @@ Note: exclude all comments by `changeset-bot`, `github-actions`, `codesandbox-ci
 | Metric                                      | Value                                         | Description of Metric                                                         |
 | ------------------------------------------- | --------------------------------------------- | ----------------------------------------------------------------------------- |
 | Total comments on PRs                       | {Total comments on all PRs in timespan}       | Total number of review comments across all PRs in the timespan                |
-| Comments on PRs (by agent)                  | {Comments by agent}                           | Comments by `rzp-slash`, `rzp-slash-public`, or `rzp-slash-reviewer` user/app |
+| Comments on PRs (by agent)                  | {Comments by agent}                           | Comments by `razorpay-slash-internal`, `rzp-slash`, `rzp-slash-public`, or `rzp-slash-reviewer` user/app |
 | Comments on PRs (by human)                  | {Total comments minus comments by agent}      | Total comments minus comments made by agent                                   |
 | % of comments on PRs (by human)             | {Comments by human / Total comments}          | Percentage of review comments made by human contributors                      |
 | % of comments on PRs (by agent)             | {Comments by agent / Total comments}          | Percentage of review comments made by agent                                   |
