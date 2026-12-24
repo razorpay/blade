@@ -72,6 +72,6 @@ describe('<TraceItem />', () => {
     const { queryByText } = renderWithTheme(
       <TraceItem type={type} status={status} title="Refund" />,
     );
-    expect(queryByText(/: $/)).toBeNull();
+    expect(queryByText(/:$/)).toBeNull();
   });
 });
