@@ -499,14 +499,24 @@ class RayMount {
     this.unlisten();
     this.voiceStream = stream;
     this.voiceFailed = false;
-    if (!stream || this.reducedMotion) return;
+    if (!this.shouldPrepareMic) {
+      this.releaseFilms();
+      return;
+    }
     whenIdle(() => {
-      if (this.disposed) return;
+      if (this.disposed || this.voiceStream !== stream) return;
       // made ahead, but resting (suspended) till a Ray listens: a running context keeps the page's audio going for nothing;
       // listen() resumes it
       const ctx = RayMount.audioContext();
+      if (!ctx) this.voiceFailed = true;
       if (ctx && ![...RayMount.up].some((m) => m.voice)) ctx.suspend().catch(() => undefined);
+      // When the page supplies its stream ahead of listening, rehearse the mic film while it is still out of view.
+      if (!this.options.isListening) this.film(STATE_FILMS.mic.film);
     }, 500);
+  }
+
+  private get shouldPrepareMic(): boolean {
+    return this.voiceStream !== null && !this.reducedMotion;
   }
 
   private get input(): HTMLInputElement | HTMLTextAreaElement | null {
@@ -976,11 +986,13 @@ class RayMount {
   private listen(): NonNullable<RayMount['voice']> | null {
     if (this.voice || this.voiceFailed) return this.voice;
     const stream = this.voiceStream;
-    const ctx = stream?.getAudioTracks().length ? RayMount.audioContext() : null;
-    if (!stream || !ctx) {
+    if (!stream?.getAudioTracks().length) {
       this.voiceFailed = Boolean(stream);
       return null;
     }
+    // The idle callback may still be pending when the mic film starts. Wait for it instead of constructing a context in a frame.
+    const ctx = RayMount.audio;
+    if (!ctx) return null;
     try {
       const analyser = ctx.createAnalyser();
       analyser.fftSize = 1024;
@@ -1198,6 +1210,7 @@ class RayMount {
     const idleFilm = current ? IDLE_FILMS[current] : undefined;
     if (idleFilm) keep.add(idleFilm);
     this.wantedStateFilms().forEach((id) => keep.add(id));
+    if (this.shouldPrepareMic) keep.add(STATE_FILMS.mic.film);
     return keep;
   }
 

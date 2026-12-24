@@ -470,12 +470,17 @@ AllIdles.parameters = { controls: { disable: true } };
  * A made-up voice for the mic: a quiet buzz shaped into syllables, phrases and pauses, as a MediaStream (what a page's own mic
  * would hand him). Nothing is played out loud, and no real mic is opened.
  */
-const makeVoice = (): { stream: MediaStream; stop: () => void } | null => {
+const makeVoice = (): { stream: MediaStream; start: () => void; stop: () => void } | null => {
   const Context: typeof AudioContext | undefined =
     window.AudioContext ??
     ((window as unknown) as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!Context) return null;
-  const ctx = new Context();
+  let ctx: AudioContext;
+  try {
+    ctx = new Context();
+  } catch {
+    return null;
+  }
   const out = ctx.createMediaStreamDestination();
   const buzz = ctx.createOscillator();
   const gain = ctx.createGain();
@@ -483,8 +488,10 @@ const makeVoice = (): { stream: MediaStream; stop: () => void } | null => {
   buzz.frequency.value = 140;
   gain.gain.value = 0;
   buzz.connect(gain).connect(out);
-  buzz.start();
-  let at = ctx.currentTime + 0.4;
+  // Prepare the stream while the story is idle. The oscillator and audio clock start on the user's gesture.
+  ctx.suspend().catch(() => undefined);
+  let at = 0;
+  let timer: number | undefined;
   const plan = (): void => {
     // phrases of 4–9 syllables (120–260 ms each, 60–140 ms apart), a pause of 0.6–1.4 s between them, planned a few seconds ahead
     while (at < ctx.currentTime + 4) {
@@ -499,13 +506,22 @@ const makeVoice = (): { stream: MediaStream; stop: () => void } | null => {
       at += 0.6 + Math.random() * 0.8;
     }
   };
-  plan();
-  const timer = window.setInterval(plan, 1000);
   return {
     stream: out.stream,
+    start: () => {
+      if (timer === undefined) {
+        buzz.start();
+        at = ctx.currentTime + 0.4;
+        plan();
+        timer = window.setInterval(plan, 1000);
+      }
+      ctx.resume().catch(() => undefined);
+    },
     stop: () => {
-      window.clearInterval(timer);
-      buzz.stop();
+      if (timer !== undefined) {
+        window.clearInterval(timer);
+        buzz.stop();
+      }
       ctx.close().catch(() => undefined);
     },
   };
@@ -551,17 +567,39 @@ const StatesRow = (): React.ReactElement => {
   const [success, playSuccess] = useReplay('success');
   const [error, playError] = useReplay('error');
   const [isOffline, setIsOffline] = useState(false);
-  const [voice, setVoice] = useState<{ stream: MediaStream; stop: () => void } | null>(null);
+  const [voice, setVoice] = useState<ReturnType<typeof makeVoice>>(null);
   const [isListening, setIsListening] = useState(false);
-  const voiceRef = useRef(voice);
-  voiceRef.current = voice;
-  useEffect(() => () => voiceRef.current?.stop(), []);
+  const voiceRef = useRef<ReturnType<typeof makeVoice>>(null);
+  useEffect(() => {
+    const prepare = (): void => {
+      if (voiceRef.current) return;
+      voiceRef.current = makeVoice();
+      setVoice(voiceRef.current);
+    };
+    let cancel: () => void;
+    if (typeof requestIdleCallback === 'function') {
+      const id = requestIdleCallback(prepare, { timeout: 1000 });
+      cancel = () => cancelIdleCallback(id);
+    } else {
+      const id = window.setTimeout(prepare, 0);
+      cancel = () => window.clearTimeout(id);
+    }
+    return () => {
+      cancel();
+      voiceRef.current?.stop();
+      voiceRef.current = null;
+    };
+  }, []);
   const toggleMic = (): void => {
     if (isListening) {
       setIsListening(false);
       return;
     }
-    if (!voice) setVoice(makeVoice()); // (made on the click: a page's audio starts with a gesture)
+    if (!voiceRef.current) {
+      voiceRef.current = makeVoice();
+      setVoice(voiceRef.current);
+    }
+    voiceRef.current?.start();
     setIsListening(true);
   };
   return (
