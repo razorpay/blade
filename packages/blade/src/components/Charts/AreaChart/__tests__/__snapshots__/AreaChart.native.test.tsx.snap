@@ -340,7 +340,7 @@ exports[`<ChartAreaWrapper /> (native) renders stacked areas 1`] = `
         <View
           style={
             {
-              "backgroundColor": "hsla(218, 89%, 51%, 1)",
+              "backgroundColor": "hsla(218, 100%, 63%, 1)",
               "borderRadius": 2,
               "height": 12,
               "marginRight": 4,
@@ -431,7 +431,7 @@ exports[`<ChartAreaWrapper /> (native) renders stacked areas 1`] = `
         <View
           style={
             {
-              "backgroundColor": "hsla(153, 100%, 30%, 1)",
+              "backgroundColor": "hsla(150, 48%, 44%, 1)",
               "borderRadius": 2,
               "height": 12,
               "marginRight": 4,

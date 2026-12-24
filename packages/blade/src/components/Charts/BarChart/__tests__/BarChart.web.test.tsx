@@ -150,11 +150,22 @@ describe('<ChartReferenceBand /> inside a BarChart', () => {
       expect(container.querySelectorAll(`.${REFERENCE_BAND_LAYER_CLASS} path`)).toHaveLength(1);
     });
     const bandPath = container.querySelector(`.${REFERENCE_BAND_LAYER_CLASS} path`)!;
-    // A closed, filled area built from straight segments only.
-    expect(bandPath.getAttribute('fill')).not.toBe('none');
+    // A closed area, its smooth edges sampled into short line segments.
     const d = bandPath.getAttribute('d') ?? '';
     expect(d).toContain('Z');
     expect(d).not.toMatch(/[CQAST]/);
+
+    // Filled with a soft top-to-bottom fade: 80% along the upper bound, 24% along the lower.
+    const fillId = /^url\(#(.+)\)$/.exec(bandPath.getAttribute('fill') ?? '')?.[1];
+    expect(fillId).toBeDefined();
+    const stops = Array.from(container.querySelectorAll(`[id="${fillId}"] stop`));
+    expect(stops.map((stop) => stop.getAttribute('stop-opacity'))).toEqual(['0.8', '0.24']);
+
+    // The flat stretches past the first and last bar fade out to the plot edges.
+    const maskId = /^url\(#(.+)\)$/.exec(bandPath.getAttribute('mask') ?? '')?.[1];
+    expect(container.querySelector(`mask[id="${maskId}"]`)).not.toBeNull();
+    const ramp = Array.from(container.querySelectorAll(`[id="${maskId}-ramp"] stop`));
+    expect(ramp.map((stop) => stop.getAttribute('stop-opacity'))).toEqual(['0', '1', '1', '0']);
   });
 
   it('should not render a band layer when no reference band is present', () => {
@@ -499,8 +510,10 @@ describe('BarChart reference band with gaps in the range data', () => {
 
     const barRects = Array.from(salesBars.querySelectorAll<SVGGElement>('.recharts-bar-rectangle'));
     const barCentres = barRects.map((group) => {
-      const rect = group.querySelector('rect');
-      return Number(rect?.getAttribute('x')) + Number(rect?.getAttribute('width')) / 2;
+      const bar = group.querySelector('[data-bar-x]');
+      return (
+        Number(bar?.getAttribute('data-bar-x')) + Number(bar?.getAttribute('data-bar-width')) / 2
+      );
     });
     // One rect per row, nulls included — this is what makes position equal data index.
     expect(barCentres).toHaveLength(sparseData.length);

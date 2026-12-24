@@ -1,20 +1,22 @@
 import { sanitizeBandKey } from '../utils/referenceBandUtils';
+import { border, opacity, size, spacing } from '~tokens/global';
 
-// Arbitrary sequential limit per palette (we will not have this in updated design)
-const BAR_CHART_CORNER_RADIUS = 2;
-const DISTANCE_BETWEEN_STACKED_BARS = 2;
-const BAR_SIZE = 49;
-const DISTANCE_BETWEEN_BARS = 2;
-const DISTANCE_BETWEEN_CATEGORY_BARS = 2;
+// One corner radius for every bar, at its value end only (border.radius.xsmall, 4px).
+const BAR_CHART_CORNER_RADIUS = border.radius.xsmall;
+// The gap wherever two bars touch: grouped bars and stacked segments (spacing.2, 4px).
+const BAR_GAP = spacing[2];
+// The widest a bar gets: 16px for a column, 20px for a horizontal bar (size.16, size.20).
+const BAR_MAX_SIZE = size[16];
+const HORIZONTAL_BAR_MAX_SIZE = size[20];
+// A bar runs from its full colour at the value end to this opacity at its base: 48% for a column
+// (opacity.600), 56% for a horizontal bar (opacity.700).
+const BAR_BASE_OPACITY = opacity[600];
+const HORIZONTAL_BAR_BASE_OPACITY = opacity[700];
 const ANIMATION_TIME_OFFEST = 200;
 
 // Opacity of the shaded column drawn behind the hovered category while a per-bar reference band is
 // revealed. Keeps the column readable without competing with the bars sitting on top of it.
 const BAND_HIGHLIGHT_OPACITY = 0.7;
-
-// Opacity applied to the bars of every series other than the hovered one, so the hovered series
-// and its reference band read as the subject. Matches the existing per-category fade.
-const NON_HOVERED_SERIES_OPACITY = 0.2;
 
 // Default label for a bar's own range when `rangeName` is omitted. Read by both the legend swatch
 // and the tooltip's range row — they reach the name by different routes (the band layer vs
@@ -39,13 +41,13 @@ const barSeriesClass = (dataKey: string): string => `blade-bar-series-${sanitize
 export {
   componentIds,
   barSeriesClass,
-  DISTANCE_BETWEEN_STACKED_BARS,
   BAR_CHART_CORNER_RADIUS,
-  BAR_SIZE,
-  DISTANCE_BETWEEN_BARS,
-  DISTANCE_BETWEEN_CATEGORY_BARS,
+  BAR_GAP,
+  BAR_MAX_SIZE,
+  HORIZONTAL_BAR_MAX_SIZE,
+  BAR_BASE_OPACITY,
+  HORIZONTAL_BAR_BASE_OPACITY,
   ANIMATION_TIME_OFFEST,
   BAND_HIGHLIGHT_OPACITY,
-  NON_HOVERED_SERIES_OPACITY,
   BAR_RANGE_DEFAULT_NAME,
 };

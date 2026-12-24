@@ -36,7 +36,7 @@ exports[`SankeyChart — rendering matches snapshot 1`] = `
         22,10.543699625039949
       Z
     "
-              fill="hsla(218, 100%, 92%, 1)"
+              fill="hsla(218, 100%, 63%, 1)"
               fill-opacity="0.55"
               style="cursor: pointer; transition: fill-opacity 200ms cubic-bezier(0.3, 0, 0.2, 1);"
             />
@@ -52,7 +52,7 @@ exports[`SankeyChart — rendering matches snapshot 1`] = `
         22,217.21036629170658
       Z
     "
-              fill="hsla(218, 100%, 92%, 1)"
+              fill="hsla(218, 100%, 63%, 1)"
               fill-opacity="0.55"
               style="cursor: pointer; transition: fill-opacity 200ms cubic-bezier(0.3, 0, 0.2, 1);"
             />
@@ -68,7 +68,7 @@ exports[`SankeyChart — rendering matches snapshot 1`] = `
         319.5,8.000000000000043
       Z
     "
-              fill="hsla(149, 38%, 86%, 1)"
+              fill="hsla(150, 48%, 44%, 1)"
               fill-opacity="0.55"
               style="cursor: pointer; transition: fill-opacity 200ms cubic-bezier(0.3, 0, 0.2, 1);"
             />
@@ -84,7 +84,7 @@ exports[`SankeyChart — rendering matches snapshot 1`] = `
         319.5,188.83333333333337
       Z
     "
-              fill="hsla(149, 38%, 86%, 1)"
+              fill="hsla(150, 48%, 44%, 1)"
               fill-opacity="0.55"
               style="cursor: pointer; transition: fill-opacity 200ms cubic-bezier(0.3, 0, 0.2, 1);"
             />
@@ -100,7 +100,7 @@ exports[`SankeyChart — rendering matches snapshot 1`] = `
         319.5,226.66666666666669
       Z
     "
-              fill="hsla(46, 86%, 83%, 1)"
+              fill="hsla(46, 93%, 43%, 1)"
               fill-opacity="0.55"
               style="cursor: pointer; transition: fill-opacity 200ms cubic-bezier(0.3, 0, 0.2, 1);"
             />
@@ -116,7 +116,7 @@ exports[`SankeyChart — rendering matches snapshot 1`] = `
         319.5,371.33333333333337
       Z
     "
-              fill="hsla(46, 86%, 83%, 1)"
+              fill="hsla(46, 93%, 43%, 1)"
               fill-opacity="0.55"
               style="cursor: pointer; transition: fill-opacity 200ms cubic-bezier(0.3, 0, 0.2, 1);"
             />
@@ -127,7 +127,7 @@ exports[`SankeyChart — rendering matches snapshot 1`] = `
               style="transition: opacity 200ms cubic-bezier(0.3, 0, 0.2, 1);"
             >
               <rect
-                fill="hsla(218, 100%, 92%, 1)"
+                fill="hsla(218, 100%, 63%, 1)"
                 height="372"
                 rx="0"
                 style="cursor: pointer;"
@@ -178,7 +178,7 @@ exports[`SankeyChart — rendering matches snapshot 1`] = `
               style="transition: opacity 200ms cubic-bezier(0.3, 0, 0.2, 1);"
             >
               <rect
-                fill="hsla(149, 38%, 86%, 1)"
+                fill="hsla(150, 48%, 44%, 1)"
                 height="206.66666666666666"
                 rx="0"
                 style="cursor: pointer;"
@@ -229,7 +229,7 @@ exports[`SankeyChart — rendering matches snapshot 1`] = `
               style="transition: opacity 200ms cubic-bezier(0.3, 0, 0.2, 1);"
             >
               <rect
-                fill="hsla(46, 86%, 83%, 1)"
+                fill="hsla(46, 93%, 43%, 1)"
                 height="165.33333333333334"
                 rx="0"
                 style="cursor: pointer;"
@@ -280,7 +280,7 @@ exports[`SankeyChart — rendering matches snapshot 1`] = `
               style="transition: opacity 200ms cubic-bezier(0.3, 0, 0.2, 1);"
             >
               <rect
-                fill="hsla(264, 100%, 89%, 1)"
+                fill="hsla(259, 100%, 74%, 1)"
                 height="325.5"
                 rx="0"
                 style="cursor: pointer;"
@@ -331,7 +331,7 @@ exports[`SankeyChart — rendering matches snapshot 1`] = `
               style="transition: opacity 200ms cubic-bezier(0.3, 0, 0.2, 1);"
             >
               <rect
-                fill="hsla(24, 100%, 92%, 1)"
+                fill="hsla(22, 100%, 63%, 1)"
                 height="46.5"
                 rx="0"
                 style="cursor: pointer;"
