@@ -2,6 +2,7 @@
  * Bar geometry shared by the web and native bar charts, so both draw the same bar: rounded at its
  * value end only, a gradient from the value end to the base, and a gap between stacked segments.
  */
+import { readDataKey } from '../utils/chartValueFormat';
 import { BAR_BASE_OPACITY, HORIZONTAL_BAR_BASE_OPACITY } from './tokens';
 
 /** The end of a bar that shows its value: the top of a column, the right of a horizontal bar. */
@@ -119,7 +120,7 @@ const getStackPosition = ({
   row: Record<string, unknown> | undefined;
 }): { isBase: boolean; isOuter: boolean } => {
   const withValue = stackDataKeys.filter((key) => {
-    const value = Number(row?.[key]);
+    const value = Number(readDataKey(row, key));
     return Number.isFinite(value) && value !== 0;
   });
   if (withValue.length === 0) return { isBase: true, isOuter: true };
