@@ -56,6 +56,19 @@ describe('funnelLayout', () => {
     ).toEqual([]);
   });
 
+  it('should give a stage with no count no thickness, and ease the stage before it to a point', () => {
+    const layout = getFunnelLayout({
+      counts: [40, 20, 0],
+      plot,
+      orientation: 'vertical',
+      countGutter: 0,
+      nameGutter: 0,
+    });
+    expect(layout[2].thickness).toBe(0);
+    // Half of the 20 count's width, as the stage eases from it to nothing.
+    expect(layout[1].thickness).toBeCloseTo(layout[0].thickness / 3);
+  });
+
   it('should step each stage deeper, starting lighter in light mode than in dark', () => {
     expect(getFunnelStageOpacity({ index: 0, count: 4, colorScheme: 'light' })).toBe(0.32);
     expect(getFunnelStageOpacity({ index: 0, count: 4, colorScheme: 'dark' })).toBe(0.48);

@@ -67,8 +67,9 @@ const getFunnelLayout = ({
       : plot.height - FUNNEL_CHIP_HEIGHT - FUNNEL_LABEL_GAP - nameGutter,
   );
   const across = bandStart + bandSize / 2;
+  // A tiny count keeps a visible sliver; no count draws nothing.
   const thicknessOf = (count: number): number =>
-    Math.max(FUNNEL_MIN_THICKNESS, (bandSize * count) / max);
+    count > 0 ? Math.max(FUNNEL_MIN_THICKNESS, (bandSize * count) / max) : 0;
 
   // Along the flow: equal lengths, with half a gap off each inner end.
   const flowStart = isVertical ? plot.y : plot.x;

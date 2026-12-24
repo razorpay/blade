@@ -770,7 +770,7 @@ Clicking the group — or pressing Enter/Space on its label, which is a focusabl
 
 <img src="./images/funnel-chart.png" alt="Funnel Chart Design"  height="400" width="600"/>
 
-A funnel shows how many people (or payments, orders, sessions) reach each step of a sequence. It is a thin Blade wrapper over Recharts' own `FunnelChart` and `Funnel`, the same way `ChartBarWrapper` wraps Recharts' `BarChart`. Each step is a Recharts trapezoid whose width is the step's count against the largest step, narrowing into the next step. Next to each step, a Recharts `LabelList` prints the step name and its share of the first step. Hovering a step darkens it and shows the step's count in `ChartTooltip`.
+A funnel shows how many people (or payments, orders, sessions) reach each step of a sequence. It is a thin Blade wrapper over Recharts' own `FunnelChart` and `Funnel`, the same way `ChartBarWrapper` wraps Recharts' `BarChart`. The steps form one band that flows down (`orientation="vertical"`, the default) or to the right (`orientation="horizontal"`). A step's thickness is its count against the largest step, and it eases into the next step's. Each step is a step deeper of the funnel's colour, and shows its count in a chip, its share of the first step and its name. Hovering a step fades the others and shows the step's count in `ChartTooltip`.
 
 #### Data shape
 
@@ -787,33 +787,35 @@ const steps = [
 ];
 ```
 
-The wrapper maps each row to the three keys Recharts needs (name, count and label) before passing them on. Recharts spreads every key of a row over its trapezoid, so a row with keys like `x` or `height` would otherwise move the shapes.
+The wrapper keeps only the name and count of each row, and adds the share and the screen reader label, before passing them on. Recharts spreads every key of a row over the step it draws, so a row with keys like `x` or `height` would otherwise move the shapes.
 
-| Case                            | Drawn as                                                 |
-| ------------------------------- | -------------------------------------------------------- |
-| Step smaller than the one above | Trapezoid narrowing to the next step                     |
-| Last step                       | Rectangle at its own width (`lastShapeType="rectangle"`) |
-| 100% drop (count `0`)           | No width; its label still shows `0%`                     |
-| Missing or non-numeric count    | Treated as `0`                                           |
-| First step is `0`               | Widths against the largest step; labels show names only  |
-| Every count `0`, or no data     | Nothing drawn                                            |
+| Case                             | Drawn as                                            |
+| -------------------------------- | --------------------------------------------------- |
+| Step smaller than the one before | Band easing in to the next step's thickness         |
+| Last step                        | Band at its own thickness, with rounded far corners |
+| Tiny count                       | At least 4px thick, so it still shows               |
+| 100% drop (count `0`)            | No band; its name, count and `0%` still show        |
+| Missing or non-numeric count     | Treated as `0`                                      |
+| First step is `0`                | Thickness against the largest step; no shares       |
+| Every count `0`, or no data      | Nothing drawn                                       |
 
 #### `ChartFunnelWrapper` Props
 
-| Prop          | Type                                                         | Required | Default | Description                                                       |
-| ------------- | ------------------------------------------------------------ | -------- | ------- | ----------------------------------------------------------------- |
-| `data`        | `{ [key: string]: string \| number \| null \| undefined }[]` | ✅       | —       | One row per step, in funnel order                                 |
-| `children`    | `React.ReactNode`                                            | ✅       | —       | One `<ChartFunnel>`, plus an optional `<ChartTooltip>`            |
-| `testID`      | `string`                                                     | ❌       | —       | `data-testid` for the wrapper element                             |
-| `...BoxProps` | `BoxProps`                                                   | ❌       | —       | Blade Box layout props — use `height` / `width` to size the chart |
+| Prop          | Type                                                         | Required | Default      | Description                                                       |
+| ------------- | ------------------------------------------------------------ | -------- | ------------ | ----------------------------------------------------------------- |
+| `data`        | `{ [key: string]: string \| number \| null \| undefined }[]` | ✅       | —            | One row per step, in funnel order                                 |
+| `children`    | `React.ReactNode`                                            | ✅       | —            | One `<ChartFunnel>`, plus an optional `<ChartTooltip>`            |
+| `orientation` | `'vertical' \| 'horizontal'`                                 | ❌       | `'vertical'` | Which way the funnel flows: down, or to the right                 |
+| `testID`      | `string`                                                     | ❌       | —            | `data-testid` for the wrapper element                             |
+| `...BoxProps` | `BoxProps`                                                   | ❌       | —            | Blade Box layout props — use `height` / `width` to size the chart |
 
 #### `ChartFunnel` Props
 
-| Prop      | Type                          | Required | Default                                       | Description                                                       |
-| --------- | ----------------------------- | -------- | --------------------------------------------- | ----------------------------------------------------------------- |
-| `dataKey` | `string`                      | ✅       | —                                             | Key of the count in each row                                      |
-| `nameKey` | `string`                      | ❌       | `'name'`                                      | Key of the step name in each row                                  |
-| `color`   | `ChartsCategoricalColorToken` | ❌       | `'data.background.categorical.blue.moderate'` | Colour of the funnel; hover uses a darker step of the same colour |
+| Prop      | Type                          | Required | Default                                                                   | Description                                            |
+| --------- | ----------------------------- | -------- | ------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `dataKey` | `string`                      | ✅       | —                                                                         | Key of the count in each row                           |
+| `nameKey` | `string`                      | ❌       | `'name'`                                                                  | Key of the step name in each row                       |
+| `color`   | `ChartsCategoricalColorToken` | ❌       | `'data.background.categorical.blue.intense'` (`blue.strong` in dark mode) | Colour of the funnel; each step is a step deeper of it |
 
 Example —
 
@@ -830,11 +832,11 @@ import { ChartFunnelWrapper, ChartFunnel, ChartTooltip } from '@razorpay/blade/c
 
 #### Why Recharts' `Funnel`
 
-Blade's charts wrap Recharts and add Blade tokens; they don't draw their own shapes. An earlier version drew a column funnel (solid reached part, hatched dropped part on a percentage axis) out of `Bar` with custom shape renderers and SVG hatch patterns. That was hand-built drawing Blade would have to maintain, so the funnel now uses Recharts' `FunnelChart`, `Funnel` and `LabelList` as they are, with Blade tokens for the fill, stroke, label type and tooltip.
+An earlier version drew a column funnel (solid reached part, hatched dropped part on a percentage axis) out of `Bar` with custom shape renderers and SVG hatch patterns. That was hand-built drawing Blade would have to maintain, so the funnel moved to Recharts' `FunnelChart` and `Funnel`. Those still handle the data, hover and tooltip. Since the chart redesign (#4183), Blade draws each step itself through `Funnel`'s `shape`, because Recharts' trapezoids can't ease between steps or flow to the right.
 
 What that costs:
 
-- **No percentage axis or drop-off layer.** Recharts draws the funnel as trapezoids. The share of the first step moves into the step labels, and the drop-off reads as the narrowing between steps.
+- **No percentage axis or drop-off layer.** The share of the first step is in the step labels, and the drop-off reads as the narrowing between steps.
 - **No keyboard tooltip.** Recharts' `FunnelChart` only allows item tooltips, and its keyboard handling only drives axis tooltips. The chart takes focus, but arrow keys don't move a tooltip. This is a Recharts limit; Blade doesn't add a focus layer of its own. Each step still carries `role="img"` and an `aria-label` (step, share, count) through Recharts' own props, so screen readers can read the steps.
 - **Raw counts in the tooltip.** `ChartTooltip` prints the value Recharts hands it, so there is no `formatValue`.
 

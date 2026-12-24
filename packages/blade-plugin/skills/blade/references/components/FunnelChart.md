@@ -12,6 +12,7 @@ FunnelChart shows how many reach each step of a sequence. It draws one band that
 - `data` is one row per step, in funnel order. `ChartFunnel`'s `dataKey` names the count and `nameKey` names the step
 - Counts that are missing, negative or not numbers are treated as 0
 - If every count is 0, or `data` is empty, nothing is drawn
+- A step with a count of 0 has no band; its name, count and `0%` still show
 - If the first step is 0, the labels show step names and counts without a share
 - `color` accepts only categorical color tokens. Each step is a step deeper of it: from 32% to full in light mode, 48% to full in dark
 - A vertical funnel shows the counts on its left and the names on its right; a horizontal one shows the counts above and the names below. Long names are shortened to fit, and the full name is in the tooltip
@@ -58,7 +59,7 @@ type ChartFunnelProps = {
 - Use FunnelChart for an ordered sequence where each step is a subset of the one before, like checkout, onboarding or a support flow
 - Use BarChart when the categories are not a sequence, and SankeyChart when the flow branches
 - Give the wrapper a parent with a fixed height
-- Leave room on the right for the step labels; the funnel takes the left 60% of the chart. Below about 480px wide, long step names wrap
+- A vertical funnel's band takes at most 60% of the width, so the names have room on its right
 
 ## Examples
 
