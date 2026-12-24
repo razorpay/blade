@@ -1,5 +1,7 @@
 ---
 '@razorpay/blade': minor
+'@razorpay/blade-plugin': patch
+'@razorpay/blade-mcp': patch
 ---
 
 fix(Charts): areas no longer stack by default, legends follow series order, Sankey numbers are exact
