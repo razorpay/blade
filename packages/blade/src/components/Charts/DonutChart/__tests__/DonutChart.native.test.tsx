@@ -1,8 +1,8 @@
 import React from 'react';
 import { fireEvent, within } from '@testing-library/react-native';
-import { View } from 'react-native';
 import { ChartDonutWrapper, ChartDonut, ChartDonutCell } from '../DonutChart';
 import { AnimatedDonutSlice } from '../AnimatedDonutSlice';
+import { ChartLegendSwatch } from '../../utils/ChartLegendSwatch';
 import { ChartLegend, ChartTooltip } from '../../CommonChartComponents';
 import renderWithTheme from '~utils/testing/renderWithTheme.native';
 import { Box } from '~components/Box';
@@ -252,8 +252,8 @@ describe('<DonutChart /> interactions (native)', () => {
       .map(({ props }) => props.fill)
       .filter((fill) => fill !== 'transparent');
     const swatchColors = data.map(({ name }) => {
-      const { UNSAFE_getAllByType: getAllInItem } = within(getByLabelText(name));
-      return getAllInItem(View)[0].props.style.backgroundColor;
+      const { UNSAFE_getByType: getInItem } = within(getByLabelText(name));
+      return getInItem(ChartLegendSwatch).props.startColor;
     });
     expect(sliceColors).toHaveLength(2);
     expect(swatchColors).toEqual(sliceColors);

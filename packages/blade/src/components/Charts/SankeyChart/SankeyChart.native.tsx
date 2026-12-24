@@ -6,6 +6,7 @@ import type { LayoutChangeEvent, GestureResponderEvent } from 'react-native';
 import Animated, { useSharedValue, useAnimatedProps, withTiming } from 'react-native-reanimated';
 import type { EasingFn } from 'react-native-reanimated';
 import { useChartsColorTheme, assignDataColorMapping } from '../utils';
+import { getChartTooltipSurface } from '../utils/chartTooltipSurface';
 import { CommonChartComponentsContext } from '../CommonChartComponents';
 import type { DataColorMapping, ChartsCategoricalColorToken } from '../CommonChartComponents/types';
 import type {
@@ -613,7 +614,7 @@ const _ChartSankeyWrapper = ({
   testID,
   ...restProps
 }: ChartSankeyWrapperProps & TestID & DataAnalyticsAttribute): React.ReactElement => {
-  const { theme } = useTheme();
+  const { theme, colorScheme } = useTheme();
   const [size, setSize] = useState<{ width: number; height: number }>({ width: 0, height: 0 });
   const [active, setActive] = useState<ActiveState>(null);
 
@@ -1215,19 +1216,8 @@ const _ChartSankeyWrapper = ({
               top: Math.max(0, tooltip.centerY - theme.spacing[9]),
               left: tooltipLeft,
               maxWidth: TOOLTIP_MAX_WIDTH,
-              // surface.icon.staticBlack.normal is the token the web SankeyTooltip uses.
-              backgroundColor: theme.colors.surface.icon.staticBlack.normal,
-              borderRadius: theme.border.radius.large,
-              borderWidth: theme.border.width.thin,
-              borderColor: theme.colors.surface.border.gray.muted,
-              padding: theme.spacing[4],
-              // boxShadow: elevation.highRaised — RN cannot parse the web string,
-              // so approximate with iOS shadow* props + Android elevation.
-              shadowColor: '#000',
-              shadowOpacity: 0.24,
-              shadowRadius: 12,
-              shadowOffset: { width: 0, height: 6 },
-              elevation: 8,
+              // Blade's Tooltip surface, as on web (React Native has no blur or shadow for it).
+              ...getChartTooltipSurface(theme, colorScheme),
             }}
           >
             <Text size="small" weight="regular" color="surface.text.staticWhite.normal">

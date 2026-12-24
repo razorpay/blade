@@ -4,16 +4,16 @@ exports[`<ChartReferenceBand /> should render a LineChart with a reference band 
 .c6.c6.c6.c6.c6 {
   color: hsla(204,9%,42%,1);
   font-family: "Inter","Inter Fallback Arial",Arial;
-  font-size: 0.875rem;
+  font-size: 0.75rem;
   font-weight: 400;
   font-style: normal;
   -webkit-text-decoration-line: none;
   text-decoration-line: none;
-  line-height: 1.25rem;
-  -webkit-letter-spacing: -0.18200000000000002px;
-  -moz-letter-spacing: -0.18200000000000002px;
-  -ms-letter-spacing: -0.18200000000000002px;
-  letter-spacing: -0.18200000000000002px;
+  line-height: 1.0625rem;
+  -webkit-letter-spacing: -0.15600000000000003px;
+  -moz-letter-spacing: -0.15600000000000003px;
+  -ms-letter-spacing: -0.15600000000000003px;
+  letter-spacing: -0.15600000000000003px;
   margin: 0;
   padding: 0;
 }
@@ -187,9 +187,40 @@ exports[`<ChartReferenceBand /> should render a LineChart with a reference band 
                   class="c5"
                   data-blade-component="box"
                 >
-                  <span
-                    style="background-color: rgb(214, 214, 214); opacity: 0.5; width: 12px; height: 12px; display: inline-block; border-radius: 2px;"
-                  />
+                  <svg
+                    aria-hidden="true"
+                    data-blade-legend-swatch="fade"
+                    height="10"
+                    style="display: block; flex-shrink: 0;"
+                    width="10"
+                  >
+                    <defs>
+                      <lineargradient
+                        id="r38-fade"
+                        x1="0"
+                        x2="0"
+                        y1="0"
+                        y2="1"
+                      >
+                        <stop
+                          offset="0"
+                          stop-color="hsla(218, 100%, 92%, 1)"
+                          stop-opacity="0.8"
+                        />
+                        <stop
+                          offset="1"
+                          stop-color="hsla(218, 100%, 92%, 1)"
+                          stop-opacity="0.24"
+                        />
+                      </lineargradient>
+                    </defs>
+                    <rect
+                      fill="url(#r38-fade)"
+                      height="10"
+                      rx="4"
+                      width="10"
+                    />
+                  </svg>
                   <p
                     class="c6"
                     data-blade-component="text"
@@ -325,7 +356,7 @@ exports[`<ChartReferenceBand /> should render a LineChart with a reference band 
                   d="M8,259.1666666666667C96,302.36111111111114,184,345.55555555555554,272,388.75C360,431.94444444444446,448,518.3333333333334,536,518.3333333333334C624,518.3333333333334,712,323.95833333333337,800,129.58333333333331"
                   fill="none"
                   height="777.5"
-                  id="recharts-line-:r38:"
+                  id="recharts-line-:r39:"
                   stroke="transparent"
                   stroke-dasharray="0px 0px"
                   stroke-width="15"
@@ -340,7 +371,7 @@ exports[`<ChartReferenceBand /> should render a LineChart with a reference band 
                   d="M8,259.1666666666667C96,302.36111111111114,184,345.55555555555554,272,388.75C360,431.94444444444446,448,518.3333333333334,536,518.3333333333334C624,518.3333333333334,712,323.95833333333337,800,129.58333333333331"
                   fill="none"
                   height="777.5"
-                  id="recharts-line-:r39:"
+                  id="recharts-line-:r3a:"
                   name="Sales"
                   stroke="hsla(218, 100%, 63%, 1)"
                   stroke-dasharray="0px 0px"
@@ -4607,16 +4638,16 @@ exports[`<LineChart /> should render complete chart with all components 1`] = `
 .c7.c7.c7.c7.c7 {
   color: hsla(204,9%,42%,1);
   font-family: "Inter","Inter Fallback Arial",Arial;
-  font-size: 0.875rem;
+  font-size: 0.75rem;
   font-weight: 400;
   font-style: normal;
   -webkit-text-decoration-line: none;
   text-decoration-line: none;
-  line-height: 1.25rem;
-  -webkit-letter-spacing: -0.18200000000000002px;
-  -moz-letter-spacing: -0.18200000000000002px;
-  -ms-letter-spacing: -0.18200000000000002px;
-  letter-spacing: -0.18200000000000002px;
+  line-height: 1.0625rem;
+  -webkit-letter-spacing: -0.15600000000000003px;
+  -moz-letter-spacing: -0.15600000000000003px;
+  -ms-letter-spacing: -0.15600000000000003px;
+  letter-spacing: -0.15600000000000003px;
   margin: 0;
   padding: 0;
 }
@@ -4736,7 +4767,7 @@ exports[`<LineChart /> should render complete chart with all components 1`] = `
             xmlns="http://www.w3.org/1999/xhtml"
           >
             <div
-              style="background-color: rgb(0, 0, 0); border-radius: 16px; border: 1px solid hsla(206, 10%, 29%, 0.12); padding: 12px;"
+              style="background-color: rgba(0, 0, 0, 0.72); border-radius: 12px; padding: 12px; box-shadow: 0px 2px 4px 0px hsla(200, 10%, 18%, 0.06);"
             >
               <h6
                 class="c3"

@@ -71,7 +71,8 @@ const Area: React.FC<ChartAreaProps> = ({
     color ? getHighestColorInRange({ colorToken: color }) : themeColors[_index ?? 0],
   );
   const animationBegin = theme.motion.delay.gentle;
-  const animationDuration = theme.motion.duration.xgentle;
+  // One entrance for every chart: motion.duration.gentle.
+  const animationDuration = theme.motion.duration.gentle;
 
   // When connectNulls is true with the default 'solid' style, we pass connectNulls through to
   // RechartsArea so the area fill + stroke bridge across nulls exactly as before (backward

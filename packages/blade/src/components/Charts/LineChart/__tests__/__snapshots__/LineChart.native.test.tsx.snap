@@ -502,7 +502,7 @@ exports[`<ChartLineWrapper /> (native) should ignore null cells when computing y
                       "type": 0,
                     }
                   }
-                  name="line-line-16-reveal-0"
+                  name="line-line-17-reveal-0"
                 >
                   <RNSVGRect
                     fill={
@@ -519,7 +519,7 @@ exports[`<ChartLineWrapper /> (native) should ignore null cells when computing y
                 </RNSVGClipPath>
               </RNSVGDefs>
               <RNSVGGroup
-                clipPath="line-line-16-reveal-0"
+                clipPath="line-line-17-reveal-0"
                 fill={
                   {
                     "payload": 4278190080,
@@ -1230,7 +1230,7 @@ exports[`<ChartLineWrapper /> (native) should render a color-matched band + lege
                       "type": 0,
                     }
                   }
-                  name="line-line-23-reveal-0"
+                  name="line-line-24-reveal-0"
                 >
                   <RNSVGRect
                     fill={
@@ -1247,7 +1247,7 @@ exports[`<ChartLineWrapper /> (native) should render a color-matched band + lege
                 </RNSVGClipPath>
               </RNSVGDefs>
               <RNSVGGroup
-                clipPath="line-line-23-reveal-0"
+                clipPath="line-line-24-reveal-0"
                 fill={
                   {
                     "payload": 4278190080,
@@ -1296,7 +1296,7 @@ exports[`<ChartLineWrapper /> (native) should render a color-matched band + lege
                       "type": 0,
                     }
                   }
-                  name="line-line-23-reveal-1"
+                  name="line-line-24-reveal-1"
                 >
                   <RNSVGRect
                     fill={
@@ -1313,7 +1313,7 @@ exports[`<ChartLineWrapper /> (native) should render a color-matched band + lege
                 </RNSVGClipPath>
               </RNSVGDefs>
               <RNSVGGroup
-                clipPath="line-line-23-reveal-1"
+                clipPath="line-line-24-reveal-1"
                 fill={
                   {
                     "payload": 4278190080,
@@ -1663,17 +1663,65 @@ exports[`<ChartLineWrapper /> (native) should render a color-matched band + lege
         }
         testID="legend-payments"
       >
-        <View
+        <RNSVGSvgView
+          bbHeight={12}
+          bbWidth={16}
+          focusable={false}
+          height={12}
           style={
-            {
-              "backgroundColor": "hsla(218, 100%, 63%, 1)",
-              "borderRadius": 2,
-              "height": 10,
-              "marginRight": 4,
-              "width": 10,
-            }
+            [
+              {
+                "backgroundColor": "transparent",
+                "borderWidth": 0,
+              },
+              {
+                "marginRight": 8,
+              },
+              {
+                "flex": 0,
+                "height": 12,
+                "width": 16,
+              },
+            ]
           }
-        />
+          testID="legend-swatch-payments"
+          width={16}
+        >
+          <RNSVGGroup
+            fill={
+              {
+                "payload": 4278190080,
+                "type": 0,
+              }
+            }
+          >
+            <RNSVGLine
+              fill={
+                {
+                  "payload": 4278190080,
+                  "type": 0,
+                }
+              }
+              propList={
+                [
+                  "stroke",
+                  "strokeWidth",
+                ]
+              }
+              stroke={
+                {
+                  "payload": 4282550271,
+                  "type": 0,
+                }
+              }
+              strokeWidth={2}
+              x1={0}
+              x2={16}
+              y1={6}
+              y2={6}
+            />
+          </RNSVGGroup>
+        </RNSVGSvgView>
         <Text
           accessible={true}
           color="surface.text.gray.muted"
@@ -1754,17 +1802,65 @@ exports[`<ChartLineWrapper /> (native) should render a color-matched band + lege
         }
         testID="legend-refunds"
       >
-        <View
+        <RNSVGSvgView
+          bbHeight={12}
+          bbWidth={16}
+          focusable={false}
+          height={12}
           style={
-            {
-              "backgroundColor": "hsla(150, 48%, 44%, 1)",
-              "borderRadius": 2,
-              "height": 10,
-              "marginRight": 4,
-              "width": 10,
-            }
+            [
+              {
+                "backgroundColor": "transparent",
+                "borderWidth": 0,
+              },
+              {
+                "marginRight": 8,
+              },
+              {
+                "flex": 0,
+                "height": 12,
+                "width": 16,
+              },
+            ]
           }
-        />
+          testID="legend-swatch-refunds"
+          width={16}
+        >
+          <RNSVGGroup
+            fill={
+              {
+                "payload": 4278190080,
+                "type": 0,
+              }
+            }
+          >
+            <RNSVGLine
+              fill={
+                {
+                  "payload": 4278190080,
+                  "type": 0,
+                }
+              }
+              propList={
+                [
+                  "stroke",
+                  "strokeWidth",
+                ]
+              }
+              stroke={
+                {
+                  "payload": 4282033776,
+                  "type": 0,
+                }
+              }
+              strokeWidth={2}
+              x1={0}
+              x2={16}
+              y1={6}
+              y2={6}
+            />
+          </RNSVGGroup>
+        </RNSVGSvgView>
         <Text
           accessible={true}
           color="surface.text.gray.muted"
@@ -1816,15 +1912,78 @@ exports[`<ChartLineWrapper /> (native) should render a color-matched band + lege
         <View
           style={
             {
-              "backgroundColor": "hsla(218, 100%, 63%, 1)",
-              "borderRadius": 2,
-              "height": 10,
-              "marginRight": 4,
-              "opacity": 0.5,
-              "width": 10,
+              "marginRight": 8,
             }
           }
-        />
+        >
+          <RNSVGSvgView
+            bbHeight={10}
+            bbWidth={10}
+            focusable={false}
+            height={10}
+            style={
+              [
+                {
+                  "backgroundColor": "transparent",
+                  "borderWidth": 0,
+                },
+                {
+                  "flex": 0,
+                  "height": 10,
+                  "width": 10,
+                },
+              ]
+            }
+            width={10}
+          >
+            <RNSVGGroup
+              fill={
+                {
+                  "payload": 4278190080,
+                  "type": 0,
+                }
+              }
+            >
+              <RNSVGDefs>
+                <RNSVGLinearGradient
+                  gradient={
+                    [
+                      0,
+                      -868055041,
+                      1,
+                      1027770367,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={0}
+                  name="r1-fade"
+                  x1="0"
+                  x2="0"
+                  y1="0"
+                  y2="1"
+                />
+              </RNSVGDefs>
+              <RNSVGRect
+                fill={
+                  {
+                    "brushRef": "r1-fade",
+                    "type": 1,
+                  }
+                }
+                height={10}
+                propList={
+                  [
+                    "fill",
+                  ]
+                }
+                rx={4}
+                width={10}
+                x={0}
+                y={0}
+              />
+            </RNSVGGroup>
+          </RNSVGSvgView>
+        </View>
         <Text
           accessible={true}
           color="surface.text.gray.muted"
@@ -1876,15 +2035,78 @@ exports[`<ChartLineWrapper /> (native) should render a color-matched band + lege
         <View
           style={
             {
-              "backgroundColor": "hsla(150, 48%, 44%, 1)",
-              "borderRadius": 2,
-              "height": 10,
-              "marginRight": 4,
-              "opacity": 0.5,
-              "width": 10,
+              "marginRight": 8,
             }
           }
-        />
+        >
+          <RNSVGSvgView
+            bbHeight={10}
+            bbWidth={10}
+            focusable={false}
+            height={10}
+            style={
+              [
+                {
+                  "backgroundColor": "transparent",
+                  "borderWidth": 0,
+                },
+                {
+                  "flex": 0,
+                  "height": 10,
+                  "width": 10,
+                },
+              ]
+            }
+            width={10}
+          >
+            <RNSVGGroup
+              fill={
+                {
+                  "payload": 4278190080,
+                  "type": 0,
+                }
+              }
+            >
+              <RNSVGDefs>
+                <RNSVGLinearGradient
+                  gradient={
+                    [
+                      0,
+                      -868571536,
+                      1,
+                      1027253872,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={0}
+                  name="r2-fade"
+                  x1="0"
+                  x2="0"
+                  y1="0"
+                  y2="1"
+                />
+              </RNSVGDefs>
+              <RNSVGRect
+                fill={
+                  {
+                    "brushRef": "r2-fade",
+                    "type": 1,
+                  }
+                }
+                height={10}
+                propList={
+                  [
+                    "fill",
+                  ]
+                }
+                rx={4}
+                width={10}
+                x={0}
+                y={0}
+              />
+            </RNSVGGroup>
+          </RNSVGSvgView>
+        </View>
         <Text
           accessible={true}
           color="surface.text.gray.muted"
@@ -2882,7 +3104,7 @@ exports[`<ChartLineWrapper /> (native) should render a reference band with a leg
                       "type": 0,
                     }
                   }
-                  name="line-line-22-reveal-0"
+                  name="line-line-23-reveal-0"
                 >
                   <RNSVGRect
                     fill={
@@ -2899,7 +3121,7 @@ exports[`<ChartLineWrapper /> (native) should render a reference band with a leg
                 </RNSVGClipPath>
               </RNSVGDefs>
               <RNSVGGroup
-                clipPath="line-line-22-reveal-0"
+                clipPath="line-line-23-reveal-0"
                 fill={
                   {
                     "payload": 4278190080,
@@ -3249,17 +3471,65 @@ exports[`<ChartLineWrapper /> (native) should render a reference band with a leg
         }
         testID="legend-sales"
       >
-        <View
+        <RNSVGSvgView
+          bbHeight={12}
+          bbWidth={16}
+          focusable={false}
+          height={12}
           style={
-            {
-              "backgroundColor": "hsla(218, 100%, 63%, 1)",
-              "borderRadius": 2,
-              "height": 10,
-              "marginRight": 4,
-              "width": 10,
-            }
+            [
+              {
+                "backgroundColor": "transparent",
+                "borderWidth": 0,
+              },
+              {
+                "marginRight": 8,
+              },
+              {
+                "flex": 0,
+                "height": 12,
+                "width": 16,
+              },
+            ]
           }
-        />
+          testID="legend-swatch-sales"
+          width={16}
+        >
+          <RNSVGGroup
+            fill={
+              {
+                "payload": 4278190080,
+                "type": 0,
+              }
+            }
+          >
+            <RNSVGLine
+              fill={
+                {
+                  "payload": 4278190080,
+                  "type": 0,
+                }
+              }
+              propList={
+                [
+                  "stroke",
+                  "strokeWidth",
+                ]
+              }
+              stroke={
+                {
+                  "payload": 4282550271,
+                  "type": 0,
+                }
+              }
+              strokeWidth={2}
+              x1={0}
+              x2={16}
+              y1={6}
+              y2={6}
+            />
+          </RNSVGGroup>
+        </RNSVGSvgView>
         <Text
           accessible={true}
           color="surface.text.gray.muted"
@@ -3311,15 +3581,78 @@ exports[`<ChartLineWrapper /> (native) should render a reference band with a leg
         <View
           style={
             {
-              "backgroundColor": "hsla(218, 100%, 92%, 1)",
-              "borderRadius": 2,
-              "height": 10,
-              "marginRight": 4,
-              "opacity": 0.5,
-              "width": 10,
+              "marginRight": 8,
             }
           }
-        />
+        >
+          <RNSVGSvgView
+            bbHeight={10}
+            bbWidth={10}
+            focusable={false}
+            height={10}
+            style={
+              [
+                {
+                  "backgroundColor": "transparent",
+                  "borderWidth": 0,
+                },
+                {
+                  "flex": 0,
+                  "height": 10,
+                  "width": 10,
+                },
+              ]
+            }
+            width={10}
+          >
+            <RNSVGGroup
+              fill={
+                {
+                  "payload": 4278190080,
+                  "type": 0,
+                }
+              }
+            >
+              <RNSVGDefs>
+                <RNSVGLinearGradient
+                  gradient={
+                    [
+                      0,
+                      -858331649,
+                      1,
+                      1037493759,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={0}
+                  name="r0-fade"
+                  x1="0"
+                  x2="0"
+                  y1="0"
+                  y2="1"
+                />
+              </RNSVGDefs>
+              <RNSVGRect
+                fill={
+                  {
+                    "brushRef": "r0-fade",
+                    "type": 1,
+                  }
+                }
+                height={10}
+                propList={
+                  [
+                    "fill",
+                  ]
+                }
+                rx={4}
+                width={10}
+                x={0}
+                y={0}
+              />
+            </RNSVGGroup>
+          </RNSVGSvgView>
+        </View>
         <Text
           accessible={true}
           color="surface.text.gray.muted"
@@ -4191,17 +4524,65 @@ exports[`<ChartLineWrapper /> (native) should render multiple lines with legend,
         }
         testID="legend-sales"
       >
-        <View
+        <RNSVGSvgView
+          bbHeight={12}
+          bbWidth={16}
+          focusable={false}
+          height={12}
           style={
-            {
-              "backgroundColor": "hsla(218, 100%, 63%, 1)",
-              "borderRadius": 2,
-              "height": 10,
-              "marginRight": 4,
-              "width": 10,
-            }
+            [
+              {
+                "backgroundColor": "transparent",
+                "borderWidth": 0,
+              },
+              {
+                "marginRight": 8,
+              },
+              {
+                "flex": 0,
+                "height": 12,
+                "width": 16,
+              },
+            ]
           }
-        />
+          testID="legend-swatch-sales"
+          width={16}
+        >
+          <RNSVGGroup
+            fill={
+              {
+                "payload": 4278190080,
+                "type": 0,
+              }
+            }
+          >
+            <RNSVGLine
+              fill={
+                {
+                  "payload": 4278190080,
+                  "type": 0,
+                }
+              }
+              propList={
+                [
+                  "stroke",
+                  "strokeWidth",
+                ]
+              }
+              stroke={
+                {
+                  "payload": 4282550271,
+                  "type": 0,
+                }
+              }
+              strokeWidth={2}
+              x1={0}
+              x2={16}
+              y1={6}
+              y2={6}
+            />
+          </RNSVGGroup>
+        </RNSVGSvgView>
         <Text
           accessible={true}
           color="surface.text.gray.muted"
@@ -4282,17 +4663,65 @@ exports[`<ChartLineWrapper /> (native) should render multiple lines with legend,
         }
         testID="legend-profit"
       >
-        <View
+        <RNSVGSvgView
+          bbHeight={12}
+          bbWidth={16}
+          focusable={false}
+          height={12}
           style={
-            {
-              "backgroundColor": "hsla(150, 48%, 44%, 1)",
-              "borderRadius": 2,
-              "height": 10,
-              "marginRight": 4,
-              "width": 10,
-            }
+            [
+              {
+                "backgroundColor": "transparent",
+                "borderWidth": 0,
+              },
+              {
+                "marginRight": 8,
+              },
+              {
+                "flex": 0,
+                "height": 12,
+                "width": 16,
+              },
+            ]
           }
-        />
+          testID="legend-swatch-profit"
+          width={16}
+        >
+          <RNSVGGroup
+            fill={
+              {
+                "payload": 4278190080,
+                "type": 0,
+              }
+            }
+          >
+            <RNSVGLine
+              fill={
+                {
+                  "payload": 4278190080,
+                  "type": 0,
+                }
+              }
+              propList={
+                [
+                  "stroke",
+                  "strokeWidth",
+                ]
+              }
+              stroke={
+                {
+                  "payload": 4282033776,
+                  "type": 0,
+                }
+              }
+              strokeWidth={2}
+              x1={0}
+              x2={16}
+              y1={6}
+              y2={6}
+            />
+          </RNSVGGroup>
+        </RNSVGSvgView>
         <Text
           accessible={true}
           color="surface.text.gray.muted"
@@ -4373,17 +4802,65 @@ exports[`<ChartLineWrapper /> (native) should render multiple lines with legend,
         }
         testID="legend-revenue"
       >
-        <View
+        <RNSVGSvgView
+          bbHeight={12}
+          bbWidth={16}
+          focusable={false}
+          height={12}
           style={
-            {
-              "backgroundColor": "hsla(46, 93%, 43%, 1)",
-              "borderRadius": 2,
-              "height": 10,
-              "marginRight": 4,
-              "width": 10,
-            }
+            [
+              {
+                "backgroundColor": "transparent",
+                "borderWidth": 0,
+              },
+              {
+                "marginRight": 8,
+              },
+              {
+                "flex": 0,
+                "height": 12,
+                "width": 16,
+              },
+            ]
           }
-        />
+          testID="legend-swatch-revenue"
+          width={16}
+        >
+          <RNSVGGroup
+            fill={
+              {
+                "payload": 4278190080,
+                "type": 0,
+              }
+            }
+          >
+            <RNSVGLine
+              fill={
+                {
+                  "payload": 4278190080,
+                  "type": 0,
+                }
+              }
+              propList={
+                [
+                  "stroke",
+                  "strokeWidth",
+                ]
+              }
+              stroke={
+                {
+                  "payload": 4292125704,
+                  "type": 0,
+                }
+              }
+              strokeWidth={2}
+              x1={0}
+              x2={16}
+              y1={6}
+              y2={6}
+            />
+          </RNSVGGroup>
+        </RNSVGSvgView>
         <Text
           accessible={true}
           color="surface.text.gray.muted"
@@ -4927,7 +5404,7 @@ exports[`<ChartLineWrapper /> (native) should render with all-negative data with
                       "type": 0,
                     }
                   }
-                  name="line-line-15-reveal-0"
+                  name="line-line-16-reveal-0"
                 >
                   <RNSVGRect
                     fill={
@@ -4944,7 +5421,7 @@ exports[`<ChartLineWrapper /> (native) should render with all-negative data with
                 </RNSVGClipPath>
               </RNSVGDefs>
               <RNSVGGroup
-                clipPath="line-line-15-reveal-0"
+                clipPath="line-line-16-reveal-0"
                 fill={
                   {
                     "payload": 4278190080,
@@ -5836,7 +6313,7 @@ exports[`<ChartLineWrapper /> (native) should render with negative data values 1
                       "type": 0,
                     }
                   }
-                  name="line-line-14-reveal-0"
+                  name="line-line-15-reveal-0"
                 >
                   <RNSVGRect
                     fill={
@@ -5853,7 +6330,7 @@ exports[`<ChartLineWrapper /> (native) should render with negative data values 1
                 </RNSVGClipPath>
               </RNSVGDefs>
               <RNSVGGroup
-                clipPath="line-line-14-reveal-0"
+                clipPath="line-line-15-reveal-0"
                 fill={
                   {
                     "payload": 4278190080,

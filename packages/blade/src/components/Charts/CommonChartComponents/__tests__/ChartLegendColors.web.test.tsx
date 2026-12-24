@@ -50,13 +50,14 @@ const renderChart = (
     </BladeProvider>,
   ).container;
 
+/** A line swatch's stroke, or the colour a fading swatch starts from. */
 const getSwatchColors = (container: HTMLElement): string[] =>
   Array.from(container.querySelectorAll('.recharts-legend-wrapper button')).map((item) => {
     const line = item.querySelector('line');
     return normalise(
       line
         ? line.getAttribute('stroke')
-        : item.querySelector<HTMLElement>('span[style*="background-color"]')!.style.backgroundColor,
+        : item.querySelector('[data-blade-legend-swatch] stop')!.getAttribute('stop-color'),
     );
   });
 
@@ -67,7 +68,12 @@ const getAttributeColors = (container: HTMLElement, selector: string, name: stri
     .map(normalise);
 
 const getBarColors = (container: HTMLElement): string[] =>
-  Array.from(new Set(getAttributeColors(container, 'linearGradient stop', 'stop-color')));
+  Array.from(
+    new Set(
+      // The bars' own gradients: the legend swatches have gradients too.
+      getAttributeColors(container, '.recharts-surface stop', 'stop-color'),
+    ),
+  );
 
 const getSliceColors = (container: HTMLElement): string[] =>
   getAttributeColors(container, '.recharts-pie-sector path', 'fill');

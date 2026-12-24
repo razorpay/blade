@@ -191,6 +191,26 @@ describe('<ChartLineWrapper /> (native)', () => {
     expect(queryAllByTestId('line-path-sales').length).toBeGreaterThan(0);
   });
 
+  it('should draw each legend swatch as a line in its series style', () => {
+    const { getByTestId } = renderWithTheme(
+      <ChartLineWrapper data={mockData} testID="swatch">
+        <ChartLegend />
+        <ChartLine dataKey="sales" name="Sales" strokeStyle="solid" />
+        <ChartLine dataKey="profit" name="Profit" strokeStyle="dashed" />
+      </ChartLineWrapper>,
+    );
+    fireLayout(getByTestId('swatch-layout'));
+
+    const lineOf = (dataKey: string): { strokeDasharray?: string; strokeWidth?: number } =>
+      getByTestId(`legend-swatch-${dataKey}`).findAll(
+        (node) => node.props.x1 !== undefined && node.props.strokeWidth !== undefined,
+      )[0].props;
+
+    expect(lineOf('sales').strokeDasharray).toBeUndefined();
+    expect(lineOf('sales').strokeWidth).toBe(2);
+    expect(lineOf('profit').strokeDasharray).toBeTruthy();
+  });
+
   it('should honor controlled selectedDataKeys', () => {
     const { getByTestId, queryAllByTestId } = renderWithTheme(
       <ChartLineWrapper data={mockData} testID="controlled">

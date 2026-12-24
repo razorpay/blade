@@ -109,11 +109,13 @@ const Line: React.FC<ChartLineProps> = ({
   // the main line gapped (connectNulls off) and is drawn separately by NullBridgeLayer.
   const isSolidBridge = connectNulls && connectNullsStyle === 'solid';
 
+  // One entrance for every chart: motion.duration.gentle. A dashed line starts once the solid
+  // line it continues has drawn.
+  const animationDuration = theme.motion.duration.gentle;
   const isLineDotted = strokeStyle === 'dashed';
   const animationBegin = isLineDotted
-    ? theme.motion.delay.gentle + theme.motion.duration.xgentle
+    ? theme.motion.delay.gentle + animationDuration
     : theme.motion.delay.gentle;
-  const animationDuration = theme.motion.duration.xgentle;
 
   // Animated opacity using framer-motion
   const targetOpacity = isOtherLineHovered ? CHART_FADE_OPACITY : 1;
