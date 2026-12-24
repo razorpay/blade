@@ -217,6 +217,11 @@ export type LinkLayout = {
   targetX: number;
   targetY: number;
   thickness: number;
+  /**
+   * The drawn flow ends before it starts along the stage axis, because its nodes share a column or
+   * its target sits in an earlier one.
+   */
+  runsBackwards: boolean;
 };
 
 /** Full layout output from the native Sankey layout engine. */

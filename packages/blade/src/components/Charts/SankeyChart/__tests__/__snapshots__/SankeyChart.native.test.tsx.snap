@@ -159,8 +159,8 @@ exports[`<ChartSankeyWrapper /> (native) matches the default snapshot 1`] = `
                 gradientTransform={null}
                 gradientUnits={0}
                 name="r1-2"
-                x1="0"
-                x2="1"
+                x1="1"
+                x2="0"
                 y1="0"
                 y2="0"
               />

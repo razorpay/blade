@@ -9,7 +9,7 @@
 import React from 'react';
 import type { ReactTestInstance } from 'react-test-renderer';
 import { fireEvent } from '@testing-library/react-native';
-import { Rect, Path, TSpan, G } from 'react-native-svg';
+import { Rect, Path, TSpan, G, LinearGradient } from 'react-native-svg';
 import { ChartSankeyWrapper, ChartSankey } from '../SankeyChart.native';
 import renderWithTheme from '~utils/testing/renderWithTheme.native';
 
@@ -151,6 +151,42 @@ describe('<ChartSankeyWrapper /> (native)', () => {
         Number(match[orientation === 'vertical' ? 2 : 1]),
       );
       expect(Math.max(...points) - Math.min(...points)).toBe(Number(beta.props[thickness]));
+    },
+  );
+
+  it.each(['horizontal', 'vertical'] as const)(
+    "starts each flow's gradient at its source node, whichever way the flow runs (%s)",
+    (orientation) => {
+      // Alpha links straight to Delta, which puts Delta one column before Gamma, so the Gamma to
+      // Delta flow runs backwards. Beta to Delta stays in one column.
+      const graph = {
+        nodes: [...data.nodes, { id: 'd', name: 'Delta' }],
+        links: [
+          { source: 'a', target: 'b', value: 100 },
+          { source: 'b', target: 'c', value: 60 },
+          { source: 'c', target: 'd', value: 60 },
+          { source: 'a', target: 'd', value: 40 },
+          { source: 'b', target: 'd', value: 40 },
+        ],
+      };
+      const utils = renderSankey(
+        <ChartSankeyWrapper testID="sankey-chart" orientation={orientation}>
+          <ChartSankey data={graph} />
+        </ChartSankeyWrapper>,
+      );
+      const isVertical = orientation === 'vertical';
+      const startsAtSource = getAllByType(utils, LinearGradient).map((gradient, i) => {
+        const d = String(getAllByType(utils, Path)[i].props.d);
+        const [, startX, startY] = /M([\d.]+),([\d.]+)/.exec(d) ?? [];
+        const [, endX, endY] = /L([\d.]+),([\d.]+)/.exec(d) ?? [];
+        const flowDirection = isVertical
+          ? Number(endY) - Number(startY)
+          : Number(endX) - Number(startX);
+        const { x1, x2, y1, y2 } = gradient.props;
+        const gradientDirection = isVertical ? Number(y2) - Number(y1) : Number(x2) - Number(x1);
+        return Math.sign(flowDirection) === Math.sign(gradientDirection);
+      });
+      expect(startsAtSource).toEqual(graph.links.map(() => true));
     },
   );
 

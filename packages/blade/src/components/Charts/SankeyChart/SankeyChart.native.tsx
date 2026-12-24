@@ -301,6 +301,7 @@ const computeSankeyLayout = ({
       targetX: isVertical ? tAcross : tAlong,
       targetY: isVertical ? tAlong : tAcross,
       thickness: w,
+      runsBackwards: tDrawn < sDrawn,
     };
   });
 
@@ -1114,21 +1115,23 @@ const _ChartSankeyWrapper = ({
             >
               <G x={PADDING.left} y={PADDING.top}>
                 {/* Each flow runs from its source node's colour to its target node's colour, along
-                    the flow (down in the vertical layout), as on web. A single link colour, or a
-                    single node colour, colours both ends. */}
+                    the flow (down in the vertical layout), as on web. A flow that runs backwards
+                    flips its gradient, so the source colour stays at the source node. A single link
+                    colour, or a single node colour, colours both ends. */}
                 <Defs>
                   {layout.linkLayouts.map((link) => {
                     const colorToken = linkColorOverride ?? colorTokenForIndex(link.sourceIndex);
                     const targetColorToken =
                       linkColorOverride ?? colorTokenForIndex(link.targetIndex, colorToken);
+                    const [start, end] = link.runsBackwards ? ['1', '0'] : ['0', '1'];
                     return (
                       <LinearGradient
                         key={`flow-${link.originalIndex}`}
                         id={`${flowGradientNamespace}-${link.originalIndex}`}
-                        x1="0"
-                        y1="0"
-                        x2={isVertical ? '0' : '1'}
-                        y2={isVertical ? '1' : '0'}
+                        x1={isVertical ? '0' : start}
+                        y1={isVertical ? start : '0'}
+                        x2={isVertical ? '0' : end}
+                        y2={isVertical ? end : '0'}
                       >
                         <Stop
                           offset="0"
