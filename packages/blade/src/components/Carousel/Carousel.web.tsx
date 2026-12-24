@@ -503,6 +503,13 @@ const _Carousel = (
     scrollToSlide(activeSlide, false);
   }, [id]);
 
+  // Go to the last slide if the active one no longer exists, e.g. because a conditional slide was hidden
+  useDidUpdate(() => {
+    if (numberOfIndicators > 0 && activeSlide >= numberOfIndicators) {
+      goToSlideIndex(numberOfIndicators - 1);
+    }
+  }, [numberOfIndicators]);
+
   // Scroll the carousel to the active slide
   useDidUpdate(() => {
     scrollToSlide(activeSlide);

@@ -241,3 +241,30 @@ it('keeps rendering and counting slides when a conditional slide is hidden', () 
   expect(getByText('Last slide')).toBeInTheDocument();
   expect(queryAllByRole('tab')).toHaveLength(2);
 });
+
+it('selects the last slide when hiding a conditional slide removes the active one', () => {
+  const onChange = jest.fn();
+  const ToggleCarousel = (): React.ReactElement => {
+    const [showOptionalSlide, setShowOptionalSlide] = React.useState(true);
+    return (
+      <>
+        <button type="button" onClick={() => setShowOptionalSlide(false)}>
+          Hide optional slide
+        </button>
+        <Carousel visibleItems={1} defaultActiveSlide={2} onChange={onChange}>
+          <CarouselItem>First slide</CarouselItem>
+          {showOptionalSlide && <CarouselItem>Optional slide</CarouselItem>}
+          <CarouselItem>Last slide</CarouselItem>
+        </Carousel>
+      </>
+    );
+  };
+  const { getByRole, queryAllByRole } = renderWithTheme(<ToggleCarousel />);
+
+  expect(queryAllByRole('tab')[2]).toHaveAttribute('aria-selected', 'true');
+  fireEvent.click(getByRole('button', { name: 'Hide optional slide' }));
+
+  expect(queryAllByRole('tab')).toHaveLength(2);
+  expect(queryAllByRole('tab')[1]).toHaveAttribute('aria-selected', 'true');
+  expect(onChange).toHaveBeenLastCalledWith(1);
+});

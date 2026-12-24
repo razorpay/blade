@@ -167,6 +167,13 @@ const _Carousel = (
     },
   );
 
+  // Go to the last slide if the active one no longer exists, e.g. because a conditional slide was hidden
+  useDidUpdate(() => {
+    if (totalNumberOfSlides > 0 && activeSlide >= totalNumberOfSlides) {
+      goToSlideIndex(totalNumberOfSlides - 1);
+    }
+  }, [totalNumberOfSlides]);
+
   useDidUpdate(() => {
     onChange?.(activeSlide);
   }, [activeSlide, onChange]);
