@@ -136,7 +136,7 @@ exports[`<SuggestionGroup /> should number the rows of a stack 1`] = `
 `;
 
 exports[`<SuggestionGroup /> should render chips in a named group 1`] = `
-.c2.c2.c2.c2.c2 {
+.c3.c3.c3.c3.c3 {
   display: -webkit-box;
   display: -webkit-flex;
   display: -ms-flexbox;
@@ -168,11 +168,11 @@ exports[`<SuggestionGroup /> should render chips in a named group 1`] = `
   transition-timing-function: cubic-bezier(0.3,0,0.2,1);
 }
 
-.c2.c2.c2.c2.c2:hover {
+.c3.c3.c3.c3.c3:hover {
   background-color: hsla(206,10%,29%,0.06);
 }
 
-.c2.c2.c2.c2.c2:focus-visible {
+.c3.c3.c3.c3.c3:focus-visible {
   outline: 4px solid hsla(218,89%,51%,0.18);
   outline-offset: 1px;
   -webkit-transition-property: outline-width;
@@ -188,7 +188,7 @@ exports[`<SuggestionGroup /> should render chips in a named group 1`] = `
   overflow-x: auto;
 }
 
-.c1.c1.c1.c1.c1 {
+.c2.c2.c2.c2.c2 {
   display: -webkit-box;
   display: -webkit-flex;
   display: -ms-flexbox;
@@ -202,7 +202,7 @@ exports[`<SuggestionGroup /> should render chips in a named group 1`] = `
   gap: 8px;
 }
 
-.c3.c3.c3.c3.c3 {
+.c4.c4.c4.c4.c4 {
   -webkit-flex-shrink: 1;
   -ms-flex-negative: 1;
   flex-shrink: 1;
@@ -210,7 +210,7 @@ exports[`<SuggestionGroup /> should render chips in a named group 1`] = `
   padding-left: 4px;
 }
 
-.c4.c4.c4.c4.c4 {
+.c5.c5.c5.c5.c5 {
   color: hsla(200,10%,18%,1);
   font-family: "Inter","Inter Fallback Arial",Arial;
   font-size: 0.875rem;
@@ -233,6 +233,17 @@ exports[`<SuggestionGroup /> should render chips in a named group 1`] = `
   overflow-wrap: break-word;
 }
 
+.c1.c1.c1.c1.c1 {
+  -webkit-scrollbar-width: none;
+  -moz-scrollbar-width: none;
+  -ms-scrollbar-width: none;
+  scrollbar-width: none;
+}
+
+.c1.c1.c1.c1.c1::-webkit-scrollbar {
+  display: none;
+}
+
 <div>
   <div
     aria-label="Suggested prompts"
@@ -241,25 +252,25 @@ exports[`<SuggestionGroup /> should render chips in a named group 1`] = `
     role="group"
   >
     <div
-      class="c0"
+      class="c0 c1"
       data-blade-component="base-box"
       style="padding: 8px; margin: -8px;"
     >
       <div
-        class="c1"
+        class="c2"
         data-blade-component="base-box"
       >
         <button
-          class="c2"
+          class="c3"
           data-blade-component="suggestion"
           type="button"
         >
           <div
-            class="c3"
+            class="c4"
             data-blade-component="base-box"
           >
             <p
-              class="c4"
+              class="c5"
               data-blade-component="text"
               letter-spacing="50"
             >
@@ -268,16 +279,16 @@ exports[`<SuggestionGroup /> should render chips in a named group 1`] = `
           </div>
         </button>
         <button
-          class="c2"
+          class="c3"
           data-blade-component="suggestion"
           type="button"
         >
           <div
-            class="c3"
+            class="c4"
             data-blade-component="base-box"
           >
             <p
-              class="c4"
+              class="c5"
               data-blade-component="text"
               letter-spacing="50"
             >

@@ -30,6 +30,18 @@ describe('<SuggestionGroup />', () => {
     expect(onSuggestionClick).toHaveBeenCalledWith({ value: 'Refund pay_Qx81Lm2' });
   });
 
+  it('should let screen readers reach each suggestion', () => {
+    const { getByTestId, getAllByRole } = renderWithTheme(
+      <SuggestionGroup testID="suggestions">
+        <Suggestion>Show today’s failed payments</Suggestion>
+        <Suggestion>Why was my payout delayed?</Suggestion>
+      </SuggestionGroup>,
+    );
+    // an accessible container would be read as one element, hiding the buttons inside it
+    expect(getByTestId('suggestions').props.accessible).toBe(false);
+    expect(getAllByRole('button')).toHaveLength(2);
+  });
+
   it('should not send when disabled', () => {
     const onSuggestionClick = jest.fn();
     const { getByText } = renderWithTheme(

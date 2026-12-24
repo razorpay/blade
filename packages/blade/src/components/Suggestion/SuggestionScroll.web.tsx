@@ -1,4 +1,5 @@
 import React from 'react';
+import styled from 'styled-components';
 import { suggestionFadeWidth } from './suggestionTokens';
 import type { SuggestionScrollProps } from './types';
 import BaseBox from '~components/Box/BaseBox';
@@ -6,6 +7,12 @@ import { makeSize } from '~utils/makeSize';
 import { useTheme } from '~components/BladeProvider';
 
 const fade = makeSize(suggestionFadeWidth);
+
+const ScrollArea = styled(BaseBox)({
+  scrollbarWidth: 'none',
+  // Safari before 18.2 doesn't support scrollbar-width
+  '&::-webkit-scrollbar': { display: 'none' },
+});
 
 /**
  * The edge fade is an alpha mask on the chips, not a coloured overlay, so it blends into any
@@ -55,14 +62,13 @@ const SuggestionScroll = ({ children }: SuggestionScrollProps): React.ReactEleme
   const mask = getMask(edges);
 
   return (
-    <BaseBox
+    <ScrollArea
       ref={scrollRef as never}
       overflowX="auto"
       onScroll={updateEdges}
       style={{
         padding: ringRoom,
         margin: `-${ringRoom}`,
-        scrollbarWidth: 'none',
         maskImage: mask,
         WebkitMaskImage: mask,
       }}
@@ -76,7 +82,7 @@ const SuggestionScroll = ({ children }: SuggestionScrollProps): React.ReactEleme
       >
         {children}
       </BaseBox>
-    </BaseBox>
+    </ScrollArea>
   );
 };
 

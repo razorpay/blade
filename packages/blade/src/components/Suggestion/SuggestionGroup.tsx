@@ -5,6 +5,7 @@ import type { SuggestionContextType, SuggestionGroupProps } from './types';
 import BaseBox from '~components/Box/BaseBox';
 import { getStyledProps } from '~components/Box/styledProps';
 import { assignWithoutSideEffects } from '~utils/assignWithoutSideEffects';
+import { isReactNative } from '~utils';
 import { makeAccessible } from '~utils/makeAccessible';
 import { makeAnalyticsAttribute } from '~utils/makeAnalyticsAttribute';
 import { metaAttribute, MetaConstants } from '~utils/metaAttribute';
@@ -35,6 +36,8 @@ const _SuggestionGroup = ({
   return (
     <BaseBox
       {...makeAccessible({ role: 'group', label: accessibilityLabel })}
+      // on React Native an accessible container hides the buttons inside it from screen readers
+      {...(isReactNative() ? { accessible: false } : {})}
       {...metaAttribute({ name: MetaConstants.SuggestionGroup, testID })}
       {...getStyledProps(rest)}
       {...makeAnalyticsAttribute(rest)}

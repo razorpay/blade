@@ -11,7 +11,7 @@ exports[`<SuggestionGroup /> should render chips that scroll sideways 1`] = `
   <View
     accessibilityLabel="Suggested prompts"
     accessibilityRole="none"
-    accessible={true}
+    accessible={false}
     data-blade-component="suggestion-group"
     style={
       [

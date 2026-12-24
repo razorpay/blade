@@ -19,7 +19,7 @@ const _Suggestion = ({
 }: SuggestionProps): React.ReactElement => {
   const group = React.useContext(SuggestionContext);
   const { variant, number } = group;
-  const _isDisabled = Boolean(isDisabled ?? group.isDisabled);
+  const _isDisabled = Boolean(group.isDisabled) || Boolean(isDisabled);
   const state = _isDisabled ? 'disabled' : 'default';
   const colors = suggestionColors[variant];
   const isChip = variant === 'chip';

@@ -98,6 +98,15 @@ describe('<SuggestionGroup />', () => {
     expect(disabled).toBeDisabled();
   });
 
+  it('should keep a disabled group off when a suggestion sets isDisabled to false', () => {
+    const { getByRole } = renderWithTheme(
+      <SuggestionGroup layout="wrap" isDisabled>
+        <Suggestion isDisabled={false}>{prompts[0]}</Suggestion>
+      </SuggestionGroup>,
+    );
+    expect(getByRole('button')).toBeDisabled();
+  });
+
   it('should show an icon on chips but not on stack rows', () => {
     const chips = renderWithTheme(
       <SuggestionGroup layout="wrap">
