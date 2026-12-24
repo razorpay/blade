@@ -98,6 +98,7 @@ export const MetaConstants = {
   TabNavItemLink: 'tab-nav-item-link',
   TabNavIndicator: 'tab-nav-indicator',
   ProgressBar: 'progress-bar',
+  Questionnaire: 'questionnaire',
   Radio: 'radio',
   RadioGroup: 'radio-group',
   RadioLabel: 'radio-label',
