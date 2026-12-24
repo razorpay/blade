@@ -79,6 +79,65 @@ exports[`<DonutChart /> (native) should handle data with null values without cra
                 }
               }
             >
+              <RNSVGDefs>
+                <RNSVGRadialGradient
+                  cx={200}
+                  cy={200}
+                  fx={200}
+                  fy={200}
+                  gradient={
+                    [
+                      0.6666666666666666,
+                      -5715713,
+                      1,
+                      -12417025,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={1}
+                  name="rb-0"
+                  rx={120}
+                  ry={120}
+                />
+                <RNSVGRadialGradient
+                  cx={200}
+                  cy={200}
+                  fx={200}
+                  fy={200}
+                  gradient={
+                    [
+                      0.6666666666666666,
+                      -6499400,
+                      1,
+                      -12933520,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={1}
+                  name="rb-1"
+                  rx={120}
+                  ry={120}
+                />
+                <RNSVGRadialGradient
+                  cx={200}
+                  cy={200}
+                  fx={200}
+                  fy={200}
+                  gradient={
+                    [
+                      0.6666666666666666,
+                      -1060756,
+                      1,
+                      -2841592,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={1}
+                  name="rb-2"
+                  rx={120}
+                  ry={120}
+                />
+              </RNSVGDefs>
               <RNSVGGroup
                 fill={
                   {
@@ -88,11 +147,11 @@ exports[`<DonutChart /> (native) should handle data with null values without cra
                 }
               >
                 <RNSVGPath
-                  d="M 200.00000000000003 80 A 120 120 0 1 1 152.83699620152913 310.34333270617407 L 168.5579974676861 273.56222180411606 A 80 80 0 1 0 200.00000000000003 120 Z"
+                  d="M 206 84.15527633940334 A 116 116 0 1 1 155.14267134851474 306.9757919636618 L 169.05267310266095 278.09137569481817 A 84 84 0 1 0 205.99999999999994 116.21455973738635 Z"
                   fill={
                     {
-                      "payload": 4282550271,
-                      "type": 0,
+                      "brushRef": "rb-0",
+                      "type": 1,
                     }
                   }
                   onResponderGrant={[Function]}
@@ -105,16 +164,27 @@ exports[`<DonutChart /> (native) should handle data with null values without cra
                   propList={
                     [
                       "fill",
+                      "stroke",
+                      "strokeWidth",
+                      "strokeLinejoin",
                     ]
                   }
                   responsible={true}
+                  stroke={
+                    {
+                      "brushRef": "rb-0",
+                      "type": 1,
+                    }
+                  }
+                  strokeLinejoin={1}
+                  strokeWidth={8}
                 />
                 <RNSVGPath
                   d=""
                   fill={
                     {
-                      "payload": 4282033776,
-                      "type": 0,
+                      "brushRef": "rb-1",
+                      "type": 1,
                     }
                   }
                   onResponderGrant={[Function]}
@@ -127,16 +197,27 @@ exports[`<DonutChart /> (native) should handle data with null values without cra
                   propList={
                     [
                       "fill",
+                      "stroke",
+                      "strokeWidth",
+                      "strokeLinejoin",
                     ]
                   }
                   responsible={true}
+                  stroke={
+                    {
+                      "brushRef": "rb-1",
+                      "type": 1,
+                    }
+                  }
+                  strokeLinejoin={1}
+                  strokeWidth={8}
                 />
                 <RNSVGPath
-                  d="M 147.126707626894 307.72379010055323 A 120 120 0 0 1 196.85876620305524 80.04112100293312 L 197.90584413537016 120.02741400195542 A 80 80 0 0 0 164.75113841792933 271.8158600670355 Z"
+                  d="M 144.33104493368558 301.76918709425104 A 116 116 0 0 1 193.99999999999997 84.15527633940336 L 193.99999999999997 116.21455973738635 A 84 84 0 0 0 158.24104668783187 272.88477082540743 Z"
                   fill={
                     {
-                      "payload": 4292125704,
-                      "type": 0,
+                      "brushRef": "rb-2",
+                      "type": 1,
                     }
                   }
                   onResponderGrant={[Function]}
@@ -149,91 +230,20 @@ exports[`<DonutChart /> (native) should handle data with null values without cra
                   propList={
                     [
                       "fill",
+                      "stroke",
+                      "strokeWidth",
+                      "strokeLinejoin",
                     ]
                   }
                   responsible={true}
-                />
-              </RNSVGGroup>
-              <RNSVGGroup
-                fill={
-                  {
-                    "payload": 4278190080,
-                    "type": 0,
-                  }
-                }
-                pointerEvents="none"
-              >
-                <RNSVGPath
-                  d="M 200.00000000000003 80 A 120 120 0 1 1 152.83699620152913 310.34333270617407 L 153.1317649752696 309.6536868767605 A 119.25 119.25 0 1 0 200.00000000000003 80.75 Z"
-                  fill={
-                    {
-                      "payload": 0,
-                      "type": 0,
-                    }
-                  }
-                  opacity={1}
-                  propList={
-                    [
-                      "fill",
-                      "stroke",
-                      "strokeWidth",
-                    ]
-                  }
                   stroke={
                     {
-                      "payload": 4279461105,
-                      "type": 0,
+                      "brushRef": "rb-2",
+                      "type": 1,
                     }
                   }
-                  strokeWidth={0.75}
-                />
-                <RNSVGPath
-                  d=""
-                  fill={
-                    {
-                      "payload": 0,
-                      "type": 0,
-                    }
-                  }
-                  opacity={1}
-                  propList={
-                    [
-                      "fill",
-                      "stroke",
-                      "strokeWidth",
-                    ]
-                  }
-                  stroke={
-                    {
-                      "payload": 4278229332,
-                      "type": 0,
-                    }
-                  }
-                  strokeWidth={0.75}
-                />
-                <RNSVGPath
-                  d="M 147.126707626894 307.72379010055323 A 120 120 0 0 1 196.85876620305524 80.04112100293312 L 196.87839891428615 80.7908639966648 A 119.25 119.25 0 0 0 147.4571657042259 307.05051641242477 Z"
-                  fill={
-                    {
-                      "payload": 0,
-                      "type": 0,
-                    }
-                  }
-                  opacity={1}
-                  propList={
-                    [
-                      "fill",
-                      "stroke",
-                      "strokeWidth",
-                    ]
-                  }
-                  stroke={
-                    {
-                      "payload": 4290611712,
-                      "type": 0,
-                    }
-                  }
-                  strokeWidth={0.75}
+                  strokeLinejoin={1}
+                  strokeWidth={8}
                 />
               </RNSVGGroup>
             </RNSVGGroup>
@@ -408,6 +418,84 @@ exports[`<DonutChart /> (native) should render DonutChart with all chart types 1
                 }
               }
             >
+              <RNSVGDefs>
+                <RNSVGRadialGradient
+                  cx={200}
+                  cy={200}
+                  fx={200}
+                  fy={200}
+                  gradient={
+                    [
+                      0.6666666666666666,
+                      -5715713,
+                      1,
+                      -12417025,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={1}
+                  name="r5-0"
+                  rx={120}
+                  ry={120}
+                />
+                <RNSVGRadialGradient
+                  cx={200}
+                  cy={200}
+                  fx={200}
+                  fy={200}
+                  gradient={
+                    [
+                      0.6666666666666666,
+                      -6499400,
+                      1,
+                      -12933520,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={1}
+                  name="r5-1"
+                  rx={120}
+                  ry={120}
+                />
+                <RNSVGRadialGradient
+                  cx={200}
+                  cy={200}
+                  fx={200}
+                  fy={200}
+                  gradient={
+                    [
+                      0.6666666666666666,
+                      -1060756,
+                      1,
+                      -2841592,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={1}
+                  name="r5-2"
+                  rx={120}
+                  ry={120}
+                />
+                <RNSVGRadialGradient
+                  cx={200}
+                  cy={200}
+                  fx={200}
+                  fy={200}
+                  gradient={
+                    [
+                      0.6666666666666666,
+                      -3297793,
+                      1,
+                      -5997825,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={1}
+                  name="r5-3"
+                  rx={120}
+                  ry={120}
+                />
+              </RNSVGDefs>
               <RNSVGGroup
                 fill={
                   {
@@ -417,11 +505,11 @@ exports[`<DonutChart /> (native) should render DonutChart with all chart types 1
                 }
               >
                 <RNSVGPath
-                  d="M 200.00000000000003 80 A 120 120 0 0 1 305.95371114307125 256.3365875343069 L 270.63580742871414 237.55772502287127 A 80 80 0 0 0 200.00000000000003 120 Z"
+                  d="M 206 84.15527633940334 A 116 116 0 0 1 303.32447358446495 252.72620940759168 L 275.56031973468697 236.69656770860016 A 84 84 0 0 0 206.00000000000003 116.21455973738635 Z"
                   fill={
                     {
-                      "payload": 4282550271,
-                      "type": 0,
+                      "brushRef": "r5-0",
+                      "type": 1,
                     }
                   }
                   onResponderGrant={[Function]}
@@ -434,16 +522,27 @@ exports[`<DonutChart /> (native) should render DonutChart with all chart types 1
                   propList={
                     [
                       "fill",
+                      "stroke",
+                      "strokeWidth",
+                      "strokeLinejoin",
                     ]
                   }
                   responsible={true}
+                  stroke={
+                    {
+                      "brushRef": "r5-0",
+                      "type": 1,
+                    }
+                  }
+                  strokeLinejoin={1}
+                  strokeWidth={8}
                 />
                 <RNSVGPath
-                  d="M 304.44268351278794 259.09082721241606 A 120 120 0 0 1 143.6634124656931 305.95371114307125 L 162.44227497712873 270.63580742871414 A 80 80 0 0 0 269.62845567519196 239.3938848082774 Z"
+                  d="M 297.3244735844649 263.11851425300495 A 116 116 0 0 1 147.27379059240823 303.3244735844649 L 163.30343229139976 275.5603197346869 A 84 84 0 0 0 269.5603197346869 247.0888725540135 Z"
                   fill={
                     {
-                      "payload": 4282033776,
-                      "type": 0,
+                      "brushRef": "r5-1",
+                      "type": 1,
                     }
                   }
                   onResponderGrant={[Function]}
@@ -456,16 +555,27 @@ exports[`<DonutChart /> (native) should render DonutChart with all chart types 1
                   propList={
                     [
                       "fill",
+                      "stroke",
+                      "strokeWidth",
+                      "strokeLinejoin",
                     ]
                   }
                   responsible={true}
+                  stroke={
+                    {
+                      "brushRef": "r5-1",
+                      "type": 1,
+                    }
+                  }
+                  strokeLinejoin={1}
+                  strokeWidth={8}
                 />
                 <RNSVGPath
-                  d="M 140.90917278758394 304.44268351278794 A 120 120 0 0 1 94.04628885692878 143.66341246569306 L 129.36419257128586 162.4422749771287 A 80 80 0 0 0 160.6061151917226 269.62845567519196 Z"
+                  d="M 136.88148574699505 297.3244735844649 A 116 116 0 0 1 96.67552641553506 147.27379059240832 L 124.43968026531306 163.30343229139982 A 84 84 0 0 0 152.91112744598658 269.56031973468697 Z"
                   fill={
                     {
-                      "payload": 4292125704,
-                      "type": 0,
+                      "brushRef": "r5-2",
+                      "type": 1,
                     }
                   }
                   onResponderGrant={[Function]}
@@ -478,16 +588,27 @@ exports[`<DonutChart /> (native) should render DonutChart with all chart types 1
                   propList={
                     [
                       "fill",
+                      "stroke",
+                      "strokeWidth",
+                      "strokeLinejoin",
                     ]
                   }
                   responsible={true}
+                  stroke={
+                    {
+                      "brushRef": "r5-2",
+                      "type": 1,
+                    }
+                  }
+                  strokeLinejoin={1}
+                  strokeWidth={8}
                 />
                 <RNSVGPath
-                  d="M 95.55731648721203 140.90917278758394 A 120 120 0 0 1 196.85876620305524 80.04112100293312 L 197.90584413537016 120.02741400195542 A 80 80 0 0 0 130.37154432480804 160.60611519172264 Z"
+                  d="M 102.67552641553507 136.88148574699505 A 116 116 0 0 1 194.00000000000003 84.15527633940334 L 194 116.21455973738635 A 84 84 0 0 0 130.4396802653131 152.91112744598652 Z"
                   fill={
                     {
-                      "payload": 4288969471,
-                      "type": 0,
+                      "brushRef": "r5-3",
+                      "type": 1,
                     }
                   }
                   onResponderGrant={[Function]}
@@ -500,115 +621,20 @@ exports[`<DonutChart /> (native) should render DonutChart with all chart types 1
                   propList={
                     [
                       "fill",
+                      "stroke",
+                      "strokeWidth",
+                      "strokeLinejoin",
                     ]
                   }
                   responsible={true}
-                />
-              </RNSVGGroup>
-              <RNSVGGroup
-                fill={
-                  {
-                    "payload": 4278190080,
-                    "type": 0,
-                  }
-                }
-                pointerEvents="none"
-              >
-                <RNSVGPath
-                  d="M 200.00000000000003 80 A 120 120 0 0 1 305.95371114307125 256.3365875343069 L 305.29150044842703 255.98448386221747 A 119.25 119.25 0 0 0 200.00000000000003 80.75 Z"
-                  fill={
-                    {
-                      "payload": 0,
-                      "type": 0,
-                    }
-                  }
-                  opacity={1}
-                  propList={
-                    [
-                      "fill",
-                      "stroke",
-                      "strokeWidth",
-                    ]
-                  }
                   stroke={
                     {
-                      "payload": 4279461105,
-                      "type": 0,
+                      "brushRef": "r5-3",
+                      "type": 1,
                     }
                   }
-                  strokeWidth={0.75}
-                />
-                <RNSVGPath
-                  d="M 304.44268351278794 259.09082721241606 A 120 120 0 0 1 143.6634124656931 305.95371114307125 L 144.01551613778253 305.29150044842703 A 119.25 119.25 0 0 0 303.789916740833 258.7215095423385 Z"
-                  fill={
-                    {
-                      "payload": 0,
-                      "type": 0,
-                    }
-                  }
-                  opacity={1}
-                  propList={
-                    [
-                      "fill",
-                      "stroke",
-                      "strokeWidth",
-                    ]
-                  }
-                  stroke={
-                    {
-                      "payload": 4278229332,
-                      "type": 0,
-                    }
-                  }
-                  strokeWidth={0.75}
-                />
-                <RNSVGPath
-                  d="M 140.90917278758394 304.44268351278794 A 120 120 0 0 1 94.04628885692878 143.66341246569306 L 94.70849955157298 144.0155161377825 A 119.25 119.25 0 0 0 141.27849045766152 303.789916740833 Z"
-                  fill={
-                    {
-                      "payload": 0,
-                      "type": 0,
-                    }
-                  }
-                  opacity={1}
-                  propList={
-                    [
-                      "fill",
-                      "stroke",
-                      "strokeWidth",
-                    ]
-                  }
-                  stroke={
-                    {
-                      "payload": 4290611712,
-                      "type": 0,
-                    }
-                  }
-                  strokeWidth={0.75}
-                />
-                <RNSVGPath
-                  d="M 95.55731648721203 140.90917278758394 A 120 120 0 0 1 196.85876620305524 80.04112100293312 L 196.87839891428615 80.7908639966648 A 119.25 119.25 0 0 0 96.21008325916696 141.27849045766155 Z"
-                  fill={
-                    {
-                      "payload": 0,
-                      "type": 0,
-                    }
-                  }
-                  opacity={1}
-                  propList={
-                    [
-                      "fill",
-                      "stroke",
-                      "strokeWidth",
-                    ]
-                  }
-                  stroke={
-                    {
-                      "payload": 4287587065,
-                      "type": 0,
-                    }
-                  }
-                  strokeWidth={0.75}
+                  strokeLinejoin={1}
+                  strokeWidth={8}
                 />
               </RNSVGGroup>
             </RNSVGGroup>
@@ -699,6 +725,84 @@ exports[`<DonutChart /> (native) should render DonutChart with all chart types 2
                 }
               }
             >
+              <RNSVGDefs>
+                <RNSVGRadialGradient
+                  cx={200}
+                  cy={200}
+                  fx={200}
+                  fy={200}
+                  gradient={
+                    [
+                      0.6666666666666666,
+                      -5715713,
+                      1,
+                      -12417025,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={1}
+                  name="r6-0"
+                  rx={120}
+                  ry={120}
+                />
+                <RNSVGRadialGradient
+                  cx={200}
+                  cy={200}
+                  fx={200}
+                  fy={200}
+                  gradient={
+                    [
+                      0.6666666666666666,
+                      -6499400,
+                      1,
+                      -12933520,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={1}
+                  name="r6-1"
+                  rx={120}
+                  ry={120}
+                />
+                <RNSVGRadialGradient
+                  cx={200}
+                  cy={200}
+                  fx={200}
+                  fy={200}
+                  gradient={
+                    [
+                      0.6666666666666666,
+                      -1060756,
+                      1,
+                      -2841592,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={1}
+                  name="r6-2"
+                  rx={120}
+                  ry={120}
+                />
+                <RNSVGRadialGradient
+                  cx={200}
+                  cy={200}
+                  fx={200}
+                  fy={200}
+                  gradient={
+                    [
+                      0.6666666666666666,
+                      -3297793,
+                      1,
+                      -5997825,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={1}
+                  name="r6-3"
+                  rx={120}
+                  ry={120}
+                />
+              </RNSVGDefs>
               <RNSVGGroup
                 fill={
                   {
@@ -708,11 +812,11 @@ exports[`<DonutChart /> (native) should render DonutChart with all chart types 2
                 }
               >
                 <RNSVGPath
-                  d="M 80 199.99999999999997 A 120 120 0 0 1 137.30017223408615 97.68318027750892 L 158.2001148227241 131.78878685167263 A 80 80 0 0 0 120 200 Z"
+                  d="M 84.15527633940334 194.00000000000003 A 116 116 0 0 1 136.88148574699505 102.67552641553507 L 152.91112744598652 130.43968026531306 A 84 84 0 0 0 116.21455973738635 194 Z"
                   fill={
                     {
-                      "payload": 4282550271,
-                      "type": 0,
+                      "brushRef": "r6-0",
+                      "type": 1,
                     }
                   }
                   onResponderGrant={[Function]}
@@ -725,16 +829,27 @@ exports[`<DonutChart /> (native) should render DonutChart with all chart types 2
                   propList={
                     [
                       "fill",
+                      "stroke",
+                      "strokeWidth",
+                      "strokeLinejoin",
                     ]
                   }
                   responsible={true}
+                  stroke={
+                    {
+                      "brushRef": "r6-0",
+                      "type": 1,
+                    }
+                  }
+                  strokeLinejoin={1}
+                  strokeWidth={8}
                 />
                 <RNSVGPath
-                  d="M 140.00000000000003 96.07695154586736 A 120 120 0 0 1 228.776535758602 83.50145498876863 L 219.18435717240132 122.33430332584575 A 80 80 0 0 0 160 130.7179676972449 Z"
+                  d="M 147.27379059240832 96.67552641553507 A 116 116 0 0 1 224.18726580026663 86.54967530629429 L 215.88971268452954 117.51656511272643 A 84 84 0 0 0 163.3034322913998 124.43968026531306 Z"
                   fill={
                     {
-                      "payload": 4282033776,
-                      "type": 0,
+                      "brushRef": "r6-1",
+                      "type": 1,
                     }
                   }
                   onResponderGrant={[Function]}
@@ -747,16 +862,27 @@ exports[`<DonutChart /> (native) should render DonutChart with all chart types 2
                   propList={
                     [
                       "fill",
+                      "stroke",
+                      "strokeWidth",
+                      "strokeLinejoin",
                     ]
                   }
                   responsible={true}
+                  stroke={
+                    {
+                      "brushRef": "r6-1",
+                      "type": 1,
+                    }
+                  }
+                  strokeLinejoin={1}
+                  strokeWidth={8}
                 />
                 <RNSVGPath
-                  d="M 231.816251149209 84.29465801956049 A 120 120 0 0 1 303.12876938017433 138.64482967075375 L 268.7525129201162 159.09655311383582 A 80 80 0 0 0 221.21083409947266 122.86310534637366 Z"
+                  d="M 235.77837571573542 89.65550384752453 A 116 116 0 0 1 297.32447358446495 136.88148574699505 L 269.5603197346869 152.91112744598655 A 84 84 0 0 0 227.48082259999836 120.62239365395666 Z"
                   fill={
                     {
-                      "payload": 4292125704,
-                      "type": 0,
+                      "brushRef": "r6-2",
+                      "type": 1,
                     }
                   }
                   onResponderGrant={[Function]}
@@ -769,16 +895,27 @@ exports[`<DonutChart /> (native) should render DonutChart with all chart types 2
                   propList={
                     [
                       "fill",
+                      "stroke",
+                      "strokeWidth",
+                      "strokeLinejoin",
                     ]
                   }
                   responsible={true}
+                  stroke={
+                    {
+                      "brushRef": "r6-2",
+                      "type": 1,
+                    }
+                  }
+                  strokeLinejoin={1}
+                  strokeWidth={8}
                 />
                 <RNSVGPath
-                  d="M 304.6995208487357 141.3654510203654 A 120 120 0 0 1 320 200 L 280 200 A 80 80 0 0 0 269.7996805658238 160.9103006802436 Z"
+                  d="M 303.32447358446495 147.27379059240832 A 116 116 0 0 1 315.8447236605966 194 L 283.78544026261363 194 A 84 84 0 0 0 275.5603197346869 163.30343229139982 Z"
                   fill={
                     {
-                      "payload": 4288969471,
-                      "type": 0,
+                      "brushRef": "r6-3",
+                      "type": 1,
                     }
                   }
                   onResponderGrant={[Function]}
@@ -791,115 +928,20 @@ exports[`<DonutChart /> (native) should render DonutChart with all chart types 2
                   propList={
                     [
                       "fill",
+                      "stroke",
+                      "strokeWidth",
+                      "strokeLinejoin",
                     ]
                   }
                   responsible={true}
-                />
-              </RNSVGGroup>
-              <RNSVGGroup
-                fill={
-                  {
-                    "payload": 4278190080,
-                    "type": 0,
-                  }
-                }
-                pointerEvents="none"
-              >
-                <RNSVGPath
-                  d="M 80 199.99999999999997 A 120 120 0 0 1 137.30017223408615 97.68318027750892 L 137.6920461576231 98.3226604007745 A 119.25 119.25 0 0 0 80.75 199.99999999999997 Z"
-                  fill={
-                    {
-                      "payload": 0,
-                      "type": 0,
-                    }
-                  }
-                  opacity={1}
-                  propList={
-                    [
-                      "fill",
-                      "stroke",
-                      "strokeWidth",
-                    ]
-                  }
                   stroke={
                     {
-                      "payload": 4279461105,
-                      "type": 0,
+                      "brushRef": "r6-3",
+                      "type": 1,
                     }
                   }
-                  strokeWidth={0.75}
-                />
-                <RNSVGPath
-                  d="M 140.00000000000003 96.07695154586736 A 120 120 0 0 1 228.776535758602 83.50145498876863 L 228.59668241011073 84.22957089508883 A 119.25 119.25 0 0 0 140.37500000000003 96.72647059870569 Z"
-                  fill={
-                    {
-                      "payload": 0,
-                      "type": 0,
-                    }
-                  }
-                  opacity={1}
-                  propList={
-                    [
-                      "fill",
-                      "stroke",
-                      "strokeWidth",
-                    ]
-                  }
-                  stroke={
-                    {
-                      "payload": 4278229332,
-                      "type": 0,
-                    }
-                  }
-                  strokeWidth={0.75}
-                />
-                <RNSVGPath
-                  d="M 231.816251149209 84.29465801956049 A 120 120 0 0 1 303.12876938017433 138.64482967075375 L 302.48421457154825 139.02829948531152 A 119.25 119.25 0 0 0 231.61739957952642 85.01781640693824 Z"
-                  fill={
-                    {
-                      "payload": 0,
-                      "type": 0,
-                    }
-                  }
-                  opacity={1}
-                  propList={
-                    [
-                      "fill",
-                      "stroke",
-                      "strokeWidth",
-                    ]
-                  }
-                  stroke={
-                    {
-                      "payload": 4290611712,
-                      "type": 0,
-                    }
-                  }
-                  strokeWidth={0.75}
-                />
-                <RNSVGPath
-                  d="M 304.6995208487357 141.3654510203654 A 120 120 0 0 1 320 200 L 319.25 200 A 119.25 119.25 0 0 0 304.0451488434311 141.73191695148813 Z"
-                  fill={
-                    {
-                      "payload": 0,
-                      "type": 0,
-                    }
-                  }
-                  opacity={1}
-                  propList={
-                    [
-                      "fill",
-                      "stroke",
-                      "strokeWidth",
-                    ]
-                  }
-                  stroke={
-                    {
-                      "payload": 4287587065,
-                      "type": 0,
-                    }
-                  }
-                  strokeWidth={0.75}
+                  strokeLinejoin={1}
+                  strokeWidth={8}
                 />
               </RNSVGGroup>
             </RNSVGGroup>
@@ -990,6 +1032,84 @@ exports[`<DonutChart /> (native) should render DonutChart with all radius sizes 
                 }
               }
             >
+              <RNSVGDefs>
+                <RNSVGRadialGradient
+                  cx={200}
+                  cy={200}
+                  fx={200}
+                  fy={200}
+                  gradient={
+                    [
+                      0.6625,
+                      -5715713,
+                      1,
+                      -12417025,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={1}
+                  name="r2-0"
+                  rx={80}
+                  ry={80}
+                />
+                <RNSVGRadialGradient
+                  cx={200}
+                  cy={200}
+                  fx={200}
+                  fy={200}
+                  gradient={
+                    [
+                      0.6625,
+                      -6499400,
+                      1,
+                      -12933520,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={1}
+                  name="r2-1"
+                  rx={80}
+                  ry={80}
+                />
+                <RNSVGRadialGradient
+                  cx={200}
+                  cy={200}
+                  fx={200}
+                  fy={200}
+                  gradient={
+                    [
+                      0.6625,
+                      -1060756,
+                      1,
+                      -2841592,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={1}
+                  name="r2-2"
+                  rx={80}
+                  ry={80}
+                />
+                <RNSVGRadialGradient
+                  cx={200}
+                  cy={200}
+                  fx={200}
+                  fy={200}
+                  gradient={
+                    [
+                      0.6625,
+                      -3297793,
+                      1,
+                      -5997825,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={1}
+                  name="r2-3"
+                  rx={80}
+                  ry={80}
+                />
+              </RNSVGDefs>
               <RNSVGGroup
                 fill={
                   {
@@ -999,11 +1119,11 @@ exports[`<DonutChart /> (native) should render DonutChart with all radius sizes 
                 }
               >
                 <RNSVGPath
-                  d="M 200.00000000000003 120 A 80 80 0 0 1 270.63580742871414 237.55772502287127 L 245.9132748286642 224.4125212648663 A 52 52 0 0 0 200.00000000000003 148 Z"
+                  d="M 205.99999999999997 124.23721230049676 A 76 76 0 0 1 268.612498809297 232.685241427045 L 252.08920451586073 223.14551301883014 A 57 57 0 0 0 206 143.31666911692645 Z"
                   fill={
                     {
-                      "payload": 4282550271,
-                      "type": 0,
+                      "brushRef": "r2-0",
+                      "type": 1,
                     }
                   }
                   onResponderGrant={[Function]}
@@ -1016,16 +1136,27 @@ exports[`<DonutChart /> (native) should render DonutChart with all radius sizes 
                   propList={
                     [
                       "fill",
+                      "stroke",
+                      "strokeWidth",
+                      "strokeLinejoin",
                     ]
                   }
                   responsible={true}
+                  stroke={
+                    {
+                      "brushRef": "r2-0",
+                      "type": 1,
+                    }
+                  }
+                  strokeLinejoin={1}
+                  strokeWidth={8}
                 />
                 <RNSVGPath
-                  d="M 269.62845567519196 239.3938848082774 A 80 80 0 0 1 162.44227497712873 270.63580742871414 L 175.5874787351337 245.9132748286642 A 52 52 0 0 0 245.25849618887477 225.6060251253803 Z"
+                  d="M 262.61249880929694 243.0775462724583 A 76 76 0 0 1 167.314758572955 268.612498809297 L 176.85448698116983 252.0892045158607 A 57 57 0 0 0 246.0892045158607 233.5378178642434 Z"
                   fill={
                     {
-                      "payload": 4282033776,
-                      "type": 0,
+                      "brushRef": "r2-1",
+                      "type": 1,
                     }
                   }
                   onResponderGrant={[Function]}
@@ -1038,16 +1169,27 @@ exports[`<DonutChart /> (native) should render DonutChart with all radius sizes 
                   propList={
                     [
                       "fill",
+                      "stroke",
+                      "strokeWidth",
+                      "strokeLinejoin",
                     ]
                   }
                   responsible={true}
+                  stroke={
+                    {
+                      "brushRef": "r2-1",
+                      "type": 1,
+                    }
+                  }
+                  strokeLinejoin={1}
+                  strokeWidth={8}
                 />
                 <RNSVGPath
-                  d="M 160.6061151917226 269.62845567519196 A 80 80 0 0 1 129.36419257128586 162.4422749771287 L 154.08672517133581 175.58747873513366 A 52 52 0 0 0 174.39397487461972 245.25849618887477 Z"
+                  d="M 156.92245372754175 262.612498809297 A 76 76 0 0 1 131.387501190703 167.31475857295501 L 147.91079548413927 176.85448698116986 A 57 57 0 0 0 166.4621821357566 246.0892045158607 Z"
                   fill={
                     {
-                      "payload": 4292125704,
-                      "type": 0,
+                      "brushRef": "r2-2",
+                      "type": 1,
                     }
                   }
                   onResponderGrant={[Function]}
@@ -1060,16 +1202,27 @@ exports[`<DonutChart /> (native) should render DonutChart with all radius sizes 
                   propList={
                     [
                       "fill",
+                      "stroke",
+                      "strokeWidth",
+                      "strokeLinejoin",
                     ]
                   }
                   responsible={true}
+                  stroke={
+                    {
+                      "brushRef": "r2-2",
+                      "type": 1,
+                    }
+                  }
+                  strokeLinejoin={1}
+                  strokeWidth={8}
                 />
                 <RNSVGPath
-                  d="M 130.37154432480804 160.60611519172264 A 80 80 0 0 1 197.90584413537016 120.02741400195542 L 198.6387986879906 148.01781910127102 A 52 52 0 0 0 154.7415038111252 174.39397487461972 Z"
+                  d="M 137.387501190703 156.92245372754172 A 76 76 0 0 1 194 124.23721230049676 L 194 143.31666911692645 A 57 57 0 0 0 153.91079548413927 166.4621821357566 Z"
                   fill={
                     {
-                      "payload": 4288969471,
-                      "type": 0,
+                      "brushRef": "r2-3",
+                      "type": 1,
                     }
                   }
                   onResponderGrant={[Function]}
@@ -1082,115 +1235,20 @@ exports[`<DonutChart /> (native) should render DonutChart with all radius sizes 
                   propList={
                     [
                       "fill",
+                      "stroke",
+                      "strokeWidth",
+                      "strokeLinejoin",
                     ]
                   }
                   responsible={true}
-                />
-              </RNSVGGroup>
-              <RNSVGGroup
-                fill={
-                  {
-                    "payload": 4278190080,
-                    "type": 0,
-                  }
-                }
-                pointerEvents="none"
-              >
-                <RNSVGPath
-                  d="M 200.00000000000003 120 A 80 80 0 0 1 270.63580742871414 237.55772502287127 L 269.97359673406993 237.20562135078185 A 79.25 79.25 0 0 0 200.00000000000003 120.75 Z"
-                  fill={
-                    {
-                      "payload": 0,
-                      "type": 0,
-                    }
-                  }
-                  opacity={1}
-                  propList={
-                    [
-                      "fill",
-                      "stroke",
-                      "strokeWidth",
-                    ]
-                  }
                   stroke={
                     {
-                      "payload": 4279461105,
-                      "type": 0,
+                      "brushRef": "r2-3",
+                      "type": 1,
                     }
                   }
-                  strokeWidth={0.75}
-                />
-                <RNSVGPath
-                  d="M 269.62845567519196 239.3938848082774 A 80 80 0 0 1 162.44227497712873 270.63580742871414 L 162.79437864921817 269.97359673406993 A 79.25 79.25 0 0 0 268.975688903237 239.02456713819979 Z"
-                  fill={
-                    {
-                      "payload": 0,
-                      "type": 0,
-                    }
-                  }
-                  opacity={1}
-                  propList={
-                    [
-                      "fill",
-                      "stroke",
-                      "strokeWidth",
-                    ]
-                  }
-                  stroke={
-                    {
-                      "payload": 4278229332,
-                      "type": 0,
-                    }
-                  }
-                  strokeWidth={0.75}
-                />
-                <RNSVGPath
-                  d="M 160.6061151917226 269.62845567519196 A 80 80 0 0 1 129.36419257128586 162.4422749771287 L 130.02640326593007 162.79437864921812 A 79.25 79.25 0 0 0 160.97543286180021 268.975688903237 Z"
-                  fill={
-                    {
-                      "payload": 0,
-                      "type": 0,
-                    }
-                  }
-                  opacity={1}
-                  propList={
-                    [
-                      "fill",
-                      "stroke",
-                      "strokeWidth",
-                    ]
-                  }
-                  stroke={
-                    {
-                      "payload": 4290611712,
-                      "type": 0,
-                    }
-                  }
-                  strokeWidth={0.75}
-                />
-                <RNSVGPath
-                  d="M 130.37154432480804 160.60611519172264 A 80 80 0 0 1 197.90584413537016 120.02741400195542 L 197.92547684660107 120.7771569956871 A 79.25 79.25 0 0 0 131.02431109676294 160.97543286180024 Z"
-                  fill={
-                    {
-                      "payload": 0,
-                      "type": 0,
-                    }
-                  }
-                  opacity={1}
-                  propList={
-                    [
-                      "fill",
-                      "stroke",
-                      "strokeWidth",
-                    ]
-                  }
-                  stroke={
-                    {
-                      "payload": 4287587065,
-                      "type": 0,
-                    }
-                  }
-                  strokeWidth={0.75}
+                  strokeLinejoin={1}
+                  strokeWidth={8}
                 />
               </RNSVGGroup>
             </RNSVGGroup>
@@ -1281,6 +1339,84 @@ exports[`<DonutChart /> (native) should render DonutChart with all radius sizes 
                 }
               }
             >
+              <RNSVGDefs>
+                <RNSVGRadialGradient
+                  cx={200}
+                  cy={200}
+                  fx={200}
+                  fy={200}
+                  gradient={
+                    [
+                      0.6666666666666666,
+                      -5715713,
+                      1,
+                      -12417025,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={1}
+                  name="r3-0"
+                  rx={120}
+                  ry={120}
+                />
+                <RNSVGRadialGradient
+                  cx={200}
+                  cy={200}
+                  fx={200}
+                  fy={200}
+                  gradient={
+                    [
+                      0.6666666666666666,
+                      -6499400,
+                      1,
+                      -12933520,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={1}
+                  name="r3-1"
+                  rx={120}
+                  ry={120}
+                />
+                <RNSVGRadialGradient
+                  cx={200}
+                  cy={200}
+                  fx={200}
+                  fy={200}
+                  gradient={
+                    [
+                      0.6666666666666666,
+                      -1060756,
+                      1,
+                      -2841592,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={1}
+                  name="r3-2"
+                  rx={120}
+                  ry={120}
+                />
+                <RNSVGRadialGradient
+                  cx={200}
+                  cy={200}
+                  fx={200}
+                  fy={200}
+                  gradient={
+                    [
+                      0.6666666666666666,
+                      -3297793,
+                      1,
+                      -5997825,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={1}
+                  name="r3-3"
+                  rx={120}
+                  ry={120}
+                />
+              </RNSVGDefs>
               <RNSVGGroup
                 fill={
                   {
@@ -1290,11 +1426,11 @@ exports[`<DonutChart /> (native) should render DonutChart with all radius sizes 
                 }
               >
                 <RNSVGPath
-                  d="M 200.00000000000003 80 A 120 120 0 0 1 305.95371114307125 256.3365875343069 L 270.63580742871414 237.55772502287127 A 80 80 0 0 0 200.00000000000003 120 Z"
+                  d="M 206 84.15527633940334 A 116 116 0 0 1 303.32447358446495 252.72620940759168 L 275.56031973468697 236.69656770860016 A 84 84 0 0 0 206.00000000000003 116.21455973738635 Z"
                   fill={
                     {
-                      "payload": 4282550271,
-                      "type": 0,
+                      "brushRef": "r3-0",
+                      "type": 1,
                     }
                   }
                   onResponderGrant={[Function]}
@@ -1307,16 +1443,27 @@ exports[`<DonutChart /> (native) should render DonutChart with all radius sizes 
                   propList={
                     [
                       "fill",
+                      "stroke",
+                      "strokeWidth",
+                      "strokeLinejoin",
                     ]
                   }
                   responsible={true}
+                  stroke={
+                    {
+                      "brushRef": "r3-0",
+                      "type": 1,
+                    }
+                  }
+                  strokeLinejoin={1}
+                  strokeWidth={8}
                 />
                 <RNSVGPath
-                  d="M 304.44268351278794 259.09082721241606 A 120 120 0 0 1 143.6634124656931 305.95371114307125 L 162.44227497712873 270.63580742871414 A 80 80 0 0 0 269.62845567519196 239.3938848082774 Z"
+                  d="M 297.3244735844649 263.11851425300495 A 116 116 0 0 1 147.27379059240823 303.3244735844649 L 163.30343229139976 275.5603197346869 A 84 84 0 0 0 269.5603197346869 247.0888725540135 Z"
                   fill={
                     {
-                      "payload": 4282033776,
-                      "type": 0,
+                      "brushRef": "r3-1",
+                      "type": 1,
                     }
                   }
                   onResponderGrant={[Function]}
@@ -1329,16 +1476,27 @@ exports[`<DonutChart /> (native) should render DonutChart with all radius sizes 
                   propList={
                     [
                       "fill",
+                      "stroke",
+                      "strokeWidth",
+                      "strokeLinejoin",
                     ]
                   }
                   responsible={true}
+                  stroke={
+                    {
+                      "brushRef": "r3-1",
+                      "type": 1,
+                    }
+                  }
+                  strokeLinejoin={1}
+                  strokeWidth={8}
                 />
                 <RNSVGPath
-                  d="M 140.90917278758394 304.44268351278794 A 120 120 0 0 1 94.04628885692878 143.66341246569306 L 129.36419257128586 162.4422749771287 A 80 80 0 0 0 160.6061151917226 269.62845567519196 Z"
+                  d="M 136.88148574699505 297.3244735844649 A 116 116 0 0 1 96.67552641553506 147.27379059240832 L 124.43968026531306 163.30343229139982 A 84 84 0 0 0 152.91112744598658 269.56031973468697 Z"
                   fill={
                     {
-                      "payload": 4292125704,
-                      "type": 0,
+                      "brushRef": "r3-2",
+                      "type": 1,
                     }
                   }
                   onResponderGrant={[Function]}
@@ -1351,16 +1509,27 @@ exports[`<DonutChart /> (native) should render DonutChart with all radius sizes 
                   propList={
                     [
                       "fill",
+                      "stroke",
+                      "strokeWidth",
+                      "strokeLinejoin",
                     ]
                   }
                   responsible={true}
+                  stroke={
+                    {
+                      "brushRef": "r3-2",
+                      "type": 1,
+                    }
+                  }
+                  strokeLinejoin={1}
+                  strokeWidth={8}
                 />
                 <RNSVGPath
-                  d="M 95.55731648721203 140.90917278758394 A 120 120 0 0 1 196.85876620305524 80.04112100293312 L 197.90584413537016 120.02741400195542 A 80 80 0 0 0 130.37154432480804 160.60611519172264 Z"
+                  d="M 102.67552641553507 136.88148574699505 A 116 116 0 0 1 194.00000000000003 84.15527633940334 L 194 116.21455973738635 A 84 84 0 0 0 130.4396802653131 152.91112744598652 Z"
                   fill={
                     {
-                      "payload": 4288969471,
-                      "type": 0,
+                      "brushRef": "r3-3",
+                      "type": 1,
                     }
                   }
                   onResponderGrant={[Function]}
@@ -1373,115 +1542,20 @@ exports[`<DonutChart /> (native) should render DonutChart with all radius sizes 
                   propList={
                     [
                       "fill",
+                      "stroke",
+                      "strokeWidth",
+                      "strokeLinejoin",
                     ]
                   }
                   responsible={true}
-                />
-              </RNSVGGroup>
-              <RNSVGGroup
-                fill={
-                  {
-                    "payload": 4278190080,
-                    "type": 0,
-                  }
-                }
-                pointerEvents="none"
-              >
-                <RNSVGPath
-                  d="M 200.00000000000003 80 A 120 120 0 0 1 305.95371114307125 256.3365875343069 L 305.29150044842703 255.98448386221747 A 119.25 119.25 0 0 0 200.00000000000003 80.75 Z"
-                  fill={
-                    {
-                      "payload": 0,
-                      "type": 0,
-                    }
-                  }
-                  opacity={1}
-                  propList={
-                    [
-                      "fill",
-                      "stroke",
-                      "strokeWidth",
-                    ]
-                  }
                   stroke={
                     {
-                      "payload": 4279461105,
-                      "type": 0,
+                      "brushRef": "r3-3",
+                      "type": 1,
                     }
                   }
-                  strokeWidth={0.75}
-                />
-                <RNSVGPath
-                  d="M 304.44268351278794 259.09082721241606 A 120 120 0 0 1 143.6634124656931 305.95371114307125 L 144.01551613778253 305.29150044842703 A 119.25 119.25 0 0 0 303.789916740833 258.7215095423385 Z"
-                  fill={
-                    {
-                      "payload": 0,
-                      "type": 0,
-                    }
-                  }
-                  opacity={1}
-                  propList={
-                    [
-                      "fill",
-                      "stroke",
-                      "strokeWidth",
-                    ]
-                  }
-                  stroke={
-                    {
-                      "payload": 4278229332,
-                      "type": 0,
-                    }
-                  }
-                  strokeWidth={0.75}
-                />
-                <RNSVGPath
-                  d="M 140.90917278758394 304.44268351278794 A 120 120 0 0 1 94.04628885692878 143.66341246569306 L 94.70849955157298 144.0155161377825 A 119.25 119.25 0 0 0 141.27849045766152 303.789916740833 Z"
-                  fill={
-                    {
-                      "payload": 0,
-                      "type": 0,
-                    }
-                  }
-                  opacity={1}
-                  propList={
-                    [
-                      "fill",
-                      "stroke",
-                      "strokeWidth",
-                    ]
-                  }
-                  stroke={
-                    {
-                      "payload": 4290611712,
-                      "type": 0,
-                    }
-                  }
-                  strokeWidth={0.75}
-                />
-                <RNSVGPath
-                  d="M 95.55731648721203 140.90917278758394 A 120 120 0 0 1 196.85876620305524 80.04112100293312 L 196.87839891428615 80.7908639966648 A 119.25 119.25 0 0 0 96.21008325916696 141.27849045766155 Z"
-                  fill={
-                    {
-                      "payload": 0,
-                      "type": 0,
-                    }
-                  }
-                  opacity={1}
-                  propList={
-                    [
-                      "fill",
-                      "stroke",
-                      "strokeWidth",
-                    ]
-                  }
-                  stroke={
-                    {
-                      "payload": 4287587065,
-                      "type": 0,
-                    }
-                  }
-                  strokeWidth={0.75}
+                  strokeLinejoin={1}
+                  strokeWidth={8}
                 />
               </RNSVGGroup>
             </RNSVGGroup>
@@ -1572,6 +1646,84 @@ exports[`<DonutChart /> (native) should render DonutChart with all radius sizes 
                 }
               }
             >
+              <RNSVGDefs>
+                <RNSVGRadialGradient
+                  cx={200}
+                  cy={200}
+                  fx={200}
+                  fy={200}
+                  gradient={
+                    [
+                      0.6666666666666666,
+                      -5715713,
+                      1,
+                      -12417025,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={1}
+                  name="r4-0"
+                  rx={162}
+                  ry={162}
+                />
+                <RNSVGRadialGradient
+                  cx={200}
+                  cy={200}
+                  fx={200}
+                  fy={200}
+                  gradient={
+                    [
+                      0.6666666666666666,
+                      -6499400,
+                      1,
+                      -12933520,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={1}
+                  name="r4-1"
+                  rx={162}
+                  ry={162}
+                />
+                <RNSVGRadialGradient
+                  cx={200}
+                  cy={200}
+                  fx={200}
+                  fy={200}
+                  gradient={
+                    [
+                      0.6666666666666666,
+                      -1060756,
+                      1,
+                      -2841592,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={1}
+                  name="r4-2"
+                  rx={162}
+                  ry={162}
+                />
+                <RNSVGRadialGradient
+                  cx={200}
+                  cy={200}
+                  fx={200}
+                  fy={200}
+                  gradient={
+                    [
+                      0.6666666666666666,
+                      -3297793,
+                      1,
+                      -5997825,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={1}
+                  name="r4-3"
+                  rx={162}
+                  ry={162}
+                />
+              </RNSVGDefs>
               <RNSVGGroup
                 fill={
                   {
@@ -1581,11 +1733,11 @@ exports[`<DonutChart /> (native) should render DonutChart with all radius sizes 
                 }
               >
                 <RNSVGPath
-                  d="M 200.00000000000006 38 A 162 162 0 0 1 343.0375100431462 276.0543931713143 L 288.2947592858927 246.9471562785891 A 100 100 0 0 0 200.00000000000003 100 Z"
+                  d="M 206.00000000000003 42.11396515207559 A 158 158 0 0 1 339.7333170810977 273.7468650012555 L 299.8555625661221 250.72343269735666 A 112 112 0 0 0 205.99999999999997 88.16082975987348 Z"
                   fill={
                     {
-                      "payload": 4282550271,
-                      "type": 0,
+                      "brushRef": "r4-0",
+                      "type": 1,
                     }
                   }
                   onResponderGrant={[Function]}
@@ -1598,16 +1750,27 @@ exports[`<DonutChart /> (native) should render DonutChart with all radius sizes 
                   propList={
                     [
                       "fill",
+                      "stroke",
+                      "strokeWidth",
+                      "strokeLinejoin",
                     ]
                   }
                   responsible={true}
+                  stroke={
+                    {
+                      "brushRef": "r4-0",
+                      "type": 1,
+                    }
+                  }
+                  strokeLinejoin={1}
+                  strokeWidth={8}
                 />
                 <RNSVGPath
-                  d="M 340.99762274226373 279.77261673676173 A 162 162 0 0 1 123.9456068286857 343.0375100431462 L 153.0528437214109 288.2947592858927 A 100 100 0 0 0 287.03556959399 249.24235601034673 Z"
+                  d="M 333.73331708109765 284.1391698466689 A 158 158 0 0 1 126.25313499874434 339.73331708109765 L 149.27656730264334 299.8555625661221 A 112 112 0 0 0 293.8555625661221 261.11573754277 Z"
                   fill={
                     {
-                      "payload": 4282033776,
-                      "type": 0,
+                      "brushRef": "r4-1",
+                      "type": 1,
                     }
                   }
                   onResponderGrant={[Function]}
@@ -1620,16 +1783,27 @@ exports[`<DonutChart /> (native) should render DonutChart with all radius sizes 
                   propList={
                     [
                       "fill",
+                      "stroke",
+                      "strokeWidth",
+                      "strokeLinejoin",
                     ]
                   }
                   responsible={true}
+                  stroke={
+                    {
+                      "brushRef": "r4-1",
+                      "type": 1,
+                    }
+                  }
+                  strokeLinejoin={1}
+                  strokeWidth={8}
                 />
                 <RNSVGPath
-                  d="M 120.22738326323831 340.99762274226373 A 162 162 0 0 1 56.96248995685386 123.94560682868564 L 111.70524071410732 153.0528437214109 A 100 100 0 0 0 150.75764398965327 287.03556959399 Z"
+                  d="M 115.86083015333111 333.73331708109765 A 158 158 0 0 1 60.26668291890232 126.25313499874443 L 100.14443743387787 149.27656730264337 A 112 112 0 0 0 138.88426245723014 293.85556256612216 Z"
                   fill={
                     {
-                      "payload": 4292125704,
-                      "type": 0,
+                      "brushRef": "r4-2",
+                      "type": 1,
                     }
                   }
                   onResponderGrant={[Function]}
@@ -1642,16 +1816,27 @@ exports[`<DonutChart /> (native) should render DonutChart with all radius sizes 
                   propList={
                     [
                       "fill",
+                      "stroke",
+                      "strokeWidth",
+                      "strokeLinejoin",
                     ]
                   }
                   responsible={true}
+                  stroke={
+                    {
+                      "brushRef": "r4-2",
+                      "type": 1,
+                    }
+                  }
+                  strokeLinejoin={1}
+                  strokeWidth={8}
                 />
                 <RNSVGPath
-                  d="M 59.00237725773624 120.22738326323832 A 162 162 0 0 1 195.75933437412456 38.055513353959725 L 197.38230516921269 100.03426750244428 A 100 100 0 0 0 112.96443040601002 150.75764398965327 Z"
+                  d="M 66.26668291890235 115.86083015333112 A 158 158 0 0 1 194.00000000000003 42.11396515207559 L 194.00000000000003 88.16082975987348 A 112 112 0 0 0 106.14443743387788 138.88426245723008 Z"
                   fill={
                     {
-                      "payload": 4288969471,
-                      "type": 0,
+                      "brushRef": "r4-3",
+                      "type": 1,
                     }
                   }
                   onResponderGrant={[Function]}
@@ -1664,115 +1849,20 @@ exports[`<DonutChart /> (native) should render DonutChart with all radius sizes 
                   propList={
                     [
                       "fill",
+                      "stroke",
+                      "strokeWidth",
+                      "strokeLinejoin",
                     ]
                   }
                   responsible={true}
-                />
-              </RNSVGGroup>
-              <RNSVGGroup
-                fill={
-                  {
-                    "payload": 4278190080,
-                    "type": 0,
-                  }
-                }
-                pointerEvents="none"
-              >
-                <RNSVGPath
-                  d="M 200.00000000000006 38 A 162 162 0 0 1 343.0375100431462 276.0543931713143 L 342.375299348502 275.7022894992249 A 161.25 161.25 0 0 0 200.00000000000006 38.75 Z"
-                  fill={
-                    {
-                      "payload": 0,
-                      "type": 0,
-                    }
-                  }
-                  opacity={1}
-                  propList={
-                    [
-                      "fill",
-                      "stroke",
-                      "strokeWidth",
-                    ]
-                  }
                   stroke={
                     {
-                      "payload": 4279461105,
-                      "type": 0,
+                      "brushRef": "r4-3",
+                      "type": 1,
                     }
                   }
-                  strokeWidth={0.75}
-                />
-                <RNSVGPath
-                  d="M 340.99762274226373 279.77261673676173 A 162 162 0 0 1 123.9456068286857 343.0375100431462 L 124.29771050077511 342.375299348502 A 161.25 161.25 0 0 0 340.3448559703088 279.4032990666841 Z"
-                  fill={
-                    {
-                      "payload": 0,
-                      "type": 0,
-                    }
-                  }
-                  opacity={1}
-                  propList={
-                    [
-                      "fill",
-                      "stroke",
-                      "strokeWidth",
-                    ]
-                  }
-                  stroke={
-                    {
-                      "payload": 4278229332,
-                      "type": 0,
-                    }
-                  }
-                  strokeWidth={0.75}
-                />
-                <RNSVGPath
-                  d="M 120.22738326323831 340.99762274226373 A 162 162 0 0 1 56.96248995685386 123.94560682868564 L 57.624700651498046 124.29771050077507 A 161.25 161.25 0 0 0 120.59670093331592 340.3448559703088 Z"
-                  fill={
-                    {
-                      "payload": 0,
-                      "type": 0,
-                    }
-                  }
-                  opacity={1}
-                  propList={
-                    [
-                      "fill",
-                      "stroke",
-                      "strokeWidth",
-                    ]
-                  }
-                  stroke={
-                    {
-                      "payload": 4290611712,
-                      "type": 0,
-                    }
-                  }
-                  strokeWidth={0.75}
-                />
-                <RNSVGPath
-                  d="M 59.00237725773624 120.22738326323832 A 162 162 0 0 1 195.75933437412456 38.055513353959725 L 195.77896708535548 38.8052563476914 A 161.25 161.25 0 0 0 59.65514402969117 120.59670093331592 Z"
-                  fill={
-                    {
-                      "payload": 0,
-                      "type": 0,
-                    }
-                  }
-                  opacity={1}
-                  propList={
-                    [
-                      "fill",
-                      "stroke",
-                      "strokeWidth",
-                    ]
-                  }
-                  stroke={
-                    {
-                      "payload": 4287587065,
-                      "type": 0,
-                    }
-                  }
-                  strokeWidth={0.75}
+                  strokeLinejoin={1}
+                  strokeWidth={8}
                 />
               </RNSVGGroup>
             </RNSVGGroup>
@@ -1863,6 +1953,84 @@ exports[`<DonutChart /> (native) should render DonutChart with center text 1`] =
                 }
               }
             >
+              <RNSVGDefs>
+                <RNSVGRadialGradient
+                  cx={200}
+                  cy={200}
+                  fx={200}
+                  fy={200}
+                  gradient={
+                    [
+                      0.6666666666666666,
+                      -5715713,
+                      1,
+                      -12417025,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={1}
+                  name="r1-0"
+                  rx={120}
+                  ry={120}
+                />
+                <RNSVGRadialGradient
+                  cx={200}
+                  cy={200}
+                  fx={200}
+                  fy={200}
+                  gradient={
+                    [
+                      0.6666666666666666,
+                      -6499400,
+                      1,
+                      -12933520,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={1}
+                  name="r1-1"
+                  rx={120}
+                  ry={120}
+                />
+                <RNSVGRadialGradient
+                  cx={200}
+                  cy={200}
+                  fx={200}
+                  fy={200}
+                  gradient={
+                    [
+                      0.6666666666666666,
+                      -1060756,
+                      1,
+                      -2841592,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={1}
+                  name="r1-2"
+                  rx={120}
+                  ry={120}
+                />
+                <RNSVGRadialGradient
+                  cx={200}
+                  cy={200}
+                  fx={200}
+                  fy={200}
+                  gradient={
+                    [
+                      0.6666666666666666,
+                      -3297793,
+                      1,
+                      -5997825,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={1}
+                  name="r1-3"
+                  rx={120}
+                  ry={120}
+                />
+              </RNSVGDefs>
               <RNSVGGroup
                 fill={
                   {
@@ -1872,11 +2040,11 @@ exports[`<DonutChart /> (native) should render DonutChart with center text 1`] =
                 }
               >
                 <RNSVGPath
-                  d="M 200.00000000000003 80 A 120 120 0 0 1 305.95371114307125 256.3365875343069 L 270.63580742871414 237.55772502287127 A 80 80 0 0 0 200.00000000000003 120 Z"
+                  d="M 206 84.15527633940334 A 116 116 0 0 1 303.32447358446495 252.72620940759168 L 275.56031973468697 236.69656770860016 A 84 84 0 0 0 206.00000000000003 116.21455973738635 Z"
                   fill={
                     {
-                      "payload": 4282550271,
-                      "type": 0,
+                      "brushRef": "r1-0",
+                      "type": 1,
                     }
                   }
                   onResponderGrant={[Function]}
@@ -1889,16 +2057,27 @@ exports[`<DonutChart /> (native) should render DonutChart with center text 1`] =
                   propList={
                     [
                       "fill",
+                      "stroke",
+                      "strokeWidth",
+                      "strokeLinejoin",
                     ]
                   }
                   responsible={true}
+                  stroke={
+                    {
+                      "brushRef": "r1-0",
+                      "type": 1,
+                    }
+                  }
+                  strokeLinejoin={1}
+                  strokeWidth={8}
                 />
                 <RNSVGPath
-                  d="M 304.44268351278794 259.09082721241606 A 120 120 0 0 1 143.6634124656931 305.95371114307125 L 162.44227497712873 270.63580742871414 A 80 80 0 0 0 269.62845567519196 239.3938848082774 Z"
+                  d="M 297.3244735844649 263.11851425300495 A 116 116 0 0 1 147.27379059240823 303.3244735844649 L 163.30343229139976 275.5603197346869 A 84 84 0 0 0 269.5603197346869 247.0888725540135 Z"
                   fill={
                     {
-                      "payload": 4282033776,
-                      "type": 0,
+                      "brushRef": "r1-1",
+                      "type": 1,
                     }
                   }
                   onResponderGrant={[Function]}
@@ -1911,16 +2090,27 @@ exports[`<DonutChart /> (native) should render DonutChart with center text 1`] =
                   propList={
                     [
                       "fill",
+                      "stroke",
+                      "strokeWidth",
+                      "strokeLinejoin",
                     ]
                   }
                   responsible={true}
+                  stroke={
+                    {
+                      "brushRef": "r1-1",
+                      "type": 1,
+                    }
+                  }
+                  strokeLinejoin={1}
+                  strokeWidth={8}
                 />
                 <RNSVGPath
-                  d="M 140.90917278758394 304.44268351278794 A 120 120 0 0 1 94.04628885692878 143.66341246569306 L 129.36419257128586 162.4422749771287 A 80 80 0 0 0 160.6061151917226 269.62845567519196 Z"
+                  d="M 136.88148574699505 297.3244735844649 A 116 116 0 0 1 96.67552641553506 147.27379059240832 L 124.43968026531306 163.30343229139982 A 84 84 0 0 0 152.91112744598658 269.56031973468697 Z"
                   fill={
                     {
-                      "payload": 4292125704,
-                      "type": 0,
+                      "brushRef": "r1-2",
+                      "type": 1,
                     }
                   }
                   onResponderGrant={[Function]}
@@ -1933,16 +2123,27 @@ exports[`<DonutChart /> (native) should render DonutChart with center text 1`] =
                   propList={
                     [
                       "fill",
+                      "stroke",
+                      "strokeWidth",
+                      "strokeLinejoin",
                     ]
                   }
                   responsible={true}
+                  stroke={
+                    {
+                      "brushRef": "r1-2",
+                      "type": 1,
+                    }
+                  }
+                  strokeLinejoin={1}
+                  strokeWidth={8}
                 />
                 <RNSVGPath
-                  d="M 95.55731648721203 140.90917278758394 A 120 120 0 0 1 196.85876620305524 80.04112100293312 L 197.90584413537016 120.02741400195542 A 80 80 0 0 0 130.37154432480804 160.60611519172264 Z"
+                  d="M 102.67552641553507 136.88148574699505 A 116 116 0 0 1 194.00000000000003 84.15527633940334 L 194 116.21455973738635 A 84 84 0 0 0 130.4396802653131 152.91112744598652 Z"
                   fill={
                     {
-                      "payload": 4288969471,
-                      "type": 0,
+                      "brushRef": "r1-3",
+                      "type": 1,
                     }
                   }
                   onResponderGrant={[Function]}
@@ -1955,115 +2156,20 @@ exports[`<DonutChart /> (native) should render DonutChart with center text 1`] =
                   propList={
                     [
                       "fill",
+                      "stroke",
+                      "strokeWidth",
+                      "strokeLinejoin",
                     ]
                   }
                   responsible={true}
-                />
-              </RNSVGGroup>
-              <RNSVGGroup
-                fill={
-                  {
-                    "payload": 4278190080,
-                    "type": 0,
-                  }
-                }
-                pointerEvents="none"
-              >
-                <RNSVGPath
-                  d="M 200.00000000000003 80 A 120 120 0 0 1 305.95371114307125 256.3365875343069 L 305.29150044842703 255.98448386221747 A 119.25 119.25 0 0 0 200.00000000000003 80.75 Z"
-                  fill={
-                    {
-                      "payload": 0,
-                      "type": 0,
-                    }
-                  }
-                  opacity={1}
-                  propList={
-                    [
-                      "fill",
-                      "stroke",
-                      "strokeWidth",
-                    ]
-                  }
                   stroke={
                     {
-                      "payload": 4279461105,
-                      "type": 0,
+                      "brushRef": "r1-3",
+                      "type": 1,
                     }
                   }
-                  strokeWidth={0.75}
-                />
-                <RNSVGPath
-                  d="M 304.44268351278794 259.09082721241606 A 120 120 0 0 1 143.6634124656931 305.95371114307125 L 144.01551613778253 305.29150044842703 A 119.25 119.25 0 0 0 303.789916740833 258.7215095423385 Z"
-                  fill={
-                    {
-                      "payload": 0,
-                      "type": 0,
-                    }
-                  }
-                  opacity={1}
-                  propList={
-                    [
-                      "fill",
-                      "stroke",
-                      "strokeWidth",
-                    ]
-                  }
-                  stroke={
-                    {
-                      "payload": 4278229332,
-                      "type": 0,
-                    }
-                  }
-                  strokeWidth={0.75}
-                />
-                <RNSVGPath
-                  d="M 140.90917278758394 304.44268351278794 A 120 120 0 0 1 94.04628885692878 143.66341246569306 L 94.70849955157298 144.0155161377825 A 119.25 119.25 0 0 0 141.27849045766152 303.789916740833 Z"
-                  fill={
-                    {
-                      "payload": 0,
-                      "type": 0,
-                    }
-                  }
-                  opacity={1}
-                  propList={
-                    [
-                      "fill",
-                      "stroke",
-                      "strokeWidth",
-                    ]
-                  }
-                  stroke={
-                    {
-                      "payload": 4290611712,
-                      "type": 0,
-                    }
-                  }
-                  strokeWidth={0.75}
-                />
-                <RNSVGPath
-                  d="M 95.55731648721203 140.90917278758394 A 120 120 0 0 1 196.85876620305524 80.04112100293312 L 196.87839891428615 80.7908639966648 A 119.25 119.25 0 0 0 96.21008325916696 141.27849045766155 Z"
-                  fill={
-                    {
-                      "payload": 0,
-                      "type": 0,
-                    }
-                  }
-                  opacity={1}
-                  propList={
-                    [
-                      "fill",
-                      "stroke",
-                      "strokeWidth",
-                    ]
-                  }
-                  stroke={
-                    {
-                      "payload": 4287587065,
-                      "type": 0,
-                    }
-                  }
-                  strokeWidth={0.75}
+                  strokeLinejoin={1}
+                  strokeWidth={8}
                 />
               </RNSVGGroup>
             </RNSVGGroup>
@@ -2079,64 +2185,31 @@ exports[`<DonutChart /> (native) should render DonutChart with center text 1`] =
                 "position": "absolute",
                 "right": 0,
                 "top": 0,
+                "transform": [
+                  {
+                    "translateY": 0,
+                  },
+                ],
               }
             }
           >
             <Text
               accessible={true}
-              color="surface.text.gray.muted"
-              data-blade-component="text"
-              fontFamily="text"
-              fontSize={75}
-              fontStyle="normal"
-              fontWeight="regular"
-              letterSpacing={50}
-              lineHeight={75}
-              style={
-                [
-                  {
-                    "color": "hsla(204, 9%, 42%, 1)",
-                    "fontFamily": "Inter",
-                    "fontSize": 12,
-                    "fontStyle": "normal",
-                    "fontWeight": "400",
-                    "letterSpacing": -0.15600000000000003,
-                    "lineHeight": 17,
-                    "marginBottom": 0,
-                    "marginLeft": 0,
-                    "marginRight": 0,
-                    "marginTop": 0,
-                    "paddingBottom": 0,
-                    "paddingLeft": 0,
-                    "paddingRight": 0,
-                    "paddingTop": 0,
-                    "textDecorationLine": "none",
-                  },
-                ]
-              }
-            >
-              Total
-            </Text>
-            <Text
-              accessible={true}
               color="surface.text.gray.normal"
-              data-blade-component="text"
-              fontFamily="text"
-              fontSize={200}
-              fontStyle="normal"
+              data-blade-component="base-text"
+              fontFamily="heading"
+              fontSize={400}
               fontWeight="semibold"
-              letterSpacing={25}
-              lineHeight={200}
               style={
                 [
                   {
                     "color": "hsla(0, 0%, 2%, 1)",
-                    "fontFamily": "Inter",
-                    "fontSize": 16,
+                    "fontFamily": "TASA Orbiter Display",
+                    "fontSize": 18,
                     "fontStyle": "normal",
                     "fontWeight": "600",
-                    "letterSpacing": -0.528,
-                    "lineHeight": 24,
+                    "letterSpacing": 0,
+                    "lineHeight": 20,
                     "marginBottom": 0,
                     "marginLeft": 0,
                     "marginRight": 0,
@@ -2151,6 +2224,37 @@ exports[`<DonutChart /> (native) should render DonutChart with center text 1`] =
               }
             >
               1200
+            </Text>
+            <Text
+              accessible={true}
+              color="surface.text.gray.muted"
+              data-blade-component="base-text"
+              fontSize={50}
+              fontWeight="regular"
+              style={
+                [
+                  {
+                    "color": "hsla(204, 9%, 42%, 1)",
+                    "fontFamily": "Inter",
+                    "fontSize": 11,
+                    "fontStyle": "normal",
+                    "fontWeight": "400",
+                    "letterSpacing": 0,
+                    "lineHeight": 20,
+                    "marginBottom": 0,
+                    "marginLeft": 0,
+                    "marginRight": 0,
+                    "marginTop": 0,
+                    "paddingBottom": 0,
+                    "paddingLeft": 0,
+                    "paddingRight": 0,
+                    "paddingTop": 0,
+                    "textDecorationLine": "none",
+                  },
+                ]
+              }
+            >
+              Total
             </Text>
           </View>
         </View>
@@ -2239,6 +2343,103 @@ exports[`<DonutChart /> (native) should render DonutChart with custom cell color
                 }
               }
             >
+              <RNSVGDefs>
+                <RNSVGRadialGradient
+                  cx={200}
+                  cy={200}
+                  fx={200}
+                  fy={200}
+                  gradient={
+                    [
+                      0.6666666666666666,
+                      -526345,
+                      1,
+                      -526345,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={1}
+                  name="r7-0"
+                  rx={120}
+                  ry={120}
+                />
+                <RNSVGRadialGradient
+                  cx={200}
+                  cy={200}
+                  fx={200}
+                  fy={200}
+                  gradient={
+                    [
+                      0.6666666666666666,
+                      -5715713,
+                      1,
+                      -9065729,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={1}
+                  name="r7-1"
+                  rx={120}
+                  ry={120}
+                />
+                <RNSVGRadialGradient
+                  cx={200}
+                  cy={200}
+                  fx={200}
+                  fy={200}
+                  gradient={
+                    [
+                      0.6666666666666666,
+                      -13917,
+                      1,
+                      -22933,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={1}
+                  name="r7-2"
+                  rx={120}
+                  ry={120}
+                />
+                <RNSVGRadialGradient
+                  cx={200}
+                  cy={200}
+                  fx={200}
+                  fy={200}
+                  gradient={
+                    [
+                      0.6666666666666666,
+                      -605764,
+                      1,
+                      -1010034,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={1}
+                  name="r7-3"
+                  rx={120}
+                  ry={120}
+                />
+                <RNSVGRadialGradient
+                  cx={200}
+                  cy={200}
+                  fx={200}
+                  fy={200}
+                  gradient={
+                    [
+                      0.6666666666666666,
+                      -3297793,
+                      1,
+                      -4614913,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={1}
+                  name="r7-4"
+                  rx={120}
+                  ry={120}
+                />
+              </RNSVGDefs>
               <RNSVGGroup
                 fill={
                   {
@@ -2248,11 +2449,11 @@ exports[`<DonutChart /> (native) should render DonutChart with custom cell color
                 }
               >
                 <RNSVGPath
-                  d="M 200.00000000000003 80 A 120 120 0 0 1 313.8243730336575 238.00015925617666 L 275.8829153557716 225.3334395041178 A 80 80 0 0 0 200.00000000000003 120 Z"
+                  d="M 205.9999999999999 84.15527633940334 A 116 116 0 0 1 310.44432757431645 235.4690076920271 L 280.4683768683475 224.1006291240207 A 84 84 0 0 0 205.99999999999994 116.21455973738635 Z"
                   fill={
                     {
-                      "payload": 4294440951,
-                      "type": 0,
+                      "brushRef": "r7-0",
+                      "type": 1,
                     }
                   }
                   onResponderGrant={[Function]}
@@ -2265,16 +2466,27 @@ exports[`<DonutChart /> (native) should render DonutChart with custom cell color
                   propList={
                     [
                       "fill",
+                      "stroke",
+                      "strokeWidth",
+                      "strokeLinejoin",
                     ]
                   }
                   responsible={true}
+                  stroke={
+                    {
+                      "brushRef": "r7-0",
+                      "type": 1,
+                    }
+                  }
+                  strokeLinejoin={1}
+                  strokeWidth={8}
                 />
                 <RNSVGPath
-                  d="M 312.7906400593061 240.96671227975287 A 120 120 0 0 1 176.470664483333 317.6706011293565 L 184.313776322222 278.447067419571 A 80 80 0 0 0 275.1937600395374 227.31114151983525 Z"
+                  d="M 306.189068929806 246.68920260425213 A 116 116 0 0 1 178.10219390751195 313.9143805159638 L 185.77448261048337 282.7866816281493 A 84 84 0 0 0 276.21311822383706 235.32082403624574 Z"
                   fill={
                     {
-                      "payload": 4285901567,
-                      "type": 0,
+                      "brushRef": "r7-1",
+                      "type": 1,
                     }
                   }
                   onResponderGrant={[Function]}
@@ -2287,16 +2499,27 @@ exports[`<DonutChart /> (native) should render DonutChart with custom cell color
                   propList={
                     [
                       "fill",
+                      "stroke",
+                      "strokeWidth",
+                      "strokeLinejoin",
                     ]
                   }
                   responsible={true}
+                  stroke={
+                    {
+                      "brushRef": "r7-1",
+                      "type": 1,
+                    }
+                  }
+                  strokeLinejoin={1}
+                  strokeWidth={8}
                 />
                 <RNSVGPath
-                  d="M 173.39847015583672 317.01435215369986 A 120 120 0 0 1 80.31522203702107 191.30782398058844 L 120.21014802468072 194.20521598705895 A 80 80 0 0 0 182.26564677055782 278.0095681024666 Z"
+                  d="M 166.45089209839938 311.0425925445131 A 116 116 0 0 1 84.27669472315698 191.99271482944465 L 116.10222984955911 195.85703442160212 A 84 84 0 0 0 174.12318080137075 279.9148936566986 Z"
                   fill={
                     {
-                      "payload": 4294944363,
-                      "type": 0,
+                      "brushRef": "r7-2",
+                      "type": 1,
                     }
                   }
                   onResponderGrant={[Function]}
@@ -2309,16 +2532,27 @@ exports[`<DonutChart /> (native) should render DonutChart with custom cell color
                   propList={
                     [
                       "fill",
+                      "stroke",
+                      "strokeWidth",
+                      "strokeLinejoin",
                     ]
                   }
                   responsible={true}
+                  stroke={
+                    {
+                      "brushRef": "r7-2",
+                      "type": 1,
+                    }
+                  }
+                  strokeLinejoin={1}
+                  strokeWidth={8}
                 />
                 <RNSVGPath
-                  d="M 80.58376966357802 188.17782032624214 A 120 120 0 0 1 139.79083726611373 96.19799268374238 L 159.86055817740913 130.7986617891616 A 80 80 0 0 0 120.38917977571869 192.11854688416142 Z"
+                  d="M 85.72313488622085 180.080208340268 A 116 116 0 0 1 140.8515364019945 100.21293042685632 L 155.75022827615527 128.60001608972428 A 84 84 0 0 0 117.54867001262299 183.9445279324255 Z"
                   fill={
                     {
-                      "payload": 4293957262,
-                      "type": 0,
+                      "brushRef": "r7-3",
+                      "type": 1,
                     }
                   }
                   onResponderGrant={[Function]}
@@ -2331,16 +2565,27 @@ exports[`<DonutChart /> (native) should render DonutChart with custom cell color
                   propList={
                     [
                       "fill",
+                      "stroke",
+                      "strokeWidth",
+                      "strokeLinejoin",
                     ]
                   }
                   responsible={true}
+                  stroke={
+                    {
+                      "brushRef": "r7-3",
+                      "type": 1,
+                    }
+                  }
+                  strokeLinejoin={1}
+                  strokeWidth={8}
                 />
                 <RNSVGPath
-                  d="M 142.5286892221964 94.65747089859141 A 120 120 0 0 1 196.85876620305527 80.04112100293312 L 197.9058441353702 120.02741400195542 A 80 80 0 0 0 161.6857928147976 129.7716472657276 Z"
+                  d="M 151.47700870983306 94.63625236233108 A 116 116 0 0 1 194.00000000000009 84.15527633940334 L 194.00000000000006 116.21455973738634 A 84 84 0 0 0 166.37570058399382 123.02333802519905 Z"
                   fill={
                     {
-                      "payload": 4290352383,
-                      "type": 0,
+                      "brushRef": "r7-4",
+                      "type": 1,
                     }
                   }
                   onResponderGrant={[Function]}
@@ -2353,139 +2598,20 @@ exports[`<DonutChart /> (native) should render DonutChart with custom cell color
                   propList={
                     [
                       "fill",
+                      "stroke",
+                      "strokeWidth",
+                      "strokeLinejoin",
                     ]
                   }
                   responsible={true}
-                />
-              </RNSVGGroup>
-              <RNSVGGroup
-                fill={
-                  {
-                    "payload": 4278190080,
-                    "type": 0,
-                  }
-                }
-                pointerEvents="none"
-              >
-                <RNSVGPath
-                  d="M 200.00000000000003 80 A 120 120 0 0 1 313.8243730336575 238.00015925617666 L 313.1129707021971 237.76265826082556 A 119.25 119.25 0 0 0 200.00000000000003 80.75 Z"
-                  fill={
-                    {
-                      "payload": 0,
-                      "type": 0,
-                    }
-                  }
-                  opacity={1}
-                  propList={
-                    [
-                      "fill",
-                      "stroke",
-                      "strokeWidth",
-                    ]
-                  }
                   stroke={
                     {
-                      "payload": 4294440951,
-                      "type": 0,
+                      "brushRef": "r7-4",
+                      "type": 1,
                     }
                   }
-                  strokeWidth={0.75}
-                />
-                <RNSVGPath
-                  d="M 312.7906400593061 240.96671227975287 A 120 120 0 0 1 176.470664483333 317.6706011293565 L 176.61772283031215 316.935159872298 A 119.25 119.25 0 0 0 312.0856985589354 240.71067032800443 Z"
-                  fill={
-                    {
-                      "payload": 0,
-                      "type": 0,
-                    }
-                  }
-                  opacity={1}
-                  propList={
-                    [
-                      "fill",
-                      "stroke",
-                      "strokeWidth",
-                    ]
-                  }
-                  stroke={
-                    {
-                      "payload": 4285901567,
-                      "type": 0,
-                    }
-                  }
-                  strokeWidth={0.75}
-                />
-                <RNSVGPath
-                  d="M 173.39847015583672 317.01435215369986 A 120 120 0 0 1 80.31522203702107 191.30782398058844 L 81.0632518992897 191.36215008070974 A 119.25 119.25 0 0 0 173.56472971736275 316.2830124527393 Z"
-                  fill={
-                    {
-                      "payload": 0,
-                      "type": 0,
-                    }
-                  }
-                  opacity={1}
-                  propList={
-                    [
-                      "fill",
-                      "stroke",
-                      "strokeWidth",
-                    ]
-                  }
-                  stroke={
-                    {
-                      "payload": 4294944363,
-                      "type": 0,
-                    }
-                  }
-                  strokeWidth={0.75}
-                />
-                <RNSVGPath
-                  d="M 80.58376966357802 188.17782032624214 A 120 120 0 0 1 139.79083726611373 96.19799268374238 L 140.1671445332005 96.846755229469 A 119.25 119.25 0 0 0 81.33012110318066 188.25170894920313 Z"
-                  fill={
-                    {
-                      "payload": 0,
-                      "type": 0,
-                    }
-                  }
-                  opacity={1}
-                  propList={
-                    [
-                      "fill",
-                      "stroke",
-                      "strokeWidth",
-                    ]
-                  }
-                  stroke={
-                    {
-                      "payload": 4293957262,
-                      "type": 0,
-                    }
-                  }
-                  strokeWidth={0.75}
-                />
-                <RNSVGPath
-                  d="M 142.5286892221964 94.65747089859141 A 120 120 0 0 1 196.85876620305527 80.04112100293312 L 196.87839891428618 80.7908639966648 A 119.25 119.25 0 0 0 142.88788491455767 95.31586170547523 Z"
-                  fill={
-                    {
-                      "payload": 0,
-                      "type": 0,
-                    }
-                  }
-                  opacity={1}
-                  propList={
-                    [
-                      "fill",
-                      "stroke",
-                      "strokeWidth",
-                    ]
-                  }
-                  stroke={
-                    {
-                      "payload": 4290352383,
-                      "type": 0,
-                    }
-                  }
-                  strokeWidth={0.75}
+                  strokeLinejoin={1}
+                  strokeWidth={8}
                 />
               </RNSVGGroup>
             </RNSVGGroup>
@@ -2576,6 +2702,84 @@ exports[`<DonutChart /> (native) should render DonutChart with custom center pos
                 }
               }
             >
+              <RNSVGDefs>
+                <RNSVGRadialGradient
+                  cx={240}
+                  cy={160}
+                  fx={240}
+                  fy={160}
+                  gradient={
+                    [
+                      0.6666666666666666,
+                      -5715713,
+                      1,
+                      -12417025,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={1}
+                  name="r8-0"
+                  rx={120}
+                  ry={120}
+                />
+                <RNSVGRadialGradient
+                  cx={240}
+                  cy={160}
+                  fx={240}
+                  fy={160}
+                  gradient={
+                    [
+                      0.6666666666666666,
+                      -6499400,
+                      1,
+                      -12933520,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={1}
+                  name="r8-1"
+                  rx={120}
+                  ry={120}
+                />
+                <RNSVGRadialGradient
+                  cx={240}
+                  cy={160}
+                  fx={240}
+                  fy={160}
+                  gradient={
+                    [
+                      0.6666666666666666,
+                      -1060756,
+                      1,
+                      -2841592,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={1}
+                  name="r8-2"
+                  rx={120}
+                  ry={120}
+                />
+                <RNSVGRadialGradient
+                  cx={240}
+                  cy={160}
+                  fx={240}
+                  fy={160}
+                  gradient={
+                    [
+                      0.6666666666666666,
+                      -3297793,
+                      1,
+                      -5997825,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={1}
+                  name="r8-3"
+                  rx={120}
+                  ry={120}
+                />
+              </RNSVGDefs>
               <RNSVGGroup
                 fill={
                   {
@@ -2585,11 +2789,11 @@ exports[`<DonutChart /> (native) should render DonutChart with custom center pos
                 }
               >
                 <RNSVGPath
-                  d="M 240.00000000000003 40 A 120 120 0 0 1 345.95371114307125 216.3365875343069 L 310.63580742871414 197.55772502287127 A 80 80 0 0 0 240.00000000000003 80 Z"
+                  d="M 246 44.15527633940334 A 116 116 0 0 1 343.32447358446495 212.72620940759168 L 315.56031973468697 196.69656770860016 A 84 84 0 0 0 246.00000000000003 76.21455973738635 Z"
                   fill={
                     {
-                      "payload": 4282550271,
-                      "type": 0,
+                      "brushRef": "r8-0",
+                      "type": 1,
                     }
                   }
                   onResponderGrant={[Function]}
@@ -2602,16 +2806,27 @@ exports[`<DonutChart /> (native) should render DonutChart with custom center pos
                   propList={
                     [
                       "fill",
+                      "stroke",
+                      "strokeWidth",
+                      "strokeLinejoin",
                     ]
                   }
                   responsible={true}
+                  stroke={
+                    {
+                      "brushRef": "r8-0",
+                      "type": 1,
+                    }
+                  }
+                  strokeLinejoin={1}
+                  strokeWidth={8}
                 />
                 <RNSVGPath
-                  d="M 344.44268351278794 219.09082721241606 A 120 120 0 0 1 183.6634124656931 265.95371114307125 L 202.44227497712873 230.63580742871414 A 80 80 0 0 0 309.62845567519196 199.3938848082774 Z"
+                  d="M 337.3244735844649 223.11851425300497 A 116 116 0 0 1 187.27379059240823 263.3244735844649 L 203.30343229139976 235.5603197346869 A 84 84 0 0 0 309.5603197346869 207.0888725540135 Z"
                   fill={
                     {
-                      "payload": 4282033776,
-                      "type": 0,
+                      "brushRef": "r8-1",
+                      "type": 1,
                     }
                   }
                   onResponderGrant={[Function]}
@@ -2624,16 +2839,27 @@ exports[`<DonutChart /> (native) should render DonutChart with custom center pos
                   propList={
                     [
                       "fill",
+                      "stroke",
+                      "strokeWidth",
+                      "strokeLinejoin",
                     ]
                   }
                   responsible={true}
+                  stroke={
+                    {
+                      "brushRef": "r8-1",
+                      "type": 1,
+                    }
+                  }
+                  strokeLinejoin={1}
+                  strokeWidth={8}
                 />
                 <RNSVGPath
-                  d="M 180.90917278758394 264.44268351278794 A 120 120 0 0 1 134.04628885692878 103.66341246569307 L 169.36419257128586 122.4422749771287 A 80 80 0 0 0 200.6061151917226 229.62845567519196 Z"
+                  d="M 176.88148574699505 257.3244735844649 A 116 116 0 0 1 136.67552641553505 107.27379059240832 L 164.43968026531306 123.30343229139982 A 84 84 0 0 0 192.91112744598658 229.56031973468697 Z"
                   fill={
                     {
-                      "payload": 4292125704,
-                      "type": 0,
+                      "brushRef": "r8-2",
+                      "type": 1,
                     }
                   }
                   onResponderGrant={[Function]}
@@ -2646,16 +2872,27 @@ exports[`<DonutChart /> (native) should render DonutChart with custom center pos
                   propList={
                     [
                       "fill",
+                      "stroke",
+                      "strokeWidth",
+                      "strokeLinejoin",
                     ]
                   }
                   responsible={true}
+                  stroke={
+                    {
+                      "brushRef": "r8-2",
+                      "type": 1,
+                    }
+                  }
+                  strokeLinejoin={1}
+                  strokeWidth={8}
                 />
                 <RNSVGPath
-                  d="M 135.55731648721203 100.90917278758394 A 120 120 0 0 1 236.85876620305524 40.041121002933124 L 237.90584413537016 80.02741400195542 A 80 80 0 0 0 170.37154432480804 120.60611519172264 Z"
+                  d="M 142.67552641553507 96.88148574699504 A 116 116 0 0 1 234.00000000000003 44.15527633940334 L 234 76.21455973738635 A 84 84 0 0 0 170.4396802653131 112.91112744598652 Z"
                   fill={
                     {
-                      "payload": 4288969471,
-                      "type": 0,
+                      "brushRef": "r8-3",
+                      "type": 1,
                     }
                   }
                   onResponderGrant={[Function]}
@@ -2668,115 +2905,20 @@ exports[`<DonutChart /> (native) should render DonutChart with custom center pos
                   propList={
                     [
                       "fill",
+                      "stroke",
+                      "strokeWidth",
+                      "strokeLinejoin",
                     ]
                   }
                   responsible={true}
-                />
-              </RNSVGGroup>
-              <RNSVGGroup
-                fill={
-                  {
-                    "payload": 4278190080,
-                    "type": 0,
-                  }
-                }
-                pointerEvents="none"
-              >
-                <RNSVGPath
-                  d="M 240.00000000000003 40 A 120 120 0 0 1 345.95371114307125 216.3365875343069 L 345.29150044842703 215.98448386221747 A 119.25 119.25 0 0 0 240.00000000000003 40.75 Z"
-                  fill={
-                    {
-                      "payload": 0,
-                      "type": 0,
-                    }
-                  }
-                  opacity={1}
-                  propList={
-                    [
-                      "fill",
-                      "stroke",
-                      "strokeWidth",
-                    ]
-                  }
                   stroke={
                     {
-                      "payload": 4279461105,
-                      "type": 0,
+                      "brushRef": "r8-3",
+                      "type": 1,
                     }
                   }
-                  strokeWidth={0.75}
-                />
-                <RNSVGPath
-                  d="M 344.44268351278794 219.09082721241606 A 120 120 0 0 1 183.6634124656931 265.95371114307125 L 184.01551613778253 265.29150044842703 A 119.25 119.25 0 0 0 343.789916740833 218.72150954233848 Z"
-                  fill={
-                    {
-                      "payload": 0,
-                      "type": 0,
-                    }
-                  }
-                  opacity={1}
-                  propList={
-                    [
-                      "fill",
-                      "stroke",
-                      "strokeWidth",
-                    ]
-                  }
-                  stroke={
-                    {
-                      "payload": 4278229332,
-                      "type": 0,
-                    }
-                  }
-                  strokeWidth={0.75}
-                />
-                <RNSVGPath
-                  d="M 180.90917278758394 264.44268351278794 A 120 120 0 0 1 134.04628885692878 103.66341246569307 L 134.70849955157297 104.0155161377825 A 119.25 119.25 0 0 0 181.27849045766152 263.789916740833 Z"
-                  fill={
-                    {
-                      "payload": 0,
-                      "type": 0,
-                    }
-                  }
-                  opacity={1}
-                  propList={
-                    [
-                      "fill",
-                      "stroke",
-                      "strokeWidth",
-                    ]
-                  }
-                  stroke={
-                    {
-                      "payload": 4290611712,
-                      "type": 0,
-                    }
-                  }
-                  strokeWidth={0.75}
-                />
-                <RNSVGPath
-                  d="M 135.55731648721203 100.90917278758394 A 120 120 0 0 1 236.85876620305524 40.041121002933124 L 236.87839891428615 40.7908639966648 A 119.25 119.25 0 0 0 136.21008325916696 101.27849045766155 Z"
-                  fill={
-                    {
-                      "payload": 0,
-                      "type": 0,
-                    }
-                  }
-                  opacity={1}
-                  propList={
-                    [
-                      "fill",
-                      "stroke",
-                      "strokeWidth",
-                    ]
-                  }
-                  stroke={
-                    {
-                      "payload": 4287587065,
-                      "type": 0,
-                    }
-                  }
-                  strokeWidth={0.75}
+                  strokeLinejoin={1}
+                  strokeWidth={8}
                 />
               </RNSVGGroup>
             </RNSVGGroup>
@@ -2867,6 +3009,103 @@ exports[`<DonutChart /> (native) should render an interactive legend and tooltip
                 }
               }
             >
+              <RNSVGDefs>
+                <RNSVGRadialGradient
+                  cx={200}
+                  cy={200}
+                  fx={200}
+                  fy={200}
+                  gradient={
+                    [
+                      0.6666666666666666,
+                      -5715713,
+                      1,
+                      -12417025,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={1}
+                  name="r9-0"
+                  rx={120}
+                  ry={120}
+                />
+                <RNSVGRadialGradient
+                  cx={200}
+                  cy={200}
+                  fx={200}
+                  fy={200}
+                  gradient={
+                    [
+                      0.6666666666666666,
+                      -6499400,
+                      1,
+                      -12933520,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={1}
+                  name="r9-1"
+                  rx={120}
+                  ry={120}
+                />
+                <RNSVGRadialGradient
+                  cx={200}
+                  cy={200}
+                  fx={200}
+                  fy={200}
+                  gradient={
+                    [
+                      0.6666666666666666,
+                      -1060756,
+                      1,
+                      -2841592,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={1}
+                  name="r9-2"
+                  rx={120}
+                  ry={120}
+                />
+                <RNSVGRadialGradient
+                  cx={200}
+                  cy={200}
+                  fx={200}
+                  fy={200}
+                  gradient={
+                    [
+                      0.6666666666666666,
+                      -3297793,
+                      1,
+                      -5997825,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={1}
+                  name="r9-3"
+                  rx={120}
+                  ry={120}
+                />
+                <RNSVGRadialGradient
+                  cx={200}
+                  cy={200}
+                  fx={200}
+                  fy={200}
+                  gradient={
+                    [
+                      0.6666666666666666,
+                      -13917,
+                      1,
+                      -30910,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={1}
+                  name="r9-4"
+                  rx={120}
+                  ry={120}
+                />
+              </RNSVGDefs>
               <RNSVGGroup
                 fill={
                   {
@@ -2876,11 +3115,11 @@ exports[`<DonutChart /> (native) should render an interactive legend and tooltip
                 }
               >
                 <RNSVGPath
-                  d="M 200.00000000000003 80 A 120 120 0 0 1 313.8243730336575 238.00015925617666 L 275.8829153557716 225.3334395041178 A 80 80 0 0 0 200.00000000000003 120 Z"
+                  d="M 205.9999999999999 84.15527633940334 A 116 116 0 0 1 310.44432757431645 235.4690076920271 L 280.4683768683475 224.1006291240207 A 84 84 0 0 0 205.99999999999994 116.21455973738635 Z"
                   fill={
                     {
-                      "payload": 4282550271,
-                      "type": 0,
+                      "brushRef": "r9-0",
+                      "type": 1,
                     }
                   }
                   onResponderGrant={[Function]}
@@ -2893,16 +3132,27 @@ exports[`<DonutChart /> (native) should render an interactive legend and tooltip
                   propList={
                     [
                       "fill",
+                      "stroke",
+                      "strokeWidth",
+                      "strokeLinejoin",
                     ]
                   }
                   responsible={true}
+                  stroke={
+                    {
+                      "brushRef": "r9-0",
+                      "type": 1,
+                    }
+                  }
+                  strokeLinejoin={1}
+                  strokeWidth={8}
                 />
                 <RNSVGPath
-                  d="M 312.7906400593061 240.96671227975287 A 120 120 0 0 1 176.470664483333 317.6706011293565 L 184.313776322222 278.447067419571 A 80 80 0 0 0 275.1937600395374 227.31114151983525 Z"
+                  d="M 306.189068929806 246.68920260425213 A 116 116 0 0 1 178.10219390751195 313.9143805159638 L 185.77448261048337 282.7866816281493 A 84 84 0 0 0 276.21311822383706 235.32082403624574 Z"
                   fill={
                     {
-                      "payload": 4282033776,
-                      "type": 0,
+                      "brushRef": "r9-1",
+                      "type": 1,
                     }
                   }
                   onResponderGrant={[Function]}
@@ -2915,16 +3165,27 @@ exports[`<DonutChart /> (native) should render an interactive legend and tooltip
                   propList={
                     [
                       "fill",
+                      "stroke",
+                      "strokeWidth",
+                      "strokeLinejoin",
                     ]
                   }
                   responsible={true}
+                  stroke={
+                    {
+                      "brushRef": "r9-1",
+                      "type": 1,
+                    }
+                  }
+                  strokeLinejoin={1}
+                  strokeWidth={8}
                 />
                 <RNSVGPath
-                  d="M 173.39847015583672 317.01435215369986 A 120 120 0 0 1 80.31522203702107 191.30782398058844 L 120.21014802468072 194.20521598705895 A 80 80 0 0 0 182.26564677055782 278.0095681024666 Z"
+                  d="M 166.45089209839938 311.0425925445131 A 116 116 0 0 1 84.27669472315698 191.99271482944465 L 116.10222984955911 195.85703442160212 A 84 84 0 0 0 174.12318080137075 279.9148936566986 Z"
                   fill={
                     {
-                      "payload": 4292125704,
-                      "type": 0,
+                      "brushRef": "r9-2",
+                      "type": 1,
                     }
                   }
                   onResponderGrant={[Function]}
@@ -2937,16 +3198,27 @@ exports[`<DonutChart /> (native) should render an interactive legend and tooltip
                   propList={
                     [
                       "fill",
+                      "stroke",
+                      "strokeWidth",
+                      "strokeLinejoin",
                     ]
                   }
                   responsible={true}
+                  stroke={
+                    {
+                      "brushRef": "r9-2",
+                      "type": 1,
+                    }
+                  }
+                  strokeLinejoin={1}
+                  strokeWidth={8}
                 />
                 <RNSVGPath
-                  d="M 80.58376966357802 188.17782032624214 A 120 120 0 0 1 139.79083726611373 96.19799268374238 L 159.86055817740913 130.7986617891616 A 80 80 0 0 0 120.38917977571869 192.11854688416142 Z"
+                  d="M 85.72313488622085 180.080208340268 A 116 116 0 0 1 140.8515364019945 100.21293042685632 L 155.75022827615527 128.60001608972428 A 84 84 0 0 0 117.54867001262299 183.9445279324255 Z"
                   fill={
                     {
-                      "payload": 4288969471,
-                      "type": 0,
+                      "brushRef": "r9-3",
+                      "type": 1,
                     }
                   }
                   onResponderGrant={[Function]}
@@ -2959,16 +3231,27 @@ exports[`<DonutChart /> (native) should render an interactive legend and tooltip
                   propList={
                     [
                       "fill",
+                      "stroke",
+                      "strokeWidth",
+                      "strokeLinejoin",
                     ]
                   }
                   responsible={true}
+                  stroke={
+                    {
+                      "brushRef": "r9-3",
+                      "type": 1,
+                    }
+                  }
+                  strokeLinejoin={1}
+                  strokeWidth={8}
                 />
                 <RNSVGPath
-                  d="M 142.5286892221964 94.65747089859141 A 120 120 0 0 1 196.85876620305527 80.04112100293312 L 197.9058441353702 120.02741400195542 A 80 80 0 0 0 161.6857928147976 129.7716472657276 Z"
+                  d="M 151.47700870983306 94.63625236233108 A 116 116 0 0 1 194.00000000000009 84.15527633940334 L 194.00000000000006 116.21455973738634 A 84 84 0 0 0 166.37570058399382 123.02333802519905 Z"
                   fill={
                     {
-                      "payload": 4294936386,
-                      "type": 0,
+                      "brushRef": "r9-4",
+                      "type": 1,
                     }
                   }
                   onResponderGrant={[Function]}
@@ -2981,139 +3264,20 @@ exports[`<DonutChart /> (native) should render an interactive legend and tooltip
                   propList={
                     [
                       "fill",
+                      "stroke",
+                      "strokeWidth",
+                      "strokeLinejoin",
                     ]
                   }
                   responsible={true}
-                />
-              </RNSVGGroup>
-              <RNSVGGroup
-                fill={
-                  {
-                    "payload": 4278190080,
-                    "type": 0,
-                  }
-                }
-                pointerEvents="none"
-              >
-                <RNSVGPath
-                  d="M 200.00000000000003 80 A 120 120 0 0 1 313.8243730336575 238.00015925617666 L 313.1129707021971 237.76265826082556 A 119.25 119.25 0 0 0 200.00000000000003 80.75 Z"
-                  fill={
-                    {
-                      "payload": 0,
-                      "type": 0,
-                    }
-                  }
-                  opacity={1}
-                  propList={
-                    [
-                      "fill",
-                      "stroke",
-                      "strokeWidth",
-                    ]
-                  }
                   stroke={
                     {
-                      "payload": 4279461105,
-                      "type": 0,
+                      "brushRef": "r9-4",
+                      "type": 1,
                     }
                   }
-                  strokeWidth={0.75}
-                />
-                <RNSVGPath
-                  d="M 312.7906400593061 240.96671227975287 A 120 120 0 0 1 176.470664483333 317.6706011293565 L 176.61772283031215 316.935159872298 A 119.25 119.25 0 0 0 312.0856985589354 240.71067032800443 Z"
-                  fill={
-                    {
-                      "payload": 0,
-                      "type": 0,
-                    }
-                  }
-                  opacity={1}
-                  propList={
-                    [
-                      "fill",
-                      "stroke",
-                      "strokeWidth",
-                    ]
-                  }
-                  stroke={
-                    {
-                      "payload": 4278229332,
-                      "type": 0,
-                    }
-                  }
-                  strokeWidth={0.75}
-                />
-                <RNSVGPath
-                  d="M 173.39847015583672 317.01435215369986 A 120 120 0 0 1 80.31522203702107 191.30782398058844 L 81.0632518992897 191.36215008070974 A 119.25 119.25 0 0 0 173.56472971736275 316.2830124527393 Z"
-                  fill={
-                    {
-                      "payload": 0,
-                      "type": 0,
-                    }
-                  }
-                  opacity={1}
-                  propList={
-                    [
-                      "fill",
-                      "stroke",
-                      "strokeWidth",
-                    ]
-                  }
-                  stroke={
-                    {
-                      "payload": 4290611712,
-                      "type": 0,
-                    }
-                  }
-                  strokeWidth={0.75}
-                />
-                <RNSVGPath
-                  d="M 80.58376966357802 188.17782032624214 A 120 120 0 0 1 139.79083726611373 96.19799268374238 L 140.1671445332005 96.846755229469 A 119.25 119.25 0 0 0 81.33012110318066 188.25170894920313 Z"
-                  fill={
-                    {
-                      "payload": 0,
-                      "type": 0,
-                    }
-                  }
-                  opacity={1}
-                  propList={
-                    [
-                      "fill",
-                      "stroke",
-                      "strokeWidth",
-                    ]
-                  }
-                  stroke={
-                    {
-                      "payload": 4287587065,
-                      "type": 0,
-                    }
-                  }
-                  strokeWidth={0.75}
-                />
-                <RNSVGPath
-                  d="M 142.5286892221964 94.65747089859141 A 120 120 0 0 1 196.85876620305527 80.04112100293312 L 196.87839891428618 80.7908639966648 A 119.25 119.25 0 0 0 142.88788491455767 95.31586170547523 Z"
-                  fill={
-                    {
-                      "payload": 0,
-                      "type": 0,
-                    }
-                  }
-                  opacity={1}
-                  propList={
-                    [
-                      "fill",
-                      "stroke",
-                      "strokeWidth",
-                    ]
-                  }
-                  stroke={
-                    {
-                      "payload": 4294274329,
-                      "type": 0,
-                    }
-                  }
-                  strokeWidth={0.75}
+                  strokeLinejoin={1}
+                  strokeWidth={8}
                 />
               </RNSVGGroup>
             </RNSVGGroup>
@@ -3129,64 +3293,31 @@ exports[`<DonutChart /> (native) should render an interactive legend and tooltip
                 "position": "absolute",
                 "right": 0,
                 "top": 0,
+                "transform": [
+                  {
+                    "translateY": 0,
+                  },
+                ],
               }
             }
           >
             <Text
               accessible={true}
-              color="surface.text.gray.muted"
-              data-blade-component="text"
-              fontFamily="text"
-              fontSize={75}
-              fontStyle="normal"
-              fontWeight="regular"
-              letterSpacing={50}
-              lineHeight={75}
-              style={
-                [
-                  {
-                    "color": "hsla(204, 9%, 42%, 1)",
-                    "fontFamily": "Inter",
-                    "fontSize": 12,
-                    "fontStyle": "normal",
-                    "fontWeight": "400",
-                    "letterSpacing": -0.15600000000000003,
-                    "lineHeight": 17,
-                    "marginBottom": 0,
-                    "marginLeft": 0,
-                    "marginRight": 0,
-                    "marginTop": 0,
-                    "paddingBottom": 0,
-                    "paddingLeft": 0,
-                    "paddingRight": 0,
-                    "paddingTop": 0,
-                    "textDecorationLine": "none",
-                  },
-                ]
-              }
-            >
-              Total
-            </Text>
-            <Text
-              accessible={true}
               color="surface.text.gray.normal"
-              data-blade-component="text"
-              fontFamily="text"
-              fontSize={200}
-              fontStyle="normal"
+              data-blade-component="base-text"
+              fontFamily="heading"
+              fontSize={400}
               fontWeight="semibold"
-              letterSpacing={25}
-              lineHeight={200}
               style={
                 [
                   {
                     "color": "hsla(0, 0%, 2%, 1)",
-                    "fontFamily": "Inter",
-                    "fontSize": 16,
+                    "fontFamily": "TASA Orbiter Display",
+                    "fontSize": 18,
                     "fontStyle": "normal",
                     "fontWeight": "600",
-                    "letterSpacing": -0.528,
-                    "lineHeight": 24,
+                    "letterSpacing": 0,
+                    "lineHeight": 20,
                     "marginBottom": 0,
                     "marginLeft": 0,
                     "marginRight": 0,
@@ -3201,6 +3332,37 @@ exports[`<DonutChart /> (native) should render an interactive legend and tooltip
               }
             >
               1300
+            </Text>
+            <Text
+              accessible={true}
+              color="surface.text.gray.muted"
+              data-blade-component="base-text"
+              fontSize={50}
+              fontWeight="regular"
+              style={
+                [
+                  {
+                    "color": "hsla(204, 9%, 42%, 1)",
+                    "fontFamily": "Inter",
+                    "fontSize": 11,
+                    "fontStyle": "normal",
+                    "fontWeight": "400",
+                    "letterSpacing": 0,
+                    "lineHeight": 20,
+                    "marginBottom": 0,
+                    "marginLeft": 0,
+                    "marginRight": 0,
+                    "marginTop": 0,
+                    "paddingBottom": 0,
+                    "paddingLeft": 0,
+                    "paddingRight": 0,
+                    "paddingTop": 0,
+                    "textDecorationLine": "none",
+                  },
+                ]
+              }
+            >
+              Total
             </Text>
           </View>
         </View>
@@ -3743,6 +3905,84 @@ exports[`<DonutChart /> (native) should render basic DonutChart 1`] = `
                 }
               }
             >
+              <RNSVGDefs>
+                <RNSVGRadialGradient
+                  cx={200}
+                  cy={200}
+                  fx={200}
+                  fy={200}
+                  gradient={
+                    [
+                      0.6666666666666666,
+                      -5715713,
+                      1,
+                      -12417025,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={1}
+                  name="r0-0"
+                  rx={120}
+                  ry={120}
+                />
+                <RNSVGRadialGradient
+                  cx={200}
+                  cy={200}
+                  fx={200}
+                  fy={200}
+                  gradient={
+                    [
+                      0.6666666666666666,
+                      -6499400,
+                      1,
+                      -12933520,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={1}
+                  name="r0-1"
+                  rx={120}
+                  ry={120}
+                />
+                <RNSVGRadialGradient
+                  cx={200}
+                  cy={200}
+                  fx={200}
+                  fy={200}
+                  gradient={
+                    [
+                      0.6666666666666666,
+                      -1060756,
+                      1,
+                      -2841592,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={1}
+                  name="r0-2"
+                  rx={120}
+                  ry={120}
+                />
+                <RNSVGRadialGradient
+                  cx={200}
+                  cy={200}
+                  fx={200}
+                  fy={200}
+                  gradient={
+                    [
+                      0.6666666666666666,
+                      -3297793,
+                      1,
+                      -5997825,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={1}
+                  name="r0-3"
+                  rx={120}
+                  ry={120}
+                />
+              </RNSVGDefs>
               <RNSVGGroup
                 fill={
                   {
@@ -3752,11 +3992,11 @@ exports[`<DonutChart /> (native) should render basic DonutChart 1`] = `
                 }
               >
                 <RNSVGPath
-                  d="M 200.00000000000003 80 A 120 120 0 0 1 305.95371114307125 256.3365875343069 L 270.63580742871414 237.55772502287127 A 80 80 0 0 0 200.00000000000003 120 Z"
+                  d="M 206 84.15527633940334 A 116 116 0 0 1 303.32447358446495 252.72620940759168 L 275.56031973468697 236.69656770860016 A 84 84 0 0 0 206.00000000000003 116.21455973738635 Z"
                   fill={
                     {
-                      "payload": 4282550271,
-                      "type": 0,
+                      "brushRef": "r0-0",
+                      "type": 1,
                     }
                   }
                   onResponderGrant={[Function]}
@@ -3769,16 +4009,27 @@ exports[`<DonutChart /> (native) should render basic DonutChart 1`] = `
                   propList={
                     [
                       "fill",
+                      "stroke",
+                      "strokeWidth",
+                      "strokeLinejoin",
                     ]
                   }
                   responsible={true}
+                  stroke={
+                    {
+                      "brushRef": "r0-0",
+                      "type": 1,
+                    }
+                  }
+                  strokeLinejoin={1}
+                  strokeWidth={8}
                 />
                 <RNSVGPath
-                  d="M 304.44268351278794 259.09082721241606 A 120 120 0 0 1 143.6634124656931 305.95371114307125 L 162.44227497712873 270.63580742871414 A 80 80 0 0 0 269.62845567519196 239.3938848082774 Z"
+                  d="M 297.3244735844649 263.11851425300495 A 116 116 0 0 1 147.27379059240823 303.3244735844649 L 163.30343229139976 275.5603197346869 A 84 84 0 0 0 269.5603197346869 247.0888725540135 Z"
                   fill={
                     {
-                      "payload": 4282033776,
-                      "type": 0,
+                      "brushRef": "r0-1",
+                      "type": 1,
                     }
                   }
                   onResponderGrant={[Function]}
@@ -3791,16 +4042,27 @@ exports[`<DonutChart /> (native) should render basic DonutChart 1`] = `
                   propList={
                     [
                       "fill",
+                      "stroke",
+                      "strokeWidth",
+                      "strokeLinejoin",
                     ]
                   }
                   responsible={true}
+                  stroke={
+                    {
+                      "brushRef": "r0-1",
+                      "type": 1,
+                    }
+                  }
+                  strokeLinejoin={1}
+                  strokeWidth={8}
                 />
                 <RNSVGPath
-                  d="M 140.90917278758394 304.44268351278794 A 120 120 0 0 1 94.04628885692878 143.66341246569306 L 129.36419257128586 162.4422749771287 A 80 80 0 0 0 160.6061151917226 269.62845567519196 Z"
+                  d="M 136.88148574699505 297.3244735844649 A 116 116 0 0 1 96.67552641553506 147.27379059240832 L 124.43968026531306 163.30343229139982 A 84 84 0 0 0 152.91112744598658 269.56031973468697 Z"
                   fill={
                     {
-                      "payload": 4292125704,
-                      "type": 0,
+                      "brushRef": "r0-2",
+                      "type": 1,
                     }
                   }
                   onResponderGrant={[Function]}
@@ -3813,16 +4075,27 @@ exports[`<DonutChart /> (native) should render basic DonutChart 1`] = `
                   propList={
                     [
                       "fill",
+                      "stroke",
+                      "strokeWidth",
+                      "strokeLinejoin",
                     ]
                   }
                   responsible={true}
+                  stroke={
+                    {
+                      "brushRef": "r0-2",
+                      "type": 1,
+                    }
+                  }
+                  strokeLinejoin={1}
+                  strokeWidth={8}
                 />
                 <RNSVGPath
-                  d="M 95.55731648721203 140.90917278758394 A 120 120 0 0 1 196.85876620305524 80.04112100293312 L 197.90584413537016 120.02741400195542 A 80 80 0 0 0 130.37154432480804 160.60611519172264 Z"
+                  d="M 102.67552641553507 136.88148574699505 A 116 116 0 0 1 194.00000000000003 84.15527633940334 L 194 116.21455973738635 A 84 84 0 0 0 130.4396802653131 152.91112744598652 Z"
                   fill={
                     {
-                      "payload": 4288969471,
-                      "type": 0,
+                      "brushRef": "r0-3",
+                      "type": 1,
                     }
                   }
                   onResponderGrant={[Function]}
@@ -3835,115 +4108,20 @@ exports[`<DonutChart /> (native) should render basic DonutChart 1`] = `
                   propList={
                     [
                       "fill",
+                      "stroke",
+                      "strokeWidth",
+                      "strokeLinejoin",
                     ]
                   }
                   responsible={true}
-                />
-              </RNSVGGroup>
-              <RNSVGGroup
-                fill={
-                  {
-                    "payload": 4278190080,
-                    "type": 0,
-                  }
-                }
-                pointerEvents="none"
-              >
-                <RNSVGPath
-                  d="M 200.00000000000003 80 A 120 120 0 0 1 305.95371114307125 256.3365875343069 L 305.29150044842703 255.98448386221747 A 119.25 119.25 0 0 0 200.00000000000003 80.75 Z"
-                  fill={
-                    {
-                      "payload": 0,
-                      "type": 0,
-                    }
-                  }
-                  opacity={1}
-                  propList={
-                    [
-                      "fill",
-                      "stroke",
-                      "strokeWidth",
-                    ]
-                  }
                   stroke={
                     {
-                      "payload": 4279461105,
-                      "type": 0,
+                      "brushRef": "r0-3",
+                      "type": 1,
                     }
                   }
-                  strokeWidth={0.75}
-                />
-                <RNSVGPath
-                  d="M 304.44268351278794 259.09082721241606 A 120 120 0 0 1 143.6634124656931 305.95371114307125 L 144.01551613778253 305.29150044842703 A 119.25 119.25 0 0 0 303.789916740833 258.7215095423385 Z"
-                  fill={
-                    {
-                      "payload": 0,
-                      "type": 0,
-                    }
-                  }
-                  opacity={1}
-                  propList={
-                    [
-                      "fill",
-                      "stroke",
-                      "strokeWidth",
-                    ]
-                  }
-                  stroke={
-                    {
-                      "payload": 4278229332,
-                      "type": 0,
-                    }
-                  }
-                  strokeWidth={0.75}
-                />
-                <RNSVGPath
-                  d="M 140.90917278758394 304.44268351278794 A 120 120 0 0 1 94.04628885692878 143.66341246569306 L 94.70849955157298 144.0155161377825 A 119.25 119.25 0 0 0 141.27849045766152 303.789916740833 Z"
-                  fill={
-                    {
-                      "payload": 0,
-                      "type": 0,
-                    }
-                  }
-                  opacity={1}
-                  propList={
-                    [
-                      "fill",
-                      "stroke",
-                      "strokeWidth",
-                    ]
-                  }
-                  stroke={
-                    {
-                      "payload": 4290611712,
-                      "type": 0,
-                    }
-                  }
-                  strokeWidth={0.75}
-                />
-                <RNSVGPath
-                  d="M 95.55731648721203 140.90917278758394 A 120 120 0 0 1 196.85876620305524 80.04112100293312 L 196.87839891428615 80.7908639966648 A 119.25 119.25 0 0 0 96.21008325916696 141.27849045766155 Z"
-                  fill={
-                    {
-                      "payload": 0,
-                      "type": 0,
-                    }
-                  }
-                  opacity={1}
-                  propList={
-                    [
-                      "fill",
-                      "stroke",
-                      "strokeWidth",
-                    ]
-                  }
-                  stroke={
-                    {
-                      "payload": 4287587065,
-                      "type": 0,
-                    }
-                  }
-                  strokeWidth={0.75}
+                  strokeLinejoin={1}
+                  strokeWidth={8}
                 />
               </RNSVGGroup>
             </RNSVGGroup>

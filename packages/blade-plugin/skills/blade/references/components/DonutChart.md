@@ -13,7 +13,8 @@ DonutChart is a circular data visualization component built on top of Recharts w
 - `radius` prop only accepts 'small', 'medium', or 'large' values
 - `type` prop only accepts 'circle' or 'semicircle' values
 - `colorTheme` prop currently only supports 'categorical' value
-- Center text positioning is automatically calculated based on radius size and presence of legend
+- Center text positioning is automatically calculated from the donut `type` and the presence of a legend. The `content` value is drawn at 20px above its label at 11px; in a semicircle both sit inside the arc
+- Slices have a 4px gap, rounded corners and a radial gradient from the colour's `.subtle` step at the hole to the colour at the edge. They have no outline
 
 ## TypeScript Types
 

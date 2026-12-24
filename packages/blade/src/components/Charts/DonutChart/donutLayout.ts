@@ -5,7 +5,7 @@ type PlotArea = { x: number; y: number; width: number; height: number };
 
 /**
  * The outer radius of a ring that fits the plot area. Half the shorter side of the plot,
- * less `DONUT_EDGE` for the outer stroke, and at most the `radius` size.
+ * less `DONUT_EDGE` for the anti-aliased edge, and at most the `radius` size.
  */
 const getDonutOuterRadius = (plotArea: PlotArea, radius: DonutRadiusSize = 'medium'): number =>
   Math.max(

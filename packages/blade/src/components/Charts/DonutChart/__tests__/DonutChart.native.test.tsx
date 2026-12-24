@@ -1,8 +1,8 @@
 import React from 'react';
 import { fireEvent, within } from '@testing-library/react-native';
 import { View } from 'react-native';
+import { Stop } from 'react-native-svg';
 import { ChartDonutWrapper, ChartDonut, ChartDonutCell } from '../DonutChart';
-import { AnimatedDonutSlice } from '../AnimatedDonutSlice';
 import { ChartLegend, ChartTooltip } from '../../CommonChartComponents';
 import renderWithTheme from '~utils/testing/renderWithTheme.native';
 import { Box } from '~components/Box';
@@ -248,9 +248,10 @@ describe('<DonutChart /> interactions (native)', () => {
     );
     flushLayout(getByTestId);
 
-    const sliceColors = getAllByType(AnimatedDonutSlice)
-      .map(({ props }) => props.fill)
-      .filter((fill) => fill !== 'transparent');
+    // A slice's gradient ends in its own colour, at the outer edge.
+    const sliceColors = getAllByType(Stop)
+      .filter(({ props }) => props.offset === 1)
+      .map(({ props }) => props.stopColor);
     const swatchColors = data.map(({ name }) => {
       const { UNSAFE_getAllByType: getAllInItem } = within(getByLabelText(name));
       return getAllInItem(View)[0].props.style.backgroundColor;

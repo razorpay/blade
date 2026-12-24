@@ -5,6 +5,7 @@ import { ChartLegend } from '../../CommonChartComponents';
 import renderWithTheme from '~utils/testing/renderWithTheme';
 import assertAccessible from '~utils/testing/assertAccessible';
 import { Box } from '~components/Box/Box';
+import { bladeTheme } from '~tokens/theme';
 
 const mockData = [
   { name: 'Desktop', value: 400, color: '#0088FE' },
@@ -275,5 +276,74 @@ describe('<ChartDonut />', () => {
       </Box>,
     );
     expect(container).toMatchSnapshot();
+  });
+});
+
+// Kept last: the snapshots above hold React's generated ids, which count up through the file.
+describe('<ChartDonutCell />', () => {
+  it('should draw data items without a ChartDonutCell in their theme colour', () => {
+    const getSliceColors = (cells?: React.ReactElement[]): (string | null)[] => {
+      const { container, unmount } = renderWithTheme(
+        <Box width="500px" height="500px">
+          <ChartDonutWrapper>
+            <ChartDonut data={mockData} dataKey="value" nameKey="name">
+              {cells}
+            </ChartDonut>
+          </ChartDonutWrapper>
+        </Box>,
+      );
+      const colors = Array.from(
+        container.querySelectorAll('radialGradient stop:last-child'),
+      ).map((stop) => stop.getAttribute('stop-color'));
+      unmount();
+      return colors;
+    };
+
+    const themeSliceColors = getSliceColors();
+    const sliceColors = getSliceColors([
+      <ChartDonutCell key="0" color="data.background.categorical.gray.moderate" />,
+      <ChartDonutCell key="1" color="data.background.categorical.pink.moderate" />,
+    ]);
+
+    expect(sliceColors).toHaveLength(mockData.length);
+    expect(sliceColors.slice(0, 2)).not.toEqual(themeSliceColors.slice(0, 2));
+    expect(sliceColors.slice(2)).toEqual(themeSliceColors.slice(2));
+  });
+
+  it('should keep data items without a ChartDonutCell in the legend and the ring', () => {
+    const data = [...errorCodeData, { name: 'SERVER_ERROR', value: 50 }];
+    const { container, getByText } = renderWithTheme(
+      <Box width="500px" height="500px">
+        <ChartDonutWrapper>
+          <ChartDonut data={data} dataKey="value" nameKey="name">
+            {data.slice(0, -1).map((item) => (
+              <ChartDonutCell key={item.name} color="data.background.categorical.gray.moderate" />
+            ))}
+          </ChartDonut>
+          <ChartLegend />
+        </ChartDonutWrapper>
+      </Box>,
+    );
+
+    expect(getByText('SERVER_ERROR')).toBeInTheDocument();
+    expect(container.querySelectorAll('radialGradient')).toHaveLength(data.length);
+  });
+
+  it('should use the colour of a lone ChartDonutCell', () => {
+    const { container } = renderWithTheme(
+      <Box width="500px" height="500px">
+        <ChartDonutWrapper>
+          <ChartDonut data={errorCodeData} dataKey="value" nameKey="name">
+            <ChartDonutCell color="data.background.categorical.pink.moderate" />
+          </ChartDonut>
+        </ChartDonutWrapper>
+      </Box>,
+    );
+
+    const [firstSlice, secondSlice] = Array.from(
+      container.querySelectorAll('radialGradient stop:last-child'),
+    ).map((stop) => stop.getAttribute('stop-color'));
+    expect(firstSlice).toBe(bladeTheme.colors.onLight.data.background.categorical.pink.moderate);
+    expect(secondSlice).toBe(bladeTheme.colors.onLight.data.background.categorical.green.intense);
   });
 });
