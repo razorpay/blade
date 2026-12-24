@@ -106,6 +106,8 @@ export const MetaConstants = {
   RayLoader: 'ray-loader',
   SkipNav: 'skipnav',
   Spinner: 'spinner',
+  Suggestion: 'suggestion',
+  SuggestionGroup: 'suggestion-group',
   RazorSenseLoader: 'razorsense-loader',
   RazorSenseBackground: 'razorsense-background',
   RazorSenseSuccess: 'razorsense-success',
