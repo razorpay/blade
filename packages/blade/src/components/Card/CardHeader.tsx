@@ -90,7 +90,7 @@ type CardHeaderIconButtonProps = Omit<
 > & {
   icon: IconComponent;
   /**
-   * The button is always `tertiary`, which only supports `primary` and `white`.
+   * The button is always `secondary`. Only `primary` and `white` are supported here.
    */
   color?: Extract<ButtonProps['color'], 'primary' | 'white'>;
 };
@@ -100,7 +100,7 @@ const _CardHeaderIconButton = (props: CardHeaderIconButtonProps): React.ReactEle
 
   return (
     <BaseBox width={makeSpace(minHeight.xsmall)}>
-      <Button {...props} variant="tertiary" size="xsmall" iconPosition="left" isFullWidth />
+      <Button {...props} variant="secondary" size="xsmall" iconPosition="left" isFullWidth />
     </BaseBox>
   );
 };

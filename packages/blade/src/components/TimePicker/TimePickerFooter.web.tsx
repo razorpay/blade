@@ -22,7 +22,7 @@ const TimePickerFooter = ({
         gap={{ base: 'spacing.5', m: 'spacing.3' }}
         padding={{ base: 'spacing.5', m: 'spacing.4' }}
       >
-        <Button isFullWidth={true} variant="tertiary" size="xsmall" onClick={onCancel}>
+        <Button isFullWidth={true} variant="secondary" size="xsmall" onClick={onCancel}>
           Cancel
         </Button>
         <Button
