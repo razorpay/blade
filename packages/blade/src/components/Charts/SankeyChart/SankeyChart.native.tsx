@@ -272,8 +272,11 @@ const computeSankeyLayout = ({
     const cAlong = (sAlong + tAlong) / 2;
     // The drawn flow starts and ends on the nodes' centre lines, as on web, so it tucks under their
     // rounded corners; the nodes are drawn over it. Tap targets keep the edge-to-edge centreline.
-    const sDrawn = sAlong - nodeWidth / 2;
-    const tDrawn = tAlong + nodeWidth / 2;
+    // Two nodes in the same column share a centre line, which would leave the flow with no width,
+    // so that flow is drawn edge to edge instead.
+    const centreInset = s.depth === t.depth ? 0 : nodeWidth / 2;
+    const sDrawn = sAlong - centreInset;
+    const tDrawn = tAlong + centreInset;
     // Across-axis band centers, offset cumulatively per node.
     const sAcross = (isVertical ? s.x : s.y) + sourceOffset[l.source] + w / 2;
     const tAcross = (isVertical ? t.x : t.y) + targetOffset[l.target] + w / 2;

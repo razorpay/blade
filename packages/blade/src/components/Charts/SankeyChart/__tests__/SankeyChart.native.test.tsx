@@ -133,6 +133,27 @@ describe('<ChartSankeyWrapper /> (native)', () => {
     expect(getAllByType(utils, Path)).toHaveLength(data.links.length);
   });
 
+  it.each(['horizontal', 'vertical'] as const)(
+    'keeps a flow between two nodes in the same column visible (%s)',
+    (orientation) => {
+      const utils = renderSankey(
+        <ChartSankeyWrapper testID="sankey-chart" orientation={orientation}>
+          <ChartSankey data={data} showLabelChip={false} />
+        </ChartSankeyWrapper>,
+      );
+      // Beta and Gamma are both one step from Alpha, so the Beta to Gamma flow stays in one column.
+      const [, beta, gamma] = shapeRects(getAllByType(utils, Rect));
+      const [along, thickness] = orientation === 'vertical' ? ['y', 'height'] : ['x', 'width'];
+      expect(beta.props[along]).toBe(gamma.props[along]);
+
+      const d = String(getAllByType(utils, Path)[2].props.d);
+      const points = [...d.matchAll(/([\d.]+),([\d.]+)/g)].map((match) =>
+        Number(match[orientation === 'vertical' ? 2 : 1]),
+      );
+      expect(Math.max(...points) - Math.min(...points)).toBe(Number(beta.props[thickness]));
+    },
+  );
+
   it('renders chip <Rect>s in addition to node bars when showLabelChip is true', () => {
     const utils = renderSankey(
       <ChartSankeyWrapper testID="sankey-chart">
