@@ -132,6 +132,12 @@ const NullBridgePath = ({
   );
 };
 
+// Recharts calls an active dot's handlers with its own arguments, so they are passed on as they come.
+type DotHoverHandlers = {
+  onMouseEnter?: (...args: unknown[]) => void;
+  onMouseLeave?: (...args: unknown[]) => void;
+};
+
 const Line: React.FC<ChartLineProps> = ({
   color,
   strokeStyle = 'solid',
@@ -214,18 +220,28 @@ const Line: React.FC<ChartLineProps> = ({
   // `activeDot` goes over that (object) or replaces it (element, function). Each keeps the line's hover.
   const activeDotConfig = useMemo((): ChartLineProps['activeDot'] => {
     if (!activeDot) return false;
-    const hoverHandlers = {
-      onMouseEnter: () => updateHoveredDataKey(dataKey as string),
-      onMouseLeave: () => updateHoveredDataKey(null),
-    };
-    if (React.isValidElement(activeDot)) return React.cloneElement(activeDot, hoverHandlers);
-    if (typeof activeDot === 'function') {
-      return (dotProps) => <g {...hoverHandlers}>{activeDot(dotProps)}</g>;
+    // Runs the line's hover and then the custom dot's own handlers.
+    const getHoverHandlers = (own: DotHoverHandlers = {}): DotHoverHandlers => ({
+      onMouseEnter: (...args) => {
+        updateHoveredDataKey(dataKey as string);
+        own.onMouseEnter?.(...args);
+      },
+      onMouseLeave: (...args) => {
+        updateHoveredDataKey(null);
+        own.onMouseLeave?.(...args);
+      },
+    });
+    if (React.isValidElement<DotHoverHandlers>(activeDot)) {
+      return React.cloneElement(activeDot, getHoverHandlers(activeDot.props));
     }
+    if (typeof activeDot === 'function') {
+      return (dotProps) => <g {...getHoverHandlers()}>{activeDot(dotProps)}</g>;
+    }
+    const customDot = activeDot === true ? {} : (activeDot as DotHoverHandlers);
     return {
       ...getActiveDotStyle(theme, colorToken),
-      ...(activeDot === true ? {} : activeDot),
-      ...hoverHandlers,
+      ...customDot,
+      ...getHoverHandlers(customDot),
     };
   }, [activeDot, dataKey, updateHoveredDataKey, colorToken, theme]);
 
