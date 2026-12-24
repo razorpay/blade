@@ -4,12 +4,14 @@ import { ChartTooltip } from '../../CommonChartComponents';
 import renderWithTheme from '~utils/testing/renderWithTheme.web';
 import assertAccessible from '~utils/testing/assertAccessible.web';
 
+let mockChartWidth = 800;
+
 jest.mock('recharts', () => {
   const OriginalModule = jest.requireActual('recharts');
   return {
     ...OriginalModule,
     ResponsiveContainer: ({ children }: { children: React.ReactNode }) => (
-      <OriginalModule.ResponsiveContainer width={800} height={400}>
+      <OriginalModule.ResponsiveContainer width={mockChartWidth} height={400}>
         {children}
       </OriginalModule.ResponsiveContainer>
     ),
@@ -35,18 +37,146 @@ const Funnel = ({
 );
 
 describe('<ChartFunnelWrapper />', () => {
-  it('should draw one recharts trapezoid and label per step', () => {
-    const { container, getByText } = renderWithTheme(<Funnel />);
+  // Label widths are measured on a canvas, from the fonts of the machine running the test, so a
+  // Mac and CI measure them a little differently. Without a canvas, Blade uses its own estimate of
+  // a text's width, which is the same everywhere.
+  beforeAll(() => {
+    jest.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+  });
+  afterAll(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('should draw one stage per step, with its count, share and name', () => {
+    const { container, getByText, getAllByText } = renderWithTheme(<Funnel />);
     expect(container.querySelectorAll('.recharts-funnel-trapezoid')).toHaveLength(4);
-    expect(getByText('Calls made · 19 · 56%')).toBeInTheDocument();
-    expect(getByText('Ordered within 24 hours · 5 · 15%')).toBeInTheDocument();
+    expect(getByText('Calls made')).toBeInTheDocument();
+    expect(getAllByText('19')).toHaveLength(2);
+    expect(getByText('15%')).toBeInTheDocument();
+    expect(getByText('Ordered within 24 hours')).toBeInTheDocument();
     expect(container).toMatchSnapshot();
   });
 
+  it('should step each stage deeper, from the lightest step to full', () => {
+    const { container } = renderWithTheme(<Funnel />);
+    const opacities = Array.from(
+      container.querySelectorAll('.recharts-funnel-trapezoid [role="img"] > path'),
+    ).map((path) => Number(path.getAttribute('fill-opacity')));
+    expect(opacities[0]).toBe(0.32);
+    expect(opacities[opacities.length - 1]).toBe(1);
+    expect([...opacities].sort((a, b) => a - b)).toEqual(opacities);
+  });
+
+  it('should flow to the right with orientation horizontal', () => {
+    const firstX = (container: HTMLElement): number[] =>
+      Array.from(
+        container.querySelectorAll('.recharts-funnel-trapezoid [role="img"] > path'),
+      ).map((path) => Number(/^M([\d.]+)/.exec(path.getAttribute('d') ?? '')?.[1]));
+    const { container } = renderWithTheme(
+      <ChartFunnelWrapper data={steps} orientation="horizontal">
+        <ChartFunnel dataKey="count" nameKey="step" />
+      </ChartFunnelWrapper>,
+    );
+    const xs = firstX(container);
+    expect(xs).toHaveLength(4);
+    expect([...xs].sort((a, b) => a - b)).toEqual(xs);
+    expect(new Set(xs).size).toBe(4);
+  });
+
+  describe('count labels in a horizontal funnel', () => {
+    const manySteps = [
+      48210,
+      31560,
+      27904,
+      19870,
+      15422,
+      9811,
+      7302,
+      4120,
+      210,
+    ].map((count, index) => ({ step: `Step ${index}`, count }));
+    const renderAtWidth = (
+      width: number,
+      orientation: 'vertical' | 'horizontal' = 'horizontal',
+    ): ReturnType<typeof renderWithTheme> => {
+      mockChartWidth = width;
+      return renderWithTheme(
+        <ChartFunnelWrapper data={manySteps} orientation={orientation}>
+          <ChartTooltip defaultIndex={0} />
+          <ChartFunnel dataKey="count" nameKey="step" />
+        </ChartFunnelWrapper>,
+      );
+    };
+    const getChips = (container: HTMLElement): { left: number; right: number }[] =>
+      Array.from(container.querySelectorAll('.recharts-funnel-trapezoid')).map((stage) => {
+        const rect = stage.querySelector('rect')!;
+        const left = Number(rect.getAttribute('x'));
+        return { left, right: left + Number(rect.getAttribute('width')) };
+      });
+    const getChipTexts = (container: HTMLElement): (string | null | undefined)[] =>
+      Array.from(container.querySelectorAll('.recharts-funnel-trapezoid')).map(
+        (stage) => stage.querySelector('rect + text')?.textContent,
+      );
+
+    afterEach(() => {
+      mockChartWidth = 800;
+    });
+
+    it('should show full counts while each fits its step', () => {
+      const { container } = renderAtWidth(800);
+      expect(getChipTexts(container)).toEqual(manySteps.map(({ count }) => String(count)));
+    });
+
+    it('should shorten every count once one does not fit its step', () => {
+      const { container } = renderAtWidth(440);
+      expect(getChipTexts(container)).toEqual([
+        '48K',
+        '32K',
+        '28K',
+        '20K',
+        '15K',
+        '9.8K',
+        '7.3K',
+        '4.1K',
+        '210',
+      ]);
+      // The exact count stays in the tooltip and for screen readers.
+      expect(container.querySelector('.recharts-tooltip-wrapper')).toHaveTextContent('48210');
+      expect(container.querySelector('[role="img"]')).toHaveAttribute(
+        'aria-label',
+        'Step 0 · 48210 · 100%',
+      );
+    });
+
+    it('should never let two count chips touch', () => {
+      [800, 480, 440, 360, 320].forEach((width) => {
+        const { container, unmount } = renderAtWidth(width);
+        const chips = getChips(container);
+        expect(chips).toHaveLength(9);
+        chips.slice(1).forEach((chip, index) => {
+          expect(chip.left).toBeGreaterThan(chips[index].right);
+        });
+        unmount();
+      });
+    });
+
+    it('should hide a label that does not fit even when shortened', () => {
+      const { container } = renderAtWidth(200);
+      expect(container.querySelectorAll('.recharts-funnel-trapezoid')).toHaveLength(9);
+      expect(getChipTexts(container)[5]).toBeUndefined();
+    });
+
+    it('should keep full counts in a narrow vertical funnel, which has a column for them', () => {
+      const { container } = renderAtWidth(320, 'vertical');
+      expect(getChipTexts(container)[0]).toBe('48210');
+    });
+  });
+
   it('should show the step and its count in the tooltip', () => {
-    const { getByText } = renderWithTheme(<Funnel tooltip={<ChartTooltip defaultIndex={1} />} />);
-    expect(getByText('Calls made')).toBeInTheDocument();
-    expect(getByText('19')).toBeInTheDocument();
+    const { container } = renderWithTheme(<Funnel tooltip={<ChartTooltip defaultIndex={1} />} />);
+    const tooltip = container.querySelector('.recharts-tooltip-wrapper');
+    expect(tooltip).toHaveTextContent('Calls made');
+    expect(tooltip).toHaveTextContent('19');
   });
 
   it('should draw nothing for empty data', () => {
@@ -120,12 +250,12 @@ describe('<ChartFunnelWrapper />', () => {
   });
 
   it('should count a row without the dataKey as 0', () => {
-    const { getByText } = renderWithTheme(
+    const { getByRole } = renderWithTheme(
       <ChartFunnelWrapper data={[{ step: 'A', count: 5 }, { step: 'B' }]}>
         <ChartFunnel dataKey="count" nameKey="step" />
       </ChartFunnelWrapper>,
     );
-    expect(getByText('B · 0 · 0%')).toBeInTheDocument();
+    expect(getByRole('img', { name: 'B · 0 · 0%' })).toBeInTheDocument();
   });
 
   it('should fill the steps with the given color', () => {
