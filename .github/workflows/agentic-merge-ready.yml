@@ -26,7 +26,6 @@ on:
   workflow_run:
     workflows:
       - "Blade Validate"
-      - "Agentic Repo / Slash Auto-Resolve PR Comments"
     types: [completed]
   pull_request:
     types: [synchronize]
