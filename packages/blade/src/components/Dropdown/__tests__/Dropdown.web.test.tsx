@@ -11,6 +11,7 @@ import { Button } from '~components/Button';
 import { Text } from '~components/Typography';
 import { Box } from '~components/Box';
 import { AutoComplete } from '~components/Input/DropdownInputTriggers';
+import { SearchInput } from '~components/Input/SearchInput';
 
 const getActiveDescendant = (selectInput: HTMLElement): string | null | undefined => {
   const activeDescendantId = selectInput.getAttribute('aria-activedescendant');
@@ -656,5 +657,34 @@ describe('<Dropdown /> with <FilterChipSelectInput/>', () => {
     const trigger = getByRole('button', { name: 'Status' });
     // More than one selected → the chip collapses to a compact counter of the selection count.
     await waitFor(() => expect(trigger).toHaveTextContent('2'));
+  });
+});
+
+describe('<Dropdown /> with <SearchInput />', () => {
+  it('keeps SearchInput typing separate from dropdown option navigation', async () => {
+    const user = userEvent.setup();
+    const { getByLabelText, getByText } = renderWithTheme(
+      <Dropdown>
+        <SearchInput label="Search fruits" />
+        <DropdownOverlay>
+          <ActionList>
+            <ActionListItem title="Apple" value="fruit-1" />
+            <ActionListItem title="Mango" value="fruit-2" />
+          </ActionList>
+        </DropdownOverlay>
+      </Dropdown>,
+    );
+
+    const input = getByLabelText('Search fruits');
+    await user.click(input);
+    await waitFor(() => expect(getByText('Mango')).toBeVisible());
+    await user.keyboard('m');
+
+    expect(input).toHaveValue('m');
+    expect(input).toHaveFocus();
+    expect(getByText('Mango').closest('[data-value]')).not.toHaveClass('active-focus');
+
+    await user.keyboard('{ArrowDown}');
+    expect(getByText('Apple').closest('[data-value]')).toHaveClass('active-focus');
   });
 });

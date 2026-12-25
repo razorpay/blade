@@ -502,9 +502,11 @@ const useDropdown = (): UseDropdownReturnValue => {
     // open the listbox if it is closed
     setIsOpen(true);
 
+    // Editable triggers use typed characters as input, not as a shortcut to an option.
     if (
       rest.hasAutoCompleteInHeader ||
-      dropdownTriggerer === dropdownComponentIds.triggers.AutoComplete
+      dropdownTriggerer === dropdownComponentIds.triggers.AutoComplete ||
+      dropdownTriggerer === dropdownComponentIds.triggers.SearchInput
     ) {
       return;
     }
