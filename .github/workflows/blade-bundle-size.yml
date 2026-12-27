@@ -10,8 +10,6 @@ on:
 permissions:
   contents: write      # pushes base stats to the bundle-size-stats branch
 
-env:
-  GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
 jobs:
   pr-bundle-size:
@@ -27,16 +25,24 @@ jobs:
         with:
           fetch-depth: 2 # PR merge commit + its first parent (base branch tip)
       - name: Use Node v20
+        env:
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 20.19.5
       - name: Setup Cache & Install Dependencies
+        env:
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         uses: ./.github/actions/install-dependencies
       - name: Update Bundle Size Data
+        env:
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: yarn generate-bundle-size-info
         working-directory: packages/blade
       # HEAD is the PR merge commit, so diffing against its first parent gives the PR's changed files.
       - name: Write Bundle Size Report to Job Summary
+        env:
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/writeBundleSizeSummary.js $(git diff --name-only HEAD^1 HEAD)
         working-directory: packages/blade
 
@@ -56,12 +62,18 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           ref: master
       - name: Use Node v20
+        env:
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 20.19.5
       - name: Setup Cache & Install Dependencies
+        env:
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         uses: ./.github/actions/install-dependencies
       - name: Build Blade React Production
+        env:
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: yarn run-s build:clean build:generate-types build:react-prod
         working-directory: packages/blade
       - name: Update Bundle Size Data
@@ -69,11 +81,16 @@ jobs:
         working-directory: packages/blade
         env:
           BUNDLE_SIZE_STATS_FILENAME: 'baseBundleSizeStats.json'
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Check if file is modified
+        env:
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         id: file-check
         run: if [ -n "$(git status baseBundleSizeStats.json --porcelain)" ]; then echo "result=true" >> $GITHUB_OUTPUT; else echo "result=false" >> $GITHUB_OUTPUT; fi
         working-directory: packages/blade
       - name: Commit Updated Bundle Size Data
+        env:
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         if: ${{ steps.file-check.outputs.result == 'true' }}
         run: |
           git config user.email "tools+cibot@razorpay.com"
