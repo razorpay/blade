@@ -5,7 +5,6 @@ export type {
   ChartTooltipProps,
   ChartLegendProps,
   ChartReferenceLineProps,
-  ChartReferenceBandProps,
   ChartLabelContentProps,
   ChartYLabelPosition,
   ChartGridlineWidth,
@@ -24,7 +23,6 @@ export {
   ChartTooltip,
   ChartLegend,
   ChartReferenceLine,
-  ChartReferenceBand,
 } from './CommonChartComponents';
 export {
   CommonChartComponentsContext,
