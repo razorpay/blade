@@ -31,8 +31,6 @@
     "@babel/helpers": "7.26.10",
     "@babel/runtime": "7.26.10",
     "@babel/runtime-corejs3": "7.26.10",
-    "cross-spawn": "7.1.1",
-    "nth-check": "2.1.1",
-    "webpack-dev-middleware": "7.4.6"
+    "cross-spawn": "7.1.1"
   }
 }
