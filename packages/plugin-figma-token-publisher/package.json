@@ -34,6 +34,7 @@
     "webpack-cli": "5.1.4"
   },
   "resolutions": {
+    "cross-spawn": "7.1.1",
     "micromatch": "4.0.8"
   }
 }

@@ -22,5 +22,9 @@
     "serve": "^14.2.1",
     "vite": "6.4.6",
     "vite-bundle-visualizer": "^0.11.0"
+  },
+  "resolutions": {
+    "cross-spawn": "7.1.1",
+    "tmp": "0.2.7"
   }
 }
