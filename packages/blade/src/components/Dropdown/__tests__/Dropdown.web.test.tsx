@@ -663,7 +663,7 @@ describe('<Dropdown /> with <FilterChipSelectInput/>', () => {
 describe('<Dropdown /> with <SearchInput />', () => {
   it('keeps SearchInput typing separate from dropdown option navigation', async () => {
     const user = userEvent.setup();
-    const { getByLabelText, getByText } = renderWithTheme(
+    const { getByLabelText, getByRole } = renderWithTheme(
       <Dropdown>
         <SearchInput label="Search fruits" />
         <DropdownOverlay>
@@ -677,14 +677,14 @@ describe('<Dropdown /> with <SearchInput />', () => {
 
     const input = getByLabelText('Search fruits');
     await user.click(input);
-    await waitFor(() => expect(getByText('Mango')).toBeVisible());
+    await waitFor(() => expect(getByRole('menuitem', { name: 'Mango' })).toBeVisible());
     await user.keyboard('m');
 
     expect(input).toHaveValue('m');
     expect(input).toHaveFocus();
-    expect(getByText('Mango').closest('[data-value]')).not.toHaveClass('active-focus');
+    expect(getByRole('menuitem', { name: 'Mango' })).not.toHaveClass('active-focus');
 
     await user.keyboard('{ArrowDown}');
-    expect(getByText('Apple').closest('[data-value]')).toHaveClass('active-focus');
+    expect(getByRole('menuitem', { name: 'Apple' })).toHaveClass('active-focus');
   });
 });
