@@ -48,6 +48,51 @@ type data = {
   [key: string]: string | number | null;
 };
 
+type ChartActivePointItem = {
+  dataKey: string;
+  name: string;
+  value: number | string | undefined;
+  /**
+   * The value as the chart writes it: the tooltip `formatter`, else `valueFormat` (web only), else
+   * raw. Text only: a `formatter` that returns a React node is not mirrored. `''` for a series
+   * with no value, kept with `filterNull={false}`.
+   */
+  formattedValue: string;
+  /**
+   * The series colour as a chart colour token, as ChartLine, ChartBar, ChartArea and ChartDonutCell
+   * take it in `color`. A Blade token, not a CSS colour: to get a CSS colour, read it from
+   * the theme that `useTheme()` gives,
+   * `item.color.split('.').reduce((value, key) => value[key], theme.colors)`.
+   */
+  color?: ChartsCategoricalColorToken | ChartSequentialColorToken;
+};
+
+/** The point a pointer, a tap or the arrow keys make active. */
+type ChartActivePoint = {
+  /** The index of the data row. On a donut, the index of the slice. */
+  index: number;
+  /** The raw label: the X value (Y on a horizontal bar chart), or the slice name. */
+  label: string;
+  formattedLabel: string;
+  items: ChartActivePointItem[];
+};
+
+type ChartActivePointProps = {
+  /**
+   * Called when the active point changes, and with null when the pointer leaves. Not on every
+   * move. Works on web and native. Use it to show the value in your own UI, for
+   * example a headline above the chart. Leave out `ChartTooltip` to show no tooltip.
+   *
+   * The text follows the `ChartTooltip` `formatter` and `labelFormatter`, with the arguments the
+   * tooltip gives them. A custom `ChartTooltip` `content` is not mirrored. A series with no value
+   * at the point is left out, as in the tooltip; with `filterNull={false}` it stays with
+   * `formattedValue: ''`. On a donut, `label` is the raw slice name and `labelFormatter` writes
+   * `formattedLabel`. On the line, area, bar and donut wrappers only: funnel and sankey do not
+   * take it.
+   */
+  onActivePointChange?: (point: ChartActivePoint | null) => void;
+};
+
 /** A Blade spacing token from `spacing.3` to `spacing.8`. */
 type ChartLegendGap = 'spacing.3' | 'spacing.4' | 'spacing.5' | 'spacing.6' | 'spacing.7' | 'spacing.8';
 
@@ -72,7 +117,7 @@ type ChartAreaWrapperProps = {
   children?: React.ReactNode;
   colorTheme?:  'categorical';
   data: data[];
-} & ChartWrapperDisplayProps & BoxProps;
+} & ChartWrapperDisplayProps & ChartActivePointProps & BoxProps;
 
 type ChartReferenceLineProps = {
   /**

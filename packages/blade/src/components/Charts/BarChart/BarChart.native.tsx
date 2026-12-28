@@ -4,6 +4,10 @@ import { Pressable, View } from 'react-native';
 import type { GestureResponderEvent, LayoutChangeEvent } from 'react-native';
 import { useChartsColorTheme, assignDataColorMapping, getHighestColorInRange } from '../utils';
 import {
+  createActivePointBuilder,
+  useActivePointChange,
+} from '../CommonChartComponents/activePoint';
+import {
   CommonChartComponentsContext,
   componentId as commonComponentIds,
 } from '../CommonChartComponents';
@@ -185,6 +189,7 @@ const ChartBarWrapper: React.FC<ChartBarWrapperProps & TestID & DataAnalyticsAtt
   data = [],
   testID,
   valueFormat,
+  onActivePointChange,
   ...restProps
 }) => {
   const { theme } = useTheme();
@@ -326,7 +331,9 @@ const ChartBarWrapper: React.FC<ChartBarWrapperProps & TestID & DataAnalyticsAtt
   };
 
   const handleChartPress = (e: GestureResponderEvent): void => {
-    if (!slots.hasTooltip) return;
+    // A tap sets the active bar for the tooltip, the readout or both. The tooltip shows only
+    // with a ChartTooltip child.
+    if (!slots.hasTooltip && !onActivePointChange) return;
     const next = groupAtX(e.nativeEvent.locationX);
     setActiveIndex((prev) => (prev === next ? undefined : next));
   };
@@ -391,6 +398,30 @@ const ChartBarWrapper: React.FC<ChartBarWrapperProps & TestID & DataAnalyticsAtt
     slots.tooltipFormatter,
     activeIndex,
   ]);
+
+  // `onActivePointChange`: the tapped point, with the tooltip's text.
+  useActivePointChange(
+    activeIndex,
+    (index) =>
+      createActivePointBuilder({
+        data,
+        children,
+        // No `valueFormat`: it works on web only, so the readout matches the native tooltip.
+        // Native draws vertical bars only (`layout="vertical"` falls back, with a warning), so
+        // the categories, and the labels, are always on the X axis.
+        labelAxisId: commonComponentIds.chartXAxis,
+        series: visibleBars.map((bar) => {
+          const token = dataColorMapping[bar.dataKey]?.colorToken ?? bar.color;
+          return {
+            dataKey: bar.dataKey,
+            name: bar.name ?? bar.dataKey,
+            color: token ? (getIn(theme.colors, token) as string) : tickColor,
+            colorToken: token,
+          };
+        }),
+      })(index),
+    onActivePointChange,
+  );
 
   return (
     <CommonChartComponentsContext.Provider
