@@ -136,7 +136,7 @@ exports[`SankeyChart — rendering matches snapshot 1`] = `
                 y="10.543699625039944"
               />
               <g
-                aria-label="Total, 7.2k"
+                aria-label="Total, 7.2K"
                 role="img"
                 style="cursor: pointer; outline: none;"
               >
@@ -168,7 +168,7 @@ exports[`SankeyChart — rendering matches snapshot 1`] = `
                     fill="hsla(204, 9%, 42%, 1)"
                     font-weight="400"
                   >
-                    7.2k
+                    7.2K
                   </tspan>
                 </text>
               </g>
@@ -187,7 +187,7 @@ exports[`SankeyChart — rendering matches snapshot 1`] = `
                 y="8.000000000000043"
               />
               <g
-                aria-label="UPI, 4k (56%)"
+                aria-label="UPI, 4K (56%)"
                 role="img"
                 style="cursor: pointer; outline: none;"
               >
@@ -219,7 +219,7 @@ exports[`SankeyChart — rendering matches snapshot 1`] = `
                     fill="hsla(204, 9%, 42%, 1)"
                     font-weight="400"
                   >
-                    4k  (56%)
+                    4K  (56%)
                   </tspan>
                 </text>
               </g>
@@ -238,7 +238,7 @@ exports[`SankeyChart — rendering matches snapshot 1`] = `
                 y="226.66666666666669"
               />
               <g
-                aria-label="Card, 3.2k (44%)"
+                aria-label="Card, 3.2K (44%)"
                 role="img"
                 style="cursor: pointer; outline: none;"
               >
@@ -270,7 +270,7 @@ exports[`SankeyChart — rendering matches snapshot 1`] = `
                     fill="hsla(204, 9%, 42%, 1)"
                     font-weight="400"
                   >
-                    3.2k  (44%)
+                    3.2K  (44%)
                   </tspan>
                 </text>
               </g>
@@ -289,7 +289,7 @@ exports[`SankeyChart — rendering matches snapshot 1`] = `
                 y="8.00000000000001"
               />
               <g
-                aria-label="Successful, 6.3k (88%)"
+                aria-label="Successful, 6.3K (88%)"
                 role="img"
                 style="cursor: pointer; outline: none;"
               >
@@ -321,7 +321,7 @@ exports[`SankeyChart — rendering matches snapshot 1`] = `
                     fill="hsla(204, 9%, 42%, 1)"
                     font-weight="400"
                   >
-                    6.3k  (88%)
+                    6.3K  (88%)
                   </tspan>
                 </text>
               </g>

@@ -145,7 +145,7 @@ describe('SankeyChart — single-line truncation', () => {
     expect(truncated?.length).toBeLessThan(longName.length);
     expect(texts).not.toContain(longName);
     // The value text for the card node (3200 of 7200) is intact next to the truncated name.
-    expect(texts).toContain('3.2k txn  (44%)');
+    expect(texts).toContain('3.2K txn  (44%)');
   });
 
   it('never renders a chip wider than the 200px label budget', () => {
@@ -227,7 +227,7 @@ describe('SankeyChart — the full name of a truncated label', () => {
   it('gives assistive tech the full name and value on the label group', () => {
     const { container } = renderSankey({}, { nodes: longNames, links });
     const label = container.querySelector('svg [role="img"][aria-label^="Netbanking through"]');
-    expect(label?.getAttribute('aria-label')).toBe(`${longName}, 3.2k txn (44%)`);
+    expect(label?.getAttribute('aria-label')).toBe(`${longName}, 3.2K txn (44%)`);
   });
 
   it('opens the node tooltip with the full name when the label itself is hovered', () => {
@@ -305,7 +305,7 @@ describe('SankeyChart — labels stay clear of the next column', () => {
         // A readable start of the name survives, the share is gone, the value is intact.
         expect(name.length).toBeGreaterThan(4);
         expect(value).not.toContain('%');
-        expect(value).toMatch(/^[\d.]+k? txn$/);
+        expect(value).toMatch(/^[\d.]+K? txn$/);
       });
       // The last column still has the full budget, so it keeps its share.
       const last = labels.find(([name]) => name.startsWith('Successf'));
