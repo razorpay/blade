@@ -54,6 +54,10 @@ const actionListPropsTables: {
         <ScrollLink href="#actionlistitemtext">&lt;ActionListItemText /&gt;</ScrollLink>
       </>
     ),
+    preview: {
+      note: 'Hidden from screen readers. Not supported with isVirtualized on web',
+      type: 'React.ReactNode',
+    },
     isDisabled: 'boolean',
     intent: {
       note: 'For non-select menu triggers',

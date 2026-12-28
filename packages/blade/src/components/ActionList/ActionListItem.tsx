@@ -73,6 +73,15 @@ type ActionListItemProps = {
    *
    */
   titleSuffix?: React.ReactElement;
+  /**
+   * Decorative sample of the option, drawn above the title (e.g. a font name written in that font).
+   *
+   * It is hidden from screen readers, so `title` stays the name of the item. Don't put interactive
+   * elements or information that isn't in the title or description here.
+   *
+   * Not supported with `isVirtualized` on web, where every item has a fixed height.
+   */
+  preview?: React.ReactNode;
   isDisabled?: boolean;
   intent?: Extract<FeedbackColors, 'negative'>;
   /**
@@ -420,6 +429,18 @@ const _ActionListItem = (props: ActionListItemProps): React.ReactElement => {
     }
   }, [props.intent, dropdownTriggerer]);
 
+  const hasUnsupportedPreview = Boolean(props.preview) && props._virtualizedIndex !== undefined;
+  React.useEffect(() => {
+    if (__DEV__) {
+      if (hasUnsupportedPreview) {
+        throwBladeError({
+          message: 'preview is not supported when isVirtualized is set on ActionList',
+          moduleName: 'ActionListItem',
+        });
+      }
+    }
+  }, [hasUnsupportedPreview]);
+
   const isVisible = hasAutoComplete && filteredValues ? filteredValues.includes(props.value) : true;
 
   return (
@@ -443,6 +464,7 @@ const _ActionListItem = (props: ActionListItemProps): React.ReactElement => {
       }
       trailing={props.trailing}
       titleSuffix={props.titleSuffix}
+      preview={props.preview}
       href={props.href}
       target={props.target}
       className={activeIndex === props._index ? 'active-focus' : ''}

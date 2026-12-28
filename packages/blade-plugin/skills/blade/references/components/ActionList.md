@@ -15,6 +15,7 @@ ActionList contains a list of actionable items that can be used to perform parti
 - `ActionListItem` `trailing` prop only accepts `ActionListItemIcon` and `ActionListItemText` components
 - `ActionListItem` `titleSuffix` prop only accepts `ActionListItemBadge` and `ActionListItemBadgeGroup` components
 - `ActionListItem` with `intent="negative"` cannot be used inside Dropdown with SelectInput trigger
+- `ActionListItem` `preview` prop cannot be used on web when `ActionList` has `isVirtualized`
 
 ## TypeScript Types
 
@@ -81,6 +82,15 @@ type ActionListItemProps = {
    */
   titleSuffix?: React.ReactElement;
   /**
+   * Decorative sample of the option, drawn above the title (e.g. a font name written in that font).
+   *
+   * It is hidden from screen readers, so `title` stays the name of the item. Don't put interactive
+   * elements or information that isn't in the title or description here.
+   *
+   * Not supported with `isVirtualized` on web, where every item has a fixed height.
+   */
+  preview?: React.ReactNode;
+  /**
    * Whether the item is disabled
    */
   isDisabled?: boolean;
@@ -127,12 +137,14 @@ type ActionListItemAssetProps = {
 - Use `ActionListSection` to group related items with automatic dividers and optional section titles.
 - Use `leading` prop with specific components: `ActionListItemIcon`, `ActionListItemAsset`, `ActionListItemAvatar`, `ActionListItemText`.
 - Use `intent="negative"` on `ActionListItem` for destructive actions (delete, remove, logout).
+- Use `preview` when people need to see a sample of the option to choose it (a font, a text style). Keep it to one line, for example with `truncateAfterLines={1}` on `Text`. The title becomes a small caption under it.
 - Use `isVirtualized` for lists with 100+ items to maintain performance.
 
 **Don't**
 
 - Don't use `ActionListItem` with `intent="negative"` when the parent Dropdown uses `SelectInput` as trigger.
 - Don't pass arbitrary components to `leading` or `trailing` — only specific ActionListItem sub-components are accepted.
+- Don't put buttons, links or information that isn't in `title` or `description` inside `preview` — it is hidden from screen readers.
 - Don't use `ActionList` for simple navigation — use `SideNav` or `Menu` with `MenuItem`.
 - Don't enable virtualization for small lists — it changes DOM structure unnecessarily.
 - Don't use `ActionList` standalone when `Menu` or `Dropdown` would provide better trigger/overlay behavior.
@@ -290,6 +302,51 @@ const LargeActionListExample = () => {
         </ActionListSection>
       </ActionList>
     </Box>
+  );
+};
+```
+
+### ActionListItem with Preview
+
+`preview` draws a sample of the option above its title. Screen readers skip it and announce the title.
+
+```tsx
+import {
+  ActionList,
+  ActionListItem,
+  Dropdown,
+  DropdownOverlay,
+  SelectInput,
+  Text,
+} from '@razorpay/blade/components';
+
+const TextStylePicker = () => {
+  return (
+    <Dropdown>
+      <SelectInput label="Text style" name="text-style" />
+      <DropdownOverlay>
+        <ActionList>
+          <ActionListItem
+            title="Large, semibold"
+            value="large"
+            preview={
+              <Text size="large" weight="semibold" truncateAfterLines={1}>
+                Asha Studio
+              </Text>
+            }
+          />
+          <ActionListItem
+            title="Medium, regular"
+            value="medium"
+            preview={
+              <Text size="medium" truncateAfterLines={1}>
+                Asha Studio
+              </Text>
+            }
+          />
+        </ActionList>
+      </DropdownOverlay>
+    </Dropdown>
   );
 };
 ```
