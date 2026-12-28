@@ -545,3 +545,63 @@ describe('BarChart reference band with gaps in the range data', () => {
     }
   });
 });
+
+describe('BarChart group spacing', () => {
+  const getRows = (count: number): { name: string; a: number; b: number; c: number }[] =>
+    Array.from({ length: count }, (_, index) => ({ name: `Row ${index}`, a: 3, b: 2, c: 1 }));
+
+  // The chart is 800px wide, so the row count sets how much room each group gets.
+  const getFirstGroup = (
+    rowCount: number,
+    bars: React.ReactNode,
+  ): { widths: number[]; gaps: number[] } => {
+    const { container } = renderWithTheme(
+      <ChartBarWrapper data={getRows(rowCount)}>{bars}</ChartBarWrapper>,
+    );
+    const group = Array.from(container.querySelectorAll('.recharts-bar'))
+      .map((series) => series.querySelector('[data-bar-x]')!)
+      .map((bar) => ({
+        x: Number(bar.getAttribute('data-bar-x')),
+        width: Number(bar.getAttribute('data-bar-width')),
+      }));
+    return {
+      widths: group.map(({ width }) => width),
+      gaps: group.slice(1).map(({ x }, index) => x - group[index].x - group[index].width),
+    };
+  };
+  const threeBars = ['a', 'b', 'c'].map((key) => <ChartBar key={key} dataKey={key} />);
+
+  it.each([2, 5, 10])('should keep 16px bars 4px apart with room to spare: %s rows', (rowCount) => {
+    const { widths, gaps } = getFirstGroup(rowCount, threeBars);
+    expect(widths).toEqual([16, 16, 16]);
+    expect(gaps).toEqual([4, 4]);
+  });
+
+  it('should narrow the bars and keep them 4px apart in a crowded chart', () => {
+    const { widths, gaps } = getFirstGroup(16, threeBars);
+    expect(new Set(widths).size).toBe(1);
+    expect(widths[0]).toBeGreaterThan(4);
+    expect(widths[0]).toBeLessThan(16);
+    expect(gaps).toEqual([4, 4]);
+  });
+
+  it('should count a stack as one bar', () => {
+    const { widths, gaps } = getFirstGroup(14, [
+      <ChartBar key="a" dataKey="a" stackId="stack" />,
+      <ChartBar key="b" dataKey="b" stackId="stack" />,
+      <ChartBar key="c" dataKey="c" />,
+    ]);
+    expect(widths).toEqual([16, 16, 16]);
+    // The first two are one stack, so they share an x.
+    expect(gaps).toEqual([-16, 4]);
+  });
+
+  it('should keep a barSize set on the bars', () => {
+    const { widths, gaps } = getFirstGroup(3, [
+      <ChartBar key="a" dataKey="a" barSize={24} />,
+      <ChartBar key="b" dataKey="b" barSize={24} />,
+    ]);
+    expect(widths).toEqual([24, 24]);
+    expect(gaps).toEqual([4]);
+  });
+});
