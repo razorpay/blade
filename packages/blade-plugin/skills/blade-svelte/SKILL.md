@@ -56,4 +56,4 @@ ActionList, Alert, Amount, AnnouncementBanner, Avatar, Badge, BladeProvider, Bot
 ## Related skills
 
 - React code that uses `@razorpay/blade`: `blade`
-- Converting a Figma frame to Blade code: `blade`'s Figma-to-code workflow (generates React; translate it with this skill's docs)
+- Converting a Figma frame to Blade code: read the design with the Figma MCP (`get_design_context` and `get_screenshot`), then build it with this skill's docs

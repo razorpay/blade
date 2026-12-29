@@ -77,7 +77,6 @@ const KNOWLEDGEBASE_SKILLS = {
     'common-utility-types.md',
     'upgrade.md',
     'new-project.md',
-    'figma-to-code.md',
   ],
   'blade-svelte': ['components/index.md', 'general/index.md', 'general/Usage.md'],
 };
