@@ -376,7 +376,7 @@ export const SendIconDirection: StoryFn<typeof ChatInput> = () => {
         </Text>
         <ChatInput
           sendIconDirection="right"
-          defaultValue="Why is ₹46K on hold?"
+          defaultValue="Why is my payout on hold?"
           placeholder="Ask Ray anything"
           accessibilityLabel="Chat input that starts a chat"
         />

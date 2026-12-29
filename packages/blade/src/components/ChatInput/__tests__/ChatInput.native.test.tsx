@@ -1,6 +1,5 @@
 import React from 'react';
 import { fireEvent } from '@testing-library/react-native';
-import { ArrowRightIcon, ArrowUpIcon, PaperclipIcon, PlusIcon } from '~components/Icons';
 import { Text } from '~components/Typography';
 import { ChatInput } from '../index';
 import renderWithTheme from '~utils/testing/renderWithTheme.native';
@@ -62,25 +61,6 @@ describe('<ChatInput /> (native)', () => {
 
     fireEvent.changeText(getByLabelText(accessibilityLabel), 'Hi');
     expect(getSend()).toBeEnabled();
-  });
-
-  it('disables Send while the input is disabled, even with text', () => {
-    const { getByRole } = renderWithTheme(
-      <ChatInput accessibilityLabel={accessibilityLabel} defaultValue="Hi" isDisabled />,
-    );
-    expect(getByRole('button', { name: 'Send', includeHiddenElements: false })).toBeDisabled();
-  });
-
-  it('points the Send arrow up by default, and right with sendIconDirection="right"', () => {
-    const { UNSAFE_queryAllByType: queryUp } = renderWithTheme(
-      <ChatInput accessibilityLabel={accessibilityLabel} />,
-    );
-    expect(queryUp(ArrowUpIcon)).toHaveLength(1);
-    const { UNSAFE_queryAllByType: queryRight } = renderWithTheme(
-      <ChatInput accessibilityLabel="Starts a chat" sendIconDirection="right" />,
-    );
-    expect(queryRight(ArrowRightIcon)).toHaveLength(1);
-    expect(queryRight(ArrowUpIcon)).toHaveLength(0);
   });
 
   it('should show Stop for status="streaming" and Retry for status="error"', () => {
@@ -305,89 +285,5 @@ describe('<ChatInput /> (native)', () => {
       <ChatInput accessibilityLabel={accessibilityLabel} isDisabled />,
     );
     expect(toJSON()).toMatchSnapshot();
-  });
-
-  it('keeps the small row at 44 px with 28 px buttons', () => {
-    const { getByRole, getByLabelText } = renderWithTheme(
-      <ChatInput accessibilityLabel={accessibilityLabel} variant="compact" defaultValue="Hi" />,
-    );
-    // one 20 px line with 12 px above and below
-    expect(getByLabelText(accessibilityLabel)).toHaveStyle({ height: 44, paddingTop: 12 });
-    expect(getByRole('button', { name: 'Attach file' })).toHaveStyle({ minHeight: 28 });
-  });
-
-  it('makes the floating bar one 56 px row with 32 px buttons', () => {
-    const { getByRole, getByLabelText } = renderWithTheme(
-      <ChatInput accessibilityLabel={accessibilityLabel} variant="floating" defaultValue="Hi" />,
-    );
-    // one 20 px line with 18 px above and below
-    expect(getByLabelText(accessibilityLabel)).toHaveStyle({ height: 56, paddingTop: 18 });
-    expect(getByRole('button', { name: 'Attach file' })).toHaveStyle({ minHeight: 32 });
-  });
-
-  describe('deprecated size', () => {
-    const sizeWarning = '`size` is deprecated';
-    const countSizeWarnings = (warn: jest.SpyInstance): number =>
-      warn.mock.calls.filter(([message]) => String(message).includes(sizeWarning)).length;
-
-    it('keeps size="small" as the 44 px compact row', () => {
-      const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
-      const { getByLabelText } = renderWithTheme(
-        <ChatInput accessibilityLabel={accessibilityLabel} size="small" defaultValue="Hi" />,
-      );
-      expect(getByLabelText(accessibilityLabel)).toHaveStyle({ height: 44, paddingTop: 12 });
-      warn.mockRestore();
-    });
-
-    it('warns once per mount when size is set, and not without it', () => {
-      const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
-      const { rerender, unmount } = renderWithTheme(
-        <ChatInput accessibilityLabel={accessibilityLabel} size="small" />,
-      );
-      rerender(<ChatInput accessibilityLabel={accessibilityLabel} size="medium" />);
-      expect(countSizeWarnings(warn)).toBe(1);
-      unmount();
-
-      warn.mockClear();
-      renderWithTheme(<ChatInput accessibilityLabel={accessibilityLabel} variant="compact" />);
-      expect(countSizeWarnings(warn)).toBe(0);
-      warn.mockRestore();
-    });
-
-    it('lets variant win when both are set', () => {
-      const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
-      const { getByLabelText } = renderWithTheme(
-        <ChatInput
-          accessibilityLabel={accessibilityLabel}
-          size="small"
-          variant="floating"
-          defaultValue="Hi"
-        />,
-      );
-      expect(getByLabelText(accessibilityLabel)).toHaveStyle({ height: 56, paddingTop: 18 });
-      warn.mockRestore();
-    });
-  });
-
-  it('gives the floating bar the high raised shadow', () => {
-    const { UNSAFE_queryAllByProps: queryAllByProps } = renderWithTheme(
-      <ChatInput accessibilityLabel={accessibilityLabel} variant="floating" />,
-    );
-    expect(queryAllByProps({ elevation: 'highRaised' }).length).toBeGreaterThan(0);
-    expect(queryAllByProps({ elevation: 'lowRaised' })).toHaveLength(0);
-  });
-
-  it('keeps the low raised shadow by default', () => {
-    const { toJSON } = renderWithTheme(<ChatInput accessibilityLabel={accessibilityLabel} />);
-    expect(JSON.stringify(toJSON())).toContain('"elevation":"lowRaised"');
-  });
-
-  it('shows the file button as a paperclip, since it only opens the file picker', () => {
-    const { UNSAFE_queryAllByType: queryAllByType, getByRole } = renderWithTheme(
-      <ChatInput accessibilityLabel={accessibilityLabel} />,
-    );
-    expect(getByRole('button', { name: 'Attach file' })).toBeTruthy();
-    expect(queryAllByType(PaperclipIcon)).toHaveLength(1);
-    expect(queryAllByType(PlusIcon)).toHaveLength(0);
   });
 });

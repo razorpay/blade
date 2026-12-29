@@ -191,7 +191,7 @@ exports[`<ChatInput /> (native) should disable input when isDisabled is true 1`]
                         editable={false}
                         hasLeadingDropdown={false}
                         hasTags={false}
-                        id="chatinput-372-373-input-374"
+                        id="chatinput-330-331-input-332"
                         includeFontPadding={false}
                         isFocused={false}
                         isInsideCounterInput={false}
@@ -982,7 +982,7 @@ exports[`<ChatInput /> (native) should render the compact size and header 1`] = 
                         editable={true}
                         hasLeadingDropdown={false}
                         hasTags={false}
-                        id="chatinput-260-261-input-262"
+                        id="chatinput-218-219-input-220"
                         includeFontPadding={false}
                         isFocused={false}
                         isInsideCounterInput={false}
