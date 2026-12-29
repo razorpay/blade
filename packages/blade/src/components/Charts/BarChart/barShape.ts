@@ -2,7 +2,14 @@
  * Bar geometry shared by the web and native bar charts, so both draw the same bar: rounded at its
  * value end only, a gradient from the value end to the base, and a gap between stacked segments.
  */
-import { BAR_BASE_OPACITY, HORIZONTAL_BAR_BASE_OPACITY } from './tokens';
+import { readDataKey } from '../utils/chartValueFormat';
+import {
+  BAR_BASE_OPACITY,
+  BAR_GAP,
+  BAR_MAX_SIZE,
+  HORIZONTAL_BAR_BASE_OPACITY,
+  HORIZONTAL_BAR_MAX_SIZE,
+} from './tokens';
 
 /** The end of a bar that shows its value: the top of a column, the right of a horizontal bar. */
 type BarValueEnd = 'top' | 'bottom' | 'left' | 'right';
@@ -119,7 +126,7 @@ const getStackPosition = ({
   row: Record<string, unknown> | undefined;
 }): { isBase: boolean; isOuter: boolean } => {
   const withValue = stackDataKeys.filter((key) => {
-    const value = Number(row?.[key]);
+    const value = Number(readDataKey(row, key));
     return Number.isFinite(value) && value !== 0;
   });
   if (withValue.length === 0) return { isBase: true, isOuter: true };
@@ -129,5 +136,32 @@ const getStackPosition = ({
   };
 };
 
-export { getBarValueEnd, getBarPath, getBarGradient, getStackPosition };
+// Each group of bars leaves at least this share of its category empty, half on each side. It is
+// recharts' own default (`barCategoryGap` 10%).
+const GROUP_SPACE = 0.2;
+
+/**
+ * The size recharts should draw each bar of a group at, so the bars sit `BAR_GAP` apart: the widest
+ * a bar gets, or less when the group is short of room. `maxBarSize` alone can't do this: recharts
+ * then gives every bar an equal share of the category and centres it there, so the gaps grow with
+ * the chart. Undefined when the bars don't fit even at 1px, so recharts drops the gap itself.
+ */
+const getBarSize = ({
+  plotSize,
+  categoryCount,
+  barsPerGroup,
+  isHorizontalBar,
+}: {
+  plotSize: number;
+  categoryCount: number;
+  barsPerGroup: number;
+  isHorizontalBar: boolean;
+}): number | undefined => {
+  const groupSize = (plotSize / categoryCount) * (1 - GROUP_SPACE);
+  const barSize = Math.floor((groupSize - BAR_GAP * (barsPerGroup - 1)) / barsPerGroup);
+  if (!Number.isFinite(barSize) || barSize < 1) return undefined;
+  return Math.min(isHorizontalBar ? HORIZONTAL_BAR_MAX_SIZE : BAR_MAX_SIZE, barSize);
+};
+
+export { getBarValueEnd, getBarPath, getBarGradient, getBarSize, getStackPosition };
 export type { BarValueEnd };
