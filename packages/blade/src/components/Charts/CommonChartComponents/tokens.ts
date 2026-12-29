@@ -42,6 +42,21 @@ const LEGEND_SWATCH_END_OPACITY = opacity[600];
 // The tooltip sits on Blade's Tooltip surface (`utils/chartTooltipSurface`); each row starts with
 // an 8px dot (size.8) in the series colour.
 const TOOLTIP_DOT_SIZE = size[8];
+// Lines in line and area charts: 2px (border.width.thicker), with round caps and joins.
+const LINE_STROKE_WIDTH = border.width.thicker;
+// The wash under a line chart's line runs from the line's colour at 18% (opacity.300) at the top to
+// nothing at the bottom. The washes overlap, so the lines of a chart share the 18% equally: stacked
+// at full strength they hide the lines. An area chart's fill runs from 24% (opacity.400).
+const LINE_WASH_OPACITY = opacity[300];
+const AREA_FILL_OPACITY = opacity[400];
+const CHART_GRADIENT_END_OPACITY = opacity[0];
+// The hovered point on a line or area: an 8px dot (size.8) in the surface colour with a 2px ring
+// (border.width.thicker) in the series colour. The hover guide is a 1px line (border.width.thin).
+const ACTIVE_DOT_RADIUS = size[8] / 2;
+const ACTIVE_DOT_RING_WIDTH = border.width.thicker;
+const ACTIVE_DOT_FILL_COLOR = 'surface.background.gray.intense';
+const HOVER_GUIDE_WIDTH = border.width.thin;
+const HOVER_GUIDE_COLOR = 'surface.text.gray.muted';
 
 // Default fill colour for the reference band: a faint categorical blue, a subtle shaded range
 // behind the bars or the trend line.
@@ -50,6 +65,10 @@ const REFERENCE_BAND_DEFAULT_COLOR = 'data.background.categorical.blue.faint';
 // 24% (opacity.400) along its lower bound, like the bars and area fills.
 const REFERENCE_BAND_TOP_OPACITY = opacity[1000];
 const REFERENCE_BAND_BOTTOM_OPACITY = opacity[400];
+// A line chart's band starts and ends on real data, so its ends only soften: over the outer half
+// step at each end it eases down to 32% (opacity.500). The bar chart's band fades out completely
+// over its made-up stretches past the first and last bar.
+const REFERENCE_BAND_EDGE_OPACITY = opacity[500];
 // The band's legend swatch: one flat step between the two ends of the fade.
 const REFERENCE_BAND_FILL_OPACITY = 0.5;
 
@@ -114,11 +133,21 @@ export {
   LEGEND_SWATCH_RADIUS,
   LEGEND_SWATCH_END_OPACITY,
   TOOLTIP_DOT_SIZE,
+  LINE_STROKE_WIDTH,
+  LINE_WASH_OPACITY,
+  AREA_FILL_OPACITY,
+  CHART_GRADIENT_END_OPACITY,
+  ACTIVE_DOT_RADIUS,
+  ACTIVE_DOT_RING_WIDTH,
+  ACTIVE_DOT_FILL_COLOR,
+  HOVER_GUIDE_WIDTH,
+  HOVER_GUIDE_COLOR,
   REFERENCE_BAND_DEFAULT_COLOR,
   REFERENCE_BAND_DEFAULT_NAME,
   REFERENCE_BAND_FILL_OPACITY,
   REFERENCE_BAND_TOP_OPACITY,
   REFERENCE_BAND_BOTTOM_OPACITY,
+  REFERENCE_BAND_EDGE_OPACITY,
   REFERENCE_BAND_LOWER_CLASS,
   REFERENCE_BAND_UPPER_CLASS,
   REFERENCE_BAND_LAYER_CLASS,

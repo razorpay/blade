@@ -1,6 +1,7 @@
 import { monotoneInterpolate } from './nullBridgeUtils';
 import type { PixelPoint } from './nullBridgeUtils';
 import { opacity } from '~tokens/global';
+import { REFERENCE_BAND_EDGE_OPACITY } from '../CommonChartComponents/tokens';
 import type { ReferenceBandLegendInfo } from '../CommonChartComponents/types';
 import type { DataColorCategories } from '~tokens/theme/theme';
 
@@ -91,6 +92,26 @@ const getExtendedBandEndFade = (
 };
 
 /**
+ * End fade for a band that starts and ends on real points (the line chart's). Fading to nothing
+ * would hide the first and last ranges, so the ends only soften: over half the average gap between
+ * points at each end, the band eases down to `REFERENCE_BAND_EDGE_OPACITY` at the edge.
+ */
+const getPointBandEndFade = (points: PixelPoint[]): BandEndFade | null => {
+  if (points.length < 2) return null;
+  const left = points[0].x;
+  const right = points[points.length - 1].x;
+  if (!(right > left)) return null;
+  const halfGap = 1 / (2 * (points.length - 1));
+  return {
+    left,
+    right,
+    start: halfGap,
+    end: 1 - halfGap,
+    edgeOpacity: REFERENCE_BAND_EDGE_OPACITY,
+  };
+};
+
+/**
  * The colour of a band that takes its series' colour: the faintest step of that colour, so the band
  * sits behind its bars or line instead of competing with them. The chart-wide band defaults to
  * `blue.faint` for the same reason. Gray's light steps (faint, subtle, moderate) are white or 97% white
@@ -124,6 +145,7 @@ const perLineBandClass = (dataKey: string, edge: 'lower' | 'upper'): string =>
 export {
   buildBandAreaPath,
   getExtendedBandEndFade,
+  getPointBandEndFade,
   getSeriesBandColorToken,
   sanitizeBandKey,
   perLineBandClass,

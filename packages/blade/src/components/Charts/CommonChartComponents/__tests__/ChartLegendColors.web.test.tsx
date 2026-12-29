@@ -75,8 +75,9 @@ const getBarColors = (container: HTMLElement): string[] =>
     ),
   );
 
+// A slice's gradient ends in its own colour, at the outer edge.
 const getSliceColors = (container: HTMLElement): string[] =>
-  getAttributeColors(container, '.recharts-pie-sector path', 'fill');
+  getAttributeColors(container, '.recharts-pie-sector stop:last-child', 'stop-color');
 
 describe('chart legend colours', () => {
   it.each(['light', 'dark'] as const)('should match the bars in %s mode', (colorScheme) => {

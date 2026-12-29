@@ -1,4 +1,5 @@
 import { getChartTooltipSurface } from '../chartTooltipSurface';
+import { getDonutGradientStops } from '../../DonutChart/donutShape';
 import { getLegendSwatchFade } from '../legendSwatchFade';
 import type { Theme } from '~components/BladeProvider';
 import { bladeTheme } from '~tokens/theme';
@@ -56,6 +57,17 @@ describe('getLegendSwatchFade', () => {
       endOpacity: 1,
     });
   });
+
+  it.each(['subtle', 'faint'] as const)(
+    'should fade a %s donut swatch to the faint step, as its slice does',
+    (step) => {
+      const colorToken = `data.background.categorical.green.${step}` as const;
+      const [lightStop] = getDonutGradientStops({ innerRadius: 1, outerRadius: 2, colorToken });
+      const { endToken } = getLegendSwatchFade(colorToken, 'donut');
+      expect(endToken).toBe('data.background.categorical.green.faint');
+      expect(endToken).toBe(lightStop.colorToken);
+    },
+  );
 
   it('should keep a sequential donut colour flat', () => {
     expect(getLegendSwatchFade('data.background.sequential.blue.400', 'donut')).toMatchObject({

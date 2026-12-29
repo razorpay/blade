@@ -1,9 +1,9 @@
-import type { DataColorCategories } from '~tokens/theme/theme';
 import type {
   ChartsCategoricalColorToken,
   ChartSequentialColorToken,
 } from '../CommonChartComponents/types';
 import { LEGEND_SWATCH_END_OPACITY } from '../CommonChartComponents/tokens';
+import { getDonutLightColorToken } from '../DonutChart/donutShape';
 
 type SwatchColorToken = ChartsCategoricalColorToken | ChartSequentialColorToken;
 
@@ -20,20 +20,20 @@ type LegendSwatchFade = {
  *
  * - Bars and areas: the series colour at full strength to 48% (`LEGEND_SWATCH_END_OPACITY`), the
  *   bar's own gradient. An area's fill (24% to nothing) would be invisible at 10px.
- * - Donut slices: the series colour to its `.subtle` step, as a slice runs from its edge to the
- *   hole. A sequential colour has no subtle step and stays flat.
+ * - Donut slices: the series colour to its slice's light end (`getDonutLightColorToken`), as a slice
+ *   runs from its edge to the hole.
  */
 const getLegendSwatchFade = (
   colorToken: SwatchColorToken,
   chartName: string | undefined,
 ): LegendSwatchFade => {
   if (chartName === 'donut') {
-    const [, , palette, hue] = colorToken.split('.');
-    const endToken: SwatchColorToken =
-      palette === 'categorical'
-        ? `data.background.categorical.${hue as DataColorCategories}.subtle`
-        : colorToken;
-    return { startToken: colorToken, endToken, startOpacity: 1, endOpacity: 1 };
+    return {
+      startToken: colorToken,
+      endToken: getDonutLightColorToken(colorToken),
+      startOpacity: 1,
+      endOpacity: 1,
+    };
   }
   return {
     startToken: colorToken,

@@ -3,8 +3,6 @@ import {
   Svg,
   Path,
   Defs,
-  LinearGradient,
-  Stop,
   ClipPath,
   Rect,
   Line,
@@ -23,7 +21,14 @@ import Animated, {
 import type { SharedValue } from 'react-native-reanimated';
 import { useChartsColorTheme, assignDataColorMapping, getHighestColorInRange } from '../utils';
 import { monotoneInterpolate } from '../utils/nullBridgeUtils';
-import { TOOLTIP_DOT_SIZE, LEGEND_SWATCH_END_OPACITY } from '../CommonChartComponents/tokens';
+import {
+  TOOLTIP_DOT_SIZE,
+  LEGEND_SWATCH_END_OPACITY,
+  AREA_FILL_OPACITY,
+  HOVER_GUIDE_COLOR,
+  HOVER_GUIDE_WIDTH,
+  LINE_STROKE_WIDTH,
+} from '../CommonChartComponents/tokens';
 import {
   CommonChartComponentsContext,
   componentId as commonComponentIds,
@@ -42,6 +47,8 @@ import type {
 } from '../CommonChartComponents/types';
 import { useWarnWebOnlyChartProps } from '../CommonChartComponents/chartDisplayOptions';
 import { componentIds } from './componentIds';
+import { getActiveDotStyle } from '../utils/activeDotStyle';
+import { ChartFadeGradient } from '../utils/ChartFadeGradient';
 import type { ChartAreaProps, ChartAreaWrapperProps } from './types';
 import { useTheme } from '~components/BladeProvider';
 import { Text } from '~components/Typography';
@@ -75,15 +82,11 @@ const X_TICK_LABEL_GAP = 8;
 const TICK_LINE_HEIGHT = TICK_FONT_SIZE + 2;
 // Cap wrapped label rows so a very long label can't consume the whole chart.
 const MAX_TICK_LABEL_LINES = 3;
-// Area-specific tokens.
-const STROKE_WIDTH = 1.5;
-const AREA_FILL_OPACITY = 0.5;
-// While scrubbing, the whole set of areas is slightly dimmed so the active
-// cursor column (line + active dots) becomes the visual focus — the closest
-// touch analog to recharts' pointer-hover emphasis.
-const AREA_FILL_OPACITY_DIMMED = 0.3;
+// While scrubbing, the whole set of areas is slightly dimmed, to 60% of their fill, so the active
+// cursor column (line + active dots) becomes the visual focus — the closest touch analog to
+// recharts' pointer-hover emphasis.
+const AREA_FILL_SCRUB_DIM = 0.6;
 const DOT_RADIUS = 3;
-const ACTIVE_DOT_RADIUS = 4.5;
 const TOOLTIP_WIDTH = 180;
 
 const AnimatedRect = Animated.createAnimatedComponent(Rect);
@@ -485,12 +488,10 @@ type AreaSeriesProps = {
   connectNullsStyle: 'solid' | 'dashed';
   gradientId: string;
   strokeColor: string;
-  dotColor: string;
   showDot: boolean;
   showActiveDot: boolean;
   activeIndex?: number;
   scrubProgress: SharedValue<number>;
-  activeRingColor: string;
 };
 
 const AreaSeries = ({
@@ -500,16 +501,14 @@ const AreaSeries = ({
   connectNullsStyle,
   gradientId,
   strokeColor,
-  dotColor,
   showDot,
   showActiveDot,
   activeIndex,
   scrubProgress,
-  activeRingColor,
 }: AreaSeriesProps): React.ReactElement => {
+  const { theme } = useTheme();
   const animatedProps = useAnimatedProps(() => ({
-    fillOpacity:
-      AREA_FILL_OPACITY - scrubProgress.value * (AREA_FILL_OPACITY - AREA_FILL_OPACITY_DIMMED),
+    fillOpacity: 1 - scrubProgress.value * (1 - AREA_FILL_SCRUB_DIM),
   }));
 
   // `connectNullsStyle='solid'` (default) keeps the backward-compatible behaviour: null points are
@@ -585,8 +584,9 @@ const AreaSeries = ({
             <Path
               d={strokeD}
               stroke={strokeColor}
-              strokeWidth={STROKE_WIDTH}
+              strokeWidth={LINE_STROKE_WIDTH}
               fill="none"
+              strokeLinecap="round"
               strokeLinejoin="round"
             />
           </G>
@@ -599,7 +599,7 @@ const AreaSeries = ({
           testID="area-null-bridge"
           d={bridgeD}
           stroke={strokeColor}
-          strokeWidth={STROKE_WIDTH}
+          strokeWidth={LINE_STROKE_WIDTH}
           strokeDasharray={isDashedBridge ? NULL_BRIDGE_DASHARRAY : undefined}
           fill="none"
           strokeLinecap="round"
@@ -622,10 +622,7 @@ const AreaSeries = ({
         <Circle
           cx={points[activeIndex].x}
           cy={points[activeIndex].yTop}
-          r={ACTIVE_DOT_RADIUS}
-          fill={dotColor}
-          stroke={activeRingColor}
-          strokeWidth={2}
+          {...getActiveDotStyle(theme, strokeColor)}
         />
       ) : null}
     </G>
@@ -663,7 +660,6 @@ const ChartAreaWrapper: React.FC<ChartAreaWrapperProps & TestID & DataAnalyticsA
     { hasValueFormat: valueFormat !== undefined, children },
     'ChartAreaWrapper',
   );
-  const isDarkMode = colorScheme === 'dark';
   const [size, setSize] = useState<{ width: number; height: number }>({ width: 0, height: 0 });
   const [activeIndex, setActiveIndex] = useState<number | undefined>(undefined);
   const chartIdRef = useRef<string | undefined>(undefined);
@@ -896,8 +892,8 @@ const ChartAreaWrapper: React.FC<ChartAreaWrapperProps & TestID & DataAnalyticsA
   const referenceColor = getIn(theme.colors, 'data.background.categorical.gray.intense');
   const referenceLabelFill = getIn(theme.colors, 'surface.background.gray.subtle');
   const referenceLabelStroke = getIn(theme.colors, 'surface.border.gray.muted');
-  const cursorColor = getIn(theme.colors, 'surface.border.gray.normal');
-  const activeRingColor = getIn(theme.colors, 'surface.background.gray.intense');
+  // The hover guide: a 1px line in the muted text colour, as on web.
+  const cursorColor = getIn(theme.colors, HOVER_GUIDE_COLOR);
 
   // Per-visible-area point geometry with cumulative stacking baselines.
   // eslint-disable-next-line react-hooks/exhaustive-deps -- xAt/yAt/chartId are stable closures derived from values already in deps
@@ -1185,29 +1181,16 @@ const ChartAreaWrapper: React.FC<ChartAreaWrapperProps & TestID & DataAnalyticsA
           ) : size.width > 0 && size.height > 0 ? (
             <Svg width={size.width} height={size.height}>
               <Defs>
-                {areaGeometries.map(({ area, gradientId }) => {
-                  const mappingEntry = dataColorMapping[area.dataKey];
-                  const gradientToken = getHighestColorInRange({
-                    colorToken:
-                      mappingEntry?.colorToken ?? 'data.background.categorical.blue.moderate',
-                    followIntensityMapping: true,
-                  });
-                  const gradientColor = getIn(theme.colors, gradientToken);
-                  return (
-                    <LinearGradient key={gradientId} id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                      <Stop
-                        offset="5%"
-                        stopColor={gradientColor}
-                        stopOpacity={isDarkMode ? 0.28 : 1}
-                      />
-                      <Stop
-                        offset="95%"
-                        stopColor={gradientColor}
-                        stopOpacity={isDarkMode ? 0.12 : 0.32}
-                      />
-                    </LinearGradient>
-                  );
-                })}
+                {/* The fill is the area's own line colour, at 24% at the top, fading to nothing
+                    at the bottom, as on web. It reads the same in dark mode. */}
+                {areaGeometries.map(({ gradientId, strokeColor }) => (
+                  <ChartFadeGradient
+                    key={gradientId}
+                    id={gradientId}
+                    color={strokeColor}
+                    topOpacity={AREA_FILL_OPACITY}
+                  />
+                ))}
                 <ClipPath id={`${chartId}-reveal`}>
                   <AnimatedRect
                     x={0}
@@ -1291,12 +1274,10 @@ const ChartAreaWrapper: React.FC<ChartAreaWrapperProps & TestID & DataAnalyticsA
                       connectNullsStyle={area.connectNullsStyle}
                       gradientId={gradientId}
                       strokeColor={strokeColor}
-                      dotColor={strokeColor}
                       showDot={area.dot}
                       showActiveDot={area.activeDot}
                       activeIndex={activeIndex}
                       scrubProgress={scrubProgress}
-                      activeRingColor={activeRingColor}
                     />
                   ))}
                 </G>
@@ -1417,7 +1398,7 @@ const ChartAreaWrapper: React.FC<ChartAreaWrapperProps & TestID & DataAnalyticsA
                     y1={0}
                     y2={plotHeight}
                     stroke={cursorColor}
-                    strokeWidth={1}
+                    strokeWidth={HOVER_GUIDE_WIDTH}
                   />
                 ) : null}
 

@@ -1,7 +1,7 @@
 import React from 'react';
 import { fireEvent, within } from '@testing-library/react-native';
+import { Path, Stop } from 'react-native-svg';
 import { ChartDonutWrapper, ChartDonut, ChartDonutCell } from '../DonutChart';
-import { AnimatedDonutSlice } from '../AnimatedDonutSlice';
 import { ChartLegendSwatch } from '../../utils/ChartLegendSwatch';
 import { ChartLegend, ChartTooltip } from '../../CommonChartComponents';
 import renderWithTheme from '~utils/testing/renderWithTheme.native';
@@ -248,14 +248,34 @@ describe('<DonutChart /> interactions (native)', () => {
     );
     flushLayout(getByTestId);
 
-    const sliceColors = getAllByType(AnimatedDonutSlice)
-      .map(({ props }) => props.fill)
-      .filter((fill) => fill !== 'transparent');
+    // A slice's gradient ends in its own colour, at the outer edge.
+    const sliceColors = getAllByType(Stop)
+      .filter(({ props }) => props.offset === 1)
+      .map(({ props }) => props.stopColor);
     const swatchColors = data.map(({ name }) => {
       const { UNSAFE_getByType: getInItem } = within(getByLabelText(name));
       return getInItem(ChartLegendSwatch).props.startColor;
     });
     expect(sliceColors).toHaveLength(2);
     expect(swatchColors).toEqual(sliceColors);
+  });
+});
+
+describe('<DonutChart /> thin slices (native)', () => {
+  it('should draw slices under 1% with a thinner stroke, so they do not overlap', () => {
+    const data = [900, 60, 20, 8, 5, 4, 2, 1].map((value) => ({ name: `Item ${value}`, value }));
+    const { getByTestId, UNSAFE_getAllByType: getAllByType } = renderWithTheme(
+      <ChartDonutWrapper>
+        <ChartDonut data={data} dataKey="value" nameKey="name" />
+      </ChartDonutWrapper>,
+    );
+    flushLayout(getByTestId);
+
+    const strokeWidths = getAllByType(Path).map(({ props }) => props.strokeWidth);
+    expect(strokeWidths).toHaveLength(data.length);
+    expect(strokeWidths[0]).toBe(8);
+    const thinSlices = strokeWidths.slice(3);
+    expect(Math.max(...thinSlices)).toBeLessThan(4);
+    expect(thinSlices).toEqual([...thinSlices].sort((a, b) => b - a));
   });
 });
