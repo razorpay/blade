@@ -1692,4 +1692,5 @@ export {
   ChartReferenceLine,
   ChartReferenceBand,
   ChartPlotBorder,
+  useRenderOnFontLoad,
 };
