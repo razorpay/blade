@@ -347,3 +347,31 @@ describe('<ChartDonutCell />', () => {
     expect(secondSlice).toBe(bladeTheme.colors.onLight.data.background.categorical.green.intense);
   });
 });
+
+describe('thin slices', () => {
+  it('should draw slices under 1% with a thinner stroke, so they do not overlap', async () => {
+    const data = [900, 60, 20, 8, 5, 4, 2, 1].map((value) => ({ name: `Item ${value}`, value }));
+    const { container } = renderWithTheme(
+      <Box width="500px" height="500px">
+        <ChartDonutWrapper>
+          <ChartDonut data={data} dataKey="value" nameKey="name" />
+        </ChartDonutWrapper>
+      </Box>,
+    );
+    const getStrokeWidths = (): number[] =>
+      Array.from(container.querySelectorAll('.recharts-pie-sector path')).map((slice) =>
+        Number(slice.getAttribute('stroke-width')),
+      );
+
+    // The ring draws in: wait until its widest slice has full corners and its thinnest is there.
+    await waitFor(() => {
+      expect(getStrokeWidths()[0]).toBe(8);
+      expect(getStrokeWidths()[data.length - 1]).toBeGreaterThan(0);
+    });
+    const strokeWidths = getStrokeWidths();
+    expect(strokeWidths).toHaveLength(data.length);
+    const thinSlices = strokeWidths.slice(3);
+    expect(Math.max(...thinSlices)).toBeLessThan(4);
+    expect(thinSlices).toEqual([...thinSlices].sort((a, b) => b - a));
+  });
+});

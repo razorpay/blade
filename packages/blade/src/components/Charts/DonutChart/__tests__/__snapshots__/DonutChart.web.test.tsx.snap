@@ -96,7 +96,7 @@ exports[`<ChartDonut /> should render ChartDonut with all chart types 1`] = `
                       opacity="1"
                       stroke="url(#r18-0)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -129,7 +129,7 @@ exports[`<ChartDonut /> should render ChartDonut with all chart types 1`] = `
                       opacity="1"
                       stroke="url(#r18-1)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -162,7 +162,7 @@ exports[`<ChartDonut /> should render ChartDonut with all chart types 1`] = `
                       opacity="1"
                       stroke="url(#r18-2)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -195,7 +195,7 @@ exports[`<ChartDonut /> should render ChartDonut with all chart types 1`] = `
                       opacity="1"
                       stroke="url(#r18-3)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -332,7 +332,7 @@ exports[`<ChartDonut /> should render ChartDonut with all chart types 2`] = `
                       opacity="1"
                       stroke="url(#r1a-0)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -365,7 +365,7 @@ exports[`<ChartDonut /> should render ChartDonut with all chart types 2`] = `
                       opacity="1"
                       stroke="url(#r1a-1)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -398,7 +398,7 @@ exports[`<ChartDonut /> should render ChartDonut with all chart types 2`] = `
                       opacity="1"
                       stroke="url(#r1a-2)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -431,7 +431,7 @@ exports[`<ChartDonut /> should render ChartDonut with all chart types 2`] = `
                       opacity="1"
                       stroke="url(#r1a-3)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -568,7 +568,7 @@ exports[`<ChartDonut /> should render ChartDonut with all radius sizes 1`] = `
                       opacity="1"
                       stroke="url(#r12-0)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -601,7 +601,7 @@ exports[`<ChartDonut /> should render ChartDonut with all radius sizes 1`] = `
                       opacity="1"
                       stroke="url(#r12-1)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -634,7 +634,7 @@ exports[`<ChartDonut /> should render ChartDonut with all radius sizes 1`] = `
                       opacity="1"
                       stroke="url(#r12-2)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -667,7 +667,7 @@ exports[`<ChartDonut /> should render ChartDonut with all radius sizes 1`] = `
                       opacity="1"
                       stroke="url(#r12-3)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -804,7 +804,7 @@ exports[`<ChartDonut /> should render ChartDonut with all radius sizes 2`] = `
                       opacity="1"
                       stroke="url(#r14-0)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -837,7 +837,7 @@ exports[`<ChartDonut /> should render ChartDonut with all radius sizes 2`] = `
                       opacity="1"
                       stroke="url(#r14-1)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -870,7 +870,7 @@ exports[`<ChartDonut /> should render ChartDonut with all radius sizes 2`] = `
                       opacity="1"
                       stroke="url(#r14-2)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -903,7 +903,7 @@ exports[`<ChartDonut /> should render ChartDonut with all radius sizes 2`] = `
                       opacity="1"
                       stroke="url(#r14-3)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -1040,7 +1040,7 @@ exports[`<ChartDonut /> should render ChartDonut with all radius sizes 3`] = `
                       opacity="1"
                       stroke="url(#r16-0)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -1073,7 +1073,7 @@ exports[`<ChartDonut /> should render ChartDonut with all radius sizes 3`] = `
                       opacity="1"
                       stroke="url(#r16-1)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -1106,7 +1106,7 @@ exports[`<ChartDonut /> should render ChartDonut with all radius sizes 3`] = `
                       opacity="1"
                       stroke="url(#r16-2)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -1139,7 +1139,7 @@ exports[`<ChartDonut /> should render ChartDonut with all radius sizes 3`] = `
                       opacity="1"
                       stroke="url(#r16-3)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -1276,7 +1276,7 @@ exports[`<ChartDonut /> should render ChartDonut with custom center coordinates 
                       opacity="1"
                       stroke="url(#r1c-0)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -1309,7 +1309,7 @@ exports[`<ChartDonut /> should render ChartDonut with custom center coordinates 
                       opacity="1"
                       stroke="url(#r1c-1)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -1342,7 +1342,7 @@ exports[`<ChartDonut /> should render ChartDonut with custom center coordinates 
                       opacity="1"
                       stroke="url(#r1c-2)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -1375,7 +1375,7 @@ exports[`<ChartDonut /> should render ChartDonut with custom center coordinates 
                       opacity="1"
                       stroke="url(#r1c-3)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -1512,7 +1512,7 @@ exports[`<ChartDonut /> should render ChartDonut with custom dataKey and nameKey
                       opacity="1"
                       stroke="url(#r10-0)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -1545,7 +1545,7 @@ exports[`<ChartDonut /> should render ChartDonut with custom dataKey and nameKey
                       opacity="1"
                       stroke="url(#r10-1)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -1578,7 +1578,7 @@ exports[`<ChartDonut /> should render ChartDonut with custom dataKey and nameKey
                       opacity="1"
                       stroke="url(#r10-2)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -1715,7 +1715,7 @@ exports[`<ChartDonut /> should render ChartDonut with default props 1`] = `
                       opacity="1"
                       stroke="url(#ru-0)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -1748,7 +1748,7 @@ exports[`<ChartDonut /> should render ChartDonut with default props 1`] = `
                       opacity="1"
                       stroke="url(#ru-1)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -1781,7 +1781,7 @@ exports[`<ChartDonut /> should render ChartDonut with default props 1`] = `
                       opacity="1"
                       stroke="url(#ru-2)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -1814,7 +1814,7 @@ exports[`<ChartDonut /> should render ChartDonut with default props 1`] = `
                       opacity="1"
                       stroke="url(#ru-3)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -1951,7 +1951,7 @@ exports[`<DonutChart /> should handle data with missing properties 1`] = `
                       opacity="1"
                       stroke="url(#rm-0)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -1984,7 +1984,7 @@ exports[`<DonutChart /> should handle data with missing properties 1`] = `
                       opacity="1"
                       stroke="url(#rm-1)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -2017,7 +2017,7 @@ exports[`<DonutChart /> should handle data with missing properties 1`] = `
                       opacity="1"
                       stroke="url(#rm-2)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -2154,7 +2154,7 @@ exports[`<DonutChart /> should handle data with null values 1`] = `
                       opacity="1"
                       stroke="url(#rk-0)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -2187,7 +2187,7 @@ exports[`<DonutChart /> should handle data with null values 1`] = `
                       opacity="1"
                       stroke="url(#rk-1)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -2220,7 +2220,7 @@ exports[`<DonutChart /> should handle data with null values 1`] = `
                       opacity="1"
                       stroke="url(#rk-2)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -2253,7 +2253,7 @@ exports[`<DonutChart /> should handle data with null values 1`] = `
                       opacity="1"
                       stroke="url(#rk-3)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -2488,7 +2488,7 @@ exports[`<DonutChart /> should render DonutChart with center text 1`] = `
                       opacity="1"
                       stroke="url(#r2-0)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -2521,7 +2521,7 @@ exports[`<DonutChart /> should render DonutChart with center text 1`] = `
                       opacity="1"
                       stroke="url(#r2-1)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -2554,7 +2554,7 @@ exports[`<DonutChart /> should render DonutChart with center text 1`] = `
                       opacity="1"
                       stroke="url(#r2-2)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -2587,7 +2587,7 @@ exports[`<DonutChart /> should render DonutChart with center text 1`] = `
                       opacity="1"
                       stroke="url(#r2-3)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -2744,7 +2744,7 @@ exports[`<DonutChart /> should render DonutChart with custom center position 1`]
                       opacity="1"
                       stroke="url(#rg-0)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -2777,7 +2777,7 @@ exports[`<DonutChart /> should render DonutChart with custom center position 1`]
                       opacity="1"
                       stroke="url(#rg-1)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -2810,7 +2810,7 @@ exports[`<DonutChart /> should render DonutChart with custom center position 1`]
                       opacity="1"
                       stroke="url(#rg-2)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -2843,7 +2843,7 @@ exports[`<DonutChart /> should render DonutChart with custom center position 1`]
                       opacity="1"
                       stroke="url(#rg-3)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -2980,7 +2980,7 @@ exports[`<DonutChart /> should render DonutChart with custom colors 1`] = `
                       opacity="1"
                       stroke="url(#re-0)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -3013,7 +3013,7 @@ exports[`<DonutChart /> should render DonutChart with custom colors 1`] = `
                       opacity="1"
                       stroke="url(#re-1)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -3046,7 +3046,7 @@ exports[`<DonutChart /> should render DonutChart with custom colors 1`] = `
                       opacity="1"
                       stroke="url(#re-2)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -3079,7 +3079,7 @@ exports[`<DonutChart /> should render DonutChart with custom colors 1`] = `
                       opacity="1"
                       stroke="url(#re-3)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -3216,7 +3216,7 @@ exports[`<DonutChart /> should render DonutChart with different chart types 1`] 
                       opacity="1"
                       stroke="url(#ra-0)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -3249,7 +3249,7 @@ exports[`<DonutChart /> should render DonutChart with different chart types 1`] 
                       opacity="1"
                       stroke="url(#ra-1)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -3282,7 +3282,7 @@ exports[`<DonutChart /> should render DonutChart with different chart types 1`] 
                       opacity="1"
                       stroke="url(#ra-2)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -3315,7 +3315,7 @@ exports[`<DonutChart /> should render DonutChart with different chart types 1`] 
                       opacity="1"
                       stroke="url(#ra-3)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -3452,7 +3452,7 @@ exports[`<DonutChart /> should render DonutChart with different chart types 2`] 
                       opacity="1"
                       stroke="url(#rc-0)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -3485,7 +3485,7 @@ exports[`<DonutChart /> should render DonutChart with different chart types 2`] 
                       opacity="1"
                       stroke="url(#rc-1)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -3518,7 +3518,7 @@ exports[`<DonutChart /> should render DonutChart with different chart types 2`] 
                       opacity="1"
                       stroke="url(#rc-2)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -3551,7 +3551,7 @@ exports[`<DonutChart /> should render DonutChart with different chart types 2`] 
                       opacity="1"
                       stroke="url(#rc-3)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -3688,7 +3688,7 @@ exports[`<DonutChart /> should render DonutChart with different radius sizes 1`]
                       opacity="1"
                       stroke="url(#r4-0)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -3721,7 +3721,7 @@ exports[`<DonutChart /> should render DonutChart with different radius sizes 1`]
                       opacity="1"
                       stroke="url(#r4-1)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -3754,7 +3754,7 @@ exports[`<DonutChart /> should render DonutChart with different radius sizes 1`]
                       opacity="1"
                       stroke="url(#r4-2)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -3787,7 +3787,7 @@ exports[`<DonutChart /> should render DonutChart with different radius sizes 1`]
                       opacity="1"
                       stroke="url(#r4-3)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -3924,7 +3924,7 @@ exports[`<DonutChart /> should render DonutChart with different radius sizes 2`]
                       opacity="1"
                       stroke="url(#r6-0)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -3957,7 +3957,7 @@ exports[`<DonutChart /> should render DonutChart with different radius sizes 2`]
                       opacity="1"
                       stroke="url(#r6-1)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -3990,7 +3990,7 @@ exports[`<DonutChart /> should render DonutChart with different radius sizes 2`]
                       opacity="1"
                       stroke="url(#r6-2)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -4023,7 +4023,7 @@ exports[`<DonutChart /> should render DonutChart with different radius sizes 2`]
                       opacity="1"
                       stroke="url(#r6-3)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -4160,7 +4160,7 @@ exports[`<DonutChart /> should render DonutChart with different radius sizes 3`]
                       opacity="1"
                       stroke="url(#r8-0)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -4193,7 +4193,7 @@ exports[`<DonutChart /> should render DonutChart with different radius sizes 3`]
                       opacity="1"
                       stroke="url(#r8-1)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -4226,7 +4226,7 @@ exports[`<DonutChart /> should render DonutChart with different radius sizes 3`]
                       opacity="1"
                       stroke="url(#r8-2)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -4259,7 +4259,7 @@ exports[`<DonutChart /> should render DonutChart with different radius sizes 3`]
                       opacity="1"
                       stroke="url(#r8-3)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -4396,7 +4396,7 @@ exports[`<DonutChart /> should render basic DonutChart with single data series 1
                       opacity="1"
                       stroke="url(#r0-0)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -4429,7 +4429,7 @@ exports[`<DonutChart /> should render basic DonutChart with single data series 1
                       opacity="1"
                       stroke="url(#r0-1)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -4462,7 +4462,7 @@ exports[`<DonutChart /> should render basic DonutChart with single data series 1
                       opacity="1"
                       stroke="url(#r0-2)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>
@@ -4495,7 +4495,7 @@ exports[`<DonutChart /> should render basic DonutChart with single data series 1
                       opacity="1"
                       stroke="url(#r0-3)"
                       stroke-linejoin="round"
-                      stroke-width="8"
+                      stroke-width="0"
                     />
                   </g>
                 </g>

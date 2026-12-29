@@ -40,7 +40,7 @@ import {
   CENTER_LABEL_FONT_SIZE,
   CENTER_TEXT_DY,
 } from './tokens';
-import { DONUT_SLICE_STROKE, getDonutGradientStops, getDonutSlicePath } from './donutShape';
+import { getDonutGradientStops, getDonutSlice } from './donutShape';
 import type { DataAnalyticsAttribute, TestID } from '~utils/types';
 import { metaAttribute } from '~utils/metaAttribute';
 import getIn from '~utils/lodashButBetter/get';
@@ -334,12 +334,14 @@ const ChartDonutWrapper: React.FC<ChartDonutWrapperProps & TestID & DataAnalytic
 // One slice. Its hover fade eases (see `useEasedFade`), as Recharts redraws the slices on hover.
 const DonutSlice = ({
   d,
+  strokeWidth,
   paint,
   opacity,
   sliceIndex,
   fadeMemory,
 }: {
   d: string;
+  strokeWidth: number;
   paint: string;
   opacity: number;
   sliceIndex: number;
@@ -352,7 +354,15 @@ const DonutSlice = ({
     cssProperty: 'opacity',
   });
   return (
-    <path ref={ref} d={d} fill={paint} stroke={paint} {...DONUT_SLICE_STROKE} opacity={opacity} />
+    <path
+      ref={ref}
+      d={d}
+      fill={paint}
+      stroke={paint}
+      strokeWidth={strokeWidth}
+      strokeLinejoin="round"
+      opacity={opacity}
+    />
   );
 };
 
@@ -503,7 +513,7 @@ const ChartDonutBody: React.FC<ChartDonutProps & { fittedOuterRadius: number }> 
               </radialGradient>
             </defs>
             <DonutSlice
-              d={getDonutSlicePath({
+              {...getDonutSlice({
                 cx: sector.cx,
                 cy: sector.cy,
                 innerRadius: sector.innerRadius,

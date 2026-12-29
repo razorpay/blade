@@ -210,7 +210,7 @@ exports[`<DonutChart /> (native) should handle data with null values without cra
                     }
                   }
                   strokeLinejoin={1}
-                  strokeWidth={8}
+                  strokeWidth={0}
                 />
                 <RNSVGPath
                   d="M 144.33104493368558 301.76918709425104 A 116 116 0 0 1 193.99999999999997 84.15527633940336 L 193.99999999999997 116.21455973738635 A 84 84 0 0 0 158.24104668783187 272.88477082540743 Z"

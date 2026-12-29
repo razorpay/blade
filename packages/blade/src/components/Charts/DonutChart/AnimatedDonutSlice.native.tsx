@@ -9,7 +9,7 @@ import Animated, {
 import type { EasingFactoryFn, SharedValue } from 'react-native-reanimated';
 
 import { CHART_FADE_OPACITY } from '../CommonChartComponents/tokens';
-import { DONUT_SLICE_STROKE, getDonutSlicePath } from './donutShape';
+import { getDonutSlice } from './donutShape';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
@@ -72,7 +72,7 @@ const AnimatedDonutSlice = ({
     };
   }, [isDimmed, motionDuration, motionEasing, opacity]);
 
-  const staticPath = getDonutSlicePath({
+  const staticSlice = getDonutSlice({
     cx,
     cy,
     innerRadius,
@@ -82,11 +82,11 @@ const AnimatedDonutSlice = ({
   });
 
   const animatedProps = useAnimatedProps(() => {
-    // Once the sweep is done, a dim fade only changes the opacity: the path stays as it is.
-    const d =
+    // Once the sweep is done, a dim fade only changes the opacity: the slice stays as it is.
+    const { d, strokeWidth } =
       sweepProgress.value >= 1
-        ? staticPath
-        : getDonutSlicePath({
+        ? staticSlice
+        : getDonutSlice({
             cx,
             cy,
             innerRadius,
@@ -94,16 +94,17 @@ const AnimatedDonutSlice = ({
             startAngle,
             endAngle: startAngle + (endAngle - startAngle) * sweepProgress.value,
           });
-    return { d, opacity: opacity.value };
+    return { d, strokeWidth, opacity: opacity.value };
   });
 
   return (
     <AnimatedPath
-      d={staticPath}
-      // The stroke, in the slice's own paint, rounds the corners: see getDonutSlicePath.
+      d={staticSlice.d}
+      // The stroke, in the slice's own paint, rounds the corners: see getDonutSlice.
       fill={paint}
       stroke={paint}
-      {...DONUT_SLICE_STROKE}
+      strokeWidth={staticSlice.strokeWidth}
+      strokeLinejoin="round"
       opacity={isDimmed ? CHART_FADE_OPACITY : FULL_OPACITY}
       animatedProps={animatedProps}
       onPress={onPress}
