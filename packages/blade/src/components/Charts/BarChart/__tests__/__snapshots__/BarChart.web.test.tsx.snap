@@ -970,7 +970,7 @@ exports[`<BarChart /> should render complete chart with all components 1`] = `
             xmlns="http://www.w3.org/1999/xhtml"
           >
             <div
-              style="background-color: rgba(0, 0, 0, 0.72); border-radius: 12px; padding: 12px; box-shadow: 0px 2px 4px 0px hsla(200, 10%, 18%, 0.06);"
+              style="background-color: rgba(0, 0, 0, 0.72); border-radius: 12px; box-shadow: 0px 2px 4px 0px hsla(200, 10%, 18%, 0.06); padding: 12px;"
             >
               <h6
                 class="c3"
@@ -2219,7 +2219,7 @@ exports[`<ChartReferenceBand /> inside a BarChart should render a BarChart with 
             xmlns="http://www.w3.org/1999/xhtml"
           >
             <div
-              style="background-color: rgba(0, 0, 0, 0.72); border-radius: 12px; padding: 12px; box-shadow: 0px 2px 4px 0px hsla(200, 10%, 18%, 0.06);"
+              style="background-color: rgba(0, 0, 0, 0.72); border-radius: 12px; box-shadow: 0px 2px 4px 0px hsla(200, 10%, 18%, 0.06); padding: 12px;"
             >
               <h6
                 class="c3"

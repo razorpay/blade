@@ -1,8 +1,38 @@
 import type React from 'react';
 import type { CSSObject } from 'styled-components';
-import { makeBorderSize, castWebType, isReactNative } from '~utils';
+import { castWebType, isReactNative } from '~utils';
 import type { ColorSchemeNames } from '~tokens/theme/theme';
 import type { Theme } from '~components/BladeProvider';
+
+type TooltipSurface = {
+  backgroundColor: string;
+  borderRadius: number;
+  borderWidth?: number;
+  borderColor?: string;
+  borderStyle?: 'solid';
+  boxShadow?: string;
+  backdropFilter?: string;
+};
+
+/**
+ * The surface a tooltip sits on, shared by Tooltip and the chart tooltips.
+ *
+ * Sizes are numbers rather than CSS strings, so styled-components, web inline styles and
+ * React Native views can all use it.
+ */
+const getTooltipSurface = (theme: Theme, colorScheme: ColorSchemeNames): TooltipSurface => ({
+  backgroundColor: theme.colors.popup.background.gray.intense,
+  borderRadius: theme.border.radius.medium,
+  ...(colorScheme === 'dark' && {
+    borderWidth: theme.border.width.thin,
+    borderColor: theme.colors.popup.border.gray.intense,
+    borderStyle: 'solid' as const,
+  }),
+  ...(!isReactNative() && {
+    boxShadow: castWebType(theme.elevation.lowRaised),
+    backdropFilter: `blur(${theme.backdropBlur.high}px)`,
+  }),
+});
 
 const getTooltipContentWrapperStyles = ({
   theme,
@@ -12,21 +42,10 @@ const getTooltipContentWrapperStyles = ({
   theme: Theme;
   styles: React.CSSProperties;
   colorScheme: ColorSchemeNames;
-}): CSSObject => {
-  const isDarkMode = colorScheme === 'dark';
+}): CSSObject => ({
+  ...getTooltipSurface(theme, colorScheme),
+  ...styles,
+});
 
-  return {
-    backgroundColor: theme.colors.popup.background.gray.intense,
-    borderRadius: makeBorderSize(theme.border.radius.medium),
-    ...(isDarkMode && {
-      borderWidth: makeBorderSize(theme.border.width.thin),
-      borderColor: theme.colors.popup.border.gray.intense,
-      borderStyle: 'solid',
-    }),
-    boxShadow: isReactNative() ? undefined : castWebType(theme.elevation.lowRaised),
-    backdropFilter: isReactNative() ? undefined : `blur(${theme.backdropBlur.high}px)`,
-    ...styles,
-  };
-};
-
-export { getTooltipContentWrapperStyles };
+export { getTooltipContentWrapperStyles, getTooltipSurface };
+export type { TooltipSurface };
