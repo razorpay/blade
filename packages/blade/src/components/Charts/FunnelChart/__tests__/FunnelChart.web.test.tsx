@@ -1,4 +1,5 @@
 import React from 'react';
+import { act } from '@testing-library/react';
 import { ChartFunnelWrapper, ChartFunnel } from '../FunnelChart';
 import { ChartTooltip } from '../../CommonChartComponents';
 import renderWithTheme from '~utils/testing/renderWithTheme.web';
@@ -15,6 +16,18 @@ jest.mock('recharts', () => {
         {children}
       </OriginalModule.ResponsiveContainer>
     ),
+  };
+});
+
+/** How wide text measures against Blade's estimate: a fallback font can be narrower or wider. */
+let mockTextWidthScale = 1;
+
+jest.mock('../../CommonChartComponents/utils', () => {
+  const OriginalModule = jest.requireActual('../../CommonChartComponents/utils');
+  return {
+    ...OriginalModule,
+    measureTextWidth: (...args: unknown[]) =>
+      OriginalModule.measureTextWidth(...args) * mockTextWidthScale,
   };
 });
 
@@ -170,6 +183,42 @@ describe('<ChartFunnelWrapper />', () => {
       const { container } = renderAtWidth(320, 'vertical');
       expect(getChipTexts(container)[0]).toBe('48210');
     });
+  });
+
+  it('should measure the labels again once the web font loads', () => {
+    const originalFonts = Object.getOwnPropertyDescriptor(document, 'fonts');
+    const fonts = Object.assign(new EventTarget(), { ready: new Promise(() => undefined) });
+    Object.defineProperty(document, 'fonts', { value: fonts, configurable: true });
+    mockTextWidthScale = 0.5;
+    const { container, unmount } = renderWithTheme(<Funnel />);
+    try {
+      const getChipWidth = (): number =>
+        Number(container.querySelector('.recharts-funnel-trapezoid rect')!.getAttribute('width'));
+      const getBandStart = (): number =>
+        Number(
+          /^M([\d.]+)/.exec(
+            container
+              .querySelector('.recharts-funnel-trapezoid [role="img"] > path')!
+              .getAttribute('d')!,
+          )![1],
+        );
+      const fallback = { chipWidth: getChipWidth(), bandStart: getBandStart() };
+
+      mockTextWidthScale = 1;
+      act(() => {
+        fonts.dispatchEvent(new Event('loadingdone'));
+      });
+
+      expect(getChipWidth()).toBeGreaterThan(fallback.chipWidth);
+      // The band moves too: it leaves room on its left for the widest count.
+      expect(getBandStart()).not.toBe(fallback.bandStart);
+    } finally {
+      mockTextWidthScale = 1;
+      // The chart stops listening to the fonts as it unmounts, so it goes before they do.
+      unmount();
+      if (originalFonts) Object.defineProperty(document, 'fonts', originalFonts);
+      else delete (document as { fonts?: unknown }).fonts;
+    }
   });
 
   it('should show the step and its count in the tooltip', () => {

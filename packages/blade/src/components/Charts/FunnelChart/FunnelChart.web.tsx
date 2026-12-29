@@ -6,6 +6,7 @@ import {
   usePlotArea,
 } from 'recharts';
 import { CommonChartComponentsContext } from '../CommonChartComponents';
+import { useRenderOnFontLoad } from '../CommonChartComponents/CommonChartComponents.web';
 import { CHART_FADE_OPACITY } from '../CommonChartComponents/tokens';
 import { measureTextWidth, truncateToWidth } from '../CommonChartComponents/utils';
 import type { ChartsCategoricalColorToken } from '../CommonChartComponents/types';
@@ -177,6 +178,7 @@ const _ChartFunnel = (_props: ChartFunnelProps): JSX.Element | null => {
     [plotX, plotY, plotWidth, plotHeight],
   );
 
+  const fontLoads = useRenderOnFontLoad(true);
   const layout = React.useMemo(() => {
     if (!plot) return [];
     // A vertical funnel keeps room on its left for the widest count chip and on its right for the
@@ -199,7 +201,9 @@ const _ChartFunnel = (_props: ChartFunnelProps): JSX.Element | null => {
       countGutter,
       nameGutter,
     });
-  }, [plot, rows, orientation, isVertical, chipFont, nameFont]);
+    // fontLoads: measure again once the web font is in. The labels follow, as they need the layout.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [plot, rows, orientation, isVertical, chipFont, nameFont, fontLoads]);
 
   // Each stage's labels, made to fit, and whether its share fits inside the band: measured once per
   // layout, not on every hover.
