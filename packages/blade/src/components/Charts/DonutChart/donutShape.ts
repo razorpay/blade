@@ -26,8 +26,7 @@ const getDonutSlice = ({
   outerRadius,
   startAngle,
   endAngle,
-  gap = DONUT_SLICE_GAP,
-  cornerRadius = DONUT_CORNER_RADIUS,
+  ...sizes
 }: {
   cx: number;
   cy: number;
@@ -39,6 +38,10 @@ const getDonutSlice = ({
   cornerRadius?: number;
 }): { d: string; strokeWidth: number } => {
   'worklet';
+  // Not default parameters: on the UI thread reanimated only unpacks these constants on the first line
+  // of the body, after default parameters have run, so a default that uses one crashes the app.
+  const gap = sizes.gap ?? DONUT_SLICE_GAP;
+  const cornerRadius = sizes.cornerRadius ?? DONUT_CORNER_RADIUS;
   const span = Math.abs(endAngle - startAngle);
   if (span <= 0.001 || outerRadius <= innerRadius) return { d: '', strokeWidth: 0 };
   const toRad = Math.PI / 180;

@@ -2,6 +2,7 @@ import React from 'react';
 import { fireEvent, within } from '@testing-library/react-native';
 import { Path, Stop } from 'react-native-svg';
 import { ChartDonutWrapper, ChartDonut, ChartDonutCell } from '../DonutChart';
+import { getDonutSlice } from '../donutShape';
 import { ChartLegendSwatch } from '../../utils/ChartLegendSwatch';
 import { ChartLegend, ChartTooltip } from '../../CommonChartComponents';
 import renderWithTheme from '~utils/testing/renderWithTheme.native';
@@ -277,5 +278,28 @@ describe('<DonutChart /> thin slices (native)', () => {
     const thinSlices = strokeWidths.slice(3);
     expect(Math.max(...thinSlices)).toBeLessThan(4);
     expect(thinSlices).toEqual([...thinSlices].sort((a, b) => b - a));
+  });
+});
+
+describe('getDonutSlice on the UI thread (native)', () => {
+  // Jest calls a worklet as a plain function, which hides a value missing on the UI thread. This runs
+  // the source reanimated sends there, with only the values it sends along.
+  it('should draw the same slice as on the JS thread', () => {
+    const { __initData: initData, _closure } = (getDonutSlice as unknown) as {
+      __initData: { code: string };
+      _closure: Record<string, unknown>;
+    };
+    // eslint-disable-next-line no-new-func, @typescript-eslint/no-implied-eval
+    const uiThreadSlice = new Function(`return ${initData.code}`)() as typeof getDonutSlice;
+    const slice = {
+      cx: 100,
+      cy: 100,
+      innerRadius: 50,
+      outerRadius: 80,
+      startAngle: 90,
+      endAngle: 0,
+    };
+
+    expect(uiThreadSlice.call({ _closure }, slice)).toEqual(getDonutSlice(slice));
   });
 });
