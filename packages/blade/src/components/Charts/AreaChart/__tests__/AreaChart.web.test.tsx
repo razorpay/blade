@@ -168,6 +168,18 @@ describe('<AreaChart />', () => {
     expect((bridgePath.getAttribute('d')?.match(/L/g) ?? []).length).toBeGreaterThan(1);
   });
 
+  it('should not dim the fill below its gradient', () => {
+    const { container } = renderWithTheme(
+      <Box width="500px" height="500px">
+        <ChartAreaWrapper data={mockData}>
+          <ChartArea dataKey="sales" name="Sales" />
+        </ChartAreaWrapper>
+      </Box>,
+    );
+    // Recharts multiplies the gradient by `fillOpacity`, which defaults to 0.6.
+    expect(container.querySelector('.recharts-area-area')).toHaveAttribute('fill-opacity', '1');
+  });
+
   const getStackIds = (): Record<string, unknown> =>
     Object.fromEntries(mockRechartsAreaProps.map((props) => [props.dataKey, props.stackId]));
 

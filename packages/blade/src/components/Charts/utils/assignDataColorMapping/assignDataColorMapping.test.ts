@@ -2,7 +2,7 @@ import type { ChartsCategoricalColorToken } from '../types';
 import { assignDataColorMapping } from './assignDataColorMapping';
 
 describe('assignDataColorMapping', () => {
-  it('should assign default color when only one key has no color', () => {
+  it('should give a single series the first theme colour', () => {
     const dataColorMapping = {
       data1: {
         colorToken: undefined,
@@ -15,6 +15,7 @@ describe('assignDataColorMapping', () => {
 
     const result = assignDataColorMapping(dataColorMapping, themeColors);
 
+    // The theme colours already follow the colour scheme, so a single series takes the first.
     expect(result.data1.colorToken).toBe('data.background.categorical.blue.moderate');
     expect(result.data1.isCustomColor).toBe(false);
   });

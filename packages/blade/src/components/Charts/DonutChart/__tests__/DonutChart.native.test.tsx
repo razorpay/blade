@@ -1,6 +1,9 @@
 import React from 'react';
-import { fireEvent } from '@testing-library/react-native';
+import { fireEvent, within } from '@testing-library/react-native';
+import { Path, Stop } from 'react-native-svg';
 import { ChartDonutWrapper, ChartDonut, ChartDonutCell } from '../DonutChart';
+import { getDonutSlice } from '../donutShape';
+import { ChartLegendSwatch } from '../../utils/ChartLegendSwatch';
 import { ChartLegend, ChartTooltip } from '../../CommonChartComponents';
 import renderWithTheme from '~utils/testing/renderWithTheme.native';
 import { Box } from '~components/Box';
@@ -223,5 +226,80 @@ describe('<DonutChart /> interactions (native)', () => {
     expect(onSelectedDataKeysChange).toHaveBeenCalledTimes(1);
     const { selectedKeysArray } = onSelectedDataKeysChange.mock.calls[0][0];
     expect(selectedKeysArray).toEqual(expect.arrayContaining(['Group A', 'Group B']));
+  });
+
+  it.each([
+    ['default', null],
+    [
+      'custom',
+      [
+        <ChartDonutCell key="a" color="data.background.categorical.gold.faint" />,
+        <ChartDonutCell key="b" color="data.background.sequential.blue.300" />,
+      ],
+    ],
+  ])('should give the legend swatches the colours of the slices: %s colours', (_, cells) => {
+    const data = mockData.slice(0, 2);
+    const { getByTestId, getByLabelText, UNSAFE_getAllByType: getAllByType } = renderWithTheme(
+      <ChartDonutWrapper>
+        <ChartDonut data={data} dataKey="value" nameKey="name">
+          {cells}
+        </ChartDonut>
+        <ChartLegend />
+      </ChartDonutWrapper>,
+    );
+    flushLayout(getByTestId);
+
+    // A slice's gradient ends in its own colour, at the outer edge.
+    const sliceColors = getAllByType(Stop)
+      .filter(({ props }) => props.offset === 1)
+      .map(({ props }) => props.stopColor);
+    const swatchColors = data.map(({ name }) => {
+      const { UNSAFE_getByType: getInItem } = within(getByLabelText(name));
+      return getInItem(ChartLegendSwatch).props.startColor;
+    });
+    expect(sliceColors).toHaveLength(2);
+    expect(swatchColors).toEqual(sliceColors);
+  });
+});
+
+describe('<DonutChart /> thin slices (native)', () => {
+  it('should draw slices under 1% with a thinner stroke, so they do not overlap', () => {
+    const data = [900, 60, 20, 8, 5, 4, 2, 1].map((value) => ({ name: `Item ${value}`, value }));
+    const { getByTestId, UNSAFE_getAllByType: getAllByType } = renderWithTheme(
+      <ChartDonutWrapper>
+        <ChartDonut data={data} dataKey="value" nameKey="name" />
+      </ChartDonutWrapper>,
+    );
+    flushLayout(getByTestId);
+
+    const strokeWidths = getAllByType(Path).map(({ props }) => props.strokeWidth);
+    expect(strokeWidths).toHaveLength(data.length);
+    expect(strokeWidths[0]).toBe(8);
+    const thinSlices = strokeWidths.slice(3);
+    expect(Math.max(...thinSlices)).toBeLessThan(4);
+    expect(thinSlices).toEqual([...thinSlices].sort((a, b) => b - a));
+  });
+});
+
+describe('getDonutSlice on the UI thread (native)', () => {
+  // Jest calls a worklet as a plain function, which hides a value missing on the UI thread. This runs
+  // the source reanimated sends there, with only the values it sends along.
+  it('should draw the same slice as on the JS thread', () => {
+    const { __initData: initData, _closure } = (getDonutSlice as unknown) as {
+      __initData: { code: string };
+      _closure: Record<string, unknown>;
+    };
+    // eslint-disable-next-line no-new-func, @typescript-eslint/no-implied-eval
+    const uiThreadSlice = new Function(`return ${initData.code}`)() as typeof getDonutSlice;
+    const slice = {
+      cx: 100,
+      cy: 100,
+      innerRadius: 50,
+      outerRadius: 80,
+      startAngle: 90,
+      endAngle: 0,
+    };
+
+    expect(uiThreadSlice.call({ _closure }, slice)).toEqual(getDonutSlice(slice));
   });
 });
