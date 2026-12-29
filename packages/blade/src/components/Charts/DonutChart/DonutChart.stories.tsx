@@ -514,6 +514,38 @@ export const DonutChartWithSelectedSlices: StoryFn<typeof ChartDonut> = (args) =
   );
 };
 
+const thinSlicesData = [
+  { name: 'Group A', value: 900 },
+  { name: 'Group B', value: 60 },
+  { name: 'Group C', value: 20 },
+  { name: 'Group D', value: 8 },
+  { name: 'Group E', value: 5 },
+  { name: 'Group F', value: 4 },
+  { name: 'Group G', value: 2 },
+  { name: 'Group H', value: 1 },
+];
+
+// Five slices are under 1% of the ring
+export const DonutChartWithThinSlices: StoryFn<typeof ChartDonut> = (args) => {
+  const { type, radius, ...wrapperProps } = args;
+
+  return (
+    <ChartsWrapper>
+      <ChartDonutWrapper width="500px" height="500px" {...wrapperProps}>
+        <ChartDonut
+          dataKey="value"
+          nameKey="name"
+          data={thinSlicesData}
+          type={type}
+          radius={radius}
+        />
+        <ChartLegend />
+        <ChartTooltip />
+      </ChartDonutWrapper>
+    </ChartsWrapper>
+  );
+};
+
 BasicDonutChart.storyName = 'Default Donut Chart';
 DonutChartWithCustomKeys.storyName = 'Donut Chart with Custom dataKey and nameKey';
 DonutChartWithCenterText.storyName = 'Donut Chart with Center Text';
@@ -523,3 +555,4 @@ DonutChartWithColorTheme.storyName = 'Donut Chart with Color theme';
 SemiCircleDonutChart.storyName = 'SemiCircle Donut Chart';
 DonutChartWithCustomColor.storyName = 'Donut Chart with Custom colors';
 DonutChartWithSelectedSlices.storyName = 'Donut Chart with Selected Slices';
+DonutChartWithThinSlices.storyName = 'Donut Chart with Thin Slices';

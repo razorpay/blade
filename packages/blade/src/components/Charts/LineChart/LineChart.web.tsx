@@ -1,7 +1,6 @@
 import React, {
   useState,
   useMemo,
-  useEffect,
   useLayoutEffect,
   useRef,
   useCallback,
@@ -9,12 +8,14 @@ import React, {
   cloneElement,
 } from 'react';
 import {
-  LineChart as RechartsLineChart,
+  ComposedChart as RechartsComposedChart,
   Line as RechartsLine,
+  Area as RechartsArea,
   ResponsiveContainer as RechartsResponsiveContainer,
   Customized as RechartsCustomized,
+  Curve as RechartsCurve,
 } from 'recharts';
-import { animate } from 'framer-motion';
+import type { CurveProps } from 'recharts';
 import { useChartsColorTheme, assignDataColorMapping } from '../utils';
 import { CommonChartComponentsContext } from '../CommonChartComponents';
 import type {
@@ -23,7 +24,18 @@ import type {
   ChartXAxisProps,
   RangeMap,
 } from '../CommonChartComponents/types';
-import { CHART_MARGIN, componentId as commonComponentIds } from '../CommonChartComponents/tokens';
+import {
+  CHART_FADE_OPACITY,
+  CHART_MARGIN,
+  LINE_STROKE_WIDTH,
+  LINE_WASH_OPACITY,
+  componentId as commonComponentIds,
+} from '../CommonChartComponents/tokens';
+import { useGradientNamespace } from '../utils/useGradientNamespace';
+import { getActiveDotStyle } from '../utils/activeDotStyle';
+import { ChartFadeGradient } from '../utils/ChartFadeGradient';
+import { useEasedFade, useFadeMemory } from '../utils/useEasedFade';
+import type { FadeMemory } from '../utils/useEasedFade';
 import { ChartSurface } from '../CommonChartComponents/ChartSurface';
 import { ChartPlotBorder } from '../CommonChartComponents/CommonChartComponents.web';
 import {
@@ -61,6 +73,71 @@ const getStrokeDasharray = (
 // Dash pattern used for the bridge drawn across null points when `connectNulls` is enabled.
 const NULL_BRIDGE_DASHARRAY = '5 5';
 
+// A line's curve, drawn by Recharts. Its hover fade eases (see `useEasedFade`), as Recharts redraws
+// the curve on hover.
+const FadingCurve = ({
+  curveProps,
+  opacity,
+  fadeMemory,
+}: {
+  curveProps: CurveProps;
+  opacity: number;
+  fadeMemory: FadeMemory;
+}): React.ReactElement => {
+  const ref = useEasedFade<SVGGElement>({
+    memory: fadeMemory,
+    markKey: 'curve',
+    opacity,
+    cssProperty: 'opacity',
+  });
+  return (
+    <g ref={ref} opacity={opacity}>
+      <RechartsCurve {...curveProps} />
+    </g>
+  );
+};
+
+// The dashed bridge across null points. It fades with its line.
+const NullBridgePath = ({
+  d,
+  stroke,
+  opacity,
+  fadeMemory,
+  bridgeId,
+}: {
+  d: string;
+  stroke: string;
+  opacity: number;
+  fadeMemory: FadeMemory;
+  bridgeId: string;
+}): React.ReactElement => {
+  const ref = useEasedFade<SVGPathElement>({
+    memory: fadeMemory,
+    markKey: bridgeId,
+    opacity,
+    cssProperty: 'strokeOpacity',
+  });
+  return (
+    <path
+      ref={ref}
+      d={d}
+      fill="none"
+      stroke={stroke}
+      strokeWidth={LINE_STROKE_WIDTH}
+      strokeDasharray={NULL_BRIDGE_DASHARRAY}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeOpacity={opacity}
+    />
+  );
+};
+
+// Recharts calls an active dot's handlers with its own arguments, so they are passed on as they come.
+type DotHoverHandlers = {
+  onMouseEnter?: (...args: unknown[]) => void;
+  onMouseLeave?: (...args: unknown[]) => void;
+};
+
 const Line: React.FC<ChartLineProps> = ({
   color,
   strokeStyle = 'solid',
@@ -72,7 +149,7 @@ const Line: React.FC<ChartLineProps> = ({
   connectNullsStyle = 'solid',
   _index,
   _colorTheme,
-  _totalLines,
+  _totalLines = 1,
   hide,
   dataKey,
   // `rangeLowerDataKey` / `rangeUpperDataKey` drive this line's invisible bound lines below. The
@@ -105,25 +182,24 @@ const Line: React.FC<ChartLineProps> = ({
   // the main line gapped (connectNulls off) and is drawn separately by NullBridgeLayer.
   const isSolidBridge = connectNulls && connectNullsStyle === 'solid';
 
+  // One entrance for every chart: motion.duration.gentle. A dashed line starts once the solid
+  // line it continues has drawn.
+  const animationDuration = theme.motion.duration.gentle;
   const isLineDotted = strokeStyle === 'dashed';
   const animationBegin = isLineDotted
-    ? theme.motion.delay.gentle + theme.motion.duration.xgentle
+    ? theme.motion.delay.gentle + animationDuration
     : theme.motion.delay.gentle;
-  const animationDuration = theme.motion.duration.xgentle;
 
-  // Animated opacity using framer-motion
-  const targetOpacity = isOtherLineHovered ? 0.2 : 1;
-  const [animatedOpacity, setAnimatedOpacity] = useState(targetOpacity);
-
-  useEffect(() => {
-    const controls = animate(animatedOpacity, targetOpacity, {
-      duration: 0.5,
-      ease: 'easeInOut',
-      onUpdate: (latest) => setAnimatedOpacity(latest),
-    });
-
-    return () => controls.stop();
-  }, [targetOpacity]);
+  // The other lines fade, easing both ways (see `useEasedFade`): the curve, and the top of its wash.
+  const fadeOpacity = isOtherLineHovered ? CHART_FADE_OPACITY : 1;
+  const fadeMemory = useFadeMemory();
+  const washOpacity = (LINE_WASH_OPACITY / _totalLines) * fadeOpacity;
+  const washTopStopRef = useEasedFade<SVGStopElement>({
+    memory: fadeMemory,
+    markKey: 'wash',
+    opacity: washOpacity,
+    cssProperty: 'stopOpacity',
+  });
 
   const updateHoveredDataKey = useCallback(
     (key: string | null) => {
@@ -142,17 +218,38 @@ const Line: React.FC<ChartLineProps> = ({
     updateHoveredDataKey(null);
   }, [updateHoveredDataKey]);
 
-  // activeDot config with hover handlers
-  const activeDotConfig = useMemo(
-    () =>
-      activeDot
-        ? {
-            onMouseEnter: () => updateHoveredDataKey(dataKey as string),
-            onMouseLeave: () => updateHoveredDataKey(null),
-          }
-        : false,
-    [activeDot, dataKey, updateHoveredDataKey],
-  );
+  // The hovered point: an 8px dot in the surface colour with a 2px ring in the line's colour. A custom
+  // `activeDot` goes over that (object) or replaces it (element, function). Each keeps the line's hover.
+  const activeDotConfig = useMemo((): ChartLineProps['activeDot'] => {
+    if (!activeDot) return false;
+    // Runs the line's hover and then the custom dot's own handlers.
+    const getHoverHandlers = (own: DotHoverHandlers = {}): DotHoverHandlers => ({
+      onMouseEnter: (...args) => {
+        updateHoveredDataKey(dataKey as string);
+        own.onMouseEnter?.(...args);
+      },
+      onMouseLeave: (...args) => {
+        updateHoveredDataKey(null);
+        own.onMouseLeave?.(...args);
+      },
+    });
+    if (React.isValidElement<DotHoverHandlers>(activeDot)) {
+      return React.cloneElement(activeDot, getHoverHandlers(activeDot.props));
+    }
+    if (typeof activeDot === 'function') {
+      return (dotProps) => <g {...getHoverHandlers()}>{activeDot(dotProps)}</g>;
+    }
+    const customDot = activeDot === true ? {} : (activeDot as DotHoverHandlers);
+    return {
+      ...getActiveDotStyle(theme, colorToken),
+      ...customDot,
+      ...getHoverHandlers(customDot),
+    };
+  }, [activeDot, dataKey, updateHoveredDataKey, colorToken, theme]);
+
+  // The wash under the line: its share of 18% of the colour at the top, fading to nothing. The
+  // namespace is this line's own.
+  const washGradientId = `${useGradientNamespace('line')}-wash`;
 
   // When this line declares a range, render two invisible bound lines so Recharts computes their
   // geometry and folds them into the y-domain. ChartLineWrapper's reference-band layer reads these
@@ -210,6 +307,34 @@ const Line: React.FC<ChartLineProps> = ({
         tooltipType="none"
         hide={hide}
       />
+      <defs>
+        <ChartFadeGradient
+          id={washGradientId}
+          color={colorToken}
+          topOpacity={washOpacity}
+          topStopRef={washTopStopRef}
+        />
+      </defs>
+      {dataKey !== undefined ? (
+        <RechartsArea
+          key={`line-${dataKey}-wash`}
+          type={type}
+          dataKey={dataKey}
+          stroke="none"
+          fill={`url(#${washGradientId})`}
+          // Full: the wash's own gradient carries its strength and its fade (Recharts' default is 0.6).
+          fillOpacity={1}
+          dot={false}
+          activeDot={false}
+          connectNulls={isSolidBridge}
+          legendType="none"
+          tooltipType="none"
+          animationBegin={animationBegin}
+          animationDuration={animationDuration}
+          hide={hide}
+          style={{ pointerEvents: 'none' }}
+        />
+      ) : null}
       {/*
        * The dashed bridge across null points is rendered by ChartLineWrapper's <Customized> layer
        * (NullBridgeLayer) as a curved path following the monotone spline, so it can span only the
@@ -218,7 +343,7 @@ const Line: React.FC<ChartLineProps> = ({
       <RechartsLine
         key={`line-${dataKey}-main`}
         stroke={colorToken}
-        strokeWidth={1.5}
+        strokeWidth={LINE_STROKE_WIDTH}
         strokeDasharray={strokeDasharray}
         type={type}
         dataKey={dataKey}
@@ -233,8 +358,13 @@ const Line: React.FC<ChartLineProps> = ({
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         hide={hide}
-        // Animated opacity using framer-motion
-        strokeOpacity={animatedOpacity}
+        shape={(curveProps: unknown) => (
+          <FadingCurve
+            curveProps={curveProps as CurveProps}
+            opacity={fadeOpacity}
+            fadeMemory={fadeMemory}
+          />
+        )}
         isAnimationActive={true}
         {...props}
       />
@@ -525,6 +655,7 @@ const ChartLineWrapper: React.FC<ChartLineWrapperProps & TestID & DataAnalyticsA
     return () => cleanups.forEach((cleanup) => cleanup());
   }, [data, chartLineOrder, hasDashedBridge, selectedDataKeys]);
 
+  const bridgeFadeMemory = useFadeMemory();
   const renderNullBridges = (): React.ReactElement | null => {
     if (bridgePaths.length === 0) return null;
     return (
@@ -534,17 +665,13 @@ const ChartLineWrapper: React.FC<ChartLineWrapperProps & TestID & DataAnalyticsA
           if (isHidden) return null;
           const isOtherLineHovered = hoveredDataKey !== null && hoveredDataKey !== dataKey;
           return (
-            <path
+            <NullBridgePath
               key={id}
+              bridgeId={id}
               d={d}
-              fill="none"
               stroke={stroke}
-              strokeWidth={1.5}
-              strokeDasharray={NULL_BRIDGE_DASHARRAY}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeOpacity={isOtherLineHovered ? 0.2 : 1}
-              style={{ transition: 'stroke-opacity 0.5s ease-in-out' }}
+              opacity={isOtherLineHovered ? CHART_FADE_OPACITY : 1}
+              fadeMemory={bridgeFadeMemory}
             />
           );
         })}
@@ -611,7 +738,8 @@ const ChartLineWrapper: React.FC<ChartLineWrapperProps & TestID & DataAnalyticsA
             yLabelPosition={display.yLabelPosition}
           >
             <RechartsResponsiveContainer width="100%" height="100%">
-              <RechartsLineChart
+              {/* A composed chart, so each line can draw its wash (an area) under it. */}
+              <RechartsComposedChart
                 data={data}
                 onMouseLeave={() => setHoveredDataKey(null)}
                 margin={CHART_MARGIN}
@@ -621,7 +749,7 @@ const ChartLineWrapper: React.FC<ChartLineWrapperProps & TestID & DataAnalyticsA
                 {lineChartModifiedChildrens}
                 {display.showBorder ? <ChartPlotBorder /> : null}
                 {hasDashedBridge ? <RechartsCustomized component={renderNullBridges} /> : null}
-              </RechartsLineChart>
+              </RechartsComposedChart>
             </RechartsResponsiveContainer>
           </ChartSurface>
         </BaseBox>

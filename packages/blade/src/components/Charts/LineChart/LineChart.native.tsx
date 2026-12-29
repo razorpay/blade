@@ -17,7 +17,6 @@ import Animated, {
   useAnimatedProps,
   withTiming,
   withDelay,
-  Easing,
 } from 'react-native-reanimated';
 import { useChartsColorTheme, assignDataColorMapping } from '../utils';
 import {
@@ -39,13 +38,28 @@ import type {
 } from '../CommonChartComponents/types';
 import { useWarnWebOnlyChartProps } from '../CommonChartComponents/chartDisplayOptions';
 import {
+  CHART_FADE_OPACITY,
+  HOVER_GUIDE_COLOR,
+  HOVER_GUIDE_WIDTH,
+  LINE_STROKE_WIDTH,
+  LINE_WASH_OPACITY,
   REFERENCE_BAND_DEFAULT_COLOR,
-  REFERENCE_BAND_FILL_OPACITY,
+  TOOLTIP_DOT_SIZE,
+  REFERENCE_BAND_TOP_OPACITY,
+  REFERENCE_BAND_BOTTOM_OPACITY,
 } from '../CommonChartComponents/tokens';
 import { componentIds } from './componentIds';
+import { getActiveDotStyle } from '../utils/activeDotStyle';
+import { ChartFadeGradient } from '../utils/ChartFadeGradient';
 import { LineChartContext } from './LineChartContext';
 import { monotoneInterpolate } from '../utils/nullBridgeUtils';
-import { buildBandAreaPath } from '../utils/referenceBandUtils';
+import {
+  buildBandAreaPath,
+  getPointBandEndFade,
+  getSeriesBandColorToken,
+} from '../utils/referenceBandUtils';
+import type { BandEndFade } from '../utils/referenceBandUtils';
+import { ReferenceBandEndFade } from '../utils/ReferenceBandEndFade';
 import type { ChartLineProps, ChartLineWrapperProps } from './types';
 import { useTheme } from '~components/BladeProvider';
 import { Text } from '~components/Typography';
@@ -60,6 +74,8 @@ import type { TestID, DataAnalyticsAttribute } from '~utils/types';
 import { makeAnalyticsAttribute } from '~utils/makeAnalyticsAttribute';
 import { metaAttribute } from '~utils/metaAttribute';
 import { useControllableState } from '~utils/useControllable';
+import { getChartTooltipSurface } from '../utils/chartTooltipSurface';
+import { ChartLegendSwatch } from '../utils/ChartLegendSwatch';
 
 // Animated SVG primitives — reanimated drives the draw-in reveal (clip width)
 // and the active/inactive dimming (strokeOpacity).
@@ -75,7 +91,6 @@ let uniqueChartCounter = 0;
 // space; it does not consume Blade's spacing tokens directly.
 const PLOT_PADDING = { top: 16, right: 16, bottom: 32, left: 40 };
 const Y_TICK_COUNT = 4;
-const LEGEND_DOT_SIZE = 10;
 const TICK_FONT_SIZE = 10;
 const AXIS_LABEL_FONT_SIZE = 11;
 const SECONDARY_LABEL_FONT_SIZE = 10;
@@ -87,12 +102,7 @@ const X_TICK_LABEL_GAP = 8;
 const TICK_LINE_HEIGHT = TICK_FONT_SIZE + 2;
 // Cap wrapped label rows so a very long label can't consume the whole chart.
 const MAX_TICK_LABEL_LINES = 3;
-const LINE_STROKE_WIDTH = 1.5;
 const DOT_RADIUS = 3;
-const ACTIVE_DOT_OUTER_RADIUS = 6;
-const ACTIVE_DOT_INNER_RADIUS = 3.5;
-// Opacity applied to non-hovered lines — matches web hover dim (0.2).
-const DIM_OPACITY = 0.2;
 
 /** Fixed tooltip width so wrapped labels are measured in the first layout pass. */
 const TOOLTIP_WIDTH = 160;
@@ -270,6 +280,7 @@ type BandGeometryNative = {
   id: string;
   d: string;
   color: string;
+  endFade: BandEndFade | null;
 };
 
 type TooltipFormatter = NonNullable<ChartTooltipProps['formatter']>;
@@ -645,6 +656,8 @@ type LineGeometry = {
 type LineSeriesProps = {
   geometry: LineGeometry;
   index: number;
+  /** All the lines of the chart, hidden ones too. They share the wash. */
+  totalLines: number;
   plotWidth: number;
   plotHeight: number;
   hoveredKey: string | null;
@@ -661,6 +674,7 @@ type LineSeriesProps = {
 const LineSeries = ({
   geometry,
   index,
+  totalLines,
   plotWidth,
   plotHeight,
   hoveredKey,
@@ -673,12 +687,14 @@ const LineSeries = ({
   const draw = useSharedValue(0);
   const dim = useSharedValue(1);
 
-  const duration = getIn(theme.motion, 'duration.xgentle');
+  // One entrance for every chart: motion.duration.gentle, as on web.
+  const duration = getIn(theme.motion, 'duration.gentle');
   const baseDelay = getIn(theme.motion, 'delay.gentle');
-  // Web: dashed/dotted lines begin later (LineChart.web.tsx:64-67).
+  // As on web, a dashed line starts once the solid line it continues has drawn.
   const beginDelay = line.strokeStyle === 'dashed' ? baseDelay + duration : baseDelay;
   const drawEasing = getIn(theme.motion, 'easing.standard');
-  const dimDuration = getIn(theme.motion, 'duration.gentle');
+  // The hover fade: motion.duration.quick on motion.easing.standard, as on web.
+  const dimDuration = getIn(theme.motion, 'duration.quick');
 
   useEffect(() => {
     draw.value = 0;
@@ -688,26 +704,37 @@ const LineSeries = ({
 
   useEffect(() => {
     const isOther = hoveredKey !== null && hoveredKey !== line.dataKey;
-    dim.value = withTiming(isOther ? DIM_OPACITY : 1, {
+    dim.value = withTiming(isOther ? CHART_FADE_OPACITY : 1, {
       duration: dimDuration,
-      // Parity with framer-motion 'easeInOut'.
-      easing: Easing.bezier(0.42, 0, 0.58, 1),
+      easing: drawEasing,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hoveredKey, line.dataKey, dimDuration]);
+  }, [hoveredKey, line.dataKey, dimDuration, drawEasing]);
 
   const clipProps = useAnimatedProps(() => ({ width: Math.max(0, plotWidth * draw.value) }));
   const dimProps = useAnimatedProps(() => ({ strokeOpacity: dim.value }));
+  const washDimProps = useAnimatedProps(() => ({ fillOpacity: dim.value }));
 
-  const segments = useMemo(() => buildSegments(points, line.connectNulls, line.connectNullsStyle), [
-    points,
-    line.connectNulls,
-    line.connectNullsStyle,
-  ]);
+  // Each segment's path, built once, and the wash under it: the path closed down to the baseline.
+  const segments = useMemo(
+    () =>
+      buildSegments(points, line.connectNulls, line.connectNullsStyle).map((segment) => {
+        const d = buildPath(segment.points, line.type);
+        const first = segment.points[0];
+        const last = segment.points[segment.points.length - 1];
+        const washD =
+          segment.isNullBridge || segment.points.length < 2
+            ? null
+            : `${d} L ${last.x} ${plotHeight} L ${first.x} ${plotHeight} Z`;
+        return { ...segment, d, washD };
+      }),
+    [points, line.connectNulls, line.connectNullsStyle, line.type, plotHeight],
+  );
   const dash = getStrokeDasharray(theme, line.strokeStyle);
   // Dash pattern for the stretch drawn across null points (only present for dashed bridges).
   const nullBridgeDash = '5 5';
   const clipId = `line-${chartId}-reveal-${index}`;
+  const washId = `line-${chartId}-wash-${index}`;
 
   return (
     <G>
@@ -715,13 +742,25 @@ const LineSeries = ({
         <ClipPath id={clipId}>
           <AnimatedRect x={0} y={0} height={plotHeight} animatedProps={clipProps} />
         </ClipPath>
+        {/* The wash under the line: its share of 18% of the colour, fading to nothing, as on web. */}
+        <ChartFadeGradient id={washId} color={color} topOpacity={LINE_WASH_OPACITY / totalLines} />
       </Defs>
       <G clipPath={`url(#${clipId})`}>
+        {segments.map((segment, segmentIndex) =>
+          segment.washD ? (
+            <AnimatedPath
+              key={`wash-${segmentIndex}`}
+              d={segment.washD}
+              fill={`url(#${washId})`}
+              animatedProps={washDimProps}
+            />
+          ) : null,
+        )}
         {segments.map((segment, segmentIndex) => (
           <AnimatedPath
             key={`segment-${segmentIndex}`}
             testID={`line-path-${line.dataKey}`}
-            d={buildPath(segment.points, line.type)}
+            d={segment.d}
             stroke={color}
             strokeWidth={LINE_STROKE_WIDTH}
             strokeDasharray={segment.isNullBridge ? nullBridgeDash : dash}
@@ -766,7 +805,7 @@ const ChartLineWrapper: React.FC<ChartLineWrapperProps & TestID & DataAnalyticsA
   valueFormat,
   ...restProps
 }) => {
-  const { theme } = useTheme();
+  const { theme, colorScheme } = useTheme();
   // `valueFormat` and the display props of the children work on web only.
   useWarnWebOnlyChartProps(
     { hasValueFormat: valueFormat !== undefined, children },
@@ -1056,6 +1095,18 @@ const ChartLineWrapper: React.FC<ChartLineWrapperProps & TestID & DataAnalyticsA
     return token ? getIn(theme.colors, token) : tickColor;
   };
 
+  // A line's own band: `rangeColor` as given, else the faintest step of the line's colour, so the
+  // band sits behind the line (as on web).
+  const resolveBandColor = (line: {
+    dataKey: string;
+    color?: ChartsCategoricalColorToken | ChartSequentialColorToken;
+    rangeColor?: ChartsCategoricalColorToken | ChartSequentialColorToken;
+  }): string => {
+    if (line.rangeColor) return getIn(theme.colors, line.rangeColor) as string;
+    const token = dataColorMapping[line.dataKey]?.colorToken ?? line.color;
+    return token ? (getIn(theme.colors, getSeriesBandColorToken(token)) as string) : tickColor;
+  };
+
   // Pixel geometry per visible line — shared by the line paths, the activeDot,
   // the scrub nearest-line lookup, and the tooltip.
   const lineGeometries = useMemo<LineGeometry[]>(() => {
@@ -1083,9 +1134,7 @@ const ChartLineWrapper: React.FC<ChartLineWrapperProps & TestID & DataAnalyticsA
           lowerDataKey: line.rangeLowerDataKey,
           upperDataKey: line.rangeUpperDataKey,
           name: line.rangeName ?? 'Industry range',
-          fillColor: line.rangeColor
-            ? (getIn(theme.colors, line.rangeColor) as string)
-            : resolveColor(line.dataKey, line.color),
+          fillColor: resolveBandColor(line),
           showLegend: line.showRangeLegend ?? line.showLegend,
         });
       }
@@ -1126,6 +1175,7 @@ const ChartLineWrapper: React.FC<ChartLineWrapperProps & TestID & DataAnalyticsA
           id: band.id,
           d,
           color: band.fillColor,
+          endFade: getPointBandEndFade(upper),
         };
       })
       .filter((band): band is BandGeometryNative => band !== null);
@@ -1334,9 +1384,7 @@ const ChartLineWrapper: React.FC<ChartLineWrapperProps & TestID & DataAnalyticsA
         bands.push({
           id: line.dataKey,
           name: line.rangeName ?? 'Industry range',
-          fillColor: line.rangeColor
-            ? (getIn(theme.colors, line.rangeColor) as string)
-            : resolveColor(line.dataKey, line.color),
+          fillColor: resolveBandColor(line),
         });
       }
     });
@@ -1491,21 +1539,50 @@ const ChartLineWrapper: React.FC<ChartLineWrapperProps & TestID & DataAnalyticsA
 
                   {/* Reference bands — painted before the lines so they sit behind them. One per
                       line with a range (color-matched), plus the standalone band. */}
-                  {bandGeometries.map((band) => (
-                    <Path
-                      key={`reference-band-${band.id}`}
-                      d={band.d}
-                      fill={band.color}
-                      fillOpacity={REFERENCE_BAND_FILL_OPACITY}
-                      stroke="none"
+                  {bandGeometries.map((band, bandIndex) => {
+                    const fillId = `${chartId}-reference-band-${bandIndex}`;
+                    const fadeId = `${chartId}-reference-band-ends-${bandIndex}`;
+                    return (
+                      <G key={`reference-band-${band.id}`}>
+                        <Defs>
+                          <ChartFadeGradient
+                            id={fillId}
+                            color={band.color}
+                            topOpacity={REFERENCE_BAND_TOP_OPACITY}
+                            bottomOpacity={REFERENCE_BAND_BOTTOM_OPACITY}
+                          />
+                          {band.endFade ? (
+                            <ReferenceBandEndFade id={fadeId} fade={band.endFade} />
+                          ) : null}
+                        </Defs>
+                        <Path
+                          d={band.d}
+                          fill={`url(#${fillId})`}
+                          mask={band.endFade ? `url(#${fadeId})` : undefined}
+                          stroke="none"
+                        />
+                      </G>
+                    );
+                  })}
+
+                  {/* The hover guide: a 1px line at the scrubbed point, top to bottom of the plot. */}
+                  {activeIndex !== undefined ? (
+                    <Line
+                      x1={xForIndex(activeIndex)}
+                      x2={xForIndex(activeIndex)}
+                      y1={0}
+                      y2={plotHeight}
+                      stroke={getIn(theme.colors, HOVER_GUIDE_COLOR)}
+                      strokeWidth={HOVER_GUIDE_WIDTH}
                     />
-                  ))}
+                  ) : null}
 
                   {lineGeometries.map((geometry, idx) => (
                     <LineSeries
                       key={`line-${geometry.line.dataKey}`}
                       geometry={geometry}
                       index={idx}
+                      totalLines={allLines.length}
                       plotWidth={plotWidth}
                       plotHeight={plotHeight}
                       hoveredKey={hoveredKey}
@@ -1522,23 +1599,12 @@ const ChartLineWrapper: React.FC<ChartLineWrapperProps & TestID & DataAnalyticsA
                         const point = geometry.points[activeIndex];
                         if (!point || point.value === null) return null;
                         return (
-                          <G key={`active-dot-${geometry.line.dataKey}`}>
-                            <Circle
-                              cx={point.x}
-                              cy={point.y}
-                              r={ACTIVE_DOT_OUTER_RADIUS}
-                              fill={geometry.color}
-                              fillOpacity={0.2}
-                            />
-                            <Circle
-                              cx={point.x}
-                              cy={point.y}
-                              r={ACTIVE_DOT_INNER_RADIUS}
-                              fill={geometry.color}
-                              stroke={getIn(theme.colors, 'surface.background.gray.intense')}
-                              strokeWidth={1.5}
-                            />
-                          </G>
+                          <Circle
+                            key={`active-dot-${geometry.line.dataKey}`}
+                            cx={point.x}
+                            cy={point.y}
+                            {...getActiveDotStyle(theme, geometry.color)}
+                          />
                         );
                       })
                     : null}
@@ -1739,17 +1805,7 @@ const ChartLineWrapper: React.FC<ChartLineWrapperProps & TestID & DataAnalyticsA
                     ),
                   ),
                   width: TOOLTIP_WIDTH,
-                  backgroundColor: getIn(theme.colors, 'surface.icon.staticBlack.normal'),
-                  borderRadius: theme.border.radius.large,
-                  borderWidth: 1,
-                  borderColor: getIn(theme.colors, 'surface.border.gray.muted'),
-                  paddingHorizontal: theme.spacing[4],
-                  paddingVertical: theme.spacing[4],
-                  shadowColor: getIn(theme.colors, 'surface.icon.staticBlack.normal'),
-                  shadowOpacity: 0.2,
-                  shadowRadius: 4,
-                  shadowOffset: { width: 0, height: 2 },
-                  elevation: 4,
+                  ...getChartTooltipSurface(theme, colorScheme),
                 }}
               >
                 {activeLabel ? (
@@ -1771,20 +1827,20 @@ const ChartLineWrapper: React.FC<ChartLineWrapperProps & TestID & DataAnalyticsA
                   >
                     <View
                       style={{
-                        width: 8,
-                        height: 8,
-                        borderRadius: 2,
+                        width: TOOLTIP_DOT_SIZE,
+                        height: TOOLTIP_DOT_SIZE,
+                        borderRadius: TOOLTIP_DOT_SIZE / 2,
                         backgroundColor: row.color,
                         marginRight: theme.spacing[2],
                         marginTop: 3,
                       }}
                     />
                     <View style={{ flex: 1, marginRight: theme.spacing[2] }}>
-                      <Text size="xsmall" color="surface.text.staticWhite.normal">
+                      <Text size="xsmall" color="surface.text.staticWhite.subtle">
                         {row.label}
                       </Text>
                       {row.range ? (
-                        <Text size="xsmall" color="surface.text.staticWhite.muted">
+                        <Text size="xsmall" color="surface.text.staticWhite.subtle">
                           {row.range.name}
                         </Text>
                       ) : null}
@@ -1801,7 +1857,7 @@ const ChartLineWrapper: React.FC<ChartLineWrapperProps & TestID & DataAnalyticsA
                       {row.range ? (
                         <Text
                           size="xsmall"
-                          color="surface.text.staticWhite.muted"
+                          color="surface.text.staticWhite.subtle"
                           textAlign="right"
                         >
                           {row.range.text}
@@ -1855,15 +1911,23 @@ const ChartLineWrapper: React.FC<ChartLineWrapperProps & TestID & DataAnalyticsA
                     }}
                     {...metaAttribute({ name: `chart-legend-item-${line.dataKey}` })}
                   >
-                    <View
-                      style={{
-                        width: LEGEND_DOT_SIZE,
-                        height: LEGEND_DOT_SIZE,
-                        borderRadius: theme.border.radius['2xsmall'],
-                        backgroundColor: swatchColor,
-                        marginRight: theme.spacing[2],
-                      }}
-                    />
+                    {/* A short line in the series' own style (dash included), as on web. */}
+                    <Svg
+                      width={theme.spacing[5]}
+                      height={theme.spacing[4]}
+                      style={{ marginRight: theme.spacing[3] }}
+                      testID={`legend-swatch-${line.dataKey}`}
+                    >
+                      <Line
+                        x1={0}
+                        x2={theme.spacing[5]}
+                        y1={theme.spacing[4] / 2}
+                        y2={theme.spacing[4] / 2}
+                        stroke={swatchColor}
+                        strokeWidth={theme.border.width.thicker}
+                        strokeDasharray={getStrokeDasharray(theme, line.strokeStyle)}
+                      />
+                    </Svg>
                     <Text size="small" color="surface.text.gray.muted">
                       {line.name ?? line.dataKey}
                     </Text>
@@ -1884,16 +1948,15 @@ const ChartLineWrapper: React.FC<ChartLineWrapperProps & TestID & DataAnalyticsA
                   }}
                   {...metaAttribute({ name: `chart-legend-item-reference-band-${band.id}` })}
                 >
-                  <View
-                    style={{
-                      width: LEGEND_DOT_SIZE,
-                      height: LEGEND_DOT_SIZE,
-                      borderRadius: theme.border.radius['2xsmall'],
-                      backgroundColor: band.fillColor,
-                      opacity: REFERENCE_BAND_FILL_OPACITY,
-                      marginRight: theme.spacing[2],
-                    }}
-                  />
+                  <View style={{ marginRight: theme.spacing[3] }}>
+                    {/* The band's own 80% to 24% fade, as on web. */}
+                    <ChartLegendSwatch
+                      startColor={band.fillColor}
+                      endColor={band.fillColor}
+                      startOpacity={REFERENCE_BAND_TOP_OPACITY}
+                      endOpacity={REFERENCE_BAND_BOTTOM_OPACITY}
+                    />
+                  </View>
                   <Text size="small" color="surface.text.gray.muted">
                     {band.name}
                   </Text>

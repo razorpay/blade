@@ -1,4 +1,7 @@
 import React from 'react';
+import { fireEvent } from '@testing-library/react-native';
+import { Pressable } from 'react-native';
+import { LinearGradient, Path } from 'react-native-svg';
 import {
   ChartBar,
   ChartBarWrapper,
@@ -52,5 +55,23 @@ describe('<ChartBarWrapper /> (native)', () => {
       </ChartBarWrapper>,
     );
     expect(toJSON()).toMatchSnapshot();
+  });
+
+  it('should give each series its own gradient when keys differ only in punctuation', () => {
+    const { UNSAFE_getByType: getByType, UNSAFE_getAllByType: getAllByType } = renderWithTheme(
+      <ChartBarWrapper data={[{ month: 'Jan', 'a-b': 100, ab: 50 }]}>
+        <ChartBar dataKey="a-b" />
+        <ChartBar dataKey="ab" />
+      </ChartBarWrapper>,
+    );
+    fireEvent(getByType(Pressable), 'layout', {
+      nativeEvent: { layout: { width: 400, height: 300 } },
+    });
+
+    const gradientIds = getAllByType(LinearGradient).map(({ props }) => props.id);
+    expect(new Set(gradientIds).size).toBe(2);
+    expect(getAllByType(Path).map(({ props }) => props.fill)).toEqual(
+      gradientIds.map((id) => `url(#${id})`),
+    );
   });
 });

@@ -16,11 +16,9 @@ import {
   formatChartValueCompact,
   formatChartValueFull,
   getHighestColorInRange,
-  isSequentialColor,
   isWholeNumberData,
   readDataKey,
   sanitizeString,
-  totalChartColors,
 } from '../utils';
 import type {
   ChartReferenceLineProps,
@@ -52,6 +50,10 @@ import {
   REFERENCE_BAND_LOWER_CLASS,
   REFERENCE_BAND_UPPER_CLASS,
   X_LABEL_ASCENT_EM,
+  REFERENCE_BAND_TOP_OPACITY,
+  REFERENCE_BAND_BOTTOM_OPACITY,
+  TOOLTIP_DOT_SIZE,
+  HOVER_GUIDE_WIDTH,
   componentId,
 } from './tokens';
 import { calculateTextWidth, measureTextWidth, truncateToFit, truncateToWidth } from './utils';
@@ -72,24 +74,12 @@ import { useTheme } from '~components/BladeProvider';
 import { assignWithoutSideEffects } from '~utils/assignWithoutSideEffects';
 import { useControllableState } from '~utils/useControllable';
 import { logger } from '~utils/logger';
+import { getChartTooltipSurface } from '../utils/chartTooltipSurface';
+import { getLegendSwatchFade } from '../utils/legendSwatchFade';
+import { ChartLegendSwatch } from '../utils/ChartLegendSwatch';
 
 /**
- * Helper function to get the appropriate color for chart elements (tooltip, legend)
- *
- * This function resolves the color token for chart elements based on the chart type and color mapping.
- * The logic varies by chart type:
- * - For line/area charts: Returns the mapped color directly if it's not a custom color.
- *   If it is a custom color, it maps to the highest color in the range (unless it's sequential).
- * - For sequential colors: Returns the mapped color as-is
- * - For other cases: Uses getHighestColorInRange to get the highest intensity color from the range,
- *   with special handling for donut charts when custom colors are used or when there are more
- *   data points than the default color palette
- *
- * @param dataKey - The data key for the chart element
- * @param name - The name/value of the chart element
- * @param dataColorMapping - Color mapping object
- * @param chartName - Type of chart (line, area, donut, etc.)
- * @returns The resolved color token
+ * The colour of a series or slice in the legend and tooltip: the colour its mark is drawn in.
  */
 const getChartColor = (
   dataKey: string,
@@ -98,29 +88,16 @@ const getChartColor = (
   chartName: string | undefined,
 ): ChartColorToken => {
   const colorKey = chartName === 'donut' ? sanitizeString(name ?? '') : dataKey;
-  const mappedColorData = dataColorMapping?.[colorKey ?? ''];
+  // A key can have no colour for a moment, for example while a donut's nameKey changes.
+  const {
+    colorToken = 'data.background.categorical.azure.faint' as ChartColorToken,
+    isCustomColor,
+  } = dataColorMapping[colorKey] ?? {};
 
-  // Handle case where mappedColorData is undefined (e.g., during dynamic nameKey changes)
-  if (!mappedColorData) {
-    return 'data.background.categorical.azure.faint' as ChartColorToken;
-  }
-
-  const mappedColor = mappedColorData.colorToken;
-  const isCustomColor = mappedColorData.isCustomColor;
-
-  if ((chartName === 'line' || chartName === 'area') && !isCustomColor) {
-    return mappedColor;
-  }
-
-  if (mappedColor && isSequentialColor(mappedColor)) {
-    return mappedColor ?? 'data.background.categorical.azure.faint';
-  }
-  return getHighestColorInRange({
-    colorToken: mappedColor ?? ('data.background.categorical.azure.faint' as ChartColorToken),
-    followIntensityMapping:
-      chartName === 'donut' &&
-      (isCustomColor || Object.keys(dataColorMapping).length > totalChartColors),
-  });
+  // An area draws a custom colour in its darkest step. Every other mark uses the colour as given.
+  return chartName === 'area' && isCustomColor
+    ? getHighestColorInRange({ colorToken })
+    : colorToken;
 };
 
 /**
@@ -1018,17 +995,17 @@ const CustomTooltip = ({
         <Box display="flex" gap="spacing.3" alignItems="center" justifyContent="center">
           <div
             style={{
-              width: theme.spacing[4],
-              height: theme.spacing[4],
+              width: TOOLTIP_DOT_SIZE,
+              height: TOOLTIP_DOT_SIZE,
               backgroundColor: getIn(theme.colors, toolTipColor),
-              borderRadius: theme.border.radius.small,
+              borderRadius: TOOLTIP_DOT_SIZE / 2,
             }}
           />
-          <Text size="small" weight="regular" color="surface.text.staticWhite.normal">
+          <Text size="small" weight="regular" color="surface.text.staticWhite.subtle">
             {displayName}
           </Text>
         </Box>
-        <Text size="small" weight="regular" color="surface.text.staticWhite.normal">
+        <Text size="small" weight="semibold" color="surface.text.staticWhite.normal">
           {displayValue}
         </Text>
       </Box>
@@ -1038,15 +1015,14 @@ const CustomTooltip = ({
           alignItems="center"
           justifyContent="space-between"
           gap="spacing.4"
-          // Indents the range row to start exactly under the series name above it: the colour
-          // swatch (spacing.4) plus the gap between it and the name (spacing.3). spacing.5 (16px)
-          // was 4px short of that sum (20px), leaving the label visibly adrift to the left.
-          paddingLeft="spacing.6"
+          // Indents the range row to start exactly under the series name above it: the 8px colour
+          // dot plus the spacing.3 gap (8px) is 16px, spacing.5.
+          paddingLeft="spacing.5"
         >
-          <Text size="xsmall" weight="regular" color="surface.text.staticWhite.muted">
+          <Text size="xsmall" weight="regular" color="surface.text.staticWhite.subtle">
             {range?.rangeName ?? 'Industry'}
           </Text>
-          <Text size="xsmall" weight="regular" color="surface.text.staticWhite.muted">
+          <Text size="xsmall" weight="regular" color="surface.text.staticWhite.subtle">
             {/* `valueFormat`: the band bounds in full, as the series value above. */}
             {valueFormat
               ? `${formatChartValueFull(lowerValue, valueFormat)}–${formatChartValueFull(
@@ -1062,8 +1038,11 @@ const CustomTooltip = ({
 };
 
 const ChartTooltip: React.FC<ChartTooltipProps> = (props) => {
-  const { theme } = useTheme();
-  const { valueFormat } = useCommonChartComponentsContext();
+  const { theme, colorScheme } = useTheme();
+  const { valueFormat, chartName } = useCommonChartComponentsContext();
+  // Line and area charts show a 1px guide at the hovered point. Other charts draw no cursor: a bar
+  // chart's cursor is a rectangle, which a stroke would outline.
+  const hasHoverGuide = chartName === 'line' || chartName === 'area';
   // `valueFormat` on the wrapper: full values, unless the tooltip has its own formatter.
   const formatter: ChartTooltipProps['formatter'] =
     props.formatter ??
@@ -1073,14 +1052,7 @@ const ChartTooltip: React.FC<ChartTooltipProps> = (props) => {
       content={({ payload, label }) => {
         const filteredPayLoad = payload.filter((item) => item.type !== 'none');
         return (
-          <div
-            style={{
-              backgroundColor: theme.colors.surface.icon.staticBlack.normal,
-              borderRadius: theme.border.radius.large,
-              border: `1px solid ${theme.colors.surface.border.gray.muted}`,
-              padding: theme.spacing[4],
-            }}
-          >
+          <div style={getChartTooltipSurface(theme, colorScheme)}>
             <Heading size="small" weight="semibold" color="surface.text.staticWhite.normal">
               {/* recharts' `labelFormatter`, as the X axis has `tickFormatter`. */}
               {props.labelFormatter ? props.labelFormatter(label, payload) : label}
@@ -1099,7 +1071,15 @@ const ChartTooltip: React.FC<ChartTooltipProps> = (props) => {
           </div>
         );
       }}
-      cursor={{ fill: 'transparent', stroke: 'transparent' }}
+      cursor={
+        hasHoverGuide
+          ? {
+              fill: 'transparent',
+              stroke: theme.colors.surface.text.gray.muted,
+              strokeWidth: HOVER_GUIDE_WIDTH,
+            }
+          : { fill: 'transparent', stroke: 'transparent' }
+      }
       {...props}
     />
   );
@@ -1156,6 +1136,8 @@ const LegendItem = ({
   // A line chart shows each series as a line in its own stroke style, with the dash of the
   // `border.style` token. Area, bar and donut keep the square.
   const isLineSwatch = chartName === 'line';
+  // Area, bar and donut swatches fade like their marks.
+  const legendFade = getLegendSwatchFade(legendColor, chartName);
   const lineStrokeStyle = lineStrokeStyles?.[entry.dataKey] ?? 'solid';
   const lineDash =
     lineStrokeStyle === 'solid' ? undefined : theme.border.style[lineStrokeStyle].join(' ');
@@ -1197,17 +1179,14 @@ const LegendItem = ({
             />
           </svg>
         ) : (
-          <span
-            style={{
-              backgroundColor: getIn(theme.colors, legendColor),
-              width: theme.spacing[4],
-              height: theme.spacing[4],
-              display: 'inline-block',
-              borderRadius: theme.border.radius['2xsmall'],
-            }}
+          <ChartLegendSwatch
+            startColor={getIn(theme.colors, legendFade.startToken)}
+            endColor={getIn(theme.colors, legendFade.endToken)}
+            startOpacity={legendFade.startOpacity}
+            endOpacity={legendFade.endOpacity}
           />
         )}
-        <Text size="medium" color="surface.text.gray.muted">
+        <Text size="small" color="surface.text.gray.muted">
           {entry.value}
         </Text>
       </Box>
@@ -1235,17 +1214,14 @@ const ReferenceBandLegendSwatch = (): JSX.Element | null => {
           key={`reference-band-${index}`}
         >
           <Box display="flex" gap="spacing.3" justifyContent="center" alignItems="center">
-            <span
-              style={{
-                backgroundColor: getIn(theme.colors, band.color),
-                opacity: band.fillOpacity,
-                width: theme.spacing[4],
-                height: theme.spacing[4],
-                display: 'inline-block',
-                borderRadius: theme.border.radius['2xsmall'],
-              }}
+            <ChartLegendSwatch
+              startColor={getIn(theme.colors, band.color)}
+              endColor={getIn(theme.colors, band.color)}
+              // A band's swatch takes the band's own 80% to 24% fade.
+              startOpacity={REFERENCE_BAND_TOP_OPACITY}
+              endOpacity={REFERENCE_BAND_BOTTOM_OPACITY}
             />
-            <Text size="medium" color="surface.text.gray.muted">
+            <Text size="small" color="surface.text.gray.muted">
               {band.name}
             </Text>
           </Box>
@@ -1731,4 +1707,5 @@ export {
   ChartReferenceLine,
   ChartReferenceBand,
   ChartPlotBorder,
+  useRenderOnFontLoad,
 };
