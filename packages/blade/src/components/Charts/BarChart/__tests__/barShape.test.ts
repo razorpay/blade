@@ -1,4 +1,10 @@
-import { getBarGradient, getBarPath, getBarValueEnd, getStackPosition } from '../barShape';
+import {
+  getBarGradient,
+  getBarPath,
+  getBarSize,
+  getBarValueEnd,
+  getStackPosition,
+} from '../barShape';
 
 describe('barShape', () => {
   it('should find the value end of a bar from its layout and sign', () => {
@@ -86,5 +92,28 @@ describe('barShape', () => {
       isBase: false,
       isOuter: true,
     });
+  });
+});
+
+describe('getBarSize', () => {
+  const size = (plotSize: number, isHorizontalBar = false): number | undefined =>
+    getBarSize({ plotSize, categoryCount: 5, barsPerGroup: 3, isHorizontalBar });
+
+  it('should be 16px for a column and 20px for a horizontal bar when there is room', () => {
+    expect(size(1000)).toBe(16);
+    expect(size(1000, true)).toBe(20);
+  });
+
+  it('should shrink so the bars, their 4px gaps and a fifth of empty space fit', () => {
+    // 50px a category, 40px for the group, 32px for three bars.
+    expect(size(250)).toBe(10);
+    expect(size(250, true)).toBe(10);
+  });
+
+  it('should leave it to recharts when the bars cannot fit or there is no data', () => {
+    expect(size(50)).toBeUndefined();
+    expect(
+      getBarSize({ plotSize: 500, categoryCount: 0, barsPerGroup: 0, isHorizontalBar: false }),
+    ).toBeUndefined();
   });
 });

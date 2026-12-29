@@ -5,6 +5,7 @@ import {
   Line as RechartsLine,
   Customized as RechartsCustomized,
   ResponsiveContainer as RechartsResponsiveContainer,
+  usePlotArea,
 } from 'recharts';
 import { useChartsColorTheme, assignDataColorMapping } from '../utils';
 import { CommonChartComponentsContext } from '../CommonChartComponents';
@@ -37,7 +38,13 @@ import {
   barSeriesClass,
   BAR_RANGE_DEFAULT_NAME,
 } from './tokens';
-import { getBarGradient, getBarPath, getBarValueEnd, getStackPosition } from './barShape';
+import {
+  getBarGradient,
+  getBarPath,
+  getBarSize,
+  getBarValueEnd,
+  getStackPosition,
+} from './barShape';
 import type { BarValueEnd } from './barShape';
 import getIn from '~utils/lodashButBetter/get';
 import { makeAnalyticsAttribute } from '~utils/makeAnalyticsAttribute';
@@ -86,6 +93,27 @@ const BarFill = ({
     cssProperty: 'fillOpacity',
   });
   return <path ref={ref} d={d} fill={fill} fillOpacity={fillOpacity} />;
+};
+
+// A recharts bar that is sized to sit `BAR_GAP` from the next one (see `getBarSize`). It is its own
+// component because `usePlotArea` can give a new object on any chart update: only this renders
+// again then, and recharts' memoised bar stops there unless the size changed.
+const SizedBar = ({
+  barSize,
+  ...rest
+}: React.ComponentProps<typeof RechartsBar>): React.ReactElement => {
+  const { layout, barsPerGroup = 1, categoryCount = 0 } = useBarChartContext();
+  const plotArea = usePlotArea();
+  const isHorizontalBar = layout === 'vertical';
+  const fittedSize = plotArea
+    ? getBarSize({
+        plotSize: isHorizontalBar ? plotArea.height : plotArea.width,
+        categoryCount,
+        barsPerGroup,
+        isHorizontalBar,
+      })
+    : undefined;
+  return <RechartsBar {...rest} barSize={barSize ?? fittedSize} />;
 };
 
 // Bar component - resolves Blade color tokens to actual colors
@@ -229,7 +257,7 @@ const _ChartBar: React.FC<ChartBarProps> = React.memo(
           })}
         </defs>
         {boundSeries}
-        <RechartsBar
+        <SizedBar
           {...rest}
           className={seriesKey ? barSeriesClass(seriesKey) : undefined}
           fill={fill}
@@ -517,6 +545,19 @@ const ChartBarWrapper: React.FC<ChartBarWrapperProps & TestID & DataAnalyticsAtt
     stackSignature,
   ]);
 
+  // A stack takes one place in the group, and a bar hidden from the legend takes none.
+  const barsPerGroup = useMemo(() => {
+    const places = new Set<string | number>();
+    React.Children.forEach(children, (child, index) => {
+      if (!React.isValidElement(child) || getComponentId(child) !== componentIds.chartBar) return;
+      const { stackId, dataKey } = child.props as ChartBarProps;
+      if (selectedDataKeys && !selectedDataKeys.includes(dataKey as string)) return;
+      places.add(stackId === undefined ? index : `stack-${stackId}`);
+    });
+    return places.size;
+  }, [children, selectedDataKeys]);
+  const categoryCount = data?.length ?? 0;
+
   const barChartContextValue = useMemo(
     () => ({
       layout,
@@ -528,6 +569,8 @@ const ChartBarWrapper: React.FC<ChartBarWrapperProps & TestID & DataAnalyticsAtt
       setHoveredBar,
       hasReferenceBand,
       stackDataKeys,
+      barsPerGroup,
+      categoryCount,
     }),
     [
       layout,
@@ -538,6 +581,8 @@ const ChartBarWrapper: React.FC<ChartBarWrapperProps & TestID & DataAnalyticsAtt
       hoveredBarIndex,
       hasReferenceBand,
       stackDataKeys,
+      barsPerGroup,
+      categoryCount,
     ],
   );
 
@@ -545,7 +590,8 @@ const ChartBarWrapper: React.FC<ChartBarWrapperProps & TestID & DataAnalyticsAtt
     <RechartsResponsiveContainer width="100%" height="100%">
       <RechartsBarChart
         // Bars are at most 16px wide (20px for a horizontal bar), 4px apart within a group. The rest
-        // of each category's space is the gap between groups.
+        // of each category's space is the gap between groups. Each bar sets its own size to keep that
+        // gap (see `SizedBar`); the maximum here is for when it can't.
         maxBarSize={layout === 'vertical' ? HORIZONTAL_BAR_MAX_SIZE : BAR_MAX_SIZE}
         barGap={BAR_GAP}
         onMouseMove={(state) => {
