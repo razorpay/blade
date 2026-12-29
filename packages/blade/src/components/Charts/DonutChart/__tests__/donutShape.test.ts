@@ -85,4 +85,18 @@ describe('donutShape', () => {
       }).map((stop) => stop.colorToken),
     ).toEqual(['data.background.sequential.red.500', 'data.background.sequential.red.500']);
   });
+
+  it('should never run a light colour backwards: subtle fades to faint, and faint is flat', () => {
+    const stepsOf = (step: 'faint' | 'subtle' | 'moderate' | 'strong'): string[] =>
+      getDonutGradientStops({
+        innerRadius: 60,
+        outerRadius: 90,
+        colorToken: `data.background.categorical.blue.${step}` as const,
+      }).map((stop) => stop.colorToken.split('.').pop()!);
+    // From the hole to the edge.
+    expect(stepsOf('faint')).toEqual(['faint', 'faint']);
+    expect(stepsOf('subtle')).toEqual(['faint', 'subtle']);
+    expect(stepsOf('moderate')).toEqual(['subtle', 'moderate']);
+    expect(stepsOf('strong')).toEqual(['subtle', 'strong']);
+  });
 });

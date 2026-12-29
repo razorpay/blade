@@ -101,8 +101,9 @@ const getDonutSlice = ({
 /**
  * The two stops of a slice's radial gradient. The gradient is centred on the ring with the outer
  * radius as its radius: the light stop sits at the hole (`innerRadius / outerRadius`), the colour
- * at the edge. The light end of a categorical colour is its `.subtle` step. A sequential colour
- * has no such step, so its slice stays flat.
+ * at the edge. The light end of a categorical colour is its `.subtle` step. The two lightest steps end
+ * at `.faint` instead: `.subtle` fades to it, and `.faint` stays flat, as no step is lighter. A
+ * sequential colour has no such steps, so its slice stays flat.
  */
 const getDonutGradientStops = ({
   innerRadius,
@@ -113,9 +114,10 @@ const getDonutGradientStops = ({
   outerRadius: number;
   colorToken: ChartColorToken;
 }): { offset: number; colorToken: ChartColorToken }[] => {
-  const categorical = colorToken.match(/^(data\.background\.categorical\.[^.]+)\.[^.]+$/);
-  const lightColorToken = categorical
-    ? ((`${categorical[1]}.subtle` as unknown) as ChartColorToken)
+  const [, hue, step] = colorToken.match(/^(data\.background\.categorical\.[^.]+)\.([^.]+)$/) ?? [];
+  const lightStep = step === 'faint' || step === 'subtle' ? 'faint' : 'subtle';
+  const lightColorToken = hue
+    ? ((`${hue}.${lightStep}` as unknown) as ChartColorToken)
     : colorToken;
   return [
     { offset: outerRadius > 0 ? innerRadius / outerRadius : 0, colorToken: lightColorToken },
