@@ -527,4 +527,33 @@ describe('<ChartLineWrapper /> web-only props (native)', () => {
     expect(warn).not.toHaveBeenCalledWith(expect.stringContaining('works on web only'));
     warn.mockRestore();
   });
+
+  it('should share the wash between all the lines, hidden ones too', () => {
+    const getWashAlphas = (ui: React.ReactElement): number[] => {
+      const { getByTestId, toJSON } = renderWithTheme(ui);
+      fireLayout(getByTestId('wash-layout'));
+      // react-native-svg packs a stop's opacity into the top 8 bits of its colour.
+      const washes = JSON.stringify(toJSON()).matchAll(
+        /"name":"line-[^"]*-wash-\d+"[^}]*?"gradient":\[0,(-?\d+)/g,
+      );
+      return Array.from(washes, ([, color]) => Math.floor(Number(color) / 2 ** 24));
+    };
+
+    expect(
+      getWashAlphas(
+        <ChartLineWrapper data={mockData} testID="wash">
+          <ChartLine dataKey="sales" />
+        </ChartLineWrapper>,
+      ),
+    ).toEqual([Math.round(0.18 * 255)]);
+    expect(
+      getWashAlphas(
+        <ChartLineWrapper data={mockData} testID="wash">
+          <ChartLegend selectedDataKeys={['sales']} />
+          <ChartLine dataKey="sales" />
+          <ChartLine dataKey="profit" />
+        </ChartLineWrapper>,
+      ),
+    ).toEqual([Math.round(0.09 * 255)]);
+  });
 });
