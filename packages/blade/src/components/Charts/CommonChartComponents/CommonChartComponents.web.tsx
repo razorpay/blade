@@ -1018,10 +1018,10 @@ const CustomTooltip = ({
           // dot plus the spacing.3 gap (8px) is 16px, spacing.5.
           paddingLeft="spacing.5"
         >
-          <Text size="xsmall" weight="regular" color="surface.text.staticWhite.muted">
+          <Text size="xsmall" weight="regular" color="surface.text.staticWhite.subtle">
             {range?.rangeName ?? 'Industry'}
           </Text>
-          <Text size="xsmall" weight="regular" color="surface.text.staticWhite.muted">
+          <Text size="xsmall" weight="regular" color="surface.text.staticWhite.subtle">
             {/* `valueFormat`: the band bounds in full, as the series value above. */}
             {valueFormat
               ? `${formatChartValueFull(lowerValue, valueFormat)}–${formatChartValueFull(

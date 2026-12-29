@@ -1778,7 +1778,7 @@ const ChartLineWrapper: React.FC<ChartLineWrapperProps & TestID & DataAnalyticsA
                         {row.label}
                       </Text>
                       {row.range ? (
-                        <Text size="xsmall" color="surface.text.staticWhite.muted">
+                        <Text size="xsmall" color="surface.text.staticWhite.subtle">
                           {row.range.name}
                         </Text>
                       ) : null}
@@ -1795,7 +1795,7 @@ const ChartLineWrapper: React.FC<ChartLineWrapperProps & TestID & DataAnalyticsA
                       {row.range ? (
                         <Text
                           size="xsmall"
-                          color="surface.text.staticWhite.muted"
+                          color="surface.text.staticWhite.subtle"
                           textAlign="right"
                         >
                           {row.range.text}
