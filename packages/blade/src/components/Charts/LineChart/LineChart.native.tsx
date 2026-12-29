@@ -655,6 +655,8 @@ type LineGeometry = {
 type LineSeriesProps = {
   geometry: LineGeometry;
   index: number;
+  /** All the lines of the chart, hidden ones too. They share the wash. */
+  totalLines: number;
   plotWidth: number;
   plotHeight: number;
   hoveredKey: string | null;
@@ -671,6 +673,7 @@ type LineSeriesProps = {
 const LineSeries = ({
   geometry,
   index,
+  totalLines,
   plotWidth,
   plotHeight,
   hoveredKey,
@@ -737,8 +740,8 @@ const LineSeries = ({
         <ClipPath id={clipId}>
           <AnimatedRect x={0} y={0} height={plotHeight} animatedProps={clipProps} />
         </ClipPath>
-        {/* The wash under the line: its colour at 18% at the top, fading to nothing, as on web. */}
-        <ChartFadeGradient id={washId} color={color} topOpacity={LINE_WASH_OPACITY} />
+        {/* The wash under the line: its share of 18% of the colour, fading to nothing, as on web. */}
+        <ChartFadeGradient id={washId} color={color} topOpacity={LINE_WASH_OPACITY / totalLines} />
       </Defs>
       <G clipPath={`url(#${clipId})`}>
         {segments.map((segment, segmentIndex) =>
@@ -1577,6 +1580,7 @@ const ChartLineWrapper: React.FC<ChartLineWrapperProps & TestID & DataAnalyticsA
                       key={`line-${geometry.line.dataKey}`}
                       geometry={geometry}
                       index={idx}
+                      totalLines={allLines.length}
                       plotWidth={plotWidth}
                       plotHeight={plotHeight}
                       hoveredKey={hoveredKey}

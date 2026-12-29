@@ -149,7 +149,7 @@ const Line: React.FC<ChartLineProps> = ({
   connectNullsStyle = 'solid',
   _index,
   _colorTheme,
-  _totalLines,
+  _totalLines = 1,
   hide,
   dataKey,
   // `rangeLowerDataKey` / `rangeUpperDataKey` drive this line's invisible bound lines below. The
@@ -191,7 +191,7 @@ const Line: React.FC<ChartLineProps> = ({
   // The other lines fade, easing both ways (see `useEasedFade`): the curve, and the top of its wash.
   const fadeOpacity = isOtherLineHovered ? CHART_FADE_OPACITY : 1;
   const fadeMemory = useFadeMemory();
-  const washOpacity = LINE_WASH_OPACITY * fadeOpacity;
+  const washOpacity = (LINE_WASH_OPACITY / _totalLines) * fadeOpacity;
   const washTopStopRef = useEasedFade<SVGStopElement>({
     memory: fadeMemory,
     markKey: 'wash',
@@ -245,8 +245,8 @@ const Line: React.FC<ChartLineProps> = ({
     };
   }, [activeDot, dataKey, updateHoveredDataKey, colorToken, theme]);
 
-  // The wash under the line: its colour at 18% at the top, fading to nothing. The namespace is this
-  // line's own.
+  // The wash under the line: its share of 18% of the colour at the top, fading to nothing. The
+  // namespace is this line's own.
   const washGradientId = `${useGradientNamespace('line')}-wash`;
 
   // When this line declares a range, render two invisible bound lines so Recharts computes their

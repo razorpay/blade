@@ -35,8 +35,9 @@ const CHART_FADE_OPACITY = opacity[400];
 
 // Lines in line and area charts: 2px (border.width.thicker), with round caps and joins.
 const LINE_STROKE_WIDTH = border.width.thicker;
-// The wash under each line of a line chart runs from the line's colour at 18% (opacity.300) at the
-// top to nothing at the bottom. An area chart's fill does the same from 24% (opacity.400).
+// The wash under a line chart's line runs from the line's colour at 18% (opacity.300) at the top to
+// nothing at the bottom. The washes overlap, so the lines of a chart share the 18% equally: stacked
+// at full strength they hide the lines. An area chart's fill runs from 24% (opacity.400).
 const LINE_WASH_OPACITY = opacity[300];
 const AREA_FILL_OPACITY = opacity[400];
 const CHART_GRADIENT_END_OPACITY = opacity[0];

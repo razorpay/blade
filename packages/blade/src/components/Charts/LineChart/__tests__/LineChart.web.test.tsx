@@ -708,3 +708,34 @@ describe('LineChart active dot', () => {
     expect(container.querySelector('.recharts-active-dot rect')).toBeInTheDocument();
   });
 });
+
+describe('LineChart wash', () => {
+  const getWashOpacities = (container: HTMLElement): number[] =>
+    Array.from(
+      container.querySelectorAll('linearGradient[id$="-wash"] stop[offset="0"]'),
+    ).map((stop) => Number(stop.getAttribute('stop-opacity')));
+
+  it('should draw the full wash under a single line', () => {
+    const { container } = renderWithTheme(
+      <Box width="500px" height="500px">
+        <ChartLineWrapper data={mockData}>
+          <ChartLine dataKey="sales" />
+        </ChartLineWrapper>
+      </Box>,
+    );
+    expect(getWashOpacities(container)).toEqual([0.18]);
+  });
+
+  it('should share the wash between all the lines, hidden ones too', () => {
+    const { container } = renderWithTheme(
+      <Box width="500px" height="500px">
+        <ChartLineWrapper data={mockData}>
+          <ChartLegend selectedDataKeys={['sales']} />
+          <ChartLine dataKey="sales" />
+          <ChartLine dataKey="profit" />
+        </ChartLineWrapper>
+      </Box>,
+    );
+    expect(getWashOpacities(container)).toEqual([0.09, 0.09]);
+  });
+});

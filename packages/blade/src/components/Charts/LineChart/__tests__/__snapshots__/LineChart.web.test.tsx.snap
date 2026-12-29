@@ -3727,7 +3727,7 @@ exports[`<LineChart /> should render LineChart with activeDot disabled 1`] = `
                 <stop
                   offset="0"
                   stop-color="hsla(218, 100%, 63%, 1)"
-                  stop-opacity="0.18"
+                  stop-opacity="0.09"
                 />
                 <stop
                   offset="1"
@@ -3747,7 +3747,7 @@ exports[`<LineChart /> should render LineChart with activeDot disabled 1`] = `
                 <stop
                   offset="0"
                   stop-color="hsla(150, 48%, 44%, 1)"
-                  stop-opacity="0.18"
+                  stop-opacity="0.09"
                 />
                 <stop
                   offset="1"
@@ -4242,7 +4242,7 @@ exports[`<LineChart /> should render LineChart with custom colors 1`] = `
                 <stop
                   offset="0"
                   stop-color="hsla(0, 0%, 97%, 1)"
-                  stop-opacity="0.18"
+                  stop-opacity="0.09"
                 />
                 <stop
                   offset="1"
@@ -4262,7 +4262,7 @@ exports[`<LineChart /> should render LineChart with custom colors 1`] = `
                 <stop
                   offset="0"
                   stop-color="hsla(217, 100%, 73%, 1)"
-                  stop-opacity="0.18"
+                  stop-opacity="0.09"
                 />
                 <stop
                   offset="1"
@@ -4548,7 +4548,7 @@ exports[`<LineChart /> should render LineChart with different line types 1`] = `
                 <stop
                   offset="0"
                   stop-color="hsla(218, 100%, 63%, 1)"
-                  stop-opacity="0.18"
+                  stop-opacity="0.06"
                 />
                 <stop
                   offset="1"
@@ -4568,7 +4568,7 @@ exports[`<LineChart /> should render LineChart with different line types 1`] = `
                 <stop
                   offset="0"
                   stop-color="hsla(150, 48%, 44%, 1)"
-                  stop-opacity="0.18"
+                  stop-opacity="0.06"
                 />
                 <stop
                   offset="1"
@@ -4588,7 +4588,7 @@ exports[`<LineChart /> should render LineChart with different line types 1`] = `
                 <stop
                   offset="0"
                   stop-color="hsla(46, 93%, 43%, 1)"
-                  stop-opacity="0.18"
+                  stop-opacity="0.06"
                 />
                 <stop
                   offset="1"
@@ -4951,7 +4951,7 @@ exports[`<LineChart /> should render LineChart with different stroke styles 1`] 
                 <stop
                   offset="0"
                   stop-color="hsla(218, 100%, 63%, 1)"
-                  stop-opacity="0.18"
+                  stop-opacity="0.06"
                 />
                 <stop
                   offset="1"
@@ -4971,7 +4971,7 @@ exports[`<LineChart /> should render LineChart with different stroke styles 1`] 
                 <stop
                   offset="0"
                   stop-color="hsla(150, 48%, 44%, 1)"
-                  stop-opacity="0.18"
+                  stop-opacity="0.06"
                 />
                 <stop
                   offset="1"
@@ -4991,7 +4991,7 @@ exports[`<LineChart /> should render LineChart with different stroke styles 1`] 
                 <stop
                   offset="0"
                   stop-color="hsla(46, 93%, 43%, 1)"
-                  stop-opacity="0.18"
+                  stop-opacity="0.06"
                 />
                 <stop
                   offset="1"
@@ -5354,7 +5354,7 @@ exports[`<LineChart /> should render LineChart with dots enabled 1`] = `
                 <stop
                   offset="0"
                   stop-color="hsla(218, 100%, 63%, 1)"
-                  stop-opacity="0.18"
+                  stop-opacity="0.09"
                 />
                 <stop
                   offset="1"
@@ -5374,7 +5374,7 @@ exports[`<LineChart /> should render LineChart with dots enabled 1`] = `
                 <stop
                   offset="0"
                   stop-color="hsla(150, 48%, 44%, 1)"
-                  stop-opacity="0.18"
+                  stop-opacity="0.09"
                 />
                 <stop
                   offset="1"
@@ -5717,7 +5717,7 @@ exports[`<LineChart /> should render LineChart with multiple lines 1`] = `
                 <stop
                   offset="0"
                   stop-color="hsla(218, 100%, 63%, 1)"
-                  stop-opacity="0.18"
+                  stop-opacity="0.06"
                 />
                 <stop
                   offset="1"
@@ -5737,7 +5737,7 @@ exports[`<LineChart /> should render LineChart with multiple lines 1`] = `
                 <stop
                   offset="0"
                   stop-color="hsla(150, 48%, 44%, 1)"
-                  stop-opacity="0.18"
+                  stop-opacity="0.06"
                 />
                 <stop
                   offset="1"
@@ -5757,7 +5757,7 @@ exports[`<LineChart /> should render LineChart with multiple lines 1`] = `
                 <stop
                   offset="0"
                   stop-color="hsla(46, 93%, 43%, 1)"
-                  stop-opacity="0.18"
+                  stop-opacity="0.06"
                 />
                 <stop
                   offset="1"
@@ -6123,7 +6123,7 @@ exports[`<LineChart /> should render LineChart with sequential colors 1`] = `
                 <stop
                   offset="0"
                   stop-color="hsla(218, 100%, 63%, 1)"
-                  stop-opacity="0.18"
+                  stop-opacity="0.09"
                 />
                 <stop
                   offset="1"
@@ -6143,7 +6143,7 @@ exports[`<LineChart /> should render LineChart with sequential colors 1`] = `
                 <stop
                   offset="0"
                   stop-color="hsla(150, 100%, 28%, 1)"
-                  stop-opacity="0.18"
+                  stop-opacity="0.09"
                 />
                 <stop
                   offset="1"
@@ -6429,7 +6429,7 @@ exports[`<LineChart /> should render LineChart with showLegend false 1`] = `
                 <stop
                   offset="0"
                   stop-color="hsla(218, 100%, 63%, 1)"
-                  stop-opacity="0.18"
+                  stop-opacity="0.09"
                 />
                 <stop
                   offset="1"
@@ -6449,7 +6449,7 @@ exports[`<LineChart /> should render LineChart with showLegend false 1`] = `
                 <stop
                   offset="0"
                   stop-color="hsla(150, 48%, 44%, 1)"
-                  stop-opacity="0.18"
+                  stop-opacity="0.09"
                 />
                 <stop
                   offset="1"
@@ -7178,7 +7178,7 @@ exports[`<LineChart /> should render complete chart with all components 1`] = `
                 <stop
                   offset="0"
                   stop-color="hsla(218, 100%, 63%, 1)"
-                  stop-opacity="0.18"
+                  stop-opacity="0.09"
                 />
                 <stop
                   offset="1"
@@ -7198,7 +7198,7 @@ exports[`<LineChart /> should render complete chart with all components 1`] = `
                 <stop
                   offset="0"
                   stop-color="hsla(150, 48%, 44%, 1)"
-                  stop-opacity="0.18"
+                  stop-opacity="0.09"
                 />
                 <stop
                   offset="1"
@@ -7827,7 +7827,7 @@ exports[`LineChart Integration Tests should handle complex data structure 1`] = 
                 <stop
                   offset="0"
                   stop-color="hsla(218, 100%, 63%, 1)"
-                  stop-opacity="0.18"
+                  stop-opacity="0.09"
                 />
                 <stop
                   offset="1"
@@ -7847,7 +7847,7 @@ exports[`LineChart Integration Tests should handle complex data structure 1`] = 
                 <stop
                   offset="0"
                   stop-color="hsla(150, 48%, 44%, 1)"
-                  stop-opacity="0.18"
+                  stop-opacity="0.09"
                 />
                 <stop
                   offset="1"
@@ -8420,7 +8420,7 @@ exports[`LineChart Integration Tests should handle mixed data types 1`] = `
                 <stop
                   offset="0"
                   stop-color="hsla(218, 100%, 63%, 1)"
-                  stop-opacity="0.18"
+                  stop-opacity="0.09"
                 />
                 <stop
                   offset="1"
@@ -8440,7 +8440,7 @@ exports[`LineChart Integration Tests should handle mixed data types 1`] = `
                 <stop
                   offset="0"
                   stop-color="hsla(150, 48%, 44%, 1)"
-                  stop-opacity="0.18"
+                  stop-opacity="0.09"
                 />
                 <stop
                   offset="1"

@@ -1442,7 +1442,7 @@ exports[`<ChartLineWrapper /> (native) should render a color-matched band + lege
                   gradient={
                     [
                       0,
-                      776112127,
+                      390236159,
                       1,
                       4360191,
                     ]
@@ -1539,7 +1539,7 @@ exports[`<ChartLineWrapper /> (native) should render a color-matched band + lege
                   gradient={
                     [
                       0,
-                      775595632,
+                      389719664,
                       1,
                       3843696,
                     ]
