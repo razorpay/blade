@@ -1,10 +1,11 @@
 import { formatSharePercentage } from '../SankeyChart/labelUtils';
-import { LABEL_KEY, NAME_KEY, VALUE_KEY } from './tokens';
+import { NAME_KEY, VALUE_KEY } from './tokens';
 
 type FunnelRow = {
   [NAME_KEY]: string;
   [VALUE_KEY]: number;
-  [LABEL_KEY]: string;
+  /** The step's share of the first step, such as `56%`; none when the first step is 0. */
+  share?: string;
   role: 'img';
   'aria-label': string;
 };
@@ -31,7 +32,7 @@ const getFunnelRows = (
     return {
       [NAME_KEY]: name,
       [VALUE_KEY]: counts[index],
-      [LABEL_KEY]: label,
+      ...(percent === null ? {} : { share: percent }),
       role: 'img',
       'aria-label': label,
     };
