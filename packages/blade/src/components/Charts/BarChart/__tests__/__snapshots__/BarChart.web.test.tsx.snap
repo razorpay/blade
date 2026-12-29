@@ -168,7 +168,7 @@ exports[`<BarChart /> should render BarChart with custom colors 1`] = `
                     >
                       <g
                         data-bar-width="16"
-                        data-bar-x="51"
+                        data-bar-x="82"
                       />
                     </g>
                     <g
@@ -176,7 +176,7 @@ exports[`<BarChart /> should render BarChart with custom colors 1`] = `
                     >
                       <g
                         data-bar-width="16"
-                        data-bar-x="251"
+                        data-bar-x="282"
                       />
                     </g>
                     <g
@@ -184,7 +184,7 @@ exports[`<BarChart /> should render BarChart with custom colors 1`] = `
                     >
                       <g
                         data-bar-width="16"
-                        data-bar-x="451"
+                        data-bar-x="482"
                       />
                     </g>
                     <g
@@ -192,7 +192,7 @@ exports[`<BarChart /> should render BarChart with custom colors 1`] = `
                     >
                       <g
                         data-bar-width="16"
-                        data-bar-x="651"
+                        data-bar-x="682"
                       />
                     </g>
                   </g>
@@ -213,7 +213,7 @@ exports[`<BarChart /> should render BarChart with custom colors 1`] = `
                     >
                       <g
                         data-bar-width="16"
-                        data-bar-x="133"
+                        data-bar-x="102"
                       />
                     </g>
                     <g
@@ -221,7 +221,7 @@ exports[`<BarChart /> should render BarChart with custom colors 1`] = `
                     >
                       <g
                         data-bar-width="16"
-                        data-bar-x="333"
+                        data-bar-x="302"
                       />
                     </g>
                     <g
@@ -229,7 +229,7 @@ exports[`<BarChart /> should render BarChart with custom colors 1`] = `
                     >
                       <g
                         data-bar-width="16"
-                        data-bar-x="533"
+                        data-bar-x="502"
                       />
                     </g>
                     <g
@@ -237,7 +237,7 @@ exports[`<BarChart /> should render BarChart with custom colors 1`] = `
                     >
                       <g
                         data-bar-width="16"
-                        data-bar-x="733"
+                        data-bar-x="702"
                       />
                     </g>
                   </g>
@@ -477,7 +477,7 @@ exports[`<BarChart /> should render BarChart with multiple bars 1`] = `
                     >
                       <g
                         data-bar-width="16"
-                        data-bar-x="37"
+                        data-bar-x="72"
                       />
                     </g>
                     <g
@@ -485,7 +485,7 @@ exports[`<BarChart /> should render BarChart with multiple bars 1`] = `
                     >
                       <g
                         data-bar-width="16"
-                        data-bar-x="237"
+                        data-bar-x="272"
                       />
                     </g>
                     <g
@@ -493,7 +493,7 @@ exports[`<BarChart /> should render BarChart with multiple bars 1`] = `
                     >
                       <g
                         data-bar-width="16"
-                        data-bar-x="437"
+                        data-bar-x="472"
                       />
                     </g>
                     <g
@@ -501,7 +501,7 @@ exports[`<BarChart /> should render BarChart with multiple bars 1`] = `
                     >
                       <g
                         data-bar-width="16"
-                        data-bar-x="637"
+                        data-bar-x="672"
                       />
                     </g>
                   </g>
@@ -522,7 +522,7 @@ exports[`<BarChart /> should render BarChart with multiple bars 1`] = `
                     >
                       <g
                         data-bar-width="16"
-                        data-bar-x="91"
+                        data-bar-x="92"
                       />
                     </g>
                     <g
@@ -530,7 +530,7 @@ exports[`<BarChart /> should render BarChart with multiple bars 1`] = `
                     >
                       <g
                         data-bar-width="16"
-                        data-bar-x="291"
+                        data-bar-x="292"
                       />
                     </g>
                     <g
@@ -538,7 +538,7 @@ exports[`<BarChart /> should render BarChart with multiple bars 1`] = `
                     >
                       <g
                         data-bar-width="16"
-                        data-bar-x="491"
+                        data-bar-x="492"
                       />
                     </g>
                     <g
@@ -546,7 +546,7 @@ exports[`<BarChart /> should render BarChart with multiple bars 1`] = `
                     >
                       <g
                         data-bar-width="16"
-                        data-bar-x="691"
+                        data-bar-x="692"
                       />
                     </g>
                   </g>
@@ -567,7 +567,7 @@ exports[`<BarChart /> should render BarChart with multiple bars 1`] = `
                     >
                       <g
                         data-bar-width="16"
-                        data-bar-x="145"
+                        data-bar-x="112"
                       />
                     </g>
                     <g
@@ -575,7 +575,7 @@ exports[`<BarChart /> should render BarChart with multiple bars 1`] = `
                     >
                       <g
                         data-bar-width="16"
-                        data-bar-x="345"
+                        data-bar-x="312"
                       />
                     </g>
                     <g
@@ -583,7 +583,7 @@ exports[`<BarChart /> should render BarChart with multiple bars 1`] = `
                     >
                       <g
                         data-bar-width="16"
-                        data-bar-x="545"
+                        data-bar-x="512"
                       />
                     </g>
                     <g
@@ -591,7 +591,7 @@ exports[`<BarChart /> should render BarChart with multiple bars 1`] = `
                     >
                       <g
                         data-bar-width="16"
-                        data-bar-x="745"
+                        data-bar-x="712"
                       />
                     </g>
                   </g>
@@ -1301,7 +1301,7 @@ exports[`<BarChart /> should render complete chart with all components 1`] = `
                     >
                       <g
                         data-bar-width="16"
-                        data-bar-x="58.3"
+                        data-bar-x="89"
                       />
                     </g>
                     <g
@@ -1309,7 +1309,7 @@ exports[`<BarChart /> should render complete chart with all components 1`] = `
                     >
                       <g
                         data-bar-width="16"
-                        data-bar-x="256.3"
+                        data-bar-x="287"
                       />
                     </g>
                     <g
@@ -1317,7 +1317,7 @@ exports[`<BarChart /> should render complete chart with all components 1`] = `
                     >
                       <g
                         data-bar-width="16"
-                        data-bar-x="454.3"
+                        data-bar-x="485"
                       />
                     </g>
                     <g
@@ -1325,7 +1325,7 @@ exports[`<BarChart /> should render complete chart with all components 1`] = `
                     >
                       <g
                         data-bar-width="16"
-                        data-bar-x="652.3"
+                        data-bar-x="683"
                       />
                     </g>
                   </g>
@@ -1346,7 +1346,7 @@ exports[`<BarChart /> should render complete chart with all components 1`] = `
                     >
                       <g
                         data-bar-width="16"
-                        data-bar-x="139.3"
+                        data-bar-x="109"
                       />
                     </g>
                     <g
@@ -1354,7 +1354,7 @@ exports[`<BarChart /> should render complete chart with all components 1`] = `
                     >
                       <g
                         data-bar-width="16"
-                        data-bar-x="337.3"
+                        data-bar-x="307"
                       />
                     </g>
                     <g
@@ -1362,7 +1362,7 @@ exports[`<BarChart /> should render complete chart with all components 1`] = `
                     >
                       <g
                         data-bar-width="16"
-                        data-bar-x="535.3"
+                        data-bar-x="505"
                       />
                     </g>
                     <g
@@ -1370,7 +1370,7 @@ exports[`<BarChart /> should render complete chart with all components 1`] = `
                     >
                       <g
                         data-bar-width="16"
-                        data-bar-x="733.3"
+                        data-bar-x="703"
                       />
                     </g>
                   </g>
@@ -2555,7 +2555,7 @@ exports[`<ChartReferenceBand /> inside a BarChart should render a BarChart with 
                     >
                       <g
                         data-bar-width="16"
-                        data-bar-x="98.8"
+                        data-bar-x="99"
                       />
                     </g>
                     <g
@@ -2563,7 +2563,7 @@ exports[`<ChartReferenceBand /> inside a BarChart should render a BarChart with 
                     >
                       <g
                         data-bar-width="16"
-                        data-bar-x="296.8"
+                        data-bar-x="297"
                       />
                     </g>
                     <g
@@ -2571,7 +2571,7 @@ exports[`<ChartReferenceBand /> inside a BarChart should render a BarChart with 
                     >
                       <g
                         data-bar-width="16"
-                        data-bar-x="494.8"
+                        data-bar-x="495"
                       />
                     </g>
                     <g
@@ -2579,7 +2579,7 @@ exports[`<ChartReferenceBand /> inside a BarChart should render a BarChart with 
                     >
                       <g
                         data-bar-width="16"
-                        data-bar-x="692.8"
+                        data-bar-x="693"
                       />
                     </g>
                   </g>

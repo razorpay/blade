@@ -157,6 +157,15 @@ interface BarChartContextType {
    * only: native groups its stacks where it draws them.
    */
   stackDataKeys?: Record<string, string[]>;
+  /**
+   * How many bars sit side by side in each category: visible bars, with a stack counted as one. Web
+   * only.
+   */
+  barsPerGroup?: number;
+  /**
+   * How many categories the chart has. Web only.
+   */
+  categoryCount?: number;
 }
 
 export type { ChartBarProps, ChartBarWrapperProps, BarChartContextType };
