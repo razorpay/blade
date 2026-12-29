@@ -23,7 +23,11 @@ import type {
   ChartXAxisProps,
   RangeMap,
 } from '../CommonChartComponents/types';
-import { CHART_MARGIN, componentId as commonComponentIds } from '../CommonChartComponents/tokens';
+import {
+  CHART_FADE_OPACITY,
+  CHART_MARGIN,
+  componentId as commonComponentIds,
+} from '../CommonChartComponents/tokens';
 import { ChartSurface } from '../CommonChartComponents/ChartSurface';
 import { ChartPlotBorder } from '../CommonChartComponents/CommonChartComponents.web';
 import {
@@ -112,7 +116,7 @@ const Line: React.FC<ChartLineProps> = ({
   const animationDuration = theme.motion.duration.xgentle;
 
   // Animated opacity using framer-motion
-  const targetOpacity = isOtherLineHovered ? 0.2 : 1;
+  const targetOpacity = isOtherLineHovered ? CHART_FADE_OPACITY : 1;
   const [animatedOpacity, setAnimatedOpacity] = useState(targetOpacity);
 
   useEffect(() => {
@@ -543,7 +547,7 @@ const ChartLineWrapper: React.FC<ChartLineWrapperProps & TestID & DataAnalyticsA
               strokeDasharray={NULL_BRIDGE_DASHARRAY}
               strokeLinecap="round"
               strokeLinejoin="round"
-              strokeOpacity={isOtherLineHovered ? 0.2 : 1}
+              strokeOpacity={isOtherLineHovered ? CHART_FADE_OPACITY : 1}
               style={{ transition: 'stroke-opacity 0.5s ease-in-out' }}
             />
           );

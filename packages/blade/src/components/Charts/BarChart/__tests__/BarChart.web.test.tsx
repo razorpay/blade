@@ -150,11 +150,22 @@ describe('<ChartReferenceBand /> inside a BarChart', () => {
       expect(container.querySelectorAll(`.${REFERENCE_BAND_LAYER_CLASS} path`)).toHaveLength(1);
     });
     const bandPath = container.querySelector(`.${REFERENCE_BAND_LAYER_CLASS} path`)!;
-    // A closed, filled area built from straight segments only.
-    expect(bandPath.getAttribute('fill')).not.toBe('none');
+    // A closed area, its smooth edges sampled into short line segments.
     const d = bandPath.getAttribute('d') ?? '';
     expect(d).toContain('Z');
     expect(d).not.toMatch(/[CQAST]/);
+
+    // Filled with a soft top-to-bottom fade: 80% along the upper bound, 24% along the lower.
+    const fillId = /^url\(#(.+)\)$/.exec(bandPath.getAttribute('fill') ?? '')?.[1];
+    expect(fillId).toBeDefined();
+    const stops = Array.from(container.querySelectorAll(`[id="${fillId}"] stop`));
+    expect(stops.map((stop) => stop.getAttribute('stop-opacity'))).toEqual(['0.8', '0.24']);
+
+    // The flat stretches past the first and last bar fade out to the plot edges.
+    const maskId = /^url\(#(.+)\)$/.exec(bandPath.getAttribute('mask') ?? '')?.[1];
+    expect(container.querySelector(`mask[id="${maskId}"]`)).not.toBeNull();
+    const ramp = Array.from(container.querySelectorAll(`[id="${maskId}-ramp"] stop`));
+    expect(ramp.map((stop) => stop.getAttribute('stop-opacity'))).toEqual(['0', '1', '1', '0']);
   });
 
   it('should not render a band layer when no reference band is present', () => {
@@ -499,8 +510,10 @@ describe('BarChart reference band with gaps in the range data', () => {
 
     const barRects = Array.from(salesBars.querySelectorAll<SVGGElement>('.recharts-bar-rectangle'));
     const barCentres = barRects.map((group) => {
-      const rect = group.querySelector('rect');
-      return Number(rect?.getAttribute('x')) + Number(rect?.getAttribute('width')) / 2;
+      const bar = group.querySelector('[data-bar-x]');
+      return (
+        Number(bar?.getAttribute('data-bar-x')) + Number(bar?.getAttribute('data-bar-width')) / 2
+      );
     });
     // One rect per row, nulls included — this is what makes position equal data index.
     expect(barCentres).toHaveLength(sparseData.length);
@@ -530,5 +543,65 @@ describe('BarChart reference band with gaps in the range data', () => {
     if (boundPath) {
       expect(xsOf(boundPath.getAttribute('d') ?? '').length).toBeLessThan(sparseData.length);
     }
+  });
+});
+
+describe('BarChart group spacing', () => {
+  const getRows = (count: number): { name: string; a: number; b: number; c: number }[] =>
+    Array.from({ length: count }, (_, index) => ({ name: `Row ${index}`, a: 3, b: 2, c: 1 }));
+
+  // The chart is 800px wide, so the row count sets how much room each group gets.
+  const getFirstGroup = (
+    rowCount: number,
+    bars: React.ReactNode,
+  ): { widths: number[]; gaps: number[] } => {
+    const { container } = renderWithTheme(
+      <ChartBarWrapper data={getRows(rowCount)}>{bars}</ChartBarWrapper>,
+    );
+    const group = Array.from(container.querySelectorAll('.recharts-bar'))
+      .map((series) => series.querySelector('[data-bar-x]')!)
+      .map((bar) => ({
+        x: Number(bar.getAttribute('data-bar-x')),
+        width: Number(bar.getAttribute('data-bar-width')),
+      }));
+    return {
+      widths: group.map(({ width }) => width),
+      gaps: group.slice(1).map(({ x }, index) => x - group[index].x - group[index].width),
+    };
+  };
+  const threeBars = ['a', 'b', 'c'].map((key) => <ChartBar key={key} dataKey={key} />);
+
+  it.each([2, 5, 10])('should keep 16px bars 4px apart with room to spare: %s rows', (rowCount) => {
+    const { widths, gaps } = getFirstGroup(rowCount, threeBars);
+    expect(widths).toEqual([16, 16, 16]);
+    expect(gaps).toEqual([4, 4]);
+  });
+
+  it('should narrow the bars and keep them 4px apart in a crowded chart', () => {
+    const { widths, gaps } = getFirstGroup(16, threeBars);
+    expect(new Set(widths).size).toBe(1);
+    expect(widths[0]).toBeGreaterThan(4);
+    expect(widths[0]).toBeLessThan(16);
+    expect(gaps).toEqual([4, 4]);
+  });
+
+  it('should count a stack as one bar', () => {
+    const { widths, gaps } = getFirstGroup(14, [
+      <ChartBar key="a" dataKey="a" stackId="stack" />,
+      <ChartBar key="b" dataKey="b" stackId="stack" />,
+      <ChartBar key="c" dataKey="c" />,
+    ]);
+    expect(widths).toEqual([16, 16, 16]);
+    // The first two are one stack, so they share an x.
+    expect(gaps).toEqual([-16, 4]);
+  });
+
+  it('should keep a barSize set on the bars', () => {
+    const { widths, gaps } = getFirstGroup(3, [
+      <ChartBar key="a" dataKey="a" barSize={24} />,
+      <ChartBar key="b" dataKey="b" barSize={24} />,
+    ]);
+    expect(widths).toEqual([24, 24]);
+    expect(gaps).toEqual([4]);
   });
 });

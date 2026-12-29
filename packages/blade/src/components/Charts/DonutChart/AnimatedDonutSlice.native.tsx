@@ -8,9 +8,10 @@ import Animated, {
 } from 'react-native-reanimated';
 import type { EasingFactoryFn, SharedValue } from 'react-native-reanimated';
 
+import { CHART_FADE_OPACITY } from '../CommonChartComponents/tokens';
+
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
-const DIMMED_OPACITY = 0.2;
 const FULL_OPACITY = 1;
 
 type AnimatedDonutSliceProps = {
@@ -90,7 +91,7 @@ const getAnnularSectorPath = (
  *
  * - The sweep-in draw is produced by `useAnimatedProps` recomputing the arc `d`
  *   from the shared `sweepProgress` (mirrors recharts' mount/data-change draw-in).
- * - The highlight is an animated `opacity` (1 ↔ 0.2) — the touch equivalent of
+ * - The highlight is an animated `opacity` (1 ↔ the shared fade level) — the touch equivalent of
  *   the web hover dim on non-active slices.
  *
  * A static `d`/`opacity` is also passed so the fully-drawn slice renders even in
@@ -116,7 +117,7 @@ const AnimatedDonutSlice = ({
   const opacity = useSharedValue(FULL_OPACITY);
 
   useEffect(() => {
-    opacity.value = withTiming(isDimmed ? DIMMED_OPACITY : FULL_OPACITY, {
+    opacity.value = withTiming(isDimmed ? CHART_FADE_OPACITY : FULL_OPACITY, {
       duration: motionDuration,
       easing: motionEasing,
     });
@@ -141,7 +142,7 @@ const AnimatedDonutSlice = ({
       fill={fill ?? 'transparent'}
       stroke={stroke}
       strokeWidth={strokeWidth}
-      opacity={isDimmed ? DIMMED_OPACITY : FULL_OPACITY}
+      opacity={isDimmed ? CHART_FADE_OPACITY : FULL_OPACITY}
       animatedProps={animatedProps}
       onPress={isInteractive ? onPress : undefined}
     />

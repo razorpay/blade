@@ -1,3 +1,5 @@
+import { CHART_FADE_OPACITY } from '../CommonChartComponents/tokens';
+
 /**
  * SankeyChart layout and interaction tokens.
  *
@@ -76,11 +78,12 @@ export const VERTICAL_LABEL_RESERVE = 44;
 // ── Link opacity states ────────────────────────────────────────────────────────
 export const LINK_DEFAULT_OPACITY = 0.55;
 export const LINK_HOVER_OPACITY = 0.85;
-export const LINK_DIMMED_OPACITY = 0.1;
+// Everything but the hovered item fades to the one level every chart shares.
+export const LINK_DIMMED_OPACITY = CHART_FADE_OPACITY;
 
 // ── Node opacity states ───────────────────────────────────────────────────────
 export const NODE_DEFAULT_OPACITY = 1;
-export const NODE_DIMMED_OPACITY = 0.3;
+export const NODE_DIMMED_OPACITY = CHART_FADE_OPACITY;
 
 // ── Tooltip ───────────────────────────────────────────────────────────────────
 /** Must sit above the SVG stacking context */

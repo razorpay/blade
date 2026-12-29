@@ -5,8 +5,8 @@ import {
   LabelList as RechartsLabelList,
   ResponsiveContainer as RechartsResponsiveContainer,
 } from 'recharts';
-import { CommonChartComponentsContext, DEFAULT_COLOR } from '../CommonChartComponents';
-import { getHighestColorInRange } from '../utils';
+import { CommonChartComponentsContext } from '../CommonChartComponents';
+import { getHighestColorInRange, useChartsColorTheme } from '../utils';
 import { getFunnelRows } from './getFunnelRows';
 import { componentIds, FUNNEL_WIDTH, LABEL_KEY, NAME_KEY, VALUE_KEY } from './tokens';
 import type { ChartFunnelProps, ChartFunnelWrapperProps } from './types';
@@ -19,8 +19,11 @@ import { makeAnalyticsAttribute } from '~utils/makeAnalyticsAttribute';
 import { metaAttribute } from '~utils/metaAttribute';
 import { throwBladeError } from '~utils/logger';
 
-const _ChartFunnel = ({ color = DEFAULT_COLOR }: ChartFunnelProps): JSX.Element => {
+const _ChartFunnel = ({ color: colorProp }: ChartFunnelProps): JSX.Element => {
   const { theme } = useTheme();
+  // The default is the first chart colour, blue, in the step for the colour scheme.
+  const [defaultColor] = useChartsColorTheme({});
+  const color = colorProp ?? defaultColor;
   const fill = getIn(theme.colors, color);
   const activeFill = getIn(theme.colors, getHighestColorInRange({ colorToken: color }));
 
@@ -108,7 +111,8 @@ const ChartFunnelWrapper = ({
   }
   const dataKey = funnel?.props.dataKey ?? '';
   const nameKey = funnel?.props.nameKey ?? 'name';
-  const color = funnel?.props.color ?? DEFAULT_COLOR;
+  const [defaultColor] = useChartsColorTheme({});
+  const color = funnel?.props.color ?? defaultColor;
   if (
     data.length > 0 &&
     !(data.some((row) => dataKey in row) && data.some((row) => nameKey in row))

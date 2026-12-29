@@ -8,8 +8,6 @@ import {
   getHighestColorInRange,
   sanitizeString,
   assignDataColorMapping,
-  isSequentialColor,
-  totalChartColors,
 } from '../utils';
 import { componentId as commonChartComponentId } from '../CommonChartComponents/tokens';
 import { CommonChartComponentsContext } from '../CommonChartComponents';
@@ -18,10 +16,6 @@ import type {
   ChartTooltipProps,
   DataColorMapping,
 } from '../CommonChartComponents';
-import type {
-  ChartsCategoricalColorToken,
-  ChartSequentialColorToken,
-} from '../CommonChartComponents/types';
 import { useWarnWebOnlyChartProps } from '../CommonChartComponents/chartDisplayOptions';
 import { AnimatedDonutSlice } from './AnimatedDonutSlice.native';
 import type {
@@ -77,28 +71,6 @@ const getScaledRadius = (
   if (containerSize <= 0) return baseRadius;
   const scaleFactor = Math.min(containerSize / baseContainerSize, 1);
   return Math.round(baseRadius * scaleFactor);
-};
-
-/**
- * Resolves the legend swatch color token for a donut key. Mirrors the web
- * `getChartColor` (CommonChartComponents.web.tsx) so native legend swatches use
- * the same highest-intensity accent color as the web legend (not the lighter
- * slice-fill token).
- */
-const getLegendColorToken = (
-  mapped: DataColorMapping[string] | undefined,
-  totalKeys: number,
-): ChartsCategoricalColorToken | ChartSequentialColorToken | undefined => {
-  if (!mapped) return undefined;
-  const mappedColor = mapped.colorToken;
-  if (mappedColor && isSequentialColor(mappedColor)) {
-    return mappedColor;
-  }
-  if (!mappedColor) return undefined;
-  return getHighestColorInRange({
-    colorToken: mappedColor,
-    followIntensityMapping: mapped.isCustomColor || totalKeys > totalChartColors,
-  });
 };
 
 const parseCoordinate = (
@@ -490,7 +462,7 @@ const ChartDonutWrapper = ({
     >
       {allDataKeys.map((key) => {
         const isSelected = selectedKeysArray.includes(key);
-        const colorToken = getLegendColorToken(dataColorMapping[key], allDataKeys.length);
+        const colorToken = dataColorMapping[key]?.colorToken;
         return (
           <Pressable
             key={key}

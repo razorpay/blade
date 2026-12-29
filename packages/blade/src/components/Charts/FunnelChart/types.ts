@@ -18,7 +18,7 @@ type ChartFunnelProps = {
   nameKey?: string;
   /**
    * Colour of the funnel. Hover uses a darker step of the same colour.
-   * @default 'data.background.categorical.blue.moderate'
+   * @default 'data.background.categorical.blue.intense' ('blue.strong' in dark mode)
    */
   color?: ChartsCategoricalColorToken;
 };

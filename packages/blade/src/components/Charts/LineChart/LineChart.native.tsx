@@ -39,6 +39,7 @@ import type {
 } from '../CommonChartComponents/types';
 import { useWarnWebOnlyChartProps } from '../CommonChartComponents/chartDisplayOptions';
 import {
+  CHART_FADE_OPACITY,
   REFERENCE_BAND_DEFAULT_COLOR,
   REFERENCE_BAND_FILL_OPACITY,
 } from '../CommonChartComponents/tokens';
@@ -91,8 +92,6 @@ const LINE_STROKE_WIDTH = 1.5;
 const DOT_RADIUS = 3;
 const ACTIVE_DOT_OUTER_RADIUS = 6;
 const ACTIVE_DOT_INNER_RADIUS = 3.5;
-// Opacity applied to non-hovered lines — matches web hover dim (0.2).
-const DIM_OPACITY = 0.2;
 
 /** Fixed tooltip width so wrapped labels are measured in the first layout pass. */
 const TOOLTIP_WIDTH = 160;
@@ -688,7 +687,7 @@ const LineSeries = ({
 
   useEffect(() => {
     const isOther = hoveredKey !== null && hoveredKey !== line.dataKey;
-    dim.value = withTiming(isOther ? DIM_OPACITY : 1, {
+    dim.value = withTiming(isOther ? CHART_FADE_OPACITY : 1, {
       duration: dimDuration,
       // Parity with framer-motion 'easeInOut'.
       easing: Easing.bezier(0.42, 0, 0.58, 1),
