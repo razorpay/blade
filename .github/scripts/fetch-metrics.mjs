@@ -12,7 +12,7 @@ import { execSync } from "child_process";
 
 const REPO = "razorpay/blade";
 const AGENT_AUTHORS = new Set(["rzp-slash", "rzp-slash-public"]);
-const AGENT_REVIEWERS = new Set(["rzp-slash", "rzp-slash-public", "rzp-slash-reviewer"]);
+const AGENT_REVIEWERS = new Set(["razorpay-slash-internal", "rzp-slash", "rzp-slash-public", "rzp-slash-reviewer"]);
 const BOT_COMMENTERS = new Set(["changeset-bot[bot]", "github-actions[bot]", "codesandbox-ci[bot]", "cursor[bot]", "rzpcibot", "kamaleshs-bridge4", "slash-code-reviewer[bot]"]);
 const AUTO_APPROVE_LABEL = "✨ Agentic Merge Ready ✨";
 const IGNORE_LABEL = "Ignore - Test PR";
@@ -133,7 +133,7 @@ Note: excludes all comments by \`changeset-bot\`, \`github-actions\`, \`codesand
 | Metric                                      | Value | Description of Metric                                                         |
 | ------------------------------------------- | ----- | ----------------------------------------------------------------------------- |
 | Total comments on PRs                       | ${totalComments} | Total number of review comments across all PRs in the timespan      |
-| Comments on PRs (by agent)                  | ${agentComments} | Comments by \`rzp-slash\`, \`rzp-slash-public\`, or \`rzp-slash-reviewer\` user/app |
+| Comments on PRs (by agent)                  | ${agentComments} | Comments by \`razorpay-slash-internal\`, \`rzp-slash\`, \`rzp-slash-public\`, or \`rzp-slash-reviewer\` user/app |
 | Comments on PRs (by human)                  | ${humanComments} | Total comments minus comments made by agent                         |
 | % of comments on PRs (by human)             | ${pct(humanComments, totalComments)} | Percentage of review comments made by human contributors |
 | % of comments on PRs (by agent)             | ${pct(agentComments, totalComments)} | Percentage of review comments made by agent              |

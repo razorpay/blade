@@ -267,7 +267,7 @@ try {
   }
 }
 const normalize = (login) => login?.replace(/\[bot\]$/i, '').toLowerCase();
-const SLASH_ACCOUNTS = ['rzp-slash-public', 'rzp-slash'];
+const SLASH_ACCOUNTS = ['razorpay-slash-internal', 'rzp-slash-public', 'rzp-slash'];
 const isSelfReview =
   currentUser !== null &&
   (normalize(prAuthor) === normalize(currentUser) ||
