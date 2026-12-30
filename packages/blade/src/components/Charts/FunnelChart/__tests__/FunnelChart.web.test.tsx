@@ -2,6 +2,7 @@ import React from 'react';
 import { act } from '@testing-library/react';
 import { ChartFunnelWrapper, ChartFunnel } from '../FunnelChart';
 import { ChartTooltip } from '../../CommonChartComponents';
+import { measureTextWidth } from '../../CommonChartComponents/utils';
 import renderWithTheme from '~utils/testing/renderWithTheme.web';
 import assertAccessible from '~utils/testing/assertAccessible.web';
 
@@ -182,6 +183,47 @@ describe('<ChartFunnelWrapper />', () => {
     it('should keep full counts in a narrow vertical funnel, which has a column for them', () => {
       const { container } = renderAtWidth(320, 'vertical');
       expect(getChipTexts(container)[0]).toBe('48210');
+    });
+  });
+
+  describe('in a narrow vertical funnel', () => {
+    afterEach(() => {
+      mockChartWidth = 800;
+    });
+
+    /** Each stage's share when it sits beside the band, and its name. */
+    const getSideLabels = (width: number): { share?: Element; name: Element }[] => {
+      mockChartWidth = width;
+      const { container, unmount } = renderWithTheme(<Funnel />);
+      const labels = Array.from(container.querySelectorAll('.recharts-funnel-trapezoid')).map(
+        (stage) => {
+          const texts = Array.from(stage.querySelectorAll('text[text-anchor="start"]'));
+          return { share: texts.length > 1 ? texts[0] : undefined, name: texts[texts.length - 1] };
+        },
+      );
+      unmount();
+      return labels;
+    };
+
+    it('should never let a share beside the band reach the step name', () => {
+      [140, 160, 180, 200, 220, 240, 280, 320].forEach((width) => {
+        getSideLabels(width).forEach(({ share, name }) => {
+          if (!share) return;
+          const shareEnd =
+            Number(share.getAttribute('x')) +
+            measureTextWidth(share.textContent ?? '', {
+              size: Number(share.getAttribute('font-size')),
+              weight: share.getAttribute('font-weight')!,
+              family: share.getAttribute('font-family')!,
+            });
+          expect(shareEnd).toBeLessThan(Number(name.getAttribute('x')));
+        });
+      });
+    });
+
+    it('should keep a share beside the band where there is room for it', () => {
+      const { share } = getSideLabels(320)[3];
+      expect(share).toHaveTextContent('15%');
     });
   });
 
