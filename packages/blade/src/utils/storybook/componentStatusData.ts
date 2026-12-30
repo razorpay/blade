@@ -1299,6 +1299,22 @@ const componentData: ComponentStatusDataType = [
     },
   },
   {
+    name: 'Questionnaire',
+    description:
+      'Questionnaire is a short form an AI agent asks the user to fill in, one question at a time, with single choice, multiple choice and written answers.',
+    platform: 'all',
+    frameworks: {
+      react: {
+        status: 'released',
+        releasedIn: '12.136.0',
+        storybookLink: 'Components/Questionnaire',
+      },
+      svelte: {
+        status: 'to-be-decided',
+      },
+    },
+  },
+  {
     name: 'QuickFilter',
     description: 'QuickFilter component for quickly filtering content.',
     platform: 'web',

@@ -1,0 +1,1079 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`<Questionnaire /> should render Questionnaire on server 1`] = `"<div id="root"><div tabindex="-1" role="group" aria-labelledby="questionnaire-undefined" data-blade-component="questionnaire" class="BaseBox-bksIuc QuestionnaireCardweb__StyledQuestionnaireCard-sc-1jluuce-0 jbPA-Dk isDdZi"><div data-blade-component="base-box" class="BaseBox-bksIuc iSrIsO"><div data-blade-component="base-box" class="BaseBox-bksIuc gLUYQP"><div data-blade-component="base-box" class="BaseBox-bksIuc bgSVyU"><div id="questionnaire-undefined" data-blade-component="base-box" class="BaseBox-bksIuc"><p letter-spacing="50" class="StyledBaseText-foUshD eTtDXu" data-blade-component="text">Which payments should Ray refund?</p></div></div><div data-blade-component="base-box" class="BaseBox-bksIuc ewanNr"><button type="button" disabled="" aria-label="Previous question" data-blade-component="icon-button" class="StyledIconButtonweb__StyledButton-sc-1f4cg7d-0 igyqXp"><svg aria-hidden="true" data-blade-component="icon" height="16px" viewBox="0 0 24 24" width="16px" fill="none" class="Svgweb__StyledSvg-vcmjs8-0"><path d="M15.7071 5.29289C16.0976 5.68342 16.0976 6.31658 15.7071 6.70711L10.4142 12L15.7071 17.2929C16.0976 17.6834 16.0976 18.3166 15.7071 18.7071C15.3166 19.0976 14.6834 19.0976 14.2929 18.7071L8.29289 12.7071C7.90237 12.3166 7.90237 11.6834 8.29289 11.2929L14.2929 5.29289C14.6834 4.90237 15.3166 4.90237 15.7071 5.29289Z" clip-rule="evenodd" fill="currentColor" fill-rule="evenodd" data-blade-component="svg-path"></path></svg></button><p letter-spacing="50" class="StyledBaseText-foUshD iYLZKY" data-blade-component="text">1<!-- --> of <!-- -->2</p><button type="button" disabled="" aria-label="Next question" data-blade-component="icon-button" class="StyledIconButtonweb__StyledButton-sc-1f4cg7d-0 igyqXp"><svg aria-hidden="true" data-blade-component="icon" height="16px" viewBox="0 0 24 24" width="16px" fill="none" class="Svgweb__StyledSvg-vcmjs8-0"><path d="M8.29289 5.29289C8.68342 4.90237 9.31658 4.90237 9.70711 5.29289L15.7071 11.2929C16.0976 11.6834 16.0976 12.3166 15.7071 12.7071L9.70711 18.7071C9.31658 19.0976 8.68342 19.0976 8.29289 18.7071C7.90237 18.3166 7.90237 17.6834 8.29289 17.2929L13.5858 12L8.29289 6.70711C7.90237 6.31658 7.90237 5.68342 8.29289 5.29289Z" clip-rule="evenodd" fill="currentColor" fill-rule="evenodd" data-blade-component="svg-path"></path></svg></button></div></div><div data-blade-component="base-box" class="BaseBox-bksIuc VXPkj"><button type="button" aria-pressed="false" class="QuestionnaireRowweb__StyledRow-sc-12cdpi6-1 hEVCWR"><span aria-hidden="true" class="questionnaireRowStylesweb__StyledRowKey-cn8v8a-0 tPyRy"><p letter-spacing="50" class="StyledBaseText-foUshD iYLZKY" data-blade-component="text">1</p></span><div data-blade-component="base-box" class="BaseBox-bksIuc fZLfoV"><p letter-spacing="50" class="StyledBaseText-foUshD izyCsZ" data-blade-component="text"><span letter-spacing="50" class="StyledBaseText-foUshD fUfWAm" data-blade-component="text">Only today’s failed payments</span> <span class="SuggestedTagweb__StyledTag-sc-15f5hop-0 hvBnbk"><span letter-spacing="50" class="StyledBaseText-foUshD gya-DSk" data-blade-component="text">Suggested</span></span></p></div><span class="questionnaireRowStylesweb__StyledRowTrailing-cn8v8a-1 hyplwk"><span class="QuestionnaireRowweb__StyledArrow-sc-12cdpi6-0 elkKxW"><svg aria-hidden="true" data-blade-component="icon" height="16px" viewBox="0 0 24 24" width="16px" fill="none" class="Svgweb__StyledSvg-vcmjs8-0"><path d="M14.7071 5.29289C14.3166 4.90237 13.6834 4.90237 13.2929 5.29289C12.9024 5.68342 12.9024 6.31658 13.2929 6.70711L17.5858 11H4C3.44772 11 3 11.4477 3 12C3 12.5523 3.44772 13 4 13H17.5858L13.2929 17.2929C12.9024 17.6834 12.9024 18.3166 13.2929 18.7071C13.6834 19.0976 14.3166 19.0976 14.7071 18.7071L20.7071 12.7071C21.0976 12.3166 21.0976 11.6834 20.7071 11.2929L14.7071 5.29289Z" fill="hsla(0, 0%, 2%, 1)" data-blade-component="svg-path"></path></svg></span></span></button><button type="button" aria-pressed="false" class="QuestionnaireRowweb__StyledRow-sc-12cdpi6-1 hEVCWR"><span aria-hidden="true" class="questionnaireRowStylesweb__StyledRowKey-cn8v8a-0 tPyRy"><p letter-spacing="50" class="StyledBaseText-foUshD iYLZKY" data-blade-component="text">2</p></span><div data-blade-component="base-box" class="BaseBox-bksIuc fZLfoV"><p letter-spacing="50" class="StyledBaseText-foUshD izyCsZ" data-blade-component="text"><span letter-spacing="50" class="StyledBaseText-foUshD eNjSYY" data-blade-component="text">All failed payments this week</span> <span letter-spacing="50" class="StyledBaseText-foUshD ierfVk" data-blade-component="text">Up to 42 payments</span></p></div><span class="questionnaireRowStylesweb__StyledRowTrailing-cn8v8a-1 hyplwk"><span class="QuestionnaireRowweb__StyledArrow-sc-12cdpi6-0 elkKxW"><svg aria-hidden="true" data-blade-component="icon" height="16px" viewBox="0 0 24 24" width="16px" fill="none" class="Svgweb__StyledSvg-vcmjs8-0"><path d="M14.7071 5.29289C14.3166 4.90237 13.6834 4.90237 13.2929 5.29289C12.9024 5.68342 12.9024 6.31658 13.2929 6.70711L17.5858 11H4C3.44772 11 3 11.4477 3 12C3 12.5523 3.44772 13 4 13H17.5858L13.2929 17.2929C12.9024 17.6834 12.9024 18.3166 13.2929 18.7071C13.6834 19.0976 14.3166 19.0976 14.7071 18.7071L20.7071 12.7071C21.0976 12.3166 21.0976 11.6834 20.7071 11.2929L14.7071 5.29289Z" fill="hsla(0, 0%, 2%, 1)" data-blade-component="svg-path"></path></svg></span></span></button><button type="button" aria-pressed="false" class="QuestionnaireRowweb__StyledRow-sc-12cdpi6-1 hEVCWR"><span aria-hidden="true" class="questionnaireRowStylesweb__StyledRowKey-cn8v8a-0 tPyRy"><p letter-spacing="50" class="StyledBaseText-foUshD iYLZKY" data-blade-component="text">3</p></span><div data-blade-component="base-box" class="BaseBox-bksIuc fZLfoV"><p letter-spacing="50" class="StyledBaseText-foUshD izyCsZ" data-blade-component="text"><span letter-spacing="50" class="StyledBaseText-foUshD eNjSYY" data-blade-component="text">Let me pick each one</span></p></div><span class="questionnaireRowStylesweb__StyledRowTrailing-cn8v8a-1 hyplwk"><span class="QuestionnaireRowweb__StyledArrow-sc-12cdpi6-0 elkKxW"><svg aria-hidden="true" data-blade-component="icon" height="16px" viewBox="0 0 24 24" width="16px" fill="none" class="Svgweb__StyledSvg-vcmjs8-0"><path d="M14.7071 5.29289C14.3166 4.90237 13.6834 4.90237 13.2929 5.29289C12.9024 5.68342 12.9024 6.31658 13.2929 6.70711L17.5858 11H4C3.44772 11 3 11.4477 3 12C3 12.5523 3.44772 13 4 13H17.5858L13.2929 17.2929C12.9024 17.6834 12.9024 18.3166 13.2929 18.7071C13.6834 19.0976 14.3166 19.0976 14.7071 18.7071L20.7071 12.7071C21.0976 12.3166 21.0976 11.6834 20.7071 11.2929L14.7071 5.29289Z" fill="hsla(0, 0%, 2%, 1)" data-blade-component="svg-path"></path></svg></span></span></button><label class="QuestionnaireWriteRowweb__StyledWriteRow-sc-1s99kjf-1 jeRFjY"><span aria-hidden="true" class="questionnaireRowStylesweb__StyledRowKey-cn8v8a-0 tPyRy"><svg aria-hidden="true" data-blade-component="icon" height="12px" viewBox="0 0 24 24" width="12px" fill="none" class="Svgweb__StyledSvg-vcmjs8-0"><path d="M15.2929 2.29289C15.6834 1.90237 16.3166 1.90237 16.7071 2.29289L21.7071 7.29289C22.0976 7.68342 22.0976 8.31658 21.7071 8.70711L8.70711 21.7071C8.51957 21.8946 8.26522 22 8 22H3C2.44772 22 2 21.5523 2 21V16C2 15.7348 2.10536 15.4804 2.29289 15.2929L15.2929 2.29289ZM4 16.4142V20H7.58579L19.5858 8L16 4.41421L4 16.4142Z" clip-rule="evenodd" fill="hsla(204, 9%, 42%, 1)" fill-rule="evenodd" data-blade-component="svg-path"></path></svg></span><span data-text="" class="QuestionnaireWriteRowweb__StyledField-sc-1s99kjf-2 gupNGn"><textarea rows="1" placeholder="Something else" aria-label="Something else"></textarea></span><span class="questionnaireRowStylesweb__StyledRowTrailing-cn8v8a-1 hyplwk"></span></label></div><div data-blade-component="base-box" class="BaseBox-bksIuc fkVknL"><button type="button" data-blade-component="button" role="button" class="StyledBaseButtonweb__StyledBaseButton-sc-26bt38-0 jgVbs"><div data-blade-component="base-box" class="BaseBox-bksIuc AnimatedButtonContentweb__AnimatedButtonContent-sc-1fkx0t6-0  gYMLpr"><div data-blade-component="base-box" class="BaseBox-bksIuc BaseButton__ButtonContent-zf1huq-0 jbTreI cdAugm"><div class="StyledBaseText-foUshD gerAqY" data-blade-component="base-text">Skip</div></div></div></button></div></div></div></div>"`;
+
+exports[`<Questionnaire /> should render Questionnaire on server 2`] = `
+.c0.c0.c0.c0.c0 {
+  padding-top: 16px;
+  padding-bottom: 16px;
+  padding-right: 16px;
+  padding-left: 16px;
+  width: 100%;
+  background-color: hsla(0,0%,100%,1);
+  border-radius: 12px;
+  border-width: 1px;
+  border-color: hsla(206,10%,29%,0.12);
+  border-style: solid;
+}
+
+.c2.c2.c2.c2.c2 {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-flex-direction: column;
+  -ms-flex-direction: column;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.c3.c3.c3.c3.c3 {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-flex-direction: row;
+  -ms-flex-direction: row;
+  flex-direction: row;
+  -webkit-align-items: flex-start;
+  -webkit-box-align: flex-start;
+  -ms-flex-align: flex-start;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.c4.c4.c4.c4.c4 {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-flex: 1;
+  -ms-flex: 1;
+  flex: 1;
+  -webkit-flex-direction: column;
+  -ms-flex-direction: column;
+  flex-direction: column;
+  min-width: 0px;
+  gap: 2px;
+}
+
+.c6.c6.c6.c6.c6 {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-flex-direction: row;
+  -ms-flex-direction: row;
+  flex-direction: row;
+  -webkit-flex-shrink: 0;
+  -ms-flex-negative: 0;
+  flex-shrink: 0;
+  -webkit-align-items: center;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  height: 20px;
+  gap: 4px;
+}
+
+.c9.c9.c9.c9.c9 {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-flex-direction: column;
+  -ms-flex-direction: column;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.c13.c13.c13.c13.c13 {
+  -webkit-flex: 1;
+  -ms-flex: 1;
+  flex: 1;
+  min-width: 0px;
+}
+
+.c25.c25.c25.c25.c25 {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-flex-direction: row;
+  -ms-flex-direction: row;
+  flex-direction: row;
+  -webkit-box-pack: end;
+  -webkit-justify-content: flex-end;
+  -ms-flex-pack: end;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.c28.c28.c28.c28.c28 {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-flex: 1;
+  -ms-flex: 1;
+  flex: 1;
+  -webkit-flex-direction: row;
+  -ms-flex-direction: row;
+  flex-direction: row;
+  -webkit-align-items: center;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+  -ms-flex-pack: center;
+  justify-content: center;
+  z-index: 1;
+}
+
+.c1.c1.c1.c1.c1 {
+  outline: none;
+}
+
+.c1.c1.c1.c1.c1:focus-visible {
+  outline: 4px solid hsla(218,89%,51%,0.18);
+  outline-offset: 1px;
+  -webkit-transition-property: outline-width;
+  transition-property: outline-width;
+  -webkit-transition-duration: 80ms;
+  transition-duration: 80ms;
+  -webkit-transition-timing-function: cubic-bezier(0.3,0,0.2,1);
+  transition-timing-function: cubic-bezier(0.3,0,0.2,1);
+  z-index: 2;
+}
+
+.c5.c5.c5.c5.c5 {
+  color: hsla(0,0%,2%,1);
+  font-family: "Inter","Inter Fallback Arial",Arial;
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-style: normal;
+  -webkit-text-decoration-line: none;
+  text-decoration-line: none;
+  line-height: 1.25rem;
+  -webkit-letter-spacing: -0.18200000000000002px;
+  -moz-letter-spacing: -0.18200000000000002px;
+  -ms-letter-spacing: -0.18200000000000002px;
+  letter-spacing: -0.18200000000000002px;
+  margin: 0;
+  padding: 0;
+  word-break: break-word;
+}
+
+.c8.c8.c8.c8.c8 {
+  color: hsla(204,9%,42%,1);
+  font-family: "Inter","Inter Fallback Arial",Arial;
+  font-size: 0.6875rem;
+  font-weight: 400;
+  font-style: normal;
+  -webkit-text-decoration-line: none;
+  text-decoration-line: none;
+  line-height: 1rem;
+  -webkit-letter-spacing: -0.14300000000000002px;
+  -moz-letter-spacing: -0.14300000000000002px;
+  -ms-letter-spacing: -0.14300000000000002px;
+  letter-spacing: -0.14300000000000002px;
+  margin: 0;
+  padding: 0;
+}
+
+.c14.c14.c14.c14.c14 {
+  color: hsla(0,0%,2%,1);
+  font-family: "Inter","Inter Fallback Arial",Arial;
+  font-size: 0.875rem;
+  font-weight: 400;
+  font-style: normal;
+  -webkit-text-decoration-line: none;
+  text-decoration-line: none;
+  line-height: 1.25rem;
+  -webkit-letter-spacing: -0.18200000000000002px;
+  -moz-letter-spacing: -0.18200000000000002px;
+  -ms-letter-spacing: -0.18200000000000002px;
+  letter-spacing: -0.18200000000000002px;
+  margin: 0;
+  padding: 0;
+}
+
+.c15.c15.c15.c15.c15 {
+  color: hsla(0,0%,2%,1);
+  font-family: "Inter","Inter Fallback Arial",Arial;
+  font-size: 0.875rem;
+  font-weight: 400;
+  font-style: normal;
+  -webkit-text-decoration-line: none;
+  text-decoration-line: none;
+  line-height: 1.25rem;
+  -webkit-letter-spacing: -0.18200000000000002px;
+  -moz-letter-spacing: -0.18200000000000002px;
+  -ms-letter-spacing: -0.18200000000000002px;
+  letter-spacing: -0.18200000000000002px;
+  margin: 0;
+  padding: 0;
+  word-break: break-word;
+  margin-right: 4px;
+}
+
+.c17.c17.c17.c17.c17 {
+  color: hsla(200,10%,18%,1);
+  font-family: "Inter","Inter Fallback Arial",Arial;
+  font-size: 0.625rem;
+  font-weight: 500;
+  font-style: normal;
+  -webkit-text-decoration-line: none;
+  text-decoration-line: none;
+  line-height: 0.8125rem;
+  -webkit-letter-spacing: -0.13px;
+  -moz-letter-spacing: -0.13px;
+  -ms-letter-spacing: -0.13px;
+  letter-spacing: -0.13px;
+  margin: 0;
+  padding: 0;
+}
+
+.c21.c21.c21.c21.c21 {
+  color: hsla(0,0%,2%,1);
+  font-family: "Inter","Inter Fallback Arial",Arial;
+  font-size: 0.875rem;
+  font-weight: 400;
+  font-style: normal;
+  -webkit-text-decoration-line: none;
+  text-decoration-line: none;
+  line-height: 1.25rem;
+  -webkit-letter-spacing: -0.18200000000000002px;
+  -moz-letter-spacing: -0.18200000000000002px;
+  -ms-letter-spacing: -0.18200000000000002px;
+  letter-spacing: -0.18200000000000002px;
+  margin: 0;
+  padding: 0;
+  word-break: break-word;
+}
+
+.c22.c22.c22.c22.c22 {
+  color: hsla(204,9%,42%,1);
+  font-family: "Inter","Inter Fallback Arial",Arial;
+  font-size: 0.75rem;
+  font-weight: 400;
+  font-style: normal;
+  -webkit-text-decoration-line: none;
+  text-decoration-line: none;
+  line-height: 1.0625rem;
+  -webkit-letter-spacing: -0.15600000000000003px;
+  -moz-letter-spacing: -0.15600000000000003px;
+  -ms-letter-spacing: -0.15600000000000003px;
+  letter-spacing: -0.15600000000000003px;
+  margin: 0;
+  padding: 0;
+  word-break: break-word;
+  display: block;
+  margin-top: 2px;
+}
+
+.c30.c30.c30.c30.c30 {
+  color: hsla(0,0%,2%,1);
+  font-family: "Inter","Inter Fallback Arial",Arial;
+  font-size: 0.75rem;
+  font-weight: 500;
+  font-style: normal;
+  -webkit-text-decoration-line: none;
+  text-decoration-line: none;
+  line-height: 1.0625rem;
+  -webkit-letter-spacing: 0px;
+  -moz-letter-spacing: 0px;
+  -ms-letter-spacing: 0px;
+  letter-spacing: 0px;
+  text-align: center;
+  margin: 0;
+  padding: 0;
+  margin-right: 4px;
+  margin-left: 4px;
+}
+
+.c16.c16.c16.c16.c16 {
+  display: -webkit-inline-box;
+  display: -webkit-inline-flex;
+  display: -ms-inline-flexbox;
+  display: inline-flex;
+  -webkit-align-items: center;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  vertical-align: text-bottom;
+  height: 16px;
+  padding-left: 6px;
+  padding-right: 6px;
+  border-radius: 9999px;
+  background-color: hsla(206,10%,29%,0.09);
+  white-space: nowrap;
+}
+
+.c12.c12.c12.c12.c12 {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-align-items: center;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+  -ms-flex-pack: center;
+  justify-content: center;
+  -webkit-flex-shrink: 0;
+  -ms-flex-negative: 0;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  background-color: hsla(206,10%,29%,0.06);
+}
+
+.c18.c18.c18.c18.c18 {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-align-items: center;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+  -ms-flex-pack: center;
+  justify-content: center;
+  -webkit-flex-shrink: 0;
+  -ms-flex-negative: 0;
+  flex-shrink: 0;
+  width: 16px;
+  height: 20px;
+}
+
+.c7.c7.c7.c7.c7 {
+  border: none;
+  cursor: not-allowed;
+  padding: 0;
+  border-radius: 2px;
+  background: transparent;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-align-items: center;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+  -ms-flex-pack: center;
+  justify-content: center;
+  color: hsla(206,10%,29%,0.32);
+  -webkit-transition-property: color,box-shadow;
+  transition-property: color,box-shadow;
+  -webkit-transition-duration: 160ms;
+  transition-duration: 160ms;
+  -webkit-transition-timing-function: cubic-bezier(0.3,0,0.2,1);
+  transition-timing-function: cubic-bezier(0.3,0,0.2,1);
+}
+
+.c7.c7.c7.c7.c7:hover:not([disabled]) {
+  color: hsla(200,10%,18%,1);
+  background-color: transparent;
+}
+
+.c7.c7.c7.c7.c7:focus-visible {
+  outline: 4px solid hsla(218,89%,51%,0.18);
+  outline-offset: 1px;
+  -webkit-transition-property: outline-width;
+  transition-property: outline-width;
+  -webkit-transition-duration: 80ms;
+  transition-duration: 80ms;
+  -webkit-transition-timing-function: cubic-bezier(0.3,0,0.2,1);
+  transition-timing-function: cubic-bezier(0.3,0,0.2,1);
+  z-index: 2;
+  color: hsla(200,10%,18%,1);
+  background-color: transparent;
+}
+
+.c7.c7.c7.c7.c7:active {
+  color: hsla(200,10%,18%,1);
+}
+
+.c20.c20.c20.c20.c20 {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  opacity: 0;
+}
+
+.c10.c10.c10.c10.c10 {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-align-items: flex-start;
+  -webkit-box-align: flex-start;
+  -ms-flex-align: flex-start;
+  align-items: flex-start;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 8px;
+  border-radius: 8px;
+  background-color: transparent;
+  -webkit-transition-property: background-color;
+  transition-property: background-color;
+  -webkit-transition-duration: 160ms;
+  transition-duration: 160ms;
+  -webkit-transition-timing-function: cubic-bezier(0.3,0,0.2,1);
+  transition-timing-function: cubic-bezier(0.3,0,0.2,1);
+  gap: 8px;
+  border: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.c10.c10.c10.c10.c10:hover {
+  background-color: hsla(206,10%,29%,0.06);
+}
+
+.c10.c10.c10.c10.c10:hover .c11 {
+  background-color: hsla(0,0%,100%,1);
+}
+
+.c10.c10.c10.c10.c10:hover:not(:disabled) .c19,
+.c10.c10.c10.c10.c10:focus-visible .c19 {
+  opacity: 1;
+}
+
+.c10.c10.c10.c10.c10:focus-visible {
+  background-color: hsla(206,10%,29%,0.06);
+  outline: 4px solid hsla(218,89%,51%,0.18);
+  outline-offset: 1px;
+  z-index: 2;
+}
+
+.c10.c10.c10.c10.c10:focus-visible .c11 {
+  background-color: hsla(0,0%,100%,1);
+}
+
+.c23.c23.c23.c23.c23 {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-align-items: flex-start;
+  -webkit-box-align: flex-start;
+  -ms-flex-align: flex-start;
+  align-items: flex-start;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 8px;
+  border-radius: 8px;
+  background-color: transparent;
+  -webkit-transition-property: background-color;
+  transition-property: background-color;
+  -webkit-transition-duration: 160ms;
+  transition-duration: 160ms;
+  -webkit-transition-timing-function: cubic-bezier(0.3,0,0.2,1);
+  transition-timing-function: cubic-bezier(0.3,0,0.2,1);
+  gap: 8px;
+  cursor: text;
+}
+
+.c23.c23.c23.c23.c23:hover {
+  background-color: hsla(206,10%,29%,0.06);
+}
+
+.c23.c23.c23.c23.c23:hover .c11 {
+  background-color: hsla(0,0%,100%,1);
+}
+
+.c23.c23.c23.c23.c23:focus-within {
+  background-color: hsla(206,10%,29%,0.06);
+}
+
+.c23.c23.c23.c23.c23:focus-within .c11 {
+  background-color: hsla(0,0%,100%,1);
+}
+
+.c23.c23.c23.c23.c23:has(textarea:focus-visible) {
+  outline: 4px solid hsla(218,89%,51%,0.18);
+  outline-offset: 1px;
+  z-index: 2;
+}
+
+.c24.c24.c24.c24.c24 {
+  display: grid;
+  -webkit-flex: 1;
+  -ms-flex: 1;
+  flex: 1;
+  min-width: 0;
+}
+
+.c24.c24.c24.c24.c24::after {
+  color: hsla(0,0%,2%,1);
+  font-family: "Inter","Inter Fallback Arial",Arial;
+  font-size: 0.875rem;
+  font-weight: 400;
+  font-style: normal;
+  -webkit-text-decoration-line: none;
+  text-decoration-line: none;
+  line-height: 1.25rem;
+  -webkit-letter-spacing: -0.18200000000000002px;
+  -moz-letter-spacing: -0.18200000000000002px;
+  -ms-letter-spacing: -0.18200000000000002px;
+  letter-spacing: -0.18200000000000002px;
+  margin: 0;
+  padding: 0;
+  grid-area: 1 / 1;
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  content: attr(data-text) " ";
+  visibility: hidden;
+}
+
+.c24.c24.c24.c24.c24 textarea {
+  color: hsla(0,0%,2%,1);
+  font-family: "Inter","Inter Fallback Arial",Arial;
+  font-size: 0.875rem;
+  font-weight: 400;
+  font-style: normal;
+  -webkit-text-decoration-line: none;
+  text-decoration-line: none;
+  line-height: 1.25rem;
+  -webkit-letter-spacing: -0.18200000000000002px;
+  -moz-letter-spacing: -0.18200000000000002px;
+  -ms-letter-spacing: -0.18200000000000002px;
+  letter-spacing: -0.18200000000000002px;
+  margin: 0;
+  padding: 0;
+  grid-area: 1 / 1;
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  width: 100%;
+  border: none;
+  outline: none;
+  resize: none;
+  overflow: hidden;
+  background-color: transparent;
+  cursor: inherit;
+}
+
+.c24.c24.c24.c24.c24 textarea::-webkit-input-placeholder {
+  color: hsla(204,9%,42%,1);
+  opacity: 1;
+}
+
+.c24.c24.c24.c24.c24 textarea::-moz-placeholder {
+  color: hsla(204,9%,42%,1);
+  opacity: 1;
+}
+
+.c24.c24.c24.c24.c24 textarea:-ms-input-placeholder {
+  color: hsla(204,9%,42%,1);
+  opacity: 1;
+}
+
+.c24.c24.c24.c24.c24 textarea::placeholder {
+  color: hsla(204,9%,42%,1);
+  opacity: 1;
+}
+
+.c26.c26.c26.c26.c26 {
+  min-height: 32px;
+  width: auto;
+  cursor: pointer;
+  background-color: hsla(0,0%,100%,1);
+  border: none;
+  border-radius: 8px;
+  box-shadow: inset 0 -1px 0.5px 0px hsla(0,0%,0%,0.18),inset 0 0px 0px 1px hsla(204,8%,88%,1),inset 0 -1.5px 0px 0px hsla(204,8%,88%,1);
+  padding-top: 0px;
+  padding-bottom: 0px;
+  padding-left: 8px;
+  padding-right: 8px;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+  -ms-flex-pack: center;
+  justify-content: center;
+  -webkit-align-items: center;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  -webkit-text-decoration: none;
+  text-decoration: none;
+  overflow: hidden;
+  display: -webkit-inline-box;
+  display: -webkit-inline-flex;
+  display: -ms-inline-flexbox;
+  display: inline-flex;
+  background-image: none;
+  -webkit-transition-property: background-color,background-image,box-shadow;
+  transition-property: background-color,background-image,box-shadow;
+  -webkit-transition-timing-function: cubic-bezier(0.3,0,0.2,1);
+  transition-timing-function: cubic-bezier(0.3,0,0.2,1);
+  -webkit-transition-duration: 160ms;
+  transition-duration: 160ms;
+  position: relative;
+}
+
+.c26.c26.c26.c26.c26:hover {
+  background-color: hsla(0,0%,100%,1);
+  box-shadow: inset 0 -1px 0.5px 0px hsla(0,0%,0%,0.18),inset 0 0px 0px 1px hsla(205,8%,71%,1),inset 0 -1.5px 0px 0px hsla(205,8%,71%,1);
+  background-image: none;
+}
+
+.c26.c26.c26.c26.c26:active {
+  background-color: hsla(0,0%,100%,1);
+  box-shadow: inset 0 -1px 0.5px 0px hsla(0,0%,0%,0.18),inset 0 0px 0px 1px hsla(205,8%,71%,1),inset 0 -1.5px 0px 0px hsla(205,8%,71%,1);
+  background-image: none;
+}
+
+.c26.c26.c26.c26.c26:focus-visible {
+  background-color: hsla(0,0%,100%,1);
+  outline: 4px solid hsla(218,89%,51%,0.18);
+  outline-offset: 1px;
+  z-index: 2;
+  background-image: none;
+  box-shadow: inset 0 -1px 0.5px 0px hsla(0,0%,0%,0.18),inset 0 0px 0px 1px hsla(205,8%,71%,1),inset 0 -1.5px 0px 0px hsla(205,8%,71%,1);
+}
+
+.c26.c26.c26.c26.c26 * {
+  -webkit-transition-property: color,fill,opacity;
+  transition-property: color,fill,opacity;
+  -webkit-transition-duration: 160ms;
+  transition-duration: 160ms;
+  -webkit-transition-timing-function: cubic-bezier(0.3,0,0.2,1);
+  transition-timing-function: cubic-bezier(0.3,0,0.2,1);
+}
+
+.c27.c27.c27.c27.c27 {
+  -webkit-transform: scale(1);
+  -ms-transform: scale(1);
+  transform: scale(1);
+  -webkit-transition-duration: cubic-bezier(0.3,0,0.2,1);
+  transition-duration: cubic-bezier(0.3,0,0.2,1);
+  -webkit-transition-timing-function: 160px;
+  transition-timing-function: 160px;
+}
+
+.c29.c29.c29.c29.c29 {
+  opacity: 1;
+}
+
+@media screen and (min-width:320px) {
+  .c0.c0.c0.c0.c0 {
+    border-style: solid;
+  }
+}
+
+@media screen and (min-width:480px) {
+  .c0.c0.c0.c0.c0 {
+    border-style: solid;
+  }
+}
+
+@media screen and (min-width:768px) {
+  .c0.c0.c0.c0.c0 {
+    border-style: solid;
+  }
+}
+
+@media screen and (min-width:1024px) {
+  .c0.c0.c0.c0.c0 {
+    border-style: solid;
+  }
+}
+
+@media screen and (min-width:1200px) {
+  .c0.c0.c0.c0.c0 {
+    border-style: solid;
+  }
+}
+
+<div
+  id="root"
+>
+  <div
+    aria-labelledby="questionnaire-1"
+    class="c0 c1"
+    data-blade-component="questionnaire"
+    role="group"
+    tabindex="-1"
+  >
+    <div
+      class="c2"
+      data-blade-component="base-box"
+    >
+      <div
+        class="c3"
+        data-blade-component="base-box"
+      >
+        <div
+          class="c4"
+          data-blade-component="base-box"
+        >
+          <div
+            class=""
+            data-blade-component="base-box"
+            id="questionnaire-1"
+          >
+            <p
+              class="c5"
+              data-blade-component="text"
+              letter-spacing="50"
+            >
+              Which payments should Ray refund?
+            </p>
+          </div>
+        </div>
+        <div
+          class="c6"
+          data-blade-component="base-box"
+        >
+          <button
+            aria-label="Previous question"
+            class="c7"
+            data-blade-component="icon-button"
+            disabled=""
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="Svgweb__StyledSvg-vcmjs8-0"
+              data-blade-component="icon"
+              fill="none"
+              height="16px"
+              viewBox="0 0 24 24"
+              width="16px"
+            >
+              <path
+                clip-rule="evenodd"
+                d="M15.7071 5.29289C16.0976 5.68342 16.0976 6.31658 15.7071 6.70711L10.4142 12L15.7071 17.2929C16.0976 17.6834 16.0976 18.3166 15.7071 18.7071C15.3166 19.0976 14.6834 19.0976 14.2929 18.7071L8.29289 12.7071C7.90237 12.3166 7.90237 11.6834 8.29289 11.2929L14.2929 5.29289C14.6834 4.90237 15.3166 4.90237 15.7071 5.29289Z"
+                data-blade-component="svg-path"
+                fill="currentColor"
+                fill-rule="evenodd"
+              />
+            </svg>
+          </button>
+          <p
+            class="c8"
+            data-blade-component="text"
+            letter-spacing="50"
+          >
+            1
+            <!-- -->
+             of 
+            <!-- -->
+            2
+          </p>
+          <button
+            aria-label="Next question"
+            class="c7"
+            data-blade-component="icon-button"
+            disabled=""
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="Svgweb__StyledSvg-vcmjs8-0"
+              data-blade-component="icon"
+              fill="none"
+              height="16px"
+              viewBox="0 0 24 24"
+              width="16px"
+            >
+              <path
+                clip-rule="evenodd"
+                d="M8.29289 5.29289C8.68342 4.90237 9.31658 4.90237 9.70711 5.29289L15.7071 11.2929C16.0976 11.6834 16.0976 12.3166 15.7071 12.7071L9.70711 18.7071C9.31658 19.0976 8.68342 19.0976 8.29289 18.7071C7.90237 18.3166 7.90237 17.6834 8.29289 17.2929L13.5858 12L8.29289 6.70711C7.90237 6.31658 7.90237 5.68342 8.29289 5.29289Z"
+                data-blade-component="svg-path"
+                fill="currentColor"
+                fill-rule="evenodd"
+              />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div
+        class="c9"
+        data-blade-component="base-box"
+      >
+        <button
+          aria-pressed="false"
+          class="c10"
+          type="button"
+        >
+          <span
+            aria-hidden="true"
+            class="c11 c12"
+          >
+            <p
+              class="c8"
+              data-blade-component="text"
+              letter-spacing="50"
+            >
+              1
+            </p>
+          </span>
+          <div
+            class="c13"
+            data-blade-component="base-box"
+          >
+            <p
+              class="c14"
+              data-blade-component="text"
+              letter-spacing="50"
+            >
+              <span
+                class="c15"
+                data-blade-component="text"
+                letter-spacing="50"
+              >
+                Only today’s failed payments
+              </span>
+               
+              <span
+                class="c16"
+              >
+                <span
+                  class="c17"
+                  data-blade-component="text"
+                  letter-spacing="50"
+                >
+                  Suggested
+                </span>
+              </span>
+            </p>
+          </div>
+          <span
+            class="c18"
+          >
+            <span
+              class="c19 c20"
+            >
+              <svg
+                aria-hidden="true"
+                class="Svgweb__StyledSvg-vcmjs8-0"
+                data-blade-component="icon"
+                fill="none"
+                height="16px"
+                viewBox="0 0 24 24"
+                width="16px"
+              >
+                <path
+                  d="M14.7071 5.29289C14.3166 4.90237 13.6834 4.90237 13.2929 5.29289C12.9024 5.68342 12.9024 6.31658 13.2929 6.70711L17.5858 11H4C3.44772 11 3 11.4477 3 12C3 12.5523 3.44772 13 4 13H17.5858L13.2929 17.2929C12.9024 17.6834 12.9024 18.3166 13.2929 18.7071C13.6834 19.0976 14.3166 19.0976 14.7071 18.7071L20.7071 12.7071C21.0976 12.3166 21.0976 11.6834 20.7071 11.2929L14.7071 5.29289Z"
+                  data-blade-component="svg-path"
+                  fill="hsla(0, 0%, 2%, 1)"
+                />
+              </svg>
+            </span>
+          </span>
+        </button>
+        <button
+          aria-pressed="false"
+          class="c10"
+          type="button"
+        >
+          <span
+            aria-hidden="true"
+            class="c11 c12"
+          >
+            <p
+              class="c8"
+              data-blade-component="text"
+              letter-spacing="50"
+            >
+              2
+            </p>
+          </span>
+          <div
+            class="c13"
+            data-blade-component="base-box"
+          >
+            <p
+              class="c14"
+              data-blade-component="text"
+              letter-spacing="50"
+            >
+              <span
+                class="c21"
+                data-blade-component="text"
+                letter-spacing="50"
+              >
+                All failed payments this week
+              </span>
+               
+              <span
+                class="c22"
+                data-blade-component="text"
+                letter-spacing="50"
+              >
+                Up to 42 payments
+              </span>
+            </p>
+          </div>
+          <span
+            class="c18"
+          >
+            <span
+              class="c19 c20"
+            >
+              <svg
+                aria-hidden="true"
+                class="Svgweb__StyledSvg-vcmjs8-0"
+                data-blade-component="icon"
+                fill="none"
+                height="16px"
+                viewBox="0 0 24 24"
+                width="16px"
+              >
+                <path
+                  d="M14.7071 5.29289C14.3166 4.90237 13.6834 4.90237 13.2929 5.29289C12.9024 5.68342 12.9024 6.31658 13.2929 6.70711L17.5858 11H4C3.44772 11 3 11.4477 3 12C3 12.5523 3.44772 13 4 13H17.5858L13.2929 17.2929C12.9024 17.6834 12.9024 18.3166 13.2929 18.7071C13.6834 19.0976 14.3166 19.0976 14.7071 18.7071L20.7071 12.7071C21.0976 12.3166 21.0976 11.6834 20.7071 11.2929L14.7071 5.29289Z"
+                  data-blade-component="svg-path"
+                  fill="hsla(0, 0%, 2%, 1)"
+                />
+              </svg>
+            </span>
+          </span>
+        </button>
+        <button
+          aria-pressed="false"
+          class="c10"
+          type="button"
+        >
+          <span
+            aria-hidden="true"
+            class="c11 c12"
+          >
+            <p
+              class="c8"
+              data-blade-component="text"
+              letter-spacing="50"
+            >
+              3
+            </p>
+          </span>
+          <div
+            class="c13"
+            data-blade-component="base-box"
+          >
+            <p
+              class="c14"
+              data-blade-component="text"
+              letter-spacing="50"
+            >
+              <span
+                class="c21"
+                data-blade-component="text"
+                letter-spacing="50"
+              >
+                Let me pick each one
+              </span>
+            </p>
+          </div>
+          <span
+            class="c18"
+          >
+            <span
+              class="c19 c20"
+            >
+              <svg
+                aria-hidden="true"
+                class="Svgweb__StyledSvg-vcmjs8-0"
+                data-blade-component="icon"
+                fill="none"
+                height="16px"
+                viewBox="0 0 24 24"
+                width="16px"
+              >
+                <path
+                  d="M14.7071 5.29289C14.3166 4.90237 13.6834 4.90237 13.2929 5.29289C12.9024 5.68342 12.9024 6.31658 13.2929 6.70711L17.5858 11H4C3.44772 11 3 11.4477 3 12C3 12.5523 3.44772 13 4 13H17.5858L13.2929 17.2929C12.9024 17.6834 12.9024 18.3166 13.2929 18.7071C13.6834 19.0976 14.3166 19.0976 14.7071 18.7071L20.7071 12.7071C21.0976 12.3166 21.0976 11.6834 20.7071 11.2929L14.7071 5.29289Z"
+                  data-blade-component="svg-path"
+                  fill="hsla(0, 0%, 2%, 1)"
+                />
+              </svg>
+            </span>
+          </span>
+        </button>
+        <label
+          class="c23"
+        >
+          <span
+            aria-hidden="true"
+            class="c11 c12"
+          >
+            <svg
+              aria-hidden="true"
+              class="Svgweb__StyledSvg-vcmjs8-0"
+              data-blade-component="icon"
+              fill="none"
+              height="12px"
+              viewBox="0 0 24 24"
+              width="12px"
+            >
+              <path
+                clip-rule="evenodd"
+                d="M15.2929 2.29289C15.6834 1.90237 16.3166 1.90237 16.7071 2.29289L21.7071 7.29289C22.0976 7.68342 22.0976 8.31658 21.7071 8.70711L8.70711 21.7071C8.51957 21.8946 8.26522 22 8 22H3C2.44772 22 2 21.5523 2 21V16C2 15.7348 2.10536 15.4804 2.29289 15.2929L15.2929 2.29289ZM4 16.4142V20H7.58579L19.5858 8L16 4.41421L4 16.4142Z"
+                data-blade-component="svg-path"
+                fill="hsla(204, 9%, 42%, 1)"
+                fill-rule="evenodd"
+              />
+            </svg>
+          </span>
+          <span
+            class="c24"
+            data-text=""
+          >
+            <textarea
+              aria-label="Something else"
+              placeholder="Something else"
+              rows="1"
+            />
+          </span>
+          <span
+            class="c18"
+          />
+        </label>
+      </div>
+      <div
+        class="c25"
+        data-blade-component="base-box"
+      >
+        <button
+          class="c26"
+          data-blade-component="button"
+          role="button"
+          type="button"
+        >
+          <div
+            class=" c27"
+            data-blade-component="base-box"
+          >
+            <div
+              class="c28 c29"
+              data-blade-component="base-box"
+            >
+              <div
+                class="c30"
+                data-blade-component="base-text"
+              >
+                Skip
+              </div>
+            </div>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+`;

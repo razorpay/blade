@@ -66,6 +66,7 @@ One line per component. Read `<Name>.md` in this directory for full props, const
 - **Popover**: The Popover component displays additional context or interactive content that appears when a user interacts with a trigger element.
 - **Preview**: The Preview component is a versatile file preview component that provides a container for displaying various types of content with zoom and drag capabilities.
 - **ProgressBar**: A ProgressBar is a visual indicator that displays the progress of a process or task.
+- **Questionnaire**: Questionnaire is a short form an AI agent asks the user to fill in, one question at a time, with single choice, multiple choice and written answers.
 - **QuickFilter**: QuickFilter and QuickFilterGroup components provide a user-friendly interface for displaying and selecting filterable options.
 - **Radio**: The Radio and RadioGroup components are used in forms when a user needs to select a single value from multiple options.
 - **Ray**: Ray is Razorpay's AI mascot, an animated character for AI assistant surfaces: on a chat input he idles, watches what's typed, looks at the pointer and flips a coin when clicked; in an answer's row he plays its states (reading, thinking, searching, calling, writing, working).

@@ -58,6 +58,7 @@ export * from './Menu';
 export * from './Pagination';
 export * from './Popover';
 export * from './ProgressBar';
+export * from './Questionnaire';
 export * from './QuickFilters';
 export * from './Radio';
 export * from './TrustBadge';
