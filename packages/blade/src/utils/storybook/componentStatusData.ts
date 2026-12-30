@@ -1222,6 +1222,22 @@ const componentData: ComponentStatusDataType = [
     },
   },
   {
+    name: 'Shimmer',
+    description:
+      'Shimmer sweeps a light band across Blade text to draw the eye to it, like a nudge link. Every text inside shares one band; on React Native the text pulses instead.',
+    platform: 'all',
+    frameworks: {
+      react: {
+        status: 'released',
+        releasedIn: '12.133.0',
+        storybookLink: 'Motion/Shimmer/Playground',
+      },
+      svelte: {
+        status: 'to-be-decided',
+      },
+    },
+  },
+  {
     name: 'InputGroup',
     description: 'InputGroup component allows grouping of related input fields together.',
     platform: 'all',
