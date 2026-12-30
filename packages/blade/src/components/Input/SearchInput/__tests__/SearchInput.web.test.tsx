@@ -464,4 +464,18 @@ describe('<SearchInput />', () => {
       await waitFor(() => expect(hintWrapper).toHaveStyle({ opacity: '0' }));
     });
   });
+
+  it('should turn off autoCorrect and spellCheck by default and let the caller turn them on', () => {
+    const { getByPlaceholderText } = renderWithTheme(
+      <>
+        <SearchInput label="Payments" placeholder="Payment ID" />
+        <SearchInput label="Articles" placeholder="Article" autoCorrect={true} spellCheck={true} />
+      </>,
+    );
+
+    expect(getByPlaceholderText('Payment ID')).toHaveAttribute('autocorrect', 'off');
+    expect(getByPlaceholderText('Payment ID')).toHaveAttribute('spellcheck', 'false');
+    expect(getByPlaceholderText('Article')).toHaveAttribute('autocorrect', 'on');
+    expect(getByPlaceholderText('Article')).toHaveAttribute('spellcheck', 'true');
+  });
 });

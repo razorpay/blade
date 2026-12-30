@@ -38,6 +38,20 @@ type SearchInputCommonProps = {
   autoFocus?: boolean;
   onSubmit?: ({ name, value }: { name?: string; value?: string }) => void;
   autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
+
+  /**
+   * Decides whether the keyboard or browser can autocorrect the text as the user types.
+   *
+   * @default false
+   */
+  autoCorrect?: boolean;
+
+  /**
+   * Decides whether the text is checked for spelling mistakes.
+   *
+   * @default false
+   */
+  spellCheck?: boolean;
   testID?: string;
   onClick?: ({ name, value }: { name?: string; value?: string }) => void;
   size?: SearchInputSizes;

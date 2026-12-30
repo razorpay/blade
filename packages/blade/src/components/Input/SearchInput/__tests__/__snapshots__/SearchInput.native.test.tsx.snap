@@ -462,6 +462,7 @@ exports[`<SearchInput /> should render 1`] = `
                         }
                         accessible={true}
                         autoComplete="off"
+                        autoCorrect={false}
                         data-blade-component="styled-base-input"
                         editable={true}
                         hasLeadingDropdown={false}
@@ -485,6 +486,7 @@ exports[`<SearchInput /> should render 1`] = `
                         placeholderTextColor="hsla(206, 10%, 29%, 0.32)"
                         returnKeyType="search"
                         secureTextEntry={false}
+                        spellCheck={false}
                         style={
                           [
                             {

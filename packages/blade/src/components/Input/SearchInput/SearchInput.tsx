@@ -59,6 +59,20 @@ type SearchInputCommonProps = Pick<
   onClearButtonClick?: () => void;
 
   /**
+   * Decides whether the keyboard or browser can autocorrect the text as the user types.
+   *
+   * @default false
+   */
+  autoCorrect?: BaseInputProps['autoCorrect'];
+
+  /**
+   * Decides whether the text is checked for spelling mistakes.
+   *
+   * @default false
+   */
+  spellCheck?: BaseInputProps['spellCheck'];
+
+  /**
    * Decides whether to show a loading spinner for the input field.
    */
   isLoading?: boolean;
@@ -132,6 +146,9 @@ const _SearchInput: React.ForwardRefRenderFunction<BladeElementRef, SearchInputP
     onClearButtonClick,
     isLoading,
     autoCapitalize,
+    // search queries are often identifiers (payment ids, emails) that shouldn't be corrected
+    autoCorrect = false,
+    spellCheck = false,
     autoFocus,
     testID,
     size = 'medium',
@@ -332,6 +349,8 @@ const _SearchInput: React.ForwardRefRenderFunction<BladeElementRef, SearchInputP
           type: 'search',
           autoCapitalize,
         })}
+        autoCorrect={autoCorrect}
+        spellCheck={spellCheck}
         size={size}
         {...rest}
       />

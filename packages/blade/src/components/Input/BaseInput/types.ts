@@ -118,6 +118,8 @@ export type StyledBaseInputProps = {
   | 'isPopupExpanded'
   | 'shouldIgnoreBlurAnimation'
   | 'autoCapitalize'
+  | 'autoCorrect'
+  | 'spellCheck'
   | 'isDropdownTrigger'
   | 'tabIndex'
   | 'valueSuffix'

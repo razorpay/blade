@@ -10,8 +10,14 @@ import { assignWithoutSideEffects } from '~utils/assignWithoutSideEffects';
 import { Text } from '~components/Typography';
 import BaseBox from '~components/Box/BaseBox';
 
+// `autoCorrect` is a boolean in Blade but an 'on' | 'off' string in React's HTML attributes
+type StyledWebInputProps = Omit<
+  StyledBaseInputProps,
+  'accessibilityProps' | 'setCurrentInteraction' | 'type' | 'autoCorrect'
+>;
+
 const getWebInputStyles = (
-  props: Omit<StyledBaseInputProps, 'accessibilityProps' | 'setCurrentInteraction' | 'type'> &
+  props: StyledWebInputProps &
     ThemeProps<DefaultTheme> &
     (React.InputHTMLAttributes<HTMLInputElement> | React.ButtonHTMLAttributes<HTMLButtonElement>),
 ): CSSObject => {
@@ -68,19 +74,13 @@ const getWebInputStyles = (
   };
 };
 
-const StyledBaseNativeInput = styled.input<
-  Omit<StyledBaseInputProps, 'accessibilityProps' | 'setCurrentInteraction' | 'type'>
->(getWebInputStyles);
+const StyledBaseNativeInput = styled.input<StyledWebInputProps>(getWebInputStyles);
 
-const StyledBaseNativeButton = styled.button<
-  Omit<StyledBaseInputProps, 'accessibilityProps' | 'setCurrentInteraction' | 'type'>
->((props) => ({
+const StyledBaseNativeButton = styled.button<StyledWebInputProps>((props) => ({
   ...getWebInputStyles(props),
 }));
 
-const StyledBaseDivWrapper = styled.div<
-  Omit<StyledBaseInputProps, 'accessibilityProps' | 'setCurrentInteraction' | 'type'>
->((props) => ({
+const StyledBaseDivWrapper = styled.div<StyledWebInputProps>((props) => ({
   ...getWebInputStyles(props),
 }));
 
@@ -130,6 +130,8 @@ const _StyledBaseInput: React.ForwardRefRenderFunction<
     hasPopup,
     shouldIgnoreBlurAnimation,
     autoCapitalize,
+    autoCorrect,
+    spellCheck,
     $size,
     valueComponentType,
     tabIndex,
@@ -259,6 +261,8 @@ const _StyledBaseInput: React.ForwardRefRenderFunction<
         handleOnClick?.({ name, value: event });
       }}
       autoCapitalize={autoCapitalize}
+      autoCorrect={autoCorrect === undefined ? undefined : autoCorrect ? 'on' : 'off'}
+      spellCheck={spellCheck}
       $size={$size}
       valueComponentType={valueComponentType}
       tabIndex={tabIndex}
