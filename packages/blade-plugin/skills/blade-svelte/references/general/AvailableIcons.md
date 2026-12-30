@@ -4,7 +4,7 @@
 
 Every icon `@razorpay/blade-svelte/icons` exports, named as in Blade React. An icon is a source: pass it to a component's `icon`, `leading` or `trailing` prop, or draw it with `<Icon source={…} />` (`size`: `2xsmall`, `xsmall`, `small`, `medium`, `large`, `xlarge`, `2xlarge`; `color`: `default`, `subtle`, `muted`, `primary`, `negative`, `positive`, `white`, `inherit`). Never render an icon as a tag. If an icon you need is not listed, it does not exist in blade-svelte: pick the closest listed one.
 
-455 icons. `yarn tsc:knowledgebase --target svelte` fails when this list and the exports differ.
+458 icons. `yarn tsc:knowledgebase --target svelte` fails when this list and the exports differ.
 
 - AcceptPaymentsFilledIcon
 - AcceptPaymentsIcon
@@ -228,6 +228,7 @@ Every icon `@razorpay/blade-svelte/icons` exports, named as in Blade React. An i
 - KeyboardIcon
 - LayersIcon
 - LayoutIcon
+- LeafIcon
 - LeftCircularCornerIcon
 - LifeBuoyIcon
 - LinkIcon
@@ -323,6 +324,7 @@ Every icon `@razorpay/blade-svelte/icons` exports, named as in Blade React. An i
 - PrinterIcon
 - PromptIcon
 - QRCodeIcon
+- RabbitIcon
 - RadioIcon
 - RayIcon
 - RazorpayIcon
@@ -377,6 +379,7 @@ Every icon `@razorpay/blade-svelte/icons` exports, named as in Blade React. An i
 - SourceToPayIcon
 - SparklesIcon
 - SpeakerIcon
+- SproutIcon
 - SquareIcon
 - StampIcon
 - StarFilledIcon
