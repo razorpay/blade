@@ -452,7 +452,9 @@ InGenUI.play = async ({ canvasElement }) => {
   );
   const blocks = Array.from(before.children);
   await expect(blocks.map((block) => block.tagName)).toEqual(['P', 'H3', 'P']);
-  await expect(blocks[0]).toHaveAttribute('data-ray-chat-lead');
+  // The opening is body text in GenUI: only the ### is a title
+  await expect(blocks[0]).not.toHaveAttribute('data-ray-chat-lead');
+  await expect(getComputedStyle(blocks[0]).fontSize).toBe(getComputedStyle(blocks[2]).fontSize);
 
   // 16 from the text to its card, and 24 from the card to the next section (GenUI's ring margin included).
   const card = (canvasElement.querySelector(

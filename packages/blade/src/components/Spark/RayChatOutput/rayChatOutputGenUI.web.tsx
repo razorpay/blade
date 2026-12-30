@@ -6,10 +6,10 @@ import { TextAnimationStyles } from '~components/GenUI/GenUIComponents';
 import { createRehypeAnimate } from '~components/GenUI/rehypeAnimate';
 
 /**
- * GenUI's TEXT, drawn by RAY's chat rules. Keeps GenUI's word fade while the reply streams; the
- * reply's opening sentence is the main title from its first word, so nothing it draws restyles.
+ * GenUI's TEXT, drawn by RAY's chat rules. Keeps GenUI's word fade while the reply streams. The
+ * reply's opening is body text, not a main title: only headings RAY writes are drawn as titles.
  */
-const RayChatOutputText = memo(({ content, index }: { content?: string; index?: number }) => {
+const RayChatOutputText = memo(({ content }: { content?: string }) => {
   const { isAnimating, animateOptions } = useGenUIAnimation();
   const rehypePlugins = useMemo(() => (isAnimating ? [createRehypeAnimate(animateOptions)] : []), [
     isAnimating,
@@ -21,8 +21,7 @@ const RayChatOutputText = memo(({ content, index }: { content?: string; index?: 
   return (
     <>
       {isAnimating ? <TextAnimationStyles /> : null}
-      {/* Only the reply's first component opens with the main title. */}
-      <BaseRayChatOutput rehypePlugins={rehypePlugins} hasMainTitle={!index}>
+      <BaseRayChatOutput rehypePlugins={rehypePlugins} hasMainTitle={false}>
         {content}
       </BaseRayChatOutput>
     </>
