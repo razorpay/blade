@@ -79,6 +79,7 @@ export * from './TimePicker';
 export * from './Tooltip';
 export * from './Toast';
 export * from './TopNav';
+export * from './Trace';
 export * from './TreeView';
 export * from './types';
 export * from './Typography';
