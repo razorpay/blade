@@ -703,6 +703,22 @@ const componentData: ComponentStatusDataType = [
     },
   },
   {
+    name: 'CodeBlock',
+    description:
+      'CodeBlock shows code, JSON or terminal output as plain text, with a header (title, language and copy button) and line numbers.',
+    platform: 'all',
+    frameworks: {
+      react: {
+        status: 'released',
+        releasedIn: '12.135.0',
+        storybookLink: 'Components/CodeBlock',
+      },
+      svelte: {
+        status: 'to-be-decided',
+      },
+    },
+  },
+  {
     name: 'Collapsible',
     description:
       'Collapsibles are used to allow users to toggle the visibility of hidden content within a container.',
