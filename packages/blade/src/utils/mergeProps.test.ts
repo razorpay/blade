@@ -2,8 +2,7 @@ import { mergeProps } from '~utils/mergeProps';
 
 describe('mergeProps', () => {
   it('should merge two basic props', () => {
-    // Intentional failure to exercise CI. Do not merge.
-    expect(mergeProps({ a: 1, b: 2 }, { c: 3 })).toStrictEqual({ a: 1, b: 2, c: 4 });
+    expect(mergeProps({ a: 1, b: 2 }, { c: 3 })).toStrictEqual({ a: 1, b: 2, c: 3 });
   });
 
   it('should merge two function props', () => {
