@@ -15,7 +15,7 @@ RayChatOutput draws RAY's chat text: the words an AI assistant writes outside th
   - An opening that starts in bold stays bold body text. So does RAY's "Fetching your … details" or "Fetched …" progress line, and the paragraph after it is the main title.
   - While the opening's first word streams in, a part that could still change how it's drawn (`Fet`, which could become "Fetching", or a lone `*`) waits until it's decided, a moment later. Nothing a streaming reply has drawn restyles.
   - Every heading level is drawn as the one title style. A **bold** line on its own stays bold body text.
-  - In GenUI, only the reply's first component can open with the main title.
+  - In GenUI (`rayChatOutputGenUI`), a reply has no main title: its opening is body text, and only the headings RAY writes are drawn as titles.
   - Italic is drawn as plain text.
   - A `---` divider draws no line; the block after it starts 24px lower.
   - Raw HTML is left out, and an image is drawn as its alt text.

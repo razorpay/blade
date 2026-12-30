@@ -223,7 +223,7 @@ const markdownComponents: Components = {
 type BaseRayChatOutputProps = RayChatOutputProps & {
   /** Internal: rehype plugins run on the drawn tree, e.g. GenUI's streaming word fade. */
   rehypePlugins?: Options['rehypePlugins'];
-  /** Internal: false for a later part of one reply (GenUI's second TEXT on), so it has no main title. */
+  /** Internal: false for GenUI's TEXT: the reply's opening is body text there, with no main title. */
   hasMainTitle?: boolean;
 };
 

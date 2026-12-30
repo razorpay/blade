@@ -48,23 +48,23 @@ describe('rayChatOutputGenUI', () => {
     expect(typeof rehypePlugins?.[0]).toBe('function');
   });
 
-  it('gives only the reply’s first TEXT a main title', () => {
+  it('draws no TEXT with a main title, the reply’s first one included', () => {
     drawWithRayText([
       { component: 'TEXT', content: 'Your payouts are on time.' },
       { component: 'TEXT', content: 'Want me to check another date?' },
     ]);
     const [first, second] = markdownCalls() as { remarkPlugins?: unknown[] }[];
-    expect(first.remarkPlugins).toEqual([remarkRayChat]);
+    expect(first.remarkPlugins).toEqual([[remarkRayChat, { hasMainTitle: false }]]);
     expect(second.remarkPlugins).toEqual([[remarkRayChat, { hasMainTitle: false }]]);
   });
 
-  it('holds back an undecided first word only in the TEXT that can open with the main title', () => {
+  it('shows a first word at once, because no TEXT waits for a main title', () => {
     drawWithRayText([
       { component: 'TEXT', content: 'Fet' },
       { component: 'TEXT', content: 'Fet' },
     ]);
     const [first, second] = markdownCalls() as { children?: string }[];
-    expect([first.children, second.children]).toEqual(['', 'Fet']);
+    expect([first.children, second.children]).toEqual(['Fet', 'Fet']);
   });
 
   it('draws nothing for an empty TEXT', () => {
