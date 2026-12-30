@@ -10,6 +10,8 @@
 
 An automatic check reads your PR description and tells you if the linked issue or Before / After is missing. Edit the description and it runs again.
 
+When a PR changes how a component looks or behaves on web, a maintainer can add the `slash-ui-review` label. Slash, our AI agent, opens the PR's Storybook, tries the changed components and posts screenshots. Add it again to rerun.
+
 If this is your first PR here, the other checks wait until a maintainer approves them.
 
 ## Local Development Setup
