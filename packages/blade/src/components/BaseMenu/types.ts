@@ -18,6 +18,10 @@ type BaseMenuItemProps = {
   leading?: React.ReactNode;
   trailing?: React.ReactNode;
   titleSuffix?: React.ReactNode;
+  /**
+   * Decorative content drawn above the title. Hidden from screen readers.
+   */
+  preview?: React.ReactNode;
   selectionType?: 'single' | 'multiple';
   color?: 'negative';
   href?: LinkProps['href'];

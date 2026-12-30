@@ -2,14 +2,16 @@ import React from 'react';
 import type { BaseMenuItemProps } from '../types';
 import { BaseMenuItemContext } from '../BaseMenuContext';
 import { StyledMenuItemContainer } from './StyledMenuItemContainer';
+import { getMenuItemLabel } from './getMenuItemLabel';
 import { itemFirstRowHeight } from './tokens';
 import { Box } from '~components/Box';
+import BaseBox from '~components/Box/BaseBox';
 import { getTextProps, Text } from '~components/Typography';
 import { makeAccessible } from '~utils/makeAccessible';
 import type { BladeElementRef } from '~utils/types';
 import { BaseText } from '~components/Typography/BaseText';
 import { useTruncationTitle } from '~utils/useTruncationTitle';
-import { makeSize } from '~utils';
+import { isReactNative, makeSize } from '~utils';
 
 const menuItemTitleColor = {
   negative: {
@@ -17,6 +19,11 @@ const menuItemTitleColor = {
     disabled: 'interactive.text.gray.disabled',
   },
   normal: { default: 'interactive.text.gray.normal', disabled: 'interactive.text.gray.disabled' },
+  // With a preview, the title is the caption under it
+  withPreview: {
+    default: 'interactive.text.gray.subtle',
+    disabled: 'interactive.text.gray.disabled',
+  },
 } as const;
 
 const menuItemDescriptionColor = {
@@ -34,6 +41,7 @@ const _BaseMenuItem: React.ForwardRefRenderFunction<BladeElementRef, BaseMenuIte
     leading,
     trailing,
     titleSuffix,
+    preview,
     isDisabled,
     selectionType = 'single',
     isSelected,
@@ -46,6 +54,8 @@ const _BaseMenuItem: React.ForwardRefRenderFunction<BladeElementRef, BaseMenuIte
   ref,
 ): React.ReactElement => {
   const { containerRef, textRef } = useTruncationTitle({ content: title });
+  const hasPreview = Boolean(preview);
+  const normalTitleColor = hasPreview ? 'withPreview' : 'normal';
   return (
     <BaseMenuItemContext.Provider value={{ color, isDisabled }}>
       <StyledMenuItemContainer
@@ -59,6 +69,13 @@ const _BaseMenuItem: React.ForwardRefRenderFunction<BladeElementRef, BaseMenuIte
           disabled: isDisabled,
           selected: isSelected,
         })}
+        // iOS builds a row's name from all the text inside it, including text hidden from screen
+        // readers. Naming the row explicitly keeps the preview out of it.
+        {...(isReactNative() && hasPreview
+          ? makeAccessible({
+              label: getMenuItemLabel({ leading, title, titleSuffix, description, trailing }),
+            })
+          : {})}
         color={color}
         isVisible={isVisible}
         isSelected={isSelected}
@@ -89,12 +106,21 @@ const _BaseMenuItem: React.ForwardRefRenderFunction<BladeElementRef, BaseMenuIte
               paddingRight="spacing.3"
               display="flex"
               flexDirection="column"
+              // Lets a long preview be cut within the row instead of pushing `trailing` out
+              {...(hasPreview ? { flex: 1, minWidth: 'spacing.0' } : {})}
             >
+              {hasPreview ? (
+                <BaseBox overflow="hidden" {...makeAccessible({ hidden: true })}>
+                  {preview}
+                </BaseBox>
+              ) : null}
               <Box
                 display="flex"
                 alignItems="center"
                 flexDirection="row"
-                height={makeSize(itemFirstRowHeight)}
+                {...(hasPreview
+                  ? { minHeight: makeSize(itemFirstRowHeight) }
+                  : { height: makeSize(itemFirstRowHeight) })}
                 ref={containerRef as never}
               >
                 <BaseText
@@ -103,9 +129,9 @@ const _BaseMenuItem: React.ForwardRefRenderFunction<BladeElementRef, BaseMenuIte
                   truncateAfterLines={1}
                   wordBreak="break-all"
                   {...getTextProps({
-                    size: 'medium',
+                    size: hasPreview ? 'small' : 'medium',
                     color:
-                      menuItemTitleColor[color === 'negative' ? 'negative' : 'normal'][
+                      menuItemTitleColor[color === 'negative' ? 'negative' : normalTitleColor][
                         isDisabled ? 'disabled' : 'default'
                       ],
                     weight: 'regular',

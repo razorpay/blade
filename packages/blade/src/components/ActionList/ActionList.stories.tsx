@@ -16,6 +16,7 @@ import BaseBox from '~components/Box/BaseBox';
 import { Sandbox } from '~utils/storybook/Sandbox';
 import StoryPageWrapper from '~utils/storybook/StoryPageWrapper';
 import { Box } from '~components/Box';
+import { Text } from '~components/Typography';
 import {
   ArrowRightIcon,
   DownloadIcon,
@@ -25,6 +26,7 @@ import {
   UserIcon,
   ActivityIcon,
   TransactionsIcon,
+  CheckIcon,
 } from '~components/Icons';
 
 const Page = (): React.ReactElement => {
@@ -237,6 +239,68 @@ ActionListWithSections.parameters = {
   docs: {
     description: {
       story: 'Items in Action List can be within a section',
+    },
+  },
+};
+
+const ActionListWithPreviewExample: StoryFn<typeof ActionListComponent> = () => {
+  return (
+    <BaseBox display="flex" flexDirection="column">
+      <Box backgroundColor="surface.background.gray.intense" maxWidth="280px">
+        <ActionListComponent>
+          <ActionListItem
+            title="Large, semibold"
+            value="large"
+            preview={
+              <Text size="large" weight="semibold" truncateAfterLines={1}>
+                Asha Studio
+              </Text>
+            }
+            trailing={<ActionListItemIcon icon={CheckIcon} />}
+          />
+          <ActionListItem
+            title="Medium, regular"
+            description="Used for quotes"
+            value="medium"
+            preview={
+              <Text size="medium" truncateAfterLines={1}>
+                Asha Studio
+              </Text>
+            }
+          />
+          <ActionListItem
+            title="Long preview"
+            value="long"
+            preview={
+              <Text size="large" weight="semibold" truncateAfterLines={1}>
+                Asha Studio and Daughters Handmade Pottery
+              </Text>
+            }
+            trailing={<ActionListItemIcon icon={CheckIcon} />}
+          />
+          <ActionListItem
+            title="Disabled"
+            value="disabled"
+            isDisabled
+            preview={
+              <Text size="large" color="interactive.text.gray.disabled" truncateAfterLines={1}>
+                Asha Studio
+              </Text>
+            }
+          />
+          <ActionListItem title="No preview" value="none" />
+        </ActionListComponent>
+      </Box>
+    </BaseBox>
+  );
+};
+export const ActionListWithPreview = ActionListWithPreviewExample.bind({});
+ActionListWithPreview.storyName = 'Preview above the title';
+ActionListWithPreview.parameters = {
+  docs: {
+    description: {
+      story:
+        'Items can show a sample of the option above the title. It is hidden from screen readers, so the title stays the name of the item',
     },
   },
 };
