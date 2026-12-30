@@ -13,10 +13,9 @@ skills/
     references/components/   # One <Component>.md per component + index.md
     references/patterns/
     references/general/
-    references/upgrade.md, new-project.md, figma-to-code.md # Workflows, ported from the MCP tools
+    references/upgrade.md, new-project.md # Workflows, ported from the MCP tools
     scripts/publish-metric.mjs # Port of the MCP publish_lines_of_code_metric tool
     scripts/changelog.mjs      # Changelog slicing for references/upgrade.md
-    scripts/figma-to-code.mjs  # Razorpay-internal figma-to-code backend
   blade-svelte/              # Svelte knowledgebase (@razorpay/blade-svelte)
     references/components/   # One <Component>.md per component family + index.md
     references/general/      # Usage, Styling, Theming, Adapters, AvailableIcons

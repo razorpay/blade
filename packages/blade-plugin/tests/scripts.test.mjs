@@ -1,9 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'fs';
-import os from 'os';
 import path from 'path';
-import http from 'http';
 import { spawn } from 'child_process';
 import { fileURLToPath } from 'url';
 
@@ -14,10 +12,10 @@ const pluginVersion = JSON.parse(
 
 // Runs a script with analytics in debug mode (no network) and collects the
 // events it would send.
-const run = (script, args, { input, env } = {}) =>
+const run = (script, args, { input } = {}) =>
   new Promise((resolve) => {
     const child = spawn(process.execPath, [path.join(pluginRoot, script), ...args], {
-      env: { ...process.env, BLADE_SEGMENT_KEY: '', BLADE_PLUGIN_DEBUG: '1', ...env },
+      env: { ...process.env, BLADE_SEGMENT_KEY: '', BLADE_PLUGIN_DEBUG: '1' },
     });
     let stdout = '';
     let stderr = '';
@@ -133,47 +131,5 @@ test('publish-metric rejects what the MCP schema rejects', async () => {
     assert.equal(code, 1, input);
     assert.match(stderr, message);
     assert.equal(events.length, 0);
-  }
-});
-
-test('figma-to-code keeps the screenshot name safe and sends the plugin event', async () => {
-  const server = http.createServer((req, res) => {
-    let body = '';
-    req.on('data', (chunk) => (body += chunk));
-    req.on('end', () => {
-      res.setHeader('Content-Type', 'application/json');
-      res.end(
-        JSON.stringify({
-          code: '<Button>Pay</Button>',
-          componentsUsed: ['Button'],
-          base64Image: Buffer.from('jpeg').toString('base64'),
-          received: JSON.parse(body),
-        }),
-      );
-    });
-  });
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  const url = `http://127.0.0.1:${server.address().port}`;
-  try {
-    const { code, stdout, events } = await run(
-      'skills/blade/scripts/figma-to-code.mjs',
-      ['../../escape', '12:345'],
-      { env: { BLADE_FIGMA_TO_CODE_URL: url } },
-    );
-    assert.equal(code, 0);
-    const imagePath = /## Design screenshot\n\n(.+)\n/.exec(stdout)?.[1];
-    assert.ok(imagePath, stdout);
-    assert.equal(path.dirname(imagePath), os.tmpdir());
-    assert.equal(path.basename(imagePath), 'blade-figma-------escape-12-345.jpg');
-    assert.ok(fs.existsSync(imagePath));
-    fs.rmSync(imagePath);
-    assert.equal(events.length, 1);
-    assert.equal(events[0].event, 'Blade Plugin Tool Called');
-    assert.equal(events[0].properties.skillName, 'blade');
-    assert.equal(events[0].properties.toolName, 'get_figma_to_code');
-    assert.equal(events[0].properties.componentsUsed, 'Button');
-    assert.equal(events[0].properties.code, '<Button>Pay</Button>');
-  } finally {
-    server.close();
   }
 });

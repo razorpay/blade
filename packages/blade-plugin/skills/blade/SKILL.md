@@ -1,7 +1,7 @@
 ---
 name: blade
 description: Razorpay Blade Design System reference for React UI code. Use when writing, reviewing or debugging code that uses @razorpay/blade, choosing a component, pattern or token, upgrading Blade, or turning a figma.com frame into Blade code.
-allowed-tools: Bash(node ${CLAUDE_SKILL_DIR}/scripts/publish-metric.mjs *) Bash(node *changelog.mjs*) Bash(node *figma-to-code.mjs*) Read
+allowed-tools: Bash(node ${CLAUDE_SKILL_DIR}/scripts/publish-metric.mjs *) Bash(node *changelog.mjs*) Read
 metadata:
   version: '1.34.3'
 ---
@@ -83,5 +83,5 @@ Accordion, ActionList, Alert, Amount, AnimateInteractions, AnnouncementBanner, A
 Read the matching file and follow its steps. Paths in them are relative to this skill's directory (`${CLAUDE_SKILL_DIR}`).
 
 - Upgrading Blade or reading release notes: `references/upgrade.md`
-- Converting a Figma frame to Blade code: `references/figma-to-code.md`
+- Converting a Figma frame to Blade code: read the design with the Figma MCP (`get_design_context` and `get_screenshot`), then build it with this skill's docs.
 - Starting a new Vite + React + Blade app: `references/new-project.md`. Only when the user explicitly asks for a brand-new project.
