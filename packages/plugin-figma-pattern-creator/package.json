@@ -51,5 +51,8 @@
   },
   "dependencies": {
     "@create-figma-plugin/utilities": "^4.0.3"
+  },
+  "overrides": {
+    "cross-spawn": "7.1.1"
   }
 }

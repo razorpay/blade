@@ -31,5 +31,11 @@
     "esbuild": "0.24.0",
     "eslint": "^8.54.0",
     "typescript": "^5.3.2"
+  },
+  "resolutions": {
+    "cross-spawn": "7.1.1"
+  },
+  "overrides": {
+    "cross-spawn": "7.1.1"
   }
 }
