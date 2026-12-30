@@ -5,8 +5,6 @@ on:
   pull_request:
     types: [labeled]
 
-env:
-  GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
 jobs:
   chromatic-deployment:
@@ -21,15 +19,23 @@ jobs:
         with:
           fetch-depth: 0
       - name: Use Node v20
+        env:
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 20.19.5
       - name: Setup Cache & Install Dependencies
+        env:
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         uses: ./.github/actions/install-dependencies
       - name: Install Dashboard Playground Dependencies
+        env:
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         working-directory: packages/blade/blade-dashboard-template
         run: yarn install
       - name: Build Dashboard Playground
+        env:
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         working-directory: packages/blade/blade-dashboard-template
         run: yarn run build
       - name: Copy Dashboard to Storybook Site
@@ -47,8 +53,12 @@ jobs:
             exit 1
           fi
       - name: Build blade-core
+        env:
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: yarn build:blade-core
       - name: Build Svelte Storybook
+        env:
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         working-directory: packages/blade-svelte
         run: yarn build-storybook
       - name: Copy Svelte Storybook to Storybook Site
@@ -81,6 +91,7 @@ jobs:
         env:
           GITHUB_SHA: ${{ github.sha }}
           GITHUB_REF: ${{ github.ref }}
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   # The org IP allow list 403s API calls from GitHub-hosted runners, so neither we nor
   # Chromatic can post a status. Environment URLs are set by GitHub itself, no API call.

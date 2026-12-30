@@ -7,8 +7,6 @@ permissions:
   pull-requests: write
   contents: read
 
-env:
-  GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
 jobs:
   validate:
@@ -18,43 +16,73 @@ jobs:
       - name: Checkout Codebase
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Use Node v22
+        env:
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
       - name: Pre-Generate Documentation Lock File
+        env:
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: yarn generate-docs-lockfile
       - name: Setup Cache & Install Dependencies
+        env:
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         uses: ./.github/actions/install-dependencies
       - name: Build Blade Core
+        env:
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: yarn build
         working-directory: packages/blade-core
       - name: Build Blade
+        env:
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: yarn build
         working-directory: packages/blade
       - name: Lint Blade
+        env:
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: yarn lint:blade
       - name: Lint Blade Core
+        env:
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: yarn lint:blade-core
       - name: Lint Blade Svelte
+        env:
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: yarn lint:blade-svelte
       - name: Lint Blade MCP
+        env:
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: yarn lint:blade-mcp
       - name: Lint ESLint Plugin
+        env:
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: yarn lint:eslint-plugin
       - name: Lint Stylelint
+        env:
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: yarn lint:stylelint
       - name: Run TypeScript Checks (Blade)
+        env:
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: yarn typecheck
         working-directory: packages/blade
       # RazorSense 2.0's engine (Spark/RazorSenseEngine/freshEngine.ts) is built from scripts/razorsenseEngine/source:
       # a hand edit, or a source change without `yarn build:razorsense-engine`, leaves the two apart.
       - name: Check RazorSense Engine Matches Its Source
+        env:
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: yarn check:razorsense-engine
         working-directory: packages/blade
       - name: Run TypeScript Checks (Blade Core)
+        env:
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: yarn typecheck
         working-directory: packages/blade-core
       - name: Run Svelte Checks (Blade Svelte)
+        env:
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: yarn svelte-check
         working-directory: packages/blade-svelte
 
@@ -70,16 +98,21 @@ jobs:
       - name: Checkout Codebase
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Use Node v22
+        env:
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
       - name: Setup Cache & Install Dependencies
+        env:
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         uses: ./.github/actions/install-dependencies
       - name: Run Unit Tests
         run: yarn test
         working-directory: packages/blade
         env:
           SHARD: ${{ matrix.shard }}/${{ matrix.totalShards }}
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Upload Coverage Report
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -94,18 +127,26 @@ jobs:
       - name: Checkout Codebase
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Use Node v22
+        env:
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
       - name: Setup Cache & Install Dependencies
+        env:
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         uses: ./.github/actions/install-dependencies
       - name: Run Unit Tests
+        env:
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: yarn test
         working-directory: packages/blade-svelte
       # blade-svelte's icons are made from Blade React's: an icon added or changed
       # in React without `yarn icons:generate` leaves them behind.
       # Optional: the step fails with a warning, the job does not.
       - name: Check Svelte Icons Match React
+        env:
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         # Runs even when the tests fail, so the warning is never hidden
         if: ${{ !cancelled() }}
         continue-on-error: true
@@ -127,22 +168,30 @@ jobs:
           fetch-depth: 2 # PR merge commit + its first parent (base branch tip)
       # HEAD is the PR merge commit, so diffing against its first parent gives the PR's changed files.
       - name: Detect blade-svelte Changes
+        env:
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         id: changes
         run: |
           git diff --name-only HEAD^1 HEAD | grep -q '^packages/blade-svelte/' \
             && echo "blade-svelte=true" >> "$GITHUB_OUTPUT" \
             || echo "No changes under packages/blade-svelte, skipping E2E tests"
       - name: Use Node v22
+        env:
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         if: steps.changes.outputs.blade-svelte == 'true'
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
       - name: Setup Cache & Install Dependencies
+        env:
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         if: steps.changes.outputs.blade-svelte == 'true'
         uses: ./.github/actions/install-dependencies
       # Playwright's own browsers against the built Storybook: no credentials.
       # The same specs run on real devices with `yarn test:e2e:browserstack`.
       - name: Build & Run E2E Tests
+        env:
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         if: steps.changes.outputs.blade-svelte == 'true'
         run: |
           yarn --cwd ../blade-core build
@@ -173,10 +222,14 @@ jobs:
         with:
           fetch-depth: 0
       - name: Use Node v22
+        env:
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
       - name: Setup Cache & Install Dependencies
+        env:
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         uses: ./.github/actions/install-dependencies
       - name: Download Coverage Reports
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -188,6 +241,8 @@ jobs:
           find coverage-reports -type f -name "*.json" | head -20
           ls -la coverage-reports/
       - name: Create Merged Coverage Report
+        env:
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           # Create directory for nyc output
           mkdir -p .nyc_output
@@ -223,6 +278,8 @@ jobs:
       # Written to the job summary, not a PR comment: the org IP allow list refuses GitHub API
       # calls from GitHub-hosted runners (403 since 12 Nov 2026).
       - name: Write Coverage Report to Job Summary
+        env:
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           echo '## 🛡️ Coverage Report' > coverage-comment.md
           echo '' >> coverage-comment.md

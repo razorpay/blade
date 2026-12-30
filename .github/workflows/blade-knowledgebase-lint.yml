@@ -7,8 +7,6 @@ permissions:
   pull-requests: write
   contents: read
 
-env:
-  GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
 jobs:
   validate:
@@ -18,15 +16,23 @@ jobs:
       - name: Checkout Codebase
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Use Node v22
+        env:
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
       - name: Setup Cache & Install Dependencies
+        env:
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         uses: ./.github/actions/install-dependencies
       - name: Build Blade
+        env:
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: yarn build
         working-directory: packages/blade
       - name: Run Lint Script
+        env:
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: yarn tsc:knowledgebase
 
   lint-svelte:
@@ -36,14 +42,20 @@ jobs:
       - name: Checkout Codebase
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Use Node v22
+        env:
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
       - name: Setup Cache & Install Dependencies
+        env:
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         uses: ./.github/actions/install-dependencies
       # Compiles every svelte example, checks its imports and props against
       # the source, and runs Blade's class lint on it; no build needed.
       - name: Run Svelte Lint Script
+        env:
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: yarn tsc:knowledgebase --target svelte
 
   drift:
@@ -53,10 +65,14 @@ jobs:
       - name: Checkout Codebase
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Use Node v22
+        env:
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
       - name: Setup Cache & Install Dependencies
+        env:
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         uses: ./.github/actions/install-dependencies
       # Compares knowledgebase doc types with Blade source types. Exceptions go in
       # scripts/knowledgebaseDriftIgnore.json (react) and
@@ -65,7 +81,9 @@ jobs:
         run: yarn check:knowledgebase-drift --fail
         env:
           NODE_OPTIONS: --max-old-space-size=4096
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Run Svelte Drift Check
         run: yarn check:knowledgebase-drift --target svelte --fail
         env:
           NODE_OPTIONS: --max-old-space-size=4096
+          GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
