@@ -1464,7 +1464,7 @@ const TableRowHoverActions = ({
           return (
             <Button
               key={index}
-              variant="tertiary"
+              variant="secondary"
               size="xsmall"
               onClick={() => {
                 if (rowAction.action?.eventName && onActionClick) {
@@ -1867,7 +1867,7 @@ const RenderButtonComponent = memo(({ text, action }: ButtonComponent) => {
   };
 
   return (
-    <Button marginTop="spacing.2" variant="tertiary" onClick={handleClick}>
+    <Button marginTop="spacing.2" variant="secondary" onClick={handleClick}>
       {text}
     </Button>
   );

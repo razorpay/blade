@@ -129,7 +129,7 @@ const Toast = (
           <Box marginLeft="spacing.3">
             <Button
               size="small"
-              variant="tertiary"
+              variant="secondary"
               isLoading={action.isLoading}
               onClick={handleActionClick}
             >

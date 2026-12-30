@@ -63,7 +63,7 @@ const _PreviewHeader = ({
         >
           <Button
             icon={isFullScreen ? FullScreenExitIcon : FullScreenEnterIcon}
-            variant="tertiary"
+            variant="secondary"
             onClick={_onFullScreen}
             accessibilityLabel={isFullScreen ? 'Exit Full Screen' : 'Enter Full Screen'}
           />
@@ -88,7 +88,7 @@ const _PreviewHeader = ({
         <BaseBox display="flex" alignItems="center" gap="spacing.3">
           <Button
             icon={isFullScreen ? FullScreenExitIcon : FullScreenEnterIcon}
-            variant="tertiary"
+            variant="secondary"
             onClick={_onFullScreen}
           />
           {trailing}
@@ -155,7 +155,7 @@ const _PreviewFooter = (PreviewFooterProps: PreviewFooterProps): React.ReactElem
             <Button
               icon={ZoomInIcon}
               onClick={handleZoomIn}
-              variant="tertiary"
+              variant="secondary"
               accessibilityLabel="Zoom In"
               isDisabled={isZoomInDisabled}
             />
@@ -165,20 +165,20 @@ const _PreviewFooter = (PreviewFooterProps: PreviewFooterProps): React.ReactElem
             <Button
               icon={ZoomOutIcon}
               onClick={handleZoomOut}
-              variant="tertiary"
+              variant="secondary"
               accessibilityLabel="Zoom Out"
               isDisabled={isZoomOutDisabled}
             />
             <Button
               icon={RefreshIcon}
               onClick={() => handleReset()}
-              variant="tertiary"
+              variant="secondary"
               accessibilityLabel="Reset Zoom"
             />
           </BaseBox>
         ) : (
           <BaseBox display="flex" alignItems="center" gap="spacing.2">
-            <ButtonGroup variant="tertiary">
+            <ButtonGroup variant="secondary">
               <Button
                 icon={ZoomInIcon}
                 onClick={handleZoomIn}
@@ -196,7 +196,7 @@ const _PreviewFooter = (PreviewFooterProps: PreviewFooterProps): React.ReactElem
               icon={RefreshIcon}
               onClick={() => handleReset()}
               accessibilityLabel="Reset Zoom"
-              variant="tertiary"
+              variant="secondary"
             />
           </BaseBox>
         )}

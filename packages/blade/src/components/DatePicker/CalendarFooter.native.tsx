@@ -32,7 +32,7 @@ const CalendarFooter = ({
         <BaseBox flex={1}>
           <Button
             isFullWidth
-            variant="tertiary"
+            variant="secondary"
             size="medium"
             onClick={onCancel}
             data-analytics-name={MAKE_ANALYTICS_CONSTANTS.DATE_PICKER.CANCEL_BUTTON}

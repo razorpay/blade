@@ -323,7 +323,7 @@ const _Pagination = ({
           <Button
             icon={ChevronLeftIcon}
             accessibilityLabel="Previous Page"
-            variant="tertiary"
+            variant="secondary"
             onClick={() => {
               handlePageChange(internalPage - 1);
             }}
@@ -429,7 +429,7 @@ const _Pagination = ({
             </BaseBox>
           )}
           <Button
-            variant="tertiary"
+            variant="secondary"
             icon={ChevronRightIcon}
             accessibilityLabel="Next Page"
             onClick={() => {

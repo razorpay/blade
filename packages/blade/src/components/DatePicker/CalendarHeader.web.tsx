@@ -131,7 +131,7 @@ const CalendarHeader = ({
       <Button
         justifySelf="start"
         size="small"
-        variant="tertiary"
+        variant="secondary"
         onClick={handlePrevious}
         accessibilityLabel="Previous"
         icon={ChevronLeftIcon}
@@ -194,7 +194,7 @@ const CalendarHeader = ({
       <Button
         justifySelf="end"
         size="small"
-        variant="tertiary"
+        variant="secondary"
         onClick={handleNext}
         accessibilityLabel="Next"
         icon={ChevronRightIcon}

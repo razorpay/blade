@@ -103,8 +103,8 @@ export function getToastTextColorToken({ type }: { type: ToastType }): string {
 /**
  * Resolve `Button` `variant` and `color` props for the toast action button.
  *
- * Mirrors React: promotional uses secondary/primary, informational uses
- * tertiary/white.
+ * Mirrors React: promotional uses secondary/primary, every other type uses
+ * secondary/white.
  */
 export function getToastActionButtonProps({
   type,
@@ -116,7 +116,7 @@ export function getToastActionButtonProps({
 } {
   return type === 'promotional'
     ? { variant: 'secondary', color: 'primary' }
-    : { variant: 'tertiary', color: 'white' };
+    : { variant: 'secondary', color: 'white' };
 }
 
 /* Toast container constants — pulled out so consumers can import without

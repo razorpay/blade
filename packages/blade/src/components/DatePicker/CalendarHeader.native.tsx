@@ -119,7 +119,7 @@ const CalendarHeader = ({
     <Box display="flex" flexDirection="row" justifyContent="space-between" alignItems="center">
       <Button
         size="small"
-        variant="tertiary"
+        variant="secondary"
         onClick={handlePrevious}
         accessibilityLabel="Previous"
         icon={ChevronLeftIcon}
@@ -152,7 +152,7 @@ const CalendarHeader = ({
       </Box>
       <Button
         size="small"
-        variant="tertiary"
+        variant="secondary"
         onClick={handleNext}
         accessibilityLabel="Next"
         icon={ChevronRightIcon}
