@@ -1,6 +1,5 @@
 import type { StoryFn, Meta } from '@storybook/react-vite';
 import React, { useState } from 'react';
-import styled from 'styled-components';
 import { ChatMessage } from '../ChatMessage';
 import type { ChatMessageProps } from '../types';
 import { Heading } from '~components/Typography/Heading';
@@ -18,6 +17,7 @@ import { getStyledPropsArgTypes } from '~components/Box/BaseBox/storybookArgType
 import { IconButton as IconButtonComponent } from '~components/Button/IconButton';
 import { Divider } from '~components/Divider';
 import { Chip, ChipGroup } from '~components/Chip';
+import { Suggestion, SuggestionGroup } from '~components/Suggestion';
 import { Button } from '~components/Button';
 import { Badge } from '~components/Badge';
 import { Amount } from '~components/Amount';
@@ -428,47 +428,16 @@ const suggestedQuestions = [
   'What are the supported payment methods?',
 ];
 
-const StyledSuggestionButton = styled.button(({ theme }) => ({
-  display: 'block',
-  width: '100%',
-  background: 'transparent',
-  border: 'none',
-  padding: `${theme.spacing[3]}px`,
-  cursor: 'pointer',
-  textAlign: 'left',
-  borderRadius: `${theme.border.radius.small}px`,
-  '&:hover': {
-    backgroundColor: theme.colors.interactive.background.gray.default,
-  },
-}));
-
-const SuggestedQuestionItem = ({
-  label,
-  onClick,
-}: {
-  label: string;
-  onClick: () => void;
-}): React.ReactElement => {
-  return (
-    <StyledSuggestionButton onClick={onClick}>
-      <Text color="surface.text.gray.normal" size="medium">
-        {label}
-      </Text>
-    </StyledSuggestionButton>
-  );
-};
-
 const SuggestedQuestionList = (): React.ReactElement => {
   return (
-    <Box display="flex" flexDirection="column" gap="spacing.3">
-      {suggestedQuestions.map((question, index) => (
-        <SuggestedQuestionItem
-          key={index}
-          label={`${index + 1}. ${question}`}
-          onClick={() => console.log(`Selected: ${question}`)}
-        />
+    <SuggestionGroup
+      layout="stack"
+      onSuggestionClick={({ value }) => console.log(`Selected: ${value}`)}
+    >
+      {suggestedQuestions.map((question) => (
+        <Suggestion key={question}>{question}</Suggestion>
       ))}
-    </Box>
+    </SuggestionGroup>
   );
 };
 
@@ -674,16 +643,13 @@ const FullChatExampleTemplate: StoryFn<typeof ChatMessage> = () => {
               <Text color="surface.text.gray.normal" size="medium">
                 {'How can I help you next?'}
               </Text>
-              <Box display="flex" flexDirection="column" gap="spacing.3">
-                <SuggestedQuestionItem
-                  label="1. Why is the netbanking pending?"
-                  onClick={() => console.log('Q1 selected')}
-                />
-                <SuggestedQuestionItem
-                  label="2. How long does settlement take?"
-                  onClick={() => console.log('Q2 selected')}
-                />
-              </Box>
+              <SuggestionGroup
+                layout="stack"
+                onSuggestionClick={({ value }) => console.log(`Selected: ${value}`)}
+              >
+                <Suggestion>Why is the netbanking pending?</Suggestion>
+                <Suggestion>How long does settlement take?</Suggestion>
+              </SuggestionGroup>
             </Box>
           </ChatMessage>
           <Divider dividerStyle="dashed" marginLeft="24px" marginTop="spacing.2" />

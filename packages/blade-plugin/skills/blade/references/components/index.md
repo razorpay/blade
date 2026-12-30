@@ -94,6 +94,7 @@ One line per component. Read `<Name>.md` in this directory for full props, const
 - **SpotlightPopoverTour**: The SpotlightPopoverTour component is used to provide context as well as enable users to take certain actions on it.
 - **Stagger**: Stagger is a utility motion preset component that allows you to stagger children (make them appear one after the other) with animations.
 - **StepGroup**: StepGroup visualizes sequential processes with a consistent structure.
+- **Suggestion**: Suggestions are ready-made prompts sent with one press. SuggestionGroup shows them as chips that scroll or wrap, or as numbered rows under a chat reply.
 - **Switch**: A switch component is used to quickly switch between two possible states.
 - **Table**: A table component that displays data in a grid format through rows and columns of cells.
 - **Tabs**: The Tabs component is a navigation element used to switch between different views in the same context.
