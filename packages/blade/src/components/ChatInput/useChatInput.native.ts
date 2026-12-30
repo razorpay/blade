@@ -5,7 +5,7 @@ import type { BladeFile, BladeFileList } from '~components/FileUpload/types';
 import { generateFileId } from '~components/FileUpload/generateFileId';
 import { useControllableState } from '~utils/useControllable';
 import { useMergeRefs } from '~utils/useMergeRefs';
-import { getChatInputSubmitDisabled } from './getChatInputSubmitDisabled';
+import { getChatInputIsEmpty, getChatInputSubmitDisabled } from './getChatInputSubmitDisabled';
 import { useChatInputSubmit, useChatInputRetry } from './useChatInputSubmit';
 import { useChatInputStatus } from './useChatInputStatus';
 
@@ -44,8 +44,11 @@ const useChatInput = (
   textValue: string;
   files: BladeFileList;
   hasFiles: boolean;
-  hasContent: boolean;
   isSubmitDisabled: boolean;
+  /**
+   * No text and no file: Send is the secondary button
+   */
+  isEmpty: boolean;
   resolvedStatus: ChatInputStatus;
   handleTextChange: (args: { name?: string; value?: string }) => void;
   handleSubmit: () => void;
@@ -77,8 +80,8 @@ const useChatInput = (
   );
 
   const hasFiles = files.length > 0;
-  const hasContent = textValue.trim().length > 0 || hasFiles;
   const isSubmitDisabled = getChatInputSubmitDisabled(textValue, files);
+  const isEmpty = getChatInputIsEmpty(textValue, files);
   const resolvedStatus = useChatInputStatus({ status, isGenerating, onStop, onSubmit });
 
   const handleTextChange = React.useCallback(
@@ -137,8 +140,8 @@ const useChatInput = (
     textValue,
     files,
     hasFiles,
-    hasContent,
     isSubmitDisabled,
+    isEmpty,
     resolvedStatus,
     handleTextChange,
     handleSubmit,

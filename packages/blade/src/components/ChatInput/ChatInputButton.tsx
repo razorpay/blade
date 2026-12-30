@@ -1,4 +1,5 @@
 import React from 'react';
+import { ChatInputTooltip } from './ChatInputTooltip';
 import BaseButton from '~components/Button/BaseButton';
 import type { BaseButtonProps } from '~components/Button/BaseButton/BaseButton';
 import type { IconComponent } from '~components/Icons';
@@ -8,7 +9,7 @@ type ChatInputButtonProps = {
   icon: IconComponent;
   accessibilityLabel: string;
   /**
-   * `small` (32 px) sits in the toolbar; `xsmall` (28 px) sits inline in the compact size.
+   * `small` (32 px) sits in the toolbar and the floating row; `xsmall` (28 px) in the small row.
    */
   size?: 'small' | 'xsmall';
   isDisabled?: boolean;
@@ -22,7 +23,8 @@ type ChatInputButtonProps = {
 
 /**
  * Internal ghost button for ChatInput's own controls, such as the "+". It is transparent at rest
- * and grey on hover or while its menu is open. It is not exported: once Blade's `Button` has a
+ * and grey on hover or while its menu is open. On web a tooltip shows its accessible name on hover
+ * and keyboard focus. It is not exported: once Blade's `Button` has a
  * tertiary `color="primary"` look, this is replaced by it.
  */
 const _ChatInputButton: React.ForwardRefRenderFunction<BladeElementRef, ChatInputButtonProps> = (
@@ -41,24 +43,26 @@ const _ChatInputButton: React.ForwardRefRenderFunction<BladeElementRef, ChatInpu
   ref,
 ) => {
   return (
-    <BaseButton
-      ref={ref}
-      variant="tertiary"
-      color="transparent"
-      size={size}
-      icon={icon}
-      accessibilityProps={{
-        label: accessibilityLabel,
-        expanded: ariaExpanded,
-        hasPopup: ariaHasPopup,
-        controls: ariaControls,
-      }}
-      isDisabled={isDisabled}
-      onClick={onClick}
-      testID={testID}
-      // Menu passes its trigger props (ref, aria-expanded, onClick, ...) through here
-      {...rest}
-    />
+    <ChatInputTooltip content={accessibilityLabel}>
+      <BaseButton
+        ref={ref}
+        variant="tertiary"
+        color="transparent"
+        size={size}
+        icon={icon}
+        accessibilityProps={{
+          label: accessibilityLabel,
+          expanded: ariaExpanded,
+          hasPopup: ariaHasPopup,
+          controls: ariaControls,
+        }}
+        isDisabled={isDisabled}
+        onClick={onClick}
+        testID={testID}
+        // Menu passes its trigger props (ref, aria-expanded, onClick, ...) through here
+        {...rest}
+      />
+    </ChatInputTooltip>
   );
 };
 

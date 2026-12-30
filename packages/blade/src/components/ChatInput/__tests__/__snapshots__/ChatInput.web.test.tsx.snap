@@ -146,7 +146,7 @@ exports[`<ChatInput /> should render ChatInput 1`] = `
   gap: 8px;
 }
 
-.c21.c21.c21.c21.c21 {
+.c20.c20.c20.c20.c20 {
   position: absolute;
   z-index: 0;
   right: 0px;
@@ -154,7 +154,7 @@ exports[`<ChatInput /> should render ChatInput 1`] = `
   left: 0px;
 }
 
-.c22.c22.c22.c22.c22 {
+.c21.c21.c21.c21.c21 {
   display: -webkit-box;
   display: -webkit-flex;
   display: -ms-flexbox;
@@ -174,6 +174,29 @@ exports[`<ChatInput /> should render ChatInput 1`] = `
   background-color: hsla(4,85%,44%,0.09);
   border-top-left-radius: 12px;
   border-top-right-radius: 12px;
+}
+
+.c23.c23.c23.c23.c23 {
+  color: hsla(4,85%,44%,1);
+  font-family: "Inter","Inter Fallback Arial",Arial;
+  font-size: 0.75rem;
+  font-weight: 400;
+  font-style: normal;
+  -webkit-text-decoration-line: none;
+  text-decoration-line: none;
+  line-height: 1.0625rem;
+  -webkit-letter-spacing: -0.15600000000000003px;
+  -moz-letter-spacing: -0.15600000000000003px;
+  -ms-letter-spacing: -0.15600000000000003px;
+  letter-spacing: -0.15600000000000003px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  display: -webkit-box;
+  line-clamp: 8;
+  -webkit-line-clamp: 8;
+  -webkit-box-orient: vertical;
+  overflow-wrap: break-word;
 }
 
 .c12.c12.c12.c12.c12 {
@@ -252,14 +275,15 @@ exports[`<ChatInput /> should render ChatInput 1`] = `
   transition-timing-function: cubic-bezier(0.3,0,0.2,1);
 }
 
-.c19.c19.c19.c19.c19 {
+.c18.c18.c18.c18.c18 {
   min-height: 32px;
   height: 32px;
   width: 32px;
   cursor: not-allowed;
-  background-color: hsla(0,0%,0%,0.18);
+  background-color: hsla(0,0%,100%,0.01);
   border: none;
   border-radius: 8px;
+  box-shadow: inset 0 0px 0px 1px hsla(204,8%,88%,1);
   padding-top: 0px;
   padding-bottom: 0px;
   padding-left: 0px;
@@ -289,25 +313,28 @@ exports[`<ChatInput /> should render ChatInput 1`] = `
   position: relative;
 }
 
-.c19.c19.c19.c19.c19:hover {
-  background-color: hsla(0,0%,0%,0.18);
+.c18.c18.c18.c18.c18:hover {
+  background-color: hsla(0,0%,100%,0.01);
+  box-shadow: inset 0 0px 0px 1px hsla(204,8%,88%,1);
   background-image: none;
 }
 
-.c19.c19.c19.c19.c19:active {
-  background-color: hsla(0,0%,0%,0.18);
+.c18.c18.c18.c18.c18:active {
+  background-color: hsla(0,0%,100%,0.01);
+  box-shadow: inset 0 0px 0px 1px hsla(204,8%,88%,1);
   background-image: none;
 }
 
-.c19.c19.c19.c19.c19:focus-visible {
-  background-color: hsla(0,0%,0%,0.18);
-  outline: 4px solid hsla(206,10%,29%,0.12);
+.c18.c18.c18.c18.c18:focus-visible {
+  background-color: hsla(0,0%,100%,0.01);
+  outline: 4px solid hsla(218,89%,51%,0.18);
   outline-offset: 1px;
   z-index: 2;
   background-image: none;
+  box-shadow: inset 0 0px 0px 1px hsla(204,8%,88%,1);
 }
 
-.c19.c19.c19.c19.c19 * {
+.c18.c18.c18.c18.c18 * {
   -webkit-transition-property: color,fill,opacity;
   transition-property: color,fill,opacity;
   -webkit-transition-duration: 160ms;
@@ -326,34 +353,11 @@ exports[`<ChatInput /> should render ChatInput 1`] = `
   transition-timing-function: 160px;
 }
 
-.c24.c24.c24.c24.c24 {
-  color: hsla(4,85%,44%,1);
-  font-family: "Inter","Inter Fallback Arial",Arial;
-  font-size: 0.75rem;
-  font-weight: 400;
-  font-style: normal;
-  -webkit-text-decoration-line: none;
-  text-decoration-line: none;
-  line-height: 1.0625rem;
-  -webkit-letter-spacing: -0.15600000000000003px;
-  -moz-letter-spacing: -0.15600000000000003px;
-  -ms-letter-spacing: -0.15600000000000003px;
-  letter-spacing: -0.15600000000000003px;
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  display: -webkit-box;
-  line-clamp: 8;
-  -webkit-line-clamp: 8;
-  -webkit-box-orient: vertical;
-  overflow-wrap: break-word;
-}
-
 .c15.c15.c15.c15.c15 {
   opacity: 1;
 }
 
-.c23.c23.c23.c23.c23 {
+.c22.c22.c22.c22.c22 {
   display: -webkit-box;
   display: -webkit-flex;
   display: -ms-flexbox;
@@ -375,7 +379,7 @@ exports[`<ChatInput /> should render ChatInput 1`] = `
   border-top-right-radius: 12px;
 }
 
-.c20.c20.c20.c20.c20 {
+.c19.c19.c19.c19.c19 {
   position: absolute;
   inset: -1.5px;
   border-radius: 17.5px;
@@ -388,25 +392,6 @@ exports[`<ChatInput /> should render ChatInput 1`] = `
   -webkit-mask: linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
   mask: linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
   opacity: 0;
-}
-
-.c18.c18.c18.c18.c18 {
-  display: -webkit-box;
-  display: -webkit-flex;
-  display: -ms-flexbox;
-  display: flex;
-  opacity: 0;
-  -webkit-transform: scale(0.3);
-  -ms-transform: scale(0.3);
-  transform: scale(0.3);
-  visibility: hidden;
-  -webkit-transition-property: opacity,-webkit-transform,visibility;
-  -webkit-transition-property: opacity,transform,visibility;
-  transition-property: opacity,transform,visibility;
-  -webkit-transition-duration: 200ms;
-  transition-duration: 200ms;
-  -webkit-transition-timing-function: cubic-bezier(0.17,0,1,1);
-  transition-timing-function: cubic-bezier(0.17,0,1,1);
 }
 
 .c9.c9.c9.c9.c9 {
@@ -608,15 +593,8 @@ exports[`<ChatInput /> should render ChatInput 1`] = `
 }
 
 @media (forced-colors:active) {
-  .c20.c20.c20.c20.c20 {
+  .c19.c19.c19.c19.c19 {
     display: none;
-  }
-}
-
-@media (prefers-reduced-motion:reduce) {
-  .c18.c18.c18.c18.c18 {
-    -webkit-transition-duration: 0ms;
-    transition-duration: 0ms;
   }
 }
 
@@ -668,7 +646,7 @@ exports[`<ChatInput /> should render ChatInput 1`] = `
                     aria-required="false"
                     class="c9"
                     data-blade-component="styled-base-input"
-                    id="chat-input-1-input-2"
+                    id="chat-input-3-input-4"
                     placeholder="Ask a question..."
                     rows="1"
                     style="height: 0px;"
@@ -684,7 +662,7 @@ exports[`<ChatInput /> should render ChatInput 1`] = `
                     data-blade-component="base-box"
                   >
                     <button
-                      aria-label="Upload file"
+                      aria-label="Attach file"
                       class="c12"
                       data-blade-component="button"
                       role="button"
@@ -712,9 +690,11 @@ exports[`<ChatInput /> should render ChatInput 1`] = `
                               width="16px"
                             >
                               <path
-                                d="M13 5C13 4.44772 12.5523 4 12 4C11.4477 4 11 4.44772 11 5V11H5C4.44772 11 4 11.4477 4 12C4 12.5523 4.44772 13 5 13H11V19C11 19.5523 11.4477 20 12 20C12.5523 20 13 19.5523 13 19V13H19C19.5523 13 20 12.5523 20 12C20 11.4477 19.5523 11 19 11H13V5Z"
+                                clip-rule="evenodd"
+                                d="M17.9012 3.87933C16.7287 2.70689 14.8278 2.70689 13.6554 3.87933L4.46538 13.0693C2.51146 15.0233 2.51146 18.1912 4.46538 20.1451C6.41931 22.099 9.58724 22.099 11.5412 20.1451L20.7312 10.9551C21.1217 10.5646 21.7549 10.5646 22.1454 10.9551C22.5359 11.3456 22.5359 11.9788 22.1454 12.3693L12.9554 21.5593C10.2204 24.2943 5.78614 24.2943 3.05117 21.5593C0.316196 18.8244 0.316196 14.3901 3.05117 11.6551L12.2412 2.46512C14.1947 0.511628 17.3619 0.511627 19.3154 2.46512C21.2689 4.41861 21.2689 7.58584 19.3154 9.53933L10.1154 18.7293C8.94338 19.9013 7.04318 19.9013 5.87117 18.7293C4.69916 17.5573 4.69916 15.6571 5.87117 14.4851L14.3616 6.0047C14.7523 5.61441 15.3855 5.61478 15.7758 6.00553C16.1661 6.39629 16.1657 7.02945 15.775 7.41975L7.28538 15.8993C6.89484 16.2903 6.89456 16.9243 7.28538 17.3151C7.67634 17.7061 8.31021 17.7061 8.70117 17.3151L17.9012 8.12512C19.0732 6.95264 19.0735 5.05164 17.9012 3.87933Z"
                                 data-blade-component="svg-path"
                                 fill="hsla(204, 9%, 42%, 1)"
+                                fill-rule="evenodd"
                               />
                             </svg>
                           </div>
@@ -726,51 +706,45 @@ exports[`<ChatInput /> should render ChatInput 1`] = `
                     class="c17"
                     data-blade-component="base-box"
                   >
-                    <div
-                      aria-hidden="true"
-                      class=" c18"
-                      data-blade-component="base-box"
+                    <button
+                      aria-label="Send"
+                      class="c18"
+                      data-blade-component="button"
+                      disabled=""
+                      role="button"
+                      type="button"
                     >
-                      <button
-                        aria-label="Submit"
-                        class="c19"
-                        data-blade-component="button"
-                        disabled=""
-                        role="button"
-                        type="button"
+                      <div
+                        class=" c13"
+                        data-blade-component="base-box"
                       >
                         <div
-                          class=" c13"
+                          class="c14 c15"
                           data-blade-component="base-box"
                         >
                           <div
-                            class="c14 c15"
+                            class="c16"
                             data-blade-component="base-box"
                           >
-                            <div
-                              class="c16"
-                              data-blade-component="base-box"
+                            <svg
+                              aria-hidden="true"
+                              class="Svgweb__StyledSvg-vcmjs8-0"
+                              data-blade-component="icon"
+                              fill="none"
+                              height="16px"
+                              viewBox="0 0 24 24"
+                              width="16px"
                             >
-                              <svg
-                                aria-hidden="true"
-                                class="Svgweb__StyledSvg-vcmjs8-0"
-                                data-blade-component="icon"
-                                fill="none"
-                                height="16px"
-                                viewBox="0 0 24 24"
-                                width="16px"
-                              >
-                                <path
-                                  d="M12.7071 3.29289C12.3166 2.90237 11.6834 2.90237 11.2929 3.29289L5.29289 9.29289C4.90237 9.68342 4.90237 10.3166 5.29289 10.7071C5.68342 11.0976 6.31658 11.0976 6.70711 10.7071L11 6.41421V20C11 20.5523 11.4477 21 12 21C12.5523 21 13 20.5523 13 20V6.41421L17.2929 10.7071C17.6834 11.0976 18.3166 11.0976 18.7071 10.7071C19.0976 10.3166 19.0976 9.68342 18.7071 9.29289L12.7071 3.29289Z"
-                                  data-blade-component="svg-path"
-                                  fill="hsla(0, 0%, 0%, 0.32)"
-                                />
-                              </svg>
-                            </div>
+                              <path
+                                d="M12.7071 3.29289C12.3166 2.90237 11.6834 2.90237 11.2929 3.29289L5.29289 9.29289C4.90237 9.68342 4.90237 10.3166 5.29289 10.7071C5.68342 11.0976 6.31658 11.0976 6.70711 10.7071L11 6.41421V20C11 20.5523 11.4477 21 12 21C12.5523 21 13 20.5523 13 20V6.41421L17.2929 10.7071C17.6834 11.0976 18.3166 11.0976 18.7071 10.7071C19.0976 10.3166 19.0976 9.68342 18.7071 9.29289L12.7071 3.29289Z"
+                                data-blade-component="svg-path"
+                                fill="hsla(206, 10%, 29%, 0.32)"
+                              />
+                            </svg>
                           </div>
                         </div>
-                      </button>
-                    </div>
+                      </div>
+                    </button>
                   </div>
                 </div>
               </div>
@@ -780,16 +754,16 @@ exports[`<ChatInput /> should render ChatInput 1`] = `
       </div>
       <div
         aria-hidden="true"
-        class="c20"
+        class="c19"
         data-blade-component="chat-input-hover-border"
       />
     </div>
     <div
-      class="c21"
+      class="c20"
       data-blade-component="base-box"
     >
       <div
-        class="c22 c23"
+        class="c21 c22"
         data-blade-component="base-box"
         role="alert"
         style="opacity: 0;"
@@ -822,7 +796,7 @@ exports[`<ChatInput /> should render ChatInput 1`] = `
           />
         </svg>
         <p
-          class="c24"
+          class="c23"
           data-blade-component="text"
           letter-spacing="50"
         />

@@ -39,22 +39,28 @@ describe('<ChatInput /> (native)', () => {
     const input = getByLabelText(accessibilityLabel);
     fireEvent.changeText(input, 'Hello world');
 
-    const submitButton = getByRole('button', { name: 'Submit' });
+    const submitButton = getByRole('button', { name: 'Send' });
     fireEvent.press(submitButton);
 
     expect(onSubmit).toHaveBeenCalledWith({ value: 'Hello world', fileList: [] });
   });
 
-  it('should hide Send until there is something to send', () => {
-    const { queryByRole } = renderWithTheme(<ChatInput accessibilityLabel={accessibilityLabel} />);
-    expect(queryByRole('button', { name: 'Submit', includeHiddenElements: false })).toBeNull();
+  it('always shows Send: disabled while empty, and a press on it sends nothing', () => {
+    const onSubmit = jest.fn();
+    const { getByRole, getByLabelText, queryByTestId } = renderWithTheme(
+      <ChatInput accessibilityLabel={accessibilityLabel} onSubmit={onSubmit} />,
+    );
+    const getSend = (): ReturnType<typeof getByRole> =>
+      getByRole('button', { name: 'Send', includeHiddenElements: false });
+    expect(getSend()).toBeDisabled();
 
-    const { getAllByRole } = renderWithTheme(
-      <ChatInput accessibilityLabel={accessibilityLabel} defaultValue="Hi" />,
-    );
-    expect(getAllByRole('button', { name: 'Submit', includeHiddenElements: false })).toHaveLength(
-      1,
-    );
+    fireEvent.press(getSend());
+    expect(onSubmit).not.toHaveBeenCalled();
+    // no tooltip on native: Blade's native Tooltip would open on the same tap
+    expect(queryByTestId('tooltip-modal-backdrop')).toBeNull();
+
+    fireEvent.changeText(getByLabelText(accessibilityLabel), 'Hi');
+    expect(getSend()).toBeEnabled();
   });
 
   it('should show Stop for status="streaming" and Retry for status="error"', () => {
@@ -63,7 +69,7 @@ describe('<ChatInput /> (native)', () => {
     const { getByRole } = renderWithTheme(
       <ChatInput accessibilityLabel={accessibilityLabel} status="streaming" onStop={onStop} />,
     );
-    fireEvent.press(getByRole('button', { name: 'Stop generation' }));
+    fireEvent.press(getByRole('button', { name: 'Stop' }));
     expect(onStop).toHaveBeenCalledTimes(1);
 
     const { getByRole: getByRoleError } = renderWithTheme(
@@ -91,17 +97,17 @@ describe('<ChatInput /> (native)', () => {
         clearOnSubmit
       />,
     );
-    fireEvent.press(getByRole('button', { name: 'Submit' }));
+    fireEvent.press(getByRole('button', { name: 'Send' }));
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(onFileChange).not.toHaveBeenCalled();
   });
 
-  it('gives one line its full height in both sizes', () => {
-    for (const size of ['medium', 'small'] as const) {
+  it('gives one line its full height in the default and compact variants', () => {
+    for (const variant of ['default', 'compact'] as const) {
       const { getByLabelText } = renderWithTheme(
-        <ChatInput accessibilityLabel={`Chat input ${size}`} size={size} />,
+        <ChatInput accessibilityLabel={`Chat input ${variant}`} variant={variant} />,
       );
-      const style = [getByLabelText(`Chat input ${size}`).props.style].flat(Infinity);
+      const style = [getByLabelText(`Chat input ${variant}`).props.style].flat(Infinity);
       const minHeight = style.reduce(
         (found: number | undefined, part: { minHeight?: number; height?: number } | undefined) =>
           part?.minHeight ?? part?.height ?? found,
@@ -151,7 +157,7 @@ describe('<ChatInput /> (native)', () => {
     const { toJSON, getByText } = renderWithTheme(
       <ChatInput
         accessibilityLabel={accessibilityLabel}
-        size="small"
+        variant="compact"
         header={<Text>pay_Qx81Lm2</Text>}
       />,
     );
@@ -166,8 +172,8 @@ describe('<ChatInput /> (native)', () => {
       <ChatInput accessibilityLabel={accessibilityLabel} isGenerating onStop={onStop} />,
     );
 
-    expect(queryByRole('button', { name: 'Submit', includeHiddenElements: false })).toBeNull();
-    const stopButton = getByRole('button', { name: 'Stop generation' });
+    expect(queryByRole('button', { name: 'Send', includeHiddenElements: false })).toBeNull();
+    const stopButton = getByRole('button', { name: 'Stop' });
     fireEvent.press(stopButton);
     expect(onStop).toHaveBeenCalledTimes(1);
   });
