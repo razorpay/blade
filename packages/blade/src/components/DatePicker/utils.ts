@@ -772,6 +772,11 @@ const getHumanizedDate = ({
       const isSameYear = start.year() === end.year();
       const isSameMonth = isSameYear && start.month() === end.month();
 
+      // Range that starts and ends on the same day → show the date once.
+      if (start.isSame(end, 'day')) {
+        return withYear(startDate);
+      }
+
       if (isSameMonth) {
         return `${dayOnly(startDate)}-${dayOnly(endDate)} ${monthYear(endDate)}`;
       }
