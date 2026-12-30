@@ -1078,6 +1078,22 @@ const componentData: ComponentStatusDataType = [
     },
   },
   {
+    name: 'Plan',
+    description:
+      'Plan shows the steps an AI agent intends to take and how far it has got, as a foldable checklist of QueueItems with a count such as 2 of 4 done.',
+    platform: 'all',
+    frameworks: {
+      react: {
+        status: 'released',
+        releasedIn: '12.135.0',
+        storybookLink: 'Components/Plan',
+      },
+      svelte: {
+        status: 'to-be-decided',
+      },
+    },
+  },
+  {
     name: 'Popover',
     description:
       'The popover typically provides additional context about the element or its function. A popover is always triggered by a mouse hover on desktop and on tap on mobile.',
