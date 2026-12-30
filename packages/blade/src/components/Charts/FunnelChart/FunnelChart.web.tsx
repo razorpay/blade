@@ -219,15 +219,25 @@ const _ChartFunnel = (_props: ChartFunnelProps): JSX.Element | null => {
       const fitOrHide = (text: string): string | undefined =>
         measureTextWidth(text, chipFont) <= stage.labelMaxWidth ? text : undefined;
       const share = row.share ? fitOrHide(row.share) : undefined;
+      const isShareInside = isVertical
+        ? stage.thickness >= (share ? getChipWidth(share, chipFont) : 0) + FUNNEL_LABEL_GAP
+        : stage.thickness >= FUNNEL_CHIP_HEIGHT + FUNNEL_LABEL_GAP / 2;
+      // Beside a vertical band the share runs towards the step's name, so in a narrow chart it is left
+      // out rather than drawn over it. Screen readers still read it.
+      const isShareOnName =
+        isVertical &&
+        !isShareInside &&
+        stage.shareOutsideAnchor.x +
+          measureTextWidth(share ?? '', chipFont) +
+          FUNNEL_LABEL_GAP / 2 >
+          stage.nameAnchor.x;
       return {
         name: truncateToWidth(row[NAME_KEY], stage.nameMaxWidth, nameFont),
         count: fitOrHide(
           hasShortCounts ? shortCountFormatter.format(row[VALUE_KEY]) : String(row[VALUE_KEY]),
         ),
-        share,
-        isShareInside: isVertical
-          ? stage.thickness >= (share ? getChipWidth(share, chipFont) : 0) + FUNNEL_LABEL_GAP
-          : stage.thickness >= FUNNEL_CHIP_HEIGHT + FUNNEL_LABEL_GAP / 2,
+        share: isShareOnName ? undefined : share,
+        isShareInside,
       };
     });
   }, [layout, rows, isVertical, chipFont, nameFont]);
@@ -288,7 +298,8 @@ const _ChartFunnel = (_props: ChartFunnelProps): JSX.Element | null => {
                 theme={theme}
               />
             ) : null}
-            {/* The share sits inside the band when it fits, else just past the band's edge. */}
+            {/* The share sits inside the band when it fits, else just past the band's edge, if
+                that leaves the step's name clear. */}
             {share ? (
               isShareInside ? (
                 <FunnelChip

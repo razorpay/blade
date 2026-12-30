@@ -1,5 +1,6 @@
 import React from 'react';
 import { fireEvent } from '@testing-library/react-native';
+import { ClipPath, Path, Rect } from 'react-native-svg';
 import { ChartLineWrapper, ChartLine } from '../LineChart';
 import {
   ChartXAxis,
@@ -575,5 +576,26 @@ describe('<ChartLineWrapper /> web-only props (native)', () => {
         </ChartLineWrapper>,
       ),
     ).toEqual([Math.round(0.09 * 255)]);
+  });
+});
+
+describe('<ChartLineWrapper /> wash baseline (native)', () => {
+  it.each([
+    ['at the bottom when every value is above zero', [10, 40, 20], 1],
+    ['at zero when values go both ways', [-50, 50, -20], 0.5],
+    ['at the top when every value is below zero', [-10, -40, -20], 0],
+  ])('should end the wash %s', (_name, values, share) => {
+    const { getByTestId, UNSAFE_getAllByType: getAllByType } = renderWithTheme(
+      <ChartLineWrapper data={values.map((value) => ({ value }))} testID="wash">
+        <ChartLine dataKey="value" />
+      </ChartLineWrapper>,
+    );
+    fireLayout(getByTestId('wash-layout'));
+
+    const plotHeight = getAllByType(ClipPath)[0].findByType(Rect).props.height;
+    const wash = getAllByType(Path).find(({ props }) => /-wash-0/.test(props.fill))!.props.d;
+    const [, endY, startY] = /L \S+ (\S+) L \S+ (\S+) Z$/.exec(wash)!;
+    expect(Number(endY)).toBeCloseTo(plotHeight * share);
+    expect(startY).toBe(endY);
   });
 });

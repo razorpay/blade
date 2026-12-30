@@ -281,6 +281,24 @@ describe('<DonutChart /> thin slices (native)', () => {
   });
 });
 
+describe('<DonutChart /> with more slices than chart colours (native)', () => {
+  it('should start the colours again', () => {
+    const data = Array.from({ length: 46 }, (_, index) => ({ name: `Item ${index}`, value: 1 }));
+    const { getByTestId, UNSAFE_getAllByType: getAllByType } = renderWithTheme(
+      <ChartDonutWrapper>
+        <ChartDonut data={data} dataKey="value" nameKey="name" />
+      </ChartDonutWrapper>,
+    );
+    flushLayout(getByTestId);
+
+    const colors = getAllByType(Stop)
+      .filter(({ props }) => props.offset === 1)
+      .map(({ props }) => props.stopColor);
+    expect(colors).toHaveLength(46);
+    expect(colors[45]).toBe(colors[0]);
+  });
+});
+
 describe('getDonutSlice on the UI thread (native)', () => {
   // Jest calls a worklet as a plain function, which hides a value missing on the UI thread. This runs
   // the source reanimated sends there, with only the values it sends along.

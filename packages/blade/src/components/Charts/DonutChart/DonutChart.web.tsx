@@ -229,7 +229,7 @@ const ChartDonutWrapper: React.FC<ChartDonutWrapperProps & TestID & DataAnalytic
             const itemName = getItemName(item, donutProps.nameKey);
             const customColor = cells[index]?.props.color;
             dataColorMapping[sanitizeString(itemName as string)] = {
-              colorToken: customColor ?? themeColors[index],
+              colorToken: customColor ?? themeColors[index % themeColors.length],
               isCustomColor: Boolean(customColor),
             };
           });
@@ -442,7 +442,7 @@ const ChartDonutBody: React.FC<ChartDonutProps & { fittedOuterRadius: number }> 
       // Use original index for color lookup to maintain consistent colors
       const originalIndex = filteredToOriginalIndexMap ? filteredToOriginalIndexMap[index] : index;
       const cellProps = cells[originalIndex]?.props;
-      const colorToken = cellProps?.color ?? themeColors[originalIndex];
+      const colorToken = cellProps?.color ?? themeColors[originalIndex % themeColors.length];
       return (
         <RechartsCell
           {...cellProps}

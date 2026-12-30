@@ -211,7 +211,7 @@ const ChartDonutWrapper = ({
       if (itemName === undefined || itemName === null) return;
       const cellColor = cells[index]?.color;
       mapping[sanitizeString(itemName as string)] = {
-        colorToken: cellColor ?? themeColors[index],
+        colorToken: cellColor ?? themeColors[index % themeColors.length],
         isCustomColor: Boolean(cellColor),
       };
     });
@@ -354,7 +354,7 @@ const ChartDonutWrapper = ({
 
       const originalIndex = filteredToOriginalIndexMap[index] ?? index;
       const cellColor = donut?.cells[originalIndex]?.color;
-      const fillToken = cellColor ?? themeColors[originalIndex];
+      const fillToken = cellColor ?? themeColors[originalIndex % themeColors.length];
 
       return {
         startAngle: sliceStart,

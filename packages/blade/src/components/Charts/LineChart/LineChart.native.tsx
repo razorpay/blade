@@ -660,6 +660,8 @@ type LineSeriesProps = {
   totalLines: number;
   plotWidth: number;
   plotHeight: number;
+  /** Where the wash ends: the y of zero, or of the plot's edge nearest zero when it is off the chart. */
+  baselineY: number;
   hoveredKey: string | null;
   dataSignature: string;
   chartId: string;
@@ -677,6 +679,7 @@ const LineSeries = ({
   totalLines,
   plotWidth,
   plotHeight,
+  baselineY,
   hoveredKey,
   dataSignature,
   chartId,
@@ -715,7 +718,7 @@ const LineSeries = ({
   const dimProps = useAnimatedProps(() => ({ strokeOpacity: dim.value }));
   const washDimProps = useAnimatedProps(() => ({ fillOpacity: dim.value }));
 
-  // Each segment's path, built once, and the wash under it: the path closed down to the baseline.
+  // Each segment's path, built once, and the wash under it: the path closed to the baseline.
   const segments = useMemo(
     () =>
       buildSegments(points, line.connectNulls, line.connectNullsStyle).map((segment) => {
@@ -725,10 +728,10 @@ const LineSeries = ({
         const washD =
           segment.isNullBridge || segment.points.length < 2
             ? null
-            : `${d} L ${last.x} ${plotHeight} L ${first.x} ${plotHeight} Z`;
+            : `${d} L ${last.x} ${baselineY} L ${first.x} ${baselineY} Z`;
         return { ...segment, d, washD };
       }),
-    [points, line.connectNulls, line.connectNullsStyle, line.type, plotHeight],
+    [points, line.connectNulls, line.connectNullsStyle, line.type, baselineY],
   );
   const dash = getStrokeDasharray(theme, line.strokeStyle);
   // Dash pattern for the stretch drawn across null points (only present for dashed bridges).
@@ -991,6 +994,8 @@ const ChartLineWrapper: React.FC<ChartLineWrapperProps & TestID & DataAnalyticsA
   const yMax = slots.yDomain ? Number(slots.yDomain[1]) : resolveYMax(dataMax);
   const yMin = slots.yDomain ? Number(slots.yDomain[0]) : dataMin < 0 ? niceFloor(dataMin) : 0;
   const yRange = yMax - yMin;
+  // The value the washes end at, as recharts picks it on web: zero, or the end of the domain nearest it.
+  const washBaseline = Math.min(Math.max(yMin, 0), yMax);
   const yTickCount = slots.yTickCount ?? Y_TICK_COUNT;
   const yTicks = useMemo(() => {
     const ticks: number[] = [];
@@ -1585,6 +1590,7 @@ const ChartLineWrapper: React.FC<ChartLineWrapperProps & TestID & DataAnalyticsA
                       totalLines={allLines.length}
                       plotWidth={plotWidth}
                       plotHeight={plotHeight}
+                      baselineY={plotHeight - ((washBaseline - yMin) / yRange) * plotHeight}
                       hoveredKey={hoveredKey}
                       dataSignature={dataSignature}
                       chartId={chartId}
