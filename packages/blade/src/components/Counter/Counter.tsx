@@ -91,7 +91,7 @@ const _Counter = (
   ref: React.Ref<BladeElementRef>,
 ): React.ReactElement => {
   let content = `${value}`;
-  if (max && value > max) {
+  if (max && value >= max) {
     content = `${max}+`;
   }
 
