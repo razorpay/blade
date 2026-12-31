@@ -93,7 +93,13 @@ const StoryPageWrapper = (props: StoryPageWrapperTypes): React.ReactElement => {
         <Box marginBottom="spacing.4" paddingLeft="spacing.1">
           <Subtitle>{props.componentDescription}</Subtitle>
         </Box>
-        <Box paddingBottom="spacing.4" display="flex" gap="spacing.4" marginBottom="spacing.6">
+        <Box
+          paddingBottom="spacing.4"
+          display="flex"
+          flexWrap="wrap"
+          gap="spacing.4"
+          marginBottom="spacing.6"
+        >
           {componentMetaInfo?.frameworks.react?.releasedIn ? (
             <Button
               href={`https://github.com/razorpay/blade/releases/tag/%40razorpay%2Fblade%40${componentMetaInfo.frameworks.react.releasedIn}`}
