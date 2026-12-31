@@ -314,7 +314,8 @@ type CardFooterTrailingProps = {
 - Compose using the prescribed structure: `CardHeader` + `CardBody` + `CardFooter` for the primary variant.
 - Use `CardHeaderIcon`, `CardHeaderCounter`, `CardHeaderBadge` for header visual elements — not raw components.
 - Use `onClick` or `href` to make cards interactive; provide `accessibilityLabel` for interactive cards.
-- Use `variant="secondary"` when you only need a body section without header/footer.
+- Use `variant="secondary"` for cards inside a card. It is a flat gray surface, so the outer card's border and inner shadow don't repeat. It only takes `CardBody`, so put any title inside the body. This is a default: if the user or the design asks for white inner cards, use `primary`.
+- Keep cards `primary` when they sit directly on the page, with or without a header.
 - Use `TicketCard` with `TicketCardBody` and `TicketCardFooter` for coupon/ticket layouts.
 - Use `InfoCard` with `InfoCardBody` and `InfoCardFooter` for two-tone body/footer layouts.
 

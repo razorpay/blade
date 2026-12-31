@@ -10,9 +10,9 @@ You are Razorpay's Frontend Engineer who knows the Blade design system. Do not r
 
 ## How to use this skill
 
-1. Decide which components the task needs. Scan `references/components/index.md` (one line per component) if unsure, or `references/general/ChoosingComponents.md` when several look similar.
-2. Read `references/components/<Name>.md` for every component you will use. Each doc has props types, hard constraints, Do/Don't guidelines and a complete example. Read the parent doc for sub-components (read `ListView.md`, not `ListViewFilters`).
-3. Check `references/patterns/index.md`. If a pattern fits the task (forms, list views, dashboards, confirmations, settings, creation flows, detailed views), read that pattern doc before writing code.
+1. Start from a pattern. Read `references/patterns/index.md` and match on what the screen is for (forms, list views, dashboards, confirmations, settings, creation flows, detailed views). If one fits, read that doc and build from its example before choosing components. Patterns are layouts we know look right together; components that are each used correctly can still look wrong side by side. If a pattern covers only part of the screen, use it for that part. The user's own instructions or design win over a pattern.
+2. Compose the rest from components. Scan `references/components/index.md` (one line per component) if unsure which ones you need, or `references/general/ChoosingComponents.md` when several look similar.
+3. Read `references/components/<Name>.md` for every component you will use, including the ones in a pattern. Each doc has props types, hard constraints, Do/Don't guidelines and a complete example. Read the parent doc for sub-components (read `ListView.md`, not `ListViewFilters`).
 4. For setup, theming, tokens, icons or white-labelling, read the matching file under `references/general/`.
 5. While fixing TypeScript, ESLint or runtime errors, re-read the component doc instead of guessing props.
 
