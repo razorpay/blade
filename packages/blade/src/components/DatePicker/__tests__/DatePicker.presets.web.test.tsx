@@ -233,6 +233,10 @@ describe('<DatePicker /> presets with selectionType="single"', () => {
     await openPicker(user, getByRole);
     await user.click(getByRole('option', { name: 'Custom' }));
     const day = dayjs().add(3, 'day');
+    // Near the end of a month, day+3 is in the next month and the calendar opens on the current one
+    if (day.format('YYYY-MM') !== dayjs().format('YYYY-MM')) {
+      await user.click(getByRole('button', { name: 'Next' }));
+    }
     await user.click(getByRole('button', { name: day.format('D MMMM YYYY') }));
 
     await waitFor(() => expect(queryByRole('listbox', { name: 'Select Presets' })).toBeNull());
