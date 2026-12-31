@@ -1,5 +1,6 @@
 import React from 'react';
 import { Controls, Primary, Stories } from '@storybook/addon-docs/blocks';
+import dedent from 'dedent';
 import styled from 'styled-components';
 import { SandboxHighlighter } from './Sandbox/SandpackEditor';
 import { componentData } from './componentStatusData';
@@ -9,8 +10,9 @@ import { BladeProvider } from '~components/BladeProvider';
 import { bladeTheme } from '~tokens/theme';
 import { Box } from '~components/Box';
 import type { HeadingProps } from '~components/Typography';
-import { Display, Heading } from '~components/Typography';
-import { AnnouncementIcon, FigmaIcon, FileTextIcon } from '~components/Icons';
+import { Display, Heading, Text } from '~components/Typography';
+import { VisuallyHidden } from '~components/VisuallyHidden';
+import { AnnouncementIcon, CheckIcon, CopyIcon, FigmaIcon, FileTextIcon } from '~components/Icons';
 import { Button } from '~components/Button';
 
 const Subtitle = (props: HeadingProps): React.ReactElement => {
@@ -68,6 +70,56 @@ const WithGlobalStyles = styled(BaseBox)`
     padding: 6px 13px;
   }
 `;
+
+const ImportSnippet = ({ code }: { code: string }): React.ReactElement => {
+  const [status, setStatus] = React.useState<'idle' | 'copied' | 'error'>('idle');
+
+  React.useEffect(() => {
+    if (status !== 'copied') return undefined;
+    const timer = setTimeout(() => setStatus('idle'), 2000);
+    return () => clearTimeout(timer);
+  }, [status]);
+
+  const copyImports = async (): Promise<void> => {
+    try {
+      await navigator.clipboard.writeText(dedent(code));
+      setStatus('copied');
+    } catch {
+      setStatus('error');
+    }
+  };
+
+  return (
+    <>
+      <Box
+        display="flex"
+        alignItems="center"
+        justifyContent="space-between"
+        flexWrap="wrap"
+        gap="spacing.3"
+      >
+        <Heading size="xlarge">Imports</Heading>
+        <Button
+          variant="tertiary"
+          size="small"
+          icon={status === 'copied' ? CheckIcon : CopyIcon}
+          onClick={copyImports}
+        >
+          {status === 'copied' ? 'Copied' : 'Copy imports'}
+        </Button>
+      </Box>
+      <div role="status">
+        {status === 'copied' ? <VisuallyHidden>Imports copied to clipboard.</VisuallyHidden> : null}
+        {status === 'error' ? (
+          <Text size="small">Copy failed. Select and copy the code below.</Text>
+        ) : null}
+      </div>
+      <SandboxHighlighter showLineNumbers={false} showTabs={false}>
+        {code}
+      </SandboxHighlighter>
+    </>
+  );
+};
 
 const StoryPageWrapper = (props: StoryPageWrapperTypes): React.ReactElement => {
   React.useEffect(() => {
@@ -142,12 +194,14 @@ const StoryPageWrapper = (props: StoryPageWrapperTypes): React.ReactElement => {
         {props.children}
         {props.imports === '' ? null : (
           <>
-            <Heading size="xlarge">Imports</Heading>
-            <SandboxHighlighter showLineNumbers={false} showTabs={false}>
-              {props.imports
-                ? props.imports
-                : `import { ${props.componentName} } from '@razorpay/blade/components';\nimport type { ${props.componentName}Props } from '@razorpay/blade/components';`}
-            </SandboxHighlighter>
+            <ImportSnippet
+              key={props.componentName}
+              code={
+                props.imports
+                  ? props.imports
+                  : `import { ${props.componentName} } from '@razorpay/blade/components';\nimport type { ${props.componentName}Props } from '@razorpay/blade/components';`
+              }
+            />
             <br />
             <br />
           </>
